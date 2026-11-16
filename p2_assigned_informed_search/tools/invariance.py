@@ -9,7 +9,7 @@ Usage:
 same values. The expected pairs come from schema.SET_CELLS for the set in the manifests, so a
 missing run is a failure, never a quiet pass. A run marked failed by run_argos.py is a mismatch.
 A root is mock or real, never both. --out must sit in results/mock for a mock root and in results/real
-for a real root (run_io.out_kind_refusal, D-038). The json records the sha of this file and of run_io.py.
+for a real root (run_io.out_kind_refusal, D-038). A mock --out name must end in _MOCK. The json records the sha of this file and of run_io.py.
 Exit 0 only when every expected pair is equal. A failure names the pair and the first differing
 minute. Standard library only.
 """
@@ -24,6 +24,7 @@ from typing import Any
 
 import run_io
 import schema as S
+from analyze_io import MOCK_SUFFIX
 
 __all__ = ["compare_runs", "determinism_line"]
 
@@ -114,6 +115,9 @@ def pair_root(root: Path, out: Path) -> int:
     refusal = run_io.out_kind_refusal(out, is_mock)
     if refusal:
         print(f"FAIL refused: {refusal}")
+        return 1
+    if is_mock and not out.stem.endswith(MOCK_SUFFIX):
+        print(f"FAIL refused: mock output file {out.name} must end in {MOCK_SUFFIX} before the extension")
         return 1
     by_cell: dict[tuple[str, str, int], dict[str, Any]] = {}
     for r in runs:

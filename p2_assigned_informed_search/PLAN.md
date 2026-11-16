@@ -18,7 +18,7 @@
 - G3: By 2026-11-27, a committed `verdict.json`, plus a root-cause memo for each distribution with no confirmed improvement. (Fable, owner-delegated, 2026-11-12, D-005)
 - Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
-- M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". cycle 1/2 ISSUE; recover approach 0, step 1 (D-038, D-039). cycle 1/2; recovery 0/2
+- M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". approach 0 stopped by K1 after cycle 2/2 ISSUE (results/reviews/M1_cycle2_root_cause.md). Approach 1 open (D-042). cycle 0/2; recovery 1/2
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". cycle 1/2; recovery 0/2
 - M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.

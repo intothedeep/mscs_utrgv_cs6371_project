@@ -125,11 +125,17 @@ def stage_collect(p: Paths) -> Stage:
                 f"carry into every verdict. Source: {rel(path.parent)}"))
 
 
+EXTRA_FIGURES = (
+    ("fig_paired_diff", "Mean paired difference per distribution. Why: the verdict reads the paired difference."),
+    ("fig_branch_shares", "Share of nest departures per search branch. Why: it shows which branch gives the gain."))
+
+
 def stage_analyze(p: Paths) -> Stage:
     what = f"Compare qmap with cpfa on set {EVAL_SET}, paired by seed, one verdict per distribution."
     why = "M1 exit 4: proves the statistics and the verdict rule run end to end."
+    extra = [p.eval_file(stem, "png") for stem, _ in EXTRA_FIGURES]
     needed = [p.eval_file("improvement", "csv"), p.eval_file("verdict", "json"),
-              p.eval_file("analyze_log", "txt"), p.eval_file("fig_boxplot_3dist", "png")]
+              p.eval_file("analyze_log", "txt"), p.eval_file("fig_boxplot_3dist", "png"), *extra]
     absent = [rel(f) for f in needed if not f.is_file()]
     if absent:
         return skipped("analyze", "Analysis", what, why, "saved output absent: " + ", ".join(absent))
@@ -163,7 +169,8 @@ def stage_analyze(p: Paths) -> Stage:
         figure=(f"../{EVAL_SET}/{needed[3].name}",
                 "Items collected per distribution, qmap against cpfa, with improvement and 95 % "
                 "interval above each pair. Why: the verdict rule reads exactly this interval. "
-                f"Source: {rel(needed[0].parent)}"))
+                f"Source: {rel(needed[0].parent)}"),
+        more_figures=[(f"../{EVAL_SET}/{f.name}", cap) for f, (_, cap) in zip(extra, EXTRA_FIGURES)])
 
 
 STAGES = {"mvp1": (stage_mock_runs, stage_check, stage_collect, report_stages.stage_invariance,
@@ -182,6 +189,7 @@ def stage_page(n: int, s: Stage, theme: str) -> str:
             H.table(["field", "value"], [[k, v] for k, v in fields], f"Stage {n} report.", (0, 1))]
     if s.figure:
         body.append(H.figure(s.figure[0], s.figure[1], s.title))
+    body += [H.figure(src, caption, s.title) for src, caption in s.more_figures]
     if s.table:
         header, rows, caption = s.table
         body.append(H.table(header, rows, caption, text_cols=tuple(range(len(header)))

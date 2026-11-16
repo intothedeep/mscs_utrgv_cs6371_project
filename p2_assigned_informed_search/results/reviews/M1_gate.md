@@ -232,3 +232,229 @@
 | N3, N9 | hierarchy | `product-manager` (DESIGN §0: `system-architect`) |
 | N4, N7 | implementation | `developer` |
 | N6 | reasoning | `data-analyst` |
+
+## Cycle 2 (2026-11-16)
+
+**Verdict: ISSUE.** 2 blocking findings (C1, C2). B1, B2, B3 and the code side of B4 are closed. C1 needs a re-run in the written order, no code change. C2 needs one small figure fix.
+
+- Reviewer: `reviewer` agent. Counters given by the dispatch: cycle 2/2. recovery 0/2. A second ISSUE meets K1 (`skills/recover`).
+- Why this review: it decides whether MVP1 is closed and M2 may open.
+- Data used: `tools/`, `prereg/`, `mock/runs/` (428 generated runs), `results/mock/`, `results/real/bench/`, `results/mock/mvp1/gate_log.txt`, the living docs. Git head `be02e22`.
+- This review wrote one repo file: this one (appended, cycle-1 text unchanged). All runs used copies under the scratchpad folder `m1review_c2/`.
+- `git status --short` at the start listed uncommitted work of the main session. Commit `be02e22` landed during the first reads, and the tree was clean after it. At the end the list holds this file only. `uv.lock` sha is unchanged (`968cadd3`).
+
+### C2.1 Result table
+
+| Check | Result | Severity |
+| --- | --- | --- |
+| §6 item 1, B1 helper shas | PASS | |
+| §6 item 2, B2 selfcheck asserts intervals | PASS. Limit in N10 | |
+| §6 item 3, B3 isolation guard | PASS | |
+| §6 item 4, B4 paths: D-row, mock sets, tools | PASS | |
+| §6 item 4, B4 paths: "a stage report shows it" | ISSUE: C1 | blocking |
+| §6 item 5, gate log rewritten, in order, full lines, PLAN form | ISSUE: C1 | blocking (cause of C1) |
+| §6 item 6, rows for N3 to N9 | ISSUE: N13 (one N7 part has no row) | non-blocking |
+| M1 exit 1, 2, 3, 4, 5, 6 | PASS (re-run here) | |
+| M1 exit 7 (7 stage reports, stage 7 REAL, render) | ISSUE: C1 (stage 4 and 5 saved as "skipped"), C2 (label overlap in 2 figures) | blocking |
+| M1 exit 8, 9, 10, 11 | PASS (re-run here) | |
+| M1 exit 12 (gate log: full lines, M1-14 order, PLAN form) | ISSUE: C1. All 3 clauses fail | blocking |
+| Schema contract: 45 columns, DESIGN §6.5 order | PASS | |
+| L1 schema is the single contract | PASS on mock. Mock against real waits for M2 | |
+| L2 no pipeline before the mock flow | PASS in code and outputs. Report part in C1 | |
+| L3 mock unmistakable and isolated | PASS. Notes in N11. No real-path tool reads `mock/` or imports `make_mock_runs` (grep) | |
+| L4 exit closed on a demonstration that ran | ISSUE: see C1 (the saved report cycle did not run stages 4 and 5) | blocking |
+| H1 trace | ISSUE: N12 (stale counters and stub) | non-blocking |
+| H2 decisions logged | PASS (D-038 to D-041) | |
+
+### C2.2 What was done
+
+1. Copied `tools/`, `prereg/` and the real `bench.csv` to `m1review_c2/proj/`. Ran the 10 steps of architect §6 step 3 there, in that order.
+2. Compared the copy with the repo: `diff -rq` on `mock/runs`, `results/mock`, `results/real/bench`.
+3. Ran `make_mock_runs.py` a second time in `proj2/` and compared the two outputs.
+4. Made 9 one-line mutants of `analyze.py`, one folder each, and ran `--selfcheck` on each. Ran one range-guard probe (level 0.99).
+5. Compared the constants of `tools/analyze_selfcheck.py` with analyst §1.4 by reading.
+6. Ran 10 isolation probes in a project copy (`m1review_c2/probe/`) and compared `find` listings before and after.
+7. Re-ran the 7 exit-6 breakages and 1 more (one T6 value null).
+8. Compared DESIGN §6.5, `schema.RUNS_COLUMNS` and the `runs.csv` header by program.
+9. Recomputed the sha256 of every file that a verdict file names.
+10. Rendered the 8 saved pages and the 2 fresh stage pages with the `rules/answering.md` §3 command. Opened 8 screenshots (index, stages 1, 2, 3, 6, 7, fresh 4 and 5) and 1 figure file.
+
+### C2.3 Blocking findings
+
+#### C1. The saved MVP1 report shows stages 4 and 5 as "skipped", and the gate log breaks exit 12 (gate-run defect → main session)
+
+- Where: `results/mock/mvp1/stage_4_invariance_MOCK.html`, `stage_5_headroom_MOCK.html`, `index.html`, `gate_log.txt:32-55`.
+- Evidence 1: the saved stage 4 page says `Status skipped: results/mock/S0/invariance_MOCK.json is absent`. The saved stage 5 page says the same for `results/mock/S1/headroom_MOCK.json`. The index lists both as `skipped`.
+- Evidence 2: both files exist now. So the saved pages contradict the saved outputs.
+- Evidence 3: `gate_log.txt:36-37` prints `stage 4 invariance: skipped` and `stage 5 headroom: skipped`. No later `report.py` run is in the log.
+- Evidence 4: `results/mock/mvp1/` holds no `fig_stage_invariance_MOCK.png` and no `fig_stage_headroom_MOCK.png`.
+- Cause: the gate ran `report.py` (log line 32) before `invariance.py` (line 43), `--headroom` (line 49) and `--bench` (line 57). M1-14 and architect §6 step 3 put the report last (item 11).
+- Check that the code is sound: the same `report.py` on the scratchpad copy, run last, prints `stage 4 invariance: ran` and `stage 5 headroom: ran`. Both fresh pages render with 1 figure and 1 table, no horizontal scroll, no overlap.
+  - `diff -rq` repo against copy: only `index.html`, the 2 stage pages and the 2 missing figures differ under `mvp1/`.
+- Which lines fail:
+  - Cycle-1 §6 item 4: "headroom: the mode runs on the mock S1 rows with a mock criteria file, and a stage report shows it". No saved stage report shows it. The same holds for invariance and determinism.
+  - M1 exit 7: 7 files exist, but 2 of the 7 report nothing. Architect §8 replaced "skipped" by "must now run" for the old stage 5. The new stages 4 and 5 fall back to "skipped".
+  - M1 exit 12, clause "full lines": lines 75, 78, 81, 85 and 89 are cut at 220 characters. Line 75 loses the real-run half of the mixed-root message. Lines 78, 81, 85, 89 lose the end of the refusal.
+  - M1 exit 12, clause "run order of M1-14": the report runs 6th, before items 4, 5, 6 and 9. The breakages are logged after the report (item 10 before 11 in M1-14).
+  - M1 exit 12, clause "PLAN command form": no logged command has `OMP_NUM_THREADS=1 timeout 300`.
+- Why it blocks: the ladder closes a phase on the cycle that ran end to end with its reports (`.claude/CLAUDE.md` "System build phasing", reviewer L4). The saved cycle stops reporting at stage 3 for the two paths that cycle 1 sent back (B4). Exit 12 was written to stop exactly this (cycle-1 N1, same signature: order and cut lines).
+- `STATUS.md:64` says "exits 1 to 12 pass". Exits 7 and 12 do not pass as saved.
+- What is not wrong: every tool exit code in the log is correct, and each one reproduces here. No number in a saved verdict file is affected.
+- Stage 7 has the same order fault with no effect: its page was written (log line 32) before the `--bench` re-run (line 57). The fresh page is byte-equal to the saved one.
+- Note, not a criterion: the M1-14 "Gate, first" checks (5 mutants, twice-run `diff -rq`) are not in the gate log. `STATUS.md:63` records the mutant runs. Logging them is recommended.
+- Fix (no code change): the main session re-runs M1-14 in the written order with the PLAN command form and full lines. `report.py` runs last.
+- Class: gate-run defect. Its producer is the main session. The L4 row of the table points here. Nothing goes to `system-architect`, because the order of architect §6 step 3 was already right and no design line changes.
+
+#### C2. Tick labels overlap in the stage 1 and stage 3 figures (implementation → `developer`)
+
+- Where: `results/mock/mvp1/fig_stage_mock_runs_MOCK.png`, `fig_stage_collect_MOCK.png`, drawn by `tools/report_common.py` (the bar chart helper, `savefig` at line 94).
+- Evidence: the x labels `S2 qmap-s2c90` and `S2 qmap-s2c91` run into each other. The `0` of the first label sits under the `S` of the second. Seen in the PNG file and in the rendered stage 1 and stage 3 pages.
+- Cause: the mock now has 8 set and arm bars (D-039 added S0, S0det, S2). Cycle 1 had 3 bars and no overlap.
+- Which lines fail: M1 exit 7 "no horizontal scroll, no overlap". `rules/figures.md` (no overlap).
+- The gate log line 97 says only `index.html` and `stage_7_cost_vs_arena.html` were rendered. Exit 7 covers all pages.
+- Fix: one small change in the chart helper (for example rotated or two-line labels, or a wider figure). Then `report.py` and the render of all 8 pages run again in the C1 re-run.
+- Weight: small. It blocks only because exit 7 names it. It is listed apart from C1 so that the re-run is not done twice.
+
+### C2.4 Closed items, with evidence
+
+#### B1 closed
+
+- All 3 verdict files (`results/mock/S3/verdict_MOCK.json`, `results/mock/S1/headroom_MOCK.json`, `results/real/bench/G1_verdict.json`) hold `code_sha256` and the 7 module shas of `analyze_io.HASHED_MODULES` (D-040, B1-a).
+- Each recorded sha equals `shasum -a 256` of the current file. Criteria and input shas match too.
+- `results/mock/S0/invariance_MOCK.json` holds `invariance_sha256` and `run_io_sha256`. Both match.
+- `tools/analyze.py:9, 14-15`, `analyze_io.py:16-17`, `analyze_modes.py:4-5` are rewritten and true.
+- `G1` is `pass` in both `G1_verdict.json` and `x_G1_verdict_v1.json`. The scratchpad re-run gives a byte-equal `G1_verdict.json` and chart.
+
+#### B2 closed
+
+- `tools/analyze_selfcheck.py:103-122` asserts intervals with tolerance 1e-9 (`TOL`, line 15).
+- Expected values against analyst §1.4, by reading:
+
+| Case | Code | Analyst file | Same |
+| --- | --- | --- | --- |
+| A | `base = 100 + 5·arange(20)`, `1.2·base`, `0.8·base`, `(20, 20)`, `(−20, −20)` | same | yes |
+| B | `[100]*5 + [300]*5` against `[110]*5 + [300]*5`, `(10/13, 40/7)`, `(2, 8)`, point 2.5 | same | yes |
+| C | same control against `[110]*5 + [310]*5`, `(50/13, 50/7)`, `(10, 10)`, point 5 | same | yes |
+| D | the 2 arrays of 10 values, checks D1 to D3 | same | yes |
+| Guard | `11/1024 < tail < 56/1024`, resamples ≥ 2000 | §1.3, G-a | yes |
+
+- The expected values are typed as fractions (`10 / 13`, `40 / 7`, `50 / 13`, `50 / 7`). They are not pasted outputs.
+- Mutants, each a fresh scratchpad copy with one change in `bootstrap_interval`:
+
+| Mutant | `--selfcheck` | First failure line |
+| --- | --- | --- |
+| Unpaired resampling | exit 1 | `case A improves: improvement interval [6.24, 35.03], hand value [20, 20]` |
+| Level ignored (25 and 75) | exit 1 | `case B: improvement interval [1.818182, 3.333333], hand value [0.769231, 5.714286]` |
+| Bootstrap denominator = treatment mean | exit 1 | `case A improves: improvement interval [16.666667, 16.666667]` |
+| Seed and count ignored (7 resamples, clock seed) | exit 1 | `case B`, `case C`, `case D2`, `case D3` |
+| Mean of per-seed ratios | exit 1 | `case B: improvement interval [2.000000, 8.000000]` |
+| Seed only ignored (fixed 0) | exit 1 | `case D2` |
+| Count only ignored (fixed 10,000) | exit 1 | `case D3` |
+
+- The returned values equal the predictions of analyst §1.6 (level: [1.818, 3.333]. Denominator: [0.7634, 5.4054]. Mean of ratios: [2, 8]).
+- Range guard: a criteria copy with level 0.99 gives `FAIL hand cases B, C not valid for level 0.99, 10000 resamples (need 11/1024 < tail < 56/1024 and >= 2000)`, exit 1.
+- The M1-06 and M4-06 AC lines are rewritten (`TASKS.md:86-88`, `TASKS.md:351-352`).
+
+#### B3 closed
+
+- `grep -n 'def out_kind_refusal' tools/*.py`: 1 line, `tools/run_io.py:47`. `grep -n 'is_relative_to' tools/*.py`: 1 line, `tools/run_io.py:54`.
+- 6 call sites, each before the first `mkdir` or write of its path:
+
+| Caller | Guard | First write after it |
+| --- | --- | --- |
+| `collect_runs.py` (`out_guard`) | `:150`, called at `:163` | `:171` |
+| `analyze.py` set mode | `:290` | `:301` |
+| `analyze_modes.py` `--bench` | `:39` | `:46` |
+| `analyze_modes.py` `--headroom` | `:77` | `:103` |
+| `invariance.py` root mode | `:114` | `:135` |
+| `report.py` | `:210` | `:215` |
+
+- Probes in a project copy, mock `runs.csv` copied under `results/real/`. All exit 1 with `must be inside results/mock for mock input`:
+  - `analyze.py --set S3` and `--headroom` on `results/real/probe/runs.csv`.
+  - `analyze.py --set S3` on `results/real/runs.csv` and through `results/mock/../real/runs.csv`.
+  - `invariance.py` mock S0 with `--out results/real/S0/x.json`, through `results/mock/../real/`, and through a symbolic link inside `results/mock/`.
+  - `collect_runs.py` mock root with `--out results/real/runs2.csv`.
+  - `analyze.py --bench` with a `"mock": true` criteria copy on `results/real/bench/bench.csv`.
+  - Mock rows with a `"mock": false` criteria copy: `runs.csv mock=1 but the criteria file mock=False`.
+- `find` before and after the probes: no new file or folder, apart from the inputs this review placed.
+
+#### B4 closed in code and saved outputs (report part: C1)
+
+- D-039 logs the decision and the rejected options.
+- Headroom: `prereg/S1_headroom_MOCK.json` has the same keys as `prereg/S1_headroom.json`. Only `title` and `mock` differ. `results/mock/S1/headroom_MOCK.json` exists, 3 of 3 distributions complete.
+- Vendor arm: mock S0 holds 15 `vendor` and 15 `cpfa` runs. S0det holds 2 `vendor` runs. Vendor `queries.csv` and `points.csv` are header-only. `check_runs.py` gives `runs=428 failed=0 problems=0`. `collect_runs.py` writes 428 rows.
+- Invariance: 15 of 15 pairs equal. Determinism: PASS. One edited row gives `FAIL pair distribution=random seed=3001: per-minute rows differ at minute 5`, exit 1.
+- Benchmark: stage 7 reads the saved real outputs. Title "Stage 7: Cost against arena size (REAL data)". File name `stage_7_cost_vs_arena.html`, no `_MOCK`. The index marks it `REAL`.
+- `configs.csv`: 5 of 5 set folders hold one.
+
+#### Exits re-run here
+
+| Exit | Result here |
+| --- | --- |
+| 1 | 428 manifests. 428 folder names start `MOCK_`. S0 30, S0det 2, S1 90, S2 6, S3 300. 5 `configs.csv`. Two generator runs give identical trees |
+| 2 | exit 0, `SUMMARY runs=428 failed=0 problems=0` |
+| 3 | 428 rows, 45 columns. `n_block_tour` and `n_block_cells_reached` non-empty only in `qmap-s2c90`. `n_crowd_switch` only in `qmap-s2c91` |
+| 4 | 3 figures, `improvement_MOCK.csv`, `verdict_MOCK.json`. Byte-equal to the repo files |
+| 5 | `selfcheck passed`, exit 0 |
+| 6 | 7 breakages exit 1 and name the cause (column `minute`, `metrics.collected: is 341 but the score line says 340`, mixed root, 2 B3 refusals, `--out results/real/S0/x.json` refused, minute 5 named, `is 9999 but 30 tours reach at most 120 cells`). Extra: one T6 value null is refused |
+| 8 to 11 | as the gate log. `G1_verdict.json` and the chart are byte-equal to the repo files |
+
+- Schema: DESIGN §6.5 lists 45 columns. Its order equals `schema.RUNS_COLUMNS` and the `runs.csv` header (program compare, no difference). `n_block_tour`, `n_block_cells_reached` sit after `n_spiral_start`.
+- The M1-11 grep on `DESIGN.md` returns nothing (exit 1).
+
+#### §6 item 6: rows for the non-blocking items
+
+| Item | Where it lives now |
+| --- | --- |
+| N3 | fixed in `TASKS.md:49-50` (v2 text) |
+| N4 | `TASKS.md:242` M2-12 |
+| N5 | fixed by M1-11. `prereg` `schema_version` key: open-item line `TASKS.md:161` |
+| N6 | M4-05 and M4-06 AC lines (`TASKS.md:346-354`), D-041 for M2 exit 7 |
+| N7 | M1-13 AC. One part is not met, see N13 |
+| N9 | open-item lines `TASKS.md:158-160` |
+
+### C2.5 Non-blocking findings
+
+#### N10. `--selfcheck` cannot tell levels inside 0.8906 to 0.9785 apart (reasoning → `data-analyst`, before M4-06)
+
+- A mutant with `pct = [5, 95]` (level 0.90) passes `--selfcheck`, exit 0.
+- Cause: cases B and C give the same interval for every tail inside one binomial block (analyst §1.3). Case A has zero width. Case D compares runs with each other.
+- A mutant that changes only the difference-interval percentiles to `[5, 95]` also passes.
+- The 5 named mutants all fail, so §6 item 2 is met. The M4-06 selfcheck may need one case that pins 0.95 itself.
+
+#### N11. Isolation notes (ladder L3 → `system-architect`, low)
+
+- `invariance.py` accepts any file name under `results/mock/`. A mock root with `--out results/mock/S0/invariance.json` writes a file without `_MOCK`. The payload title still starts "MOCK DATA" and `mock` is 1.
+- `check_runs.py --log` has no guard (`tools/check_runs.py:359`). It is a log, not a verdict, and D-038 does not list it.
+- The first b6 run in the gate log was refused for the output path. The rerun is logged at the end, out of place.
+
+#### N12. Living-doc counters and state are stale (hierarchy H1 → `product-manager`)
+
+- `PLAN.md` M1 line: "cycle 1/2 ISSUE; recover approach 0, step 1 ... cycle 1/2; recovery 0/2". The dispatch says cycle 2/2.
+- `DECISIONS.md:50` (D-041): the Evidence cell names "product-manager report 2026-11-16", not a file path. Same pattern as N9.
+- `PLAN.md` stub: "Next: M1-11 and M1-12", "28 open". `TASKS.md` has M1-11 to M1-14 ticked. The stub is the truth by `rules/docs.md` §1, so it must move with the ticks.
+- `STATUS.md:64`: "exits 1 to 12 pass" (see C1).
+- M1-09 and M1-06 still carry "AC PARTIALLY MET" notes that point to M1-13 and M1-14. M1-14 is ticked while exit 12 fails. A new sibling row is needed (`rules/docs.md` §7).
+
+#### N13. Two analysis figures are still linked from no page (implementation → `developer`, row → `product-manager`)
+
+- M1-13 AC: "`fig_paired_diff_MOCK.png` and `fig_branch_shares_MOCK.png` are linked from a stage page (N7)".
+- `grep` of the saved pages and of the fresh scratchpad pages: stage 6 links `fig_boxplot_3dist_MOCK.png` only.
+- M1-13 is ticked with this AC line unmet. It needs a sibling row (`rules/docs.md` §7).
+- The other N5 code item is done: the 2 stale comments are gone from `tools/schema.py` (grep, no match).
+
+### C2.6 Routing
+
+| Finding | Class | Route |
+| --- | --- | --- |
+| C1 | gate-run defect (exit 7, exit 12) | main session: re-run M1-14 in order, report last, full log |
+| C2 | implementation (exit 7, figure overlap) | `developer`, then the C1 re-run renders all 8 pages |
+| N10 | reasoning | `data-analyst` (M4-06 case) |
+| N11 | ladder L3, low | `system-architect` |
+| N12 | hierarchy H1 | `product-manager` |
+| N13 | implementation | `developer`, and `product-manager` for the sibling row |
+
+### C2.7 Note on K1
+
+- This is the second gate cycle without PASS on approach 0. K1 reads on that fact (`skills/recover`). The main session and the owner rules decide what follows. This review does not.
+- For that decision: no schema, criteria file, statistic or verdict number needs a change. The open blocking work is one label fix in the report chart helper, then one ordered re-run with its log.

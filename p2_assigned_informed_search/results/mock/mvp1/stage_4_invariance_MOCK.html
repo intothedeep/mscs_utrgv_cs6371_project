@@ -125,16 +125,24 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 4: Invariance and determinism</h1>
 <p class="mockbar"><b>MOCK DATA.</b> Every value here is invented. No simulator ran.</p>
-<p><b>Skipped. results/mock/S0/invariance_MOCK.json is absent. Run invariance.py with --out results/mock/S0/invariance_MOCK.json</b></p>
+<p><b>Good: every pair is equal and the repeated cell matches.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 4 report.</caption>
 <tr><th class="text">field</th><th class="text">value</th></tr>
 <tr><td class="text">What</td><td class="text">Check that the switch-off arm equals the vendor arm, and that one cell repeats exactly.</td></tr>
 <tr><td class="text">Why</td><td class="text">M2 exit 4 and 5 paths shown on mock first (D-039): the invariance check must run before a real run uses it.</td></tr>
-<tr><td class="text">Input data</td><td class="text">none</td></tr>
-<tr><td class="text">Output data</td><td class="text">none</td></tr>
-<tr><td class="text">Result</td><td class="text">none</td></tr>
-<tr><td class="text">Result note</td><td class="text">none</td></tr>
-<tr><td class="text">Status</td><td class="text">skipped: results/mock/S0/invariance_MOCK.json is absent. Run invariance.py with --out results/mock/S0/invariance_MOCK.json</td></tr>
+<tr><td class="text">Input data</td><td class="text">15 vendor and cpfa pairs of mock set S0, and the 2 runs of S0det (generated, mock).</td></tr>
+<tr><td class="text">Output data</td><td class="text">results/mock/S0/invariance_MOCK.json, with the sha of invariance.py and run_io.py.</td></tr>
+<tr><td class="text">Result</td><td class="text">15 of 15 pairs equal. | PASS determinism MOCK_20261112-000100_vendor_random_s3001 vs MOCK_20261112-000101_vendor_random_s3001</td></tr>
+<tr><td class="text">Result note</td><td class="text">Good: every pair is equal and the repeated cell matches.</td></tr>
+<tr><td class="text">Status</td><td class="text">ran</td></tr>
+</table></div>
+<figure><img src="fig_stage_invariance_MOCK.png" alt="Invariance and determinism"><figcaption class="muted">Equal vendor and cpfa pairs per distribution. Why: switch off must equal the vendor build. Source: results/mock/S0</figcaption></figure>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left">Pairs per distribution.</caption>
+<tr><th>distribution</th><th>pairs</th><th>equal</th></tr>
+<tr><td>random</td><td>5</td><td>5</td></tr>
+<tr><td>powerlaw</td><td>5</td><td>5</td></tr>
+<tr><td>clustered</td><td>5</td><td>5</td></tr>
 </table></div>
 </div></body></html>

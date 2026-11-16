@@ -35,6 +35,7 @@ class Stage:
     note: str = ""               # one line: what was good or bad in the output
     table: tuple[list[str], list[list[str]], str] | None = None   # header, rows, caption
     figure: tuple[str, str] | None = None                          # path from the page, caption
+    more_figures: list[tuple[str, str]] = field(default_factory=list)   # further saved figures, same form
 
 
 @dataclass
@@ -84,12 +85,14 @@ def expected_runs(sets: set[str]) -> dict[tuple[str, str], int]:
 
 def bar_figure(labels: list[str], values: list[float], ylabel: str, title: str, path: Path,
                is_mock: bool) -> None:
-    fig, ax = plt.subplots(figsize=(7, 3.6), layout="constrained")
-    bars = ax.bar(labels, values, color=SERIES_COLOR, edgecolor="black", linewidth=0.4)
+    """Horizontal bars: a long label such as `S2 qmap-s2c90` reads whole and never meets its neighbor."""
+    fig, ax = plt.subplots(figsize=(7, max(2.4, 0.38 * len(labels) + 1.4)), layout="constrained")
+    bars = ax.barh(labels, values, color=SERIES_COLOR, edgecolor="black", linewidth=0.4)
     for b, v in zip(bars, values):
-        ax.text(b.get_x() + b.get_width() / 2, v, f"{v:g}", ha="center", va="bottom", fontsize=8)
-    ax.set_ylim(0, max(values + [1]) * 1.18)
-    ax.set_ylabel(ylabel)
+        ax.text(v, b.get_y() + b.get_height() / 2, f" {v:g}", ha="left", va="center", fontsize=8)
+    ax.invert_yaxis()   # first label on top, the order of the table
+    ax.set_xlim(0, max(values + [1]) * 1.18)
+    ax.set_xlabel(ylabel)
     ax.set_title(title_of(title, is_mock))
     fig.savefig(path)
     plt.close(fig)

@@ -153,6 +153,16 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
   - Gate: a failed item gets a root-cause memo next to the gate log. The gate review still runs (M1 exit 13).
   - Depends on: M1-13.
 
+- [x] M1-15 → M1: approach 1 fixes (developer, D-042)
+  - Static: C2 fixed in `tools/report_common.py` `bar_figure`: no x-label overlap in any stage figure with the 7 mock sets (rendered PNG checked).
+  - Static: N11 `invariance.py` refuses a mock output name without `_MOCK`. N13 `fig_paired_diff_MOCK.png` and `fig_branch_shares_MOCK.png` are linked from stage 6.
+  - Depends on: M1-14.
+- [x] M1-16 → M1: M1 gate re-run, approach 1 cycle 1 (main session, D-042)
+  - Gate: architect §6 step 3 items 0 to 11 in that order, full command lines with `OMP_NUM_THREADS=1 timeout 300`, no truncated output, every stage page rendered and read. Old outputs renamed `mock/x_runs_v3/`, `results/x_mock_v3/`.
+  - Then reviewer, `cycle 1/2; recovery 1/2`.
+  - Depends on: M1-15.
+- N10 (open item, non-blocking): a level 0.90 mutant passes `--selfcheck`, since hand cases B and C hold for 0.8906 to 0.9785. Accepted limit (D-040 G-a); M4-05 fixes the real level.
+
 ### Open items from the M1 cycle 1 review (non-blocking)
 
 - N9: 7 Evidence cells name an owner message or a developer report, not a file path (`DECISIONS.md` lines 26, 30, 31, 38, 41, 43, 45). The main session gives a path. Then pm appends a correcting row (`rules/docs.md` §8).
