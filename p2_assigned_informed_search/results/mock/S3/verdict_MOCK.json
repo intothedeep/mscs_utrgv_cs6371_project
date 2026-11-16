@@ -3,11 +3,18 @@
   "mock": 1,
   "set": "S3",
   "runs_csv": "results/mock/runs.csv",
-  "runs_csv_sha256": "bfe96b55b48d6e010e06821e4b600f2700a2c2fe3fdb3b1c89ef04b378485406",
+  "runs_csv_sha256": "c3c194ca006c59d44d7ad291493677eb1d3b10d199fb40c1b834510c061e7c95",
   "criteria_file": "prereg/S3_eval_MOCK.json",
   "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
   "code_file": "tools/analyze.py",
-  "code_sha256": "91c5a8975e2f43798790a207c54dbff79467a32660457f0e045fd5b343022726",
+  "code_sha256": "add556d2cba07f374d267bc10af6bb64ad1e45e34493566b641c7106ef6bbe7c",
+  "analyze_io_sha256": "b839f8f0dcefea359da08228ecad767373ac842f33dee96661fe4ec3bcb23707",
+  "analyze_modes_sha256": "d34e77525a90fb42f419ec2c224d224057e33f072c36e755570efde5c376cde0",
+  "analyze_bench_sha256": "6c0f2bf96b5c3e2228cfd97a483b3d8b85a3def0dea03809b55b10c66b0cbe5b",
+  "analyze_headroom_sha256": "06dcaeb88a83e61373001a15581ba4fb18df37906afd31703349bea9d90cb27b",
+  "analyze_figures_sha256": "15f4f3331db026fbc9e1d4aa7f3a3a947365792dd19f3f779ee5753935eaad32",
+  "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
+  "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3",
   "multiplicity_line": "One line next to the table says the 3 verdicts are separate.",
   "comparisons": [
     {
@@ -142,7 +149,14 @@
       "criteria_file": "prereg/S3_eval_MOCK.json",
       "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
       "code_file": "tools/analyze.py",
-      "code_sha256": "91c5a8975e2f43798790a207c54dbff79467a32660457f0e045fd5b343022726"
+      "code_sha256": "add556d2cba07f374d267bc10af6bb64ad1e45e34493566b641c7106ef6bbe7c",
+      "analyze_io_sha256": "b839f8f0dcefea359da08228ecad767373ac842f33dee96661fe4ec3bcb23707",
+      "analyze_modes_sha256": "d34e77525a90fb42f419ec2c224d224057e33f072c36e755570efde5c376cde0",
+      "analyze_bench_sha256": "6c0f2bf96b5c3e2228cfd97a483b3d8b85a3def0dea03809b55b10c66b0cbe5b",
+      "analyze_headroom_sha256": "06dcaeb88a83e61373001a15581ba4fb18df37906afd31703349bea9d90cb27b",
+      "analyze_figures_sha256": "15f4f3331db026fbc9e1d4aa7f3a3a947365792dd19f3f779ee5753935eaad32",
+      "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
+      "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3"
     },
     {
       "distribution": "powerlaw",
@@ -276,7 +290,14 @@
       "criteria_file": "prereg/S3_eval_MOCK.json",
       "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
       "code_file": "tools/analyze.py",
-      "code_sha256": "91c5a8975e2f43798790a207c54dbff79467a32660457f0e045fd5b343022726"
+      "code_sha256": "add556d2cba07f374d267bc10af6bb64ad1e45e34493566b641c7106ef6bbe7c",
+      "analyze_io_sha256": "b839f8f0dcefea359da08228ecad767373ac842f33dee96661fe4ec3bcb23707",
+      "analyze_modes_sha256": "d34e77525a90fb42f419ec2c224d224057e33f072c36e755570efde5c376cde0",
+      "analyze_bench_sha256": "6c0f2bf96b5c3e2228cfd97a483b3d8b85a3def0dea03809b55b10c66b0cbe5b",
+      "analyze_headroom_sha256": "06dcaeb88a83e61373001a15581ba4fb18df37906afd31703349bea9d90cb27b",
+      "analyze_figures_sha256": "15f4f3331db026fbc9e1d4aa7f3a3a947365792dd19f3f779ee5753935eaad32",
+      "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
+      "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3"
     },
     {
       "distribution": "clustered",
@@ -410,7 +431,14 @@
       "criteria_file": "prereg/S3_eval_MOCK.json",
       "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
       "code_file": "tools/analyze.py",
-      "code_sha256": "91c5a8975e2f43798790a207c54dbff79467a32660457f0e045fd5b343022726"
+      "code_sha256": "add556d2cba07f374d267bc10af6bb64ad1e45e34493566b641c7106ef6bbe7c",
+      "analyze_io_sha256": "b839f8f0dcefea359da08228ecad767373ac842f33dee96661fe4ec3bcb23707",
+      "analyze_modes_sha256": "d34e77525a90fb42f419ec2c224d224057e33f072c36e755570efde5c376cde0",
+      "analyze_bench_sha256": "6c0f2bf96b5c3e2228cfd97a483b3d8b85a3def0dea03809b55b10c66b0cbe5b",
+      "analyze_headroom_sha256": "06dcaeb88a83e61373001a15581ba4fb18df37906afd31703349bea9d90cb27b",
+      "analyze_figures_sha256": "15f4f3331db026fbc9e1d4aa7f3a3a947365792dd19f3f779ee5753935eaad32",
+      "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
+      "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3"
     }
   ]
 }

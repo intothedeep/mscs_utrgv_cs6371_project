@@ -1,42 +1,50 @@
 """Paired analysis of one evaluation set (DESIGN 6.2 items 3 to 8, 6.7; D-011, D-015, D-016).
 
 Usage: analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv
+       analyze.py --bench results/real/bench/bench.csv [--criteria prereg/G1_bench.json]
+       analyze.py --headroom results/real/runs.csv [--criteria prereg/S1_headroom.json]
        analyze.py --selfcheck [--criteria FILE]
 Writes to <runs.csv folder>/<set>/: improvement.csv, verdict.json, analyze_log.txt, 3 figures.
 Mock input gives the suffix _MOCK on every file name and "MOCK DATA" in every title.
-Everything that decides a verdict lives in this file, so the recorded sha is the whole rule.
+The decisions live in this file. Row and pair selection live in the modules of analyze_io.HASHED_MODULES.
 Resample count, bootstrap seed, level and verdict rules come from the criteria file only.
 Statistics are numpy only (D-011). Wilcoxon p, Holm p and medians never enter the verdict.
+--bench writes fig_cost_vs_arena.png and G1_verdict.json next to bench.csv (D-012). --headroom writes
+S1/headroom.json next to runs.csv (D-027). Their readings sit in analyze_bench.py and analyze_headroom.py.
+The decisions (judge_g1, table8_actions) stay here. Every verdict file records the sha of this file and
+of each module of analyze_io.HASHED_MODULES (D-040). The hand checks of --selfcheck sit in analyze_selfcheck.py.
 """
 from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import math
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
 
+import analyze_bench
 import analyze_figures
+import analyze_modes
+import analyze_selfcheck
+import run_io
 import schema as S
+from analyze_io import (CRIT_MOCK, CRIT_SET, MOCK_SUFFIX, PROJECT, load_rows, pick_cells, read_runs,
+                        provenance, rel, sha256_of)
 
-__all__ = ["decide", "bootstrap_interval", "wilcoxon", "holm"]
+__all__ = ["decide", "bootstrap_interval", "wilcoxon", "holm", "judge_g1", "table8_actions"]
 
-PROJECT = Path(__file__).resolve().parent.parent
 DEFAULT_CRITERIA = PROJECT / "prereg" / "S3_eval_MOCK.json"   # used by --selfcheck only
-MOCK_SUFFIX = "_MOCK"
 RULE_PATTERN = re.compile(r"^(ci_low|ci_high) (>|<) (-?\d+(?:\.\d+)?)$")
 OTHERWISE = "otherwise"
 SIGMA_DIFF_FACTORS = {"sqrt(2) * sigma": math.sqrt(2)}   # the only stand-in text accepted
 SHARE_BRANCHES = tuple(dict.fromkeys(S.SHARE_COLUMN_OF_BRANCH.values()))
-# The criteria file reuses the run-column names `set` and `mock` as its own keys (S.C.set).
-CRIT_SET, CRIT_MOCK = S.C.set, S.C.mock
 OUT_COLUMNS = (
     S.C.distribution, "n_pairs", "mean_control", "mean_treatment", "median_control",
     "median_treatment", "improvement_pct", "ci_low", "ci_high", "verdict", "wilcoxon_p",
@@ -125,71 +133,12 @@ def holm(p_values: list[float]) -> list[float]:
     return adjusted
 
 
-# ---- selfcheck -------------------------------------------------------------------
-
-def selfcheck(crit: dict) -> list[str]:
-    """Failure lines. Empty list = pass.
-
-    Hand-worked Wilcoxon example (done on paper, not taken from the function):
-      d = [2, -1, 2, 3, -3, 4, 5, 5], no zero, n = 8
-      |d| sorted 1 | 2 2 | 3 3 | 4 | 5 5  ->  ranks 1 | 2.5 2.5 | 4.5 4.5 | 6 | 7.5 7.5
-      positive: 2, 2, 3, 4, 5, 5 -> W+ = 2.5 + 2.5 + 4.5 + 6 + 7.5 + 7.5 = 30.5
-      (negative: 1, 3 -> W- = 1 + 4.5 = 5.5; W+ + W- = 36 = 8 * 9 / 2)
-      mean = 8 * 9 / 4 = 18
-      var  = 8 * 9 * 17 / 24 - 3 * (2^3 - 2) / 48 = 51 - 0.375 = 50.625
-      z    = (30.5 - 18) / sqrt(50.625) = 12.5 / 7.11513 = 1.7568
-      p    = 2 * (1 - Phi(1.7568)) = 0.0789 (normal table: Phi(1.75) = 0.95994, Phi(1.76) = 0.96080)
-    Holm example: p = [0.01, 0.04, 0.03], m = 3 -> sorted .01 .03 .04
-      3 * .01 = .03 | max(.03, 2 * .03 = .06) = .06 | max(.06, 1 * .04) = .06
-      so adjusted = [0.03, 0.06, 0.06] in input order.
-    """
-    bad: list[str] = []
-    w_plus, n, z, p = wilcoxon(np.array([2, -1, 2, 3, -3, 4, 5, 5], dtype=float))
-    if not (w_plus == 30.5 and n == 8 and abs(z - 1.7568) < 5e-4 and abs(p - 0.0789) < 5e-4):
-        bad.append(f"wilcoxon: got W+={w_plus} n={n} z={z:.4f} p={p:.4f}, hand value 30.5 8 1.7568 0.0789")
-    if not np.allclose(holm([0.01, 0.04, 0.03]), [0.03, 0.06, 0.06]):
-        bad.append(f"holm: got {holm([0.01, 0.04, 0.03])}, hand value [0.03, 0.06, 0.06]")
-    rule = crit["decision_rule"]
-    args = (rule["n_resamples"], rule["bootstrap_seed"], rule["interval_level"])
-    base = 100.0 + 5.0 * np.arange(20)
-    # q = 1.2 c gives improvement 20 in every resample, so the interval is [20, 20].
-    cases = [("improves", 1.2 * base, 20.0), ("worse", 0.8 * base, -20.0),
-             ("not resolved", np.tile([110.0, 90.0], 10), 0.0)]
-    for word, treatment, point in cases:
-        control = base if word != "not resolved" else np.full(20, 100.0)
-        lo, hi, _, _ = bootstrap_interval(control, treatment, *args)
-        got = decide(lo, hi, crit["verdict"])
-        if got != word or abs(improvement(control, treatment) - point) > 1e-9:
-            bad.append(f"bootstrap case '{word}': verdict {got}, interval [{lo:.2f}, {hi:.2f}]")
-    return bad
+# The functions the hand checks call. Passed in, so analyze_selfcheck never imports this file.
+RULES = SimpleNamespace(decide=decide, improvement=improvement, bootstrap_interval=bootstrap_interval,
+                        wilcoxon=wilcoxon, holm=holm)
 
 
 # ---- load and pair ---------------------------------------------------------------
-
-def sha256_of(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def read_runs(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="") as fh:
-        return list(csv.DictReader(fh))
-
-
-def pick_cells(rows: list[dict[str, str]], crit: dict, set_name: str
-               ) -> tuple[dict[tuple[str, str, int], dict[str, str]], list[str]]:
-    """Complete runs of the set by (arm, distribution, seed). A later duplicate wins (6.6 item 4)."""
-    cells: dict[tuple[str, str, int], dict[str, str]] = {}
-    notes: list[str] = []
-    for r in sorted((r for r in rows if r[S.C.set] == set_name), key=lambda r: r[S.C.run_id]):
-        if r[S.C.complete] != "1":
-            notes.append(f"NOTE incomplete run ignored: {r[S.C.run_id]}")
-            continue
-        key = (r[S.C.arm], r[S.C.distribution], int(r[S.C.seed]))
-        if key in cells:
-            notes.append(f"NOTE duplicate cell {key}: {cells[key][S.C.run_id]} replaced by {r[S.C.run_id]}")
-        cells[key] = r
-    return cells, notes
-
 
 def missing_cells(cells: dict, crit: dict) -> list[str]:
     con = crit["primary_contrast"]
@@ -254,14 +203,49 @@ def branch_shares(cells: dict, crit: dict) -> dict[tuple[str, str], dict[str, fl
     return out
 
 
+# ---- G1 and S1 decisions (prereg/G1_bench.json, prereg/S1_headroom.json) ---------
+
+def judge_g1(v: dict[str, Any], crit: dict) -> dict[str, Any]:
+    """The 3 line verdicts and G1 from the values of analyze_bench.judged_values (D-012)."""
+    b, limit = v["b_ops_median"], analyze_bench.cells_touched_limit(crit)
+    line1 = {"value": b, "threshold": crit["lines"]["line_1"]["threshold"]}
+    line1["verdict"] = "pass" if b <= line1["threshold"] else "fail"
+    line2 = {"value": b, "grid_eq_value": v["grid_eq_ops_median"],
+             "verdict": "pass" if b < v["grid_eq_ops_median"] else "fail"}
+    eligible = [c for c in v["line3_candidates"] if c["a_cells_touched_pct"] < limit]
+    line3: dict[str, Any] = {"cells_touched_limit_pct": limit, "candidates": v["line3_candidates"],
+                             "selected_arena_m": None, "verdict": "not resolved"}
+    if eligible:
+        sel = max(eligible, key=lambda c: c["arena_m"])
+        line3.update(selected_arena_m=sel["arena_m"], b_memory_bytes=sel["b_memory_bytes"],
+                     a_memory_bytes=sel["a_memory_bytes"],
+                     verdict="pass" if sel["b_memory_bytes"] < sel["a_memory_bytes"] else "fail")
+    lines = {"line_1": line1, "line_2": line2, "line_3": line3}
+    words = [x["verdict"] for x in lines.values()]
+    g1 = "fail" if "fail" in words else "pass" if set(words) == {"pass"} else "not resolved"
+    return {"lines": lines, "G1": g1}
+
+
+def table8_actions(readings: dict[str, dict], crit: dict) -> dict[str, Any]:
+    """Table 8 row per distribution and the swarm action by action_rule. Point values decide."""
+    rows, th = crit["table_8_verbatim"], crit["thresholds"]
+    per: dict[str, Any] = {}
+    for d, r in readings.items():
+        share, ratio = r["share_random_pooled"]["value"], r["search_travel_ratio"]["value"]
+        per[d] = {"share_random_row": rows[0 if share >= th["share_random"] else 1],
+                  "search_travel_row": (rows[2] if ratio >= th["search_travel_high"] else
+                                        rows[3] if ratio < th["search_travel_low"] else None)}
+    ratios = [r["search_travel_ratio"]["value"] for r in readings.values()]
+    if any(t < th["search_travel_low"] for t in ratios):
+        swarm = {"rule": "fires_distance_cap", "action": rows[3]["action"]}
+    elif all(t >= th["search_travel_high"] for t in ratios):
+        swarm = {"rule": "keep_T1", "action": rows[2]["action"]}
+    else:
+        swarm = {"rule": "no_listed_action", "action": crit["action_rule"]["search_travel_ratio"]["no_listed_action"]}
+    return {"per_distribution": per, "swarm": swarm}
+
+
 # ---- outputs ---------------------------------------------------------------------
-
-def rel(path: Path) -> str:
-    try:
-        return str(path.resolve().relative_to(PROJECT))
-    except ValueError:
-        return str(path.resolve())
-
 
 def write_outputs(results: list[Comparison], crit: dict, criteria: Path, runs_csv: Path,
                   out: Path, suffix: str, is_mock: bool) -> None:
@@ -274,8 +258,7 @@ def write_outputs(results: list[Comparison], crit: dict, criteria: Path, runs_cs
         writer = csv.DictWriter(fh, fieldnames=OUT_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(csv_rows)
-    refs = {"criteria_file": rel(criteria), "criteria_sha256": sha256_of(criteria),
-            "code_file": rel(Path(__file__)), "code_sha256": sha256_of(Path(__file__))}
+    refs = provenance(criteria, Path(__file__))
     comparisons = [{
         S.C.distribution: c.distribution, "treatment_arm": con["treatment_arm"],
         "control_arm": con["control_arm"], "n_pairs": len(c.seeds), "seeds": c.seeds,
@@ -297,18 +280,17 @@ def run_analysis(args: argparse.Namespace) -> int:
     if crit["improvement"]["kind"] != "ratio_of_means":
         print(f"refused: unknown improvement kind {crit['improvement']['kind']!r}")
         return 1
-    rows = read_runs(args.runs_csv)
-    kinds = {r[S.C.mock] for r in rows}
-    if len(kinds) != 1:
-        print(f"refused: mock column holds {sorted(kinds) or 'no rows'}, one value is required")
-        return 1
-    is_mock = kinds == {"1"}
-    if is_mock != bool(crit[CRIT_MOCK]):
-        print(f"refused: runs.csv mock={int(is_mock)} but the criteria file mock={crit[CRIT_MOCK]}")
+    try:
+        rows, is_mock = load_rows(args.runs_csv, crit)
+    except ValueError as err:
+        print(f"refused: {err}")
         return 1
     suffix = MOCK_SUFFIX if is_mock else ""
     out = args.runs_csv.parent / args.set
-    out.mkdir(parents=True, exist_ok=True)
+    refusal = run_io.out_kind_refusal(out, is_mock)
+    if refusal:
+        print(f"refused: {refusal}")
+        return 1
     cells, lines = pick_cells(rows, crit, args.set)
     lines += missing_cells(cells, crit)
     results = [c for d in crit["primary_contrast"]["distributions"]
@@ -316,6 +298,7 @@ def run_analysis(args: argparse.Namespace) -> int:
     if not results:
         print("\n".join(lines + ["refused: no distribution has 2 pairs"]))
         return 1
+    out.mkdir(parents=True, exist_ok=True)
     for c, adj in zip(results, holm([c.stats["wilcoxon_p"] for c in results])):
         c.stats["holm_p"] = adj
     write_outputs(results, crit, args.criteria, args.runs_csv, out, suffix, is_mock)
@@ -337,11 +320,21 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--set")
     ap.add_argument("--criteria", type=Path)
     ap.add_argument("--selfcheck", action="store_true")
+    ap.add_argument("--bench", action="store_true", help="runs_csv is bench.csv")
+    ap.add_argument("--headroom", action="store_true", help="runs_csv is the runs.csv with S1 rows")
     args = ap.parse_args(argv)
     if args.selfcheck:
-        bad = selfcheck(json.loads((args.criteria or DEFAULT_CRITERIA).read_text()))
+        bad = analyze_selfcheck.selfcheck(json.loads((args.criteria or DEFAULT_CRITERIA).read_text()), RULES)
         print("\n".join(f"FAIL {line}" for line in bad) or "selfcheck passed")
         return 1 if bad else 0
+    if args.bench or args.headroom:
+        default = "G1_bench.json" if args.bench else "S1_headroom.json"
+        args.criteria = args.criteria or PROJECT / "prereg" / default
+        if not (args.runs_csv and args.runs_csv.is_file() and args.criteria.is_file()):
+            print("refused: the input file or the criteria file is not a file")
+            return 1
+        return (analyze_modes.run_bench(args, judge_g1) if args.bench
+                else analyze_modes.run_headroom(args, table8_actions))
     if not (args.runs_csv and args.set and args.criteria):
         ap.error("runs_csv, --set and --criteria are required without --selfcheck")
     if not args.runs_csv.is_file() or not args.criteria.is_file():

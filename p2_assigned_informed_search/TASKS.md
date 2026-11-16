@@ -10,17 +10,33 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
 
 ### M1 exit (runnable, runner: main session)
 
-1. `tools/make_mock_runs.py` writes 90 S1 runs and 300 S3 runs under `mock/runs/`. Every runid starts `MOCK_`.
-2. `tools/check_runs.py mock/runs` exits 0 on all 390 runs.
-3. `tools/collect_runs.py mock/runs --out results/mock/runs.csv` writes 390 rows with the DESIGN §6.5 header.
+Cycle 1/2 gave ISSUE (`results/reviews/M1_gate.md`). Recover approach 0 extends this exit (`results/reviews/M1_recover_architect.md` §8, D-038, D-039). No old item is removed or loosened.
+
+1. `tools/make_mock_runs.py` writes 428 runs under `mock/runs/`: S0 30, S0det 2, S1 90, S2 6, S3 300. Every runid starts `MOCK_`. Each set folder holds `configs.csv`.
+2. `tools/check_runs.py mock/runs` exits 0 on all 428 runs.
+3. `tools/collect_runs.py mock/runs --out results/mock/runs.csv` writes 428 rows with the DESIGN §6.5 header (45 columns).
+   - `n_block_tour` and `n_block_cells_reached` are non-empty only in `qmap-s2c90` rows.
+   - `n_crowd_switch` is non-empty only in `qmap-s2c91` rows.
 4. `tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv` writes `fig_boxplot_3dist_MOCK.png`, `fig_paired_diff_MOCK.png`, `fig_branch_shares_MOCK.png`, `improvement_MOCK.csv`, `verdict_MOCK.json` under `results/mock/S3/`.
-5. `tools/analyze.py --selfcheck` exits 0 (hand-worked Wilcoxon and bootstrap examples).
-6. Breakage (DESIGN §6.6 item 7), each on a scratchpad copy, each makes `check_runs.py` exit nonzero and name the cause:
-   - a renamed `forage_per_minute.csv` column,
-   - a manifest `collected` that differs from the score line,
-   - one root holding a `mock` = 1 and a `mock` = 0 run.
-7. `tools/report.py --phase mvp1` writes one stage report per stage and `results/mock/mvp1/index.html`. The cost chart stage is listed as "skipped, not built yet".
-8. Gate review: reviewer, `cycle 1/2; recovery 0/2`.
+   - `verdict_MOCK.json` passes the B1 check text of `results/reviews/M1_recover_analyst.md` §3.
+5. `tools/analyze.py --selfcheck` exits 0 (hand-worked Wilcoxon and Holm examples, bootstrap cases A to D).
+6. Breakage, each on a scratchpad copy. Each exits nonzero and names the cause:
+   - a renamed `forage_per_minute.csv` column (`check_runs.py`),
+   - a manifest `collected` that differs from the score line (`check_runs.py`),
+   - one root holding a `mock` = 1 and a `mock` = 0 run (`check_runs.py`),
+   - B3 probe: mock `runs.csv` copied into `results/real/`, then `analyze.py --set S3` and `--headroom`. No new file or folder appears,
+   - `invariance.py` on mock S0 with `--out results/real/S0/x.json`,
+   - one edited `cpfa` per-minute row in mock S0: `invariance.py` names the pair and minute,
+   - `n_block_cells_reached` > 4 · `n_block_tour` in one mock S2 manifest (`check_runs.py`).
+7. `tools/report.py --phase mvp1` writes 7 stage reports and `results/mock/mvp1/index.html`.
+   - Stage 7 reads the real benchmark outputs. Its title says REAL. Its file name has no `_MOCK`.
+   - Rendered with the `rules/answering.md` §3 command: no horizontal scroll, no overlap.
+8. `invariance.py mock/runs/S0 --out results/mock/S0/invariance_MOCK.json` reports 15 of 15 pairs equal.
+9. `invariance.py --determinism <S0det run a> <S0det run b>` exits 0.
+10. `analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/mock/runs.csv` writes `results/mock/S1/headroom_MOCK.json`. All 3 distributions are complete.
+11. `analyze.py --bench results/real/bench/bench.csv` re-writes `G1_verdict.json` with the helper shas. Its `G1` value equals `x_G1_verdict_v1.json`.
+12. Gate log: `results/mock/mvp1/gate_log.txt` is rewritten whole. Full lines, run order of M1-14, PLAN command form (N1).
+13. Gate review: reviewer, `cycle 2/2; recovery 0/2`. A second ISSUE fires K1 (`skills/recover`).
 
 ### Tactic: schema first, mock fills it (kill: a column the mock cannot fill without changing DESIGN §6.5)
 
@@ -30,8 +46,8 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Gate: main session runs `uv sync` once before M1 exit 1.
   - Depends on: none.
 - [x] M1-02 → M1: `tools/schema.py` (developer, U1)
-  - Static: `SCHEMA_VERSION = 1`. `RUNS_COLUMNS` lists the DESIGN §6.5 columns in table order.
-  - Static: `QUERIES_COLUMNS` lists DESIGN §5.1 columns. `FORAGE_COLUMNS = ["minute", "collected"]`. `POINTS_COLUMNS = ["t_s", "robot", "x", "y"]`.
+  - Static: `SCHEMA_VERSION = 2` (D-026). `RUNS_COLUMNS` lists the DESIGN §6.5 columns in table order.
+  - Static: `QUERIES_COLUMNS` lists DESIGN §5.1 columns. `FORAGE_COLUMNS = ("minute", "collected")`. `POINTS_COLUMNS = ("t_s", "robot", "x", "y", "kind")` (D-026).
   - Static: `RUN_FILES` lists the 6 files of DESIGN §6.4 (`run.argos`, `stdout.log`, `manifest.json`, `forage_per_minute.csv`, `queries.csv`, `points.csv`).
   - Static: `MANIFEST_KEYS` holds the DESIGN §6.4 keys plus `code_version`, `code_sha`, `params`, `env`, `metrics` (`rules/measurement.md` §2.1).
   - Static: `ARMS`, `DISTRIBUTIONS` (`random`, `powerlaw`, `clustered`), `SCORE_PATTERN` = the DESIGN §6.4 regex, `RUNID_PATTERN`.
@@ -66,8 +82,11 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Static: improvement = `100 · (mean_qmap − mean_cpfa) / mean_cpfa`. 95 % percentile bootstrap, 10,000 resamples of the seed index, paired, fixed bootstrap seed.
   - Static: verdict per distribution: `improves`, `worse`, `not resolved` by the interval rule only.
   - Static: Wilcoxon signed-rank in numpy (normal approximation, tie correction), Holm over 3 distributions, medians, detectable size from S1 σ. These go to `improvement.csv` only, never into the verdict (D-011).
-  - Static: `verdict.json` holds per comparison: arms, pairs, paired differences, statistics, verdict, criteria file path and sha, `analyze.py` sha (`rules/measurement.md` §4.1).
-  - Static: `--selfcheck` runs one hand-worked Wilcoxon example (expected values written in the source comment) and one bootstrap case with a known sign. Exits nonzero on mismatch.
+  - Static: `verdict.json` holds per comparison: arms, pairs, paired differences, statistics, verdict, criteria file path and sha, `analyze.py` sha (`rules/measurement.md` §4.1). It also holds the helper shas of the B1 check text (`results/reviews/M1_recover_analyst.md` §3).
+  - Static: `--selfcheck` runs the hand-worked Wilcoxon and Holm examples and bootstrap cases A to D of `results/reviews/M1_recover_analyst.md` §1.4. A to C assert the improvement interval within 1e-9. B and C also assert the difference interval. D asserts: same seed gives the same output, and a changed seed or resample count changes it. Exits nonzero on mismatch.
+  - Static: outside the valid range of §1.3 (level, resample count), `--selfcheck` exits 1 and names the range.
+  - Static: deliberate breakage. Each of the 5 interval mutants of `results/reviews/M1_gate.md` §3, made alone in a scratchpad copy, makes `--selfcheck` exit 1. The failure line names the case.
+  - AC PARTIALLY MET (cycle 1 review, B1 and B2): helper shas and bootstrap cases A to D are open in M1-13.
   - Static: stops on a mixed `mock` column. Mock output names end `_MOCK`. Missing cells are listed and the script continues.
   - Static: resample count, bootstrap seed, interval level and verdict rule are read from the criteria file passed by `--criteria`. None is typed in the script.
   - Gate: M1 exit 4 and 5.
@@ -89,10 +108,57 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
 - [x] M1-09 → M1: M1 gate run (main session)
   - Gate: M1 exit 1 to 7 run in order. Command lines and exit codes go into `results/mock/mvp1/gate_log.txt`.
   - Depends on: M1-01 to M1-08, M1-10.
+  - AC PARTIALLY MET (cycle 1 review, N1): cut last line, exit 7 before exit 6, no PLAN command form. Open in M1-14.
 - [x] M1-10 → M1: mock criteria file `prereg/S3_eval_MOCK.json` (data-analyst)
   - Static: same keys as DESIGN §6.2 items 1 to 8, values from DESIGN §6.2. Top-level `"mock": true` and "MOCK" in its title field.
   - Static: M4-05 later writes the real `prereg/S3_eval.json` with the same keys. The mock file is never cited by a real verdict.
   - Depends on: none.
+
+### Tactic: recover approach 0, one fix round then one gate run (kill: K1, a second gate ISSUE)
+
+Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `results/reviews/M1_recover_analyst.md`.
+
+- [x] M1-11 → M1: DESIGN contract fixes (system-architect, N5, N9)
+  - Static: every row of architect §5 is applied. DESIGN §0 quotes the `PLAN.md` mission block.
+  - Static: DESIGN §6.5 lists 45 columns. `n_block_tour`, `n_block_cells_reached` sit after `n_spiral_start`.
+  - Static: DESIGN §6.4 holds the D-038 isolation rule as one bullet.
+  - Static: `grep -nE 'report\.html|results/bench/bench\.csv|No .PLAN\.md. exists|\| S0 to S5 \||loop functions, 12 hex\)' DESIGN.md` exits 1.
+  - Depends on: D-038, D-039.
+- [x] M1-12 → M1: mock criteria file `prereg/S1_headroom_MOCK.json` (data-analyst)
+  - Static: its keys equal the keys of `prereg/S1_headroom.json`. Only `mock` (`true`) and `title` (holds "MOCK") differ in value.
+  - Static: `git diff prereg/S1_headroom.json` is empty.
+  - Depends on: D-039.
+- [x] M1-13 → M1: one developer round: B1, B2, B3, B4, T6 columns, N7 (developer)
+  - Scope: architect §6 step 2, §2 (B3 rule), §3 (mock sets S0, S0det, S2, `configs.csv`), §4 (T6). Bootstrap cases: analyst §1.4.
+  - Static: `grep -n 'def out_kind_refusal' tools/*.py` prints exactly 1 line, in `tools/run_io.py`. This AC fixes the function name.
+  - Static: `grep -n 'is_relative_to' tools/*.py` prints exactly 1 line, inside that function. `collect_runs.out_guard` calls it.
+  - Static: callers are `collect_runs.py`, `analyze.py` (set, `--headroom`, `--bench`), `invariance.py` root mode, `report.py`. Each calls it before any mkdir.
+  - Static: B1 check text of analyst §3 holds for the S3 verdict, `G1_verdict.json` and `headroom.json` writers. `invariance.json` records `invariance.py` and `run_io.py` shas.
+  - Static: the 4 stale sentences of analyst §3 (`analyze.py:9`, `:14`, `analyze_io.py:65`, `analyze_modes.py:4`) are rewritten to be true.
+  - Scope: where architect step 2 and analyst §3 differ on the B1 module list, analyst §3 holds.
+  - Static: M1-06 `--selfcheck` lines (cases A to D, range guard) are in the code. The run checks are in M1-14 (developers never run).
+  - Static: the 5 surviving mutants of `results/reviews/M1_gate.md` §3 B2 are written as scratchpad patch notes for M1-14.
+  - Static: `schema.RUNS_COLUMNS` has 45 names. Its order equals DESIGN §6.5 (program diff, empty). `METRICS_KEYS` adds the 2 T6 keys after `n_spiral_start`.
+  - Static: `check_runs.py` refuses one of the 2 T6 values set and the other null. It refuses `n_block_cells_reached` > 4 · `n_block_tour`.
+  - Static: no `mock/runs` file is edited by hand. The twice-run identity check is in M1-14.
+  - Static: `report.py` has 7 stages in the architect §1 order. Per-stage kind replaces the fixed `True` and `_MOCK` (N7). Stage 7 Why says M3.
+  - Static: the index title names the phase passed by `--phase`. `fig_paired_diff_MOCK.png` and `fig_branch_shares_MOCK.png` are linked from a stage page (N7).
+  - Static: `tools/schema.py:84` and `:121` stale comments are removed or corrected.
+  - Depends on: M1-11, M1-12, a D-row for the B1 module list (analyst §3 B1-a or B1-b) and the range guard (analyst §1.3 G-a).
+- [x] M1-14 → M1: M1 gate re-run, cycle 2 (main session)
+  - Gate, first, on a scratchpad copy: architect §6 step 2 checks 3, 4 and 6. `--selfcheck` exits 0 on the new code. Each of the 5 mutants makes it exit 1. `make_mock_runs.py` twice gives identical files (`diff -rq`). A disagreeing hand value goes back to data-analyst (analyst §1.5). A surviving mutant sends M1-13 back to the developer.
+  - Gate: architect §6 step 3 items 0 to 11, in that order, with the exit codes written there. This runs M1 exit 1 to 12.
+  - Gate: item 0 renames `mock/runs/` to `mock/x_runs_v2/` and `results/mock/` to `results/x_mock_v2/`. No `rm`.
+  - Gate: item 9 renames `results/real/bench/G1_verdict.json` to `x_G1_verdict_v1.json` first. A changed `G1` value gets a root-cause memo.
+  - Gate: a failed item gets a root-cause memo next to the gate log. The gate review still runs (M1 exit 13).
+  - Depends on: M1-13.
+
+### Open items from the M1 cycle 1 review (non-blocking)
+
+- N9: 7 Evidence cells name an owner message or a developer report, not a file path (`DECISIONS.md` lines 26, 30, 31, 38, 41, 43, 45). The main session gives a path. Then pm appends a correcting row (`rules/docs.md` §8).
+- N9: the M1 date (2026-11-14) has passed. A new date needs a D-row. Not moved here.
+- N9: mission and vision lines are tagged "Fable, owner-delegated". Reported for the owner's view.
+- `prereg/S3_eval_MOCK.json` `"schema_version": 1` is the file's own version. data-analyst names the key clearly in the next criteria file (architect §5).
 
 ## M2: MVP2 baseline slice (by 2026-11-18)
 
@@ -105,7 +171,7 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
 4. S1: `make_runs.py --set S1 --arm cpfa --seeds 1001-1030`, then `run_argos.py runs/S1` (90 runs). `check_runs.py runs/S1` exits 0 with `check_runs.py` and `schema.py` unchanged since M1.
 5. `collect_runs.py runs --out results/real/runs.csv` writes one row per run under `runs/` (S0det 2, S0 30, S1 90).
 6. `analyze.py --headroom results/real/runs.csv` writes `results/real/S1/headroom.json` (Table 8 readings, σ per distribution).
-7. `analyze.py --set S3 results/real/runs.csv` (no `--criteria`) lists the missing S3 cells and exits 0 before any verdict.
+7. `analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv` exits nonzero (mock criteria on real rows, D-038), and no `verdict*.json` appears under `results/real/` (D-041).
 8. `report.py --phase mvp2` writes the stage reports and `results/real/mvp2/index.html`.
 9. Gate review: reviewer, `cycle 1/2; recovery 0/2`.
 - Kill R1: exit 2 fails → stop, root-cause memo, no paired design until fixed.
@@ -114,7 +180,7 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
 
 ### Tactic: copy the vendor once, add a switch that does nothing when off (kill: build fails after 2 fix cycles on the BCM §6 risks)
 
-- [ ] M2-01 → M2: `src/` copy, CMake fixes, `patches/ours.diff`, `CHANGELOG.md` (developer, U5 part 1)
+- [x] M2-01 → M2: `src/` copy, CMake fixes, `patches/ours.diff`, `CHANGELOG.md` (developer, U5 part 1)
   - Static: `src/` is a copy of `vendor/Collision_Free_CPFA/` `source/`, `CMakeLists.txt` and `experiments/Random_CPFA_r24_tag256_10by10.xml`. No vendor file is edited.
   - Static: no build edit up front. The vendor tree already built in `build_baseline/`. Build edits from BCM §6 are made only after M2 exit 1 fails, each with a WHY comment.
   - Static: the main session passes the `build_baseline/` configure command in the dispatch. The task writes it into `src/BUILD.md` for `build_ours/`.
@@ -122,30 +188,30 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Static: `CHANGELOG.md` is one table (`rules/measurement.md` §2.2) with a `v1` row. `CODE_VERSION` constant in `CPFA_loop_functions.cpp`.
   - Gate: M2 exit 1.
   - Depends on: none.
-- [ ] M2-02 → M2: switch plumbing and new parameters (developer, U5 part 2, DESIGN §4.1)
+- [x] M2-02 → M2: switch plumbing and new parameters (developer, U5 part 2, DESIGN §4.1)
   - Static: `<CPFA>` attribute `InformedSearch` read with `GetNodeAttributeOrDefault`, default `0`. Every DESIGN Table 6 parameter is read the same way with its start value.
   - Static: with the switch off, no new code draws random numbers. Grep `RNG->` and `CreateCategory` in the added lines of `patches/ours.diff`: every match sits inside an `if (InformedSearch)` block. The vendor draws are `RNG->Uniform` and `RNG->Gaussian` (`ctrl.cpp:259` to `792`, `lf.cpp:356` to `481`).
   - Static: with the switch off, `Returning()` decision order and `SetRandomSearchLocation()` match the vendor lines (`ctrl.cpp:526-544`, `ctrl.cpp:578-605`) byte for byte in the diff.
   - Gate: M2 exit 3.
   - Depends on: M2-01.
-- [ ] M2-03 → M2: run logger (developer, U5 part 3, DESIGN §5.1)
+- [x] M2-03 → M2: run logger (developer, U5 part 3, DESIGN §5.1)
   - Static: the loop functions write `queries.csv` with `schema` columns in both switch states. In `cpfa`, one row per nest decision with `branch` set, cost columns empty.
   - Static: `branch` values `fidelity`, `pheromone`, `random` come from the existing `Returning()` branches (`ctrl.cpp:530`, `535`, `542`). Logging reads state only.
-  - Static: `points.csv` is written header-only when the switch is off.
+  - Static: in our build, `points.csv` holds `kind = pickup` rows in both switch states. `visit` rows stay empty when the switch is off (D-030, D-034 item 4).
   - Static: at run end, the loop functions print one `stdout.log` line that starts with `schema.METRICS_TAG`. It holds swarm totals of `travelingTime` and `searchingTime` (`ctrl.h:69-70`, in ticks), the departure count and `layout_sha`.
   - Static: `layout_sha` = sha256[:12] of the initial `FoodList` (`lf.h:116`) after layout, read only, in both switch states.
   - Static: the C++ code never writes `manifest.json`. `run_argos.py` (M2-05) is the one writer.
   - Static: logging never draws random numbers and never writes state a controller reads (DESIGN §4.1).
   - Gate: M2 exit 3 and 4.
   - Depends on: M2-02.
-- [ ] M2-04 → M2: `tools/make_runs.py` (developer, U6 part 1)
+- [x] M2-04 → M2: `tools/make_runs.py` (developer, U6 part 1)
   - Static: flags `--set`, `--arm` (comma list), `--dist` (default all 3), `--seeds` (list or range), `--repeat` (S0det only). Any set outside `schema.SETS` is refused.
   - Static: `--set <set> --arm <arm>` writes `runs/<set>/<runid>/run.argos` from `xml10` with: `FoodDistribution` 0, 1, 2 per distribution, `MaxSimTimeInSeconds="720"`, `NestRadius` per D-006, `random_seed` per run, `length="0"`.
   - Static: library paths are absolute, to `build_ours/` or `build_baseline/`.
   - Static: seeds 0 and 1 are refused. Tuning and evaluation seed blocks never overlap (DESIGN §6.1).
   - Static: the `vendor` arm file carries no attribute our build adds (DESIGN §10 open item), unless M2-10 shows beta59 accepts them.
   - Depends on: M1-02, M2-01.
-- [ ] M2-05 → M2: `tools/run_argos.py` (developer, U6 part 2)
+- [x] M2-05 → M2: `tools/run_argos.py` (developer, U6 part 2)
   - Static: runs one folder at a time: creates `results/`, calls `timeout 120 argos3 -n -c run.argos` with the run folder as working directory, saves `stdout.log`.
   - Static: parses the score by `schema.SCORE_PATTERN`, not "last line". Converts the vendor `ForageData.txt` to `forage_per_minute.csv`.
   - Static: the only writer of `manifest.json`, with all `schema.MANIFEST_KEYS`. `nest_radius_eff` parsed from the `NestRadius=` log line (`lf.cpp:112`). `lib_sha` = sha256[:12] of both libraries.
@@ -155,7 +221,7 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Static: exits nonzero if a library is missing. Runs are sequential, no worker pool.
   - Gate: M2 exit 2 to 4.
   - Depends on: M2-04.
-- [ ] M2-06 → M2: `tools/invariance.py` (developer, U7, DESIGN §4.3)
+- [x] M2-06 → M2: `tools/invariance.py` (developer, U7, DESIGN §4.3)
   - Static: `--determinism <run_a> <run_b>` compares collected and every per-minute row.
   - Static: `<root>` pairs vendor and `cpfa` runs by (distribution, seed) and writes `results/real/S0/invariance.json` with each pair and a pass count.
   - Static: exits nonzero on any mismatch and names the pair and the first differing minute.
@@ -168,15 +234,19 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
 - [x] M2-08 → M2: D-row for the S0 and S1 pre-registrations (product-manager)
   - Static: one `DECISIONS.md` row cites both file paths before any S0 or S1 run.
   - Depends on: M2-07.
-- [ ] M2-09 → M2: `analyze.py --headroom` (developer)
+- [x] M2-09 → M2: `analyze.py --headroom` (developer)
   - Static: reads `runs.csv` S1 rows only. Writes `results/real/S1/headroom.json`: `share_random` per distribution, `search_s / travel_s`, σ of `collected`, and the Table 8 action that fires.
   - Static: thresholds are read from `prereg/S1_headroom.json`, never typed in the script.
   - Gate: M2 exit 6.
   - Depends on: M1-06, M2-07.
+- [ ] M2-12 → M2: column literals out of `tools/run_argos.py` (developer, M1 review N4)
+  - Static: the `tools/run_argos.py` literals (`"n_departures"`, `"layout_sha"`, `"n_crowd_switch"`, `"n_halo_dropped"`, `"n_giveup"`, `"n_spiral_start"`, `"nest_radius_xml"`, `"nest_radius_eff"`, `"wall_s"`) come from `schema.py` names.
+  - Static: the M1-02 grep passes: each name of `RUNS_COLUMNS` as a quoted literal in `tools/*.py` matches only `schema.py`.
+  - Depends on: M1-13 (same file, T6 edit).
 - [ ] M2-10 → M2: M2 gate run (main session)
   - Gate: M2 exit 0 to 8 in order. S0 is 30 runs. S0det is 2 runs. S1 is 90 runs. Log to `results/real/mvp2/gate_log.txt`.
   - Gate: records whether the vendor build accepts our attributes (DESIGN §10).
-  - Depends on: M2-01 to M2-09, M1 gate PASS.
+  - Depends on: M2-01 to M2-09, M2-12, M1 gate PASS.
 - [ ] M2-11 → M2 → RQ1: headroom memo (data-analyst)
   - Static: `results/real/S1/headroom_memo.md` names the Table 8 action that fired, with paths to `headroom.json`. No retyped number.
   - Depends on: M2-10.
@@ -208,7 +278,7 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Static: `NearestAvailable` is best-first by box distance, skips `a_min > now`, applies the same tie rule as A.
   - Static: merge can be switched off (benchmark structure 6).
   - Depends on: M3-01.
-- [ ] M3-03 → M3: `bench_visit_map` (developer, U9, DESIGN §5.2)
+- [x] M3-03 → M3: `bench_visit_map` (developer, U9, DESIGN §5.2)
   - Static: links only `visit_map`. Structures 1 to 6 of DESIGN §5.2 behind one interface.
   - Static: synthetic generator (200 robots, 20 trips, 100 points per trip, fixed seed) and `points.csv` replay.
   - Static: writes the §5.2 output columns. Exits nonzero if A and B return a different cell for any query.
@@ -218,17 +288,17 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Static: G1 lines 1 to 3 of DESIGN §5.2. Which arenas decide G1 ("80 m" or "80 m and larger") follows the D-row of the main session pick (PLAN open item).
   - Static: the 4 lines of `rules/measurement.md` §1. A fail gets a root-cause memo, the line does not move.
   - Depends on: the G1-reading D-row.
-- [ ] M3-05 → M3: controller hooks (developer, U10, DESIGN §4.2)
+- [x] M3-05 → M3: controller hooks (developer, U10, DESIGN §4.2)
   - Static: every hook row of DESIGN §4.2 exists, each inside `if (InformedSearch)`. New flag `isMapTarget`. `isInformed` is not assigned in new code.
   - Static: `SetMapTarget()` queries and reserves. No answer → `SetRandomSearchLocation()` and a `fallback_random` row.
   - Static: the `q_map` draw uses its own `CRandom::CreateCategory` stream.
   - Static: `patches/ours.diff` regenerated. `CHANGELOG.md` gets a `v2` row.
   - Depends on: M2-03, M3-02.
-- [ ] M3-06 → M3: cost logging and the `qmap` arm in the harness (developer)
+- [~] M3-06 → M3: cost logging and the `qmap` arm in the harness (developer)
   - Static: `queries.csv` fills `nodes_visited`, `nodes_total`, `leaves_total`, `points_inserted_total`, `query_us`, target and `reached` in `qmap` runs. `points.csv` gets every upload.
   - Static: `make_runs.py` accepts `--arm qmap` with a parameter file. `collect_runs.py` fills the cost columns.
   - Depends on: M3-05, M2-05.
-- [ ] M3-07 → M3: `analyze.py --bench` (developer)
+- [x] M3-07 → M3: `analyze.py --bench` (developer)
   - Static: reads `bench.csv` only. Writes `fig_cost_vs_arena.png` (log scale) and `G1_verdict.json` with criteria path and sha.
   - Static: thresholds are read from `prereg/G1_bench.json`.
   - Depends on: M3-03, M3-04.
@@ -273,10 +343,15 @@ Roles: developer (code, static AC only), data-analyst (pre-registrations, memos)
   - Depends on: M4-03.
 - [ ] M4-05 → M4 → RQ1, RQ3: `prereg/S3_eval.json`, `S4_sens.json`, `S5_ablation.json` (data-analyst, U12)
   - Static: S3 holds DESIGN §6.2 items 1 to 9. S4 differs only in nest radius (D-006). S5 lists one ablation arm per tactic.
+  - Static: S3 names the fewer-pairs rule: N6-a, N6-b (with `n_pairs_min` and its reason) or N6-c of `results/reviews/M1_recover_analyst.md` §2.2. The pick has a D-row before M4-06 starts (M1 review N6).
+  - Static: `n_pairs` equals `seeds.last − seeds.first + 1`.
   - Depends on: M4-04.
 - [ ] M4-06 → M4: pre-registration stamp and self-check (developer, U12)
   - Static: `make_runs.py` writes `prereg_sha` into every S3, S4, S5 manifest. `analyze.py` refuses a set whose runs carry another sha.
-  - Static: `analyze.py --prereg-selfcheck <file>` scores control inputs (`rules/research.md` §7 item 3): a clear gain passes, identical arms do not pass, a clear loss reads `worse`.
+  - Static: `analyze.py --prereg-selfcheck <file>` runs bootstrap cases A to D of `results/reviews/M1_recover_analyst.md` §1.4 with that file's level, resample count and seed, plus the control inputs of `rules/research.md` §7 item 3 (clear gain, identical arms, clear loss). It asserts intervals, not only words. A file outside the §1.3 range fails.
+  - Static: deliberate breakage. Each of the 5 interval mutants of `results/reviews/M1_gate.md` §3 makes `--prereg-selfcheck` exit 1 on the real S3 file.
+  - Static: `analyze.py` enforces the M4-05 fewer-pairs rule. If the pick is N6-a, it pairs only seeds in the criteria range. `verdict.json` records `n_pairs_expected`, `n_pairs`, `missing_cells` (analyst §2.2).
+  - Static: `analyze.py` refuses any value other than the implemented one for each key of analyst §2.3 (exit 1).
   - Depends on: M4-05.
 - [ ] M4-07 → M4: self-check run and commit (main session)
   - Gate: `--prereg-selfcheck` exits 0 for each file. Its output is committed with the files. M4 exit 3.

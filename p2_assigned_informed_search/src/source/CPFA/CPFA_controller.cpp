@@ -140,6 +140,8 @@ void CPFA_controller::Reset() {
 		isMapTarget = false;
 		isMapFirst = false;
 		hasLastCell = false;
+		isSpiral = false;
+		isTour = false;
 	}
 }
 
@@ -343,8 +345,14 @@ void CPFA_controller::Searching() {
 			LoopFunctions->LogPickup(controllerID, GetPosition().GetX(), GetPosition().GetY());
 		}
 		if(LoopFunctions->InformedSearch) {
-			RecordVisit(IsHoldingFood()); // a pickup this tick is logged as well (DESIGN 3.1 step 1)
+			RecordVisit(IsHoldingFood()); // a pickup this tick is handled as well (DESIGN 3.1 step 1)
+			if(IsHoldingFood()) isSpiral = false; // vendor RETURNING takes over (D-025)
+			if(IsHoldingFood()) isTour = false;   // same for the block tour (D-037)
 		}
+	}
+	// Hybrid: count crowd events while on the spiral (D-025).
+	if(LoopFunctions->InformedSearch && isSpiral && LoopFunctions->IsParams.search_mode == InformedSearch::kHybrid) {
+		CountCrowdEvent();
 	}
 	// When not carrying food, calculate movement.
 	if(IsHoldingFood() == false) {
@@ -355,6 +363,8 @@ void CPFA_controller::Searching() {
      // new search location calculation is different based on whether
      // we are currently using informed or uninformed search.
      if(distance.SquareLength() < TargetDistanceTolerance) {
+         // Block tour: count the cells passed by the step target just reached (D-037).
+         if(LoopFunctions->InformedSearch && isTour) CountTourCells();
          // randomly give up searching
          if(SimulationTick()% (5*SimulationTicksPerSecond())==0 && random < LoopFunctions->ProbabilityOfReturningToNest) {
              
@@ -363,6 +373,7 @@ void CPFA_controller::Searching() {
              SetIsHeadingToNest(true);
              SetTarget(LoopFunctions->NestPosition);
              isGivingUpSearch = true;
+             LoopFunctions->NumGiveUp++; // read-only count (D-035)
 	     LoopFunctions->FidelityList.erase(controllerID);
              isUsingSiteFidelity = false; 
              updateFidelity = false; 
@@ -383,6 +394,14 @@ void CPFA_controller::Searching() {
          argos::Real USCV = LoopFunctions->UninformedSearchVariation.GetValue();
          argos::Real rand = RNG->Gaussian(USCV);
 
+         // Informed search, block tour: the next step target comes from the tour. At its end, the walk below runs.
+         if(LoopFunctions->InformedSearch && isTour && SetTourTarget()) {
+         }
+         else
+         // Informed search, spiral: the next step target comes from the spiral. At its end, the walk below runs.
+         if(LoopFunctions->InformedSearch && isSpiral && SetSpiralTarget()) {
+         }
+         else
          // uninformed search
          if(isInformed == false) {
           argos::CRadians rotation(rand);
@@ -544,6 +563,8 @@ void CPFA_controller::Returning() {
 	    // Informed search: count this nest decision, then send the visit buffer to the server (DESIGN 4.2 Upload).
 	    LoopFunctions->NumDepartures++;
 	    if(LoopFunctions->InformedSearch) {
+	        isSpiral = false;
+	        isTour = false;
 	        UploadVisits();
 	    }
 

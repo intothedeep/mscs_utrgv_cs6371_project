@@ -1,49 +1,98 @@
-uv sync exit=0
+# M1 gate re-run, cycle 2/2 (M1-14), 2026-11-16 15:00, git b919da6
+# step 0: mock/runs -> mock/x_runs_v2, results/mock -> results/x_mock_v2, G1_verdict.json -> x_G1_verdict_v1.json
 $ uv run python tools/make_mock_runs.py
-warning: `VIRTUAL_ENV=/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
-wrote 390 MOCK runs to /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/mock/runs
+wrote 428 MOCK runs to /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/mock/runs
 exit=0
+exit1 check: runs=428 MOCK_=428 configs.csv=5 of 5 sets
+  S0 30
+  S0det 2
+  S1 90
+  S2 6
+  S3 300
 $ uv run python tools/check_runs.py mock/runs --log results/mock/mvp1/check.log
-warning: `VIRTUAL_ENV=/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
-SUMMARY runs=390 failed=0 problems=0
+NOTE run=MOCK_20261112-000100_vendor_random_s3001: duplicate of MOCK_20261112-000101_vendor_random_s3001, not used for the cell checks
+SUMMARY runs=428 failed=0 problems=0
 exit=0
 $ uv run python tools/collect_runs.py mock/runs --out results/mock/runs.csv
-warning: `VIRTUAL_ENV=/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
-wrote 390 rows to results/mock/runs.csv
+wrote 428 rows to results/mock/runs.csv
 exit=0
+exit3 check: rows=428 columns=45
+exit3 check: n_block_tour non-empty arms ['qmap-s2c90'] | n_crowd_switch non-empty arms ['qmap-s2c91']
 $ uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv
-warning: `VIRTUAL_ENV=/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
 random: improves, improvement +7.53 % [+6.66, +8.40], pairs 50
 powerlaw: not resolved, improvement +0.08 % [-0.88, +1.03], pairs 50
 clustered: worse, improvement -6.34 % [-6.92, -5.77], pairs 50
 SUMMARY set=S3 distributions=3 missing=0 out=results/mock/S3
 exit=0
+exit4 files: analyze_log_MOCK.txt fig_boxplot_3dist_MOCK.png fig_branch_shares_MOCK.png fig_paired_diff_MOCK.png improvement_MOCK.csv verdict_MOCK.json 
+exit4 B1 check: analyze:ok analyze_io:ok analyze_modes:ok analyze_bench:ok analyze_headroom:ok analyze_figures:ok plot_style:ok schema:ok
 $ uv run python tools/analyze.py --selfcheck
-warning: `VIRTUAL_ENV=/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
 selfcheck passed
 exit=0
 $ uv run python tools/report.py --phase mvp1
-warning: `VIRTUAL_ENV=/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead
 stage 1 mock_runs: ran
 stage 2 check: ran
 stage 3 collect: ran
-stage 4 analyze: ran
-stage 5 cost_vs_arena: skipped (results/mock/bench/bench.csv does not exist (benchmark not built yet))
-wrote 5 stage reports and results/mock/mvp1/index.html
+stage 4 invariance: skipped (results/mock/S0/invariance_MOCK.json is absent. Run invariance.py with --out results/mock/S0/invariance_MOCK.json)
+stage 5 headroom: skipped (results/mock/S1/headroom_MOCK.json is absent. Run analyze.py --headroom with the mock criteria file)
+stage 6 analyze: ran
+stage 7 cost_vs_arena: ran
+wrote 7 stage reports and results/mock/mvp1/index.html
 exit=0
-step1 run dirs=     390 MOCK_prefixed=     390; step3 rows=390
-$ check_runs.py <scratchpad>/b1 (breakage)
+exit7 files: check.log fig_stage_check_MOCK.png fig_stage_collect_MOCK.png fig_stage_mock_runs_MOCK.png gate_log.txt index.html stage_1_mock_runs_MOCK.html stage_2_check_MOCK.html stage_3_collect_MOCK.html stage_4_invariance_MOCK.html stage_5_headroom_MOCK.html stage_6_analyze_MOCK.html stage_7_cost_vs_arena.html 
+$ uv run python tools/invariance.py mock/runs/S0 --out results/mock/S0/invariance_MOCK.json
+PASS 15 of 15 pairs equal, written to results/mock/S0/invariance_MOCK.json
+exit=0
+$ uv run python tools/invariance.py --determinism mock/runs/S0det/MOCK_20261112-000100_vendor_random_s3001 mock/runs/S0det/MOCK_20261112-000101_vendor_random_s3001
+PASS determinism MOCK_20261112-000100_vendor_random_s3001 vs MOCK_20261112-000101_vendor_random_s3001
+exit=0
+$ uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/mock/runs.csv
+random: share_random 0.303 [0.296, 0.311] search/travel 1.993 [1.959, 2.027] sigma 15.23
+powerlaw: share_random 0.300 [0.295, 0.305] search/travel 2.031 [1.995, 2.067] sigma 14.28
+clustered: share_random 0.300 [0.293, 0.306] search/travel 1.990 [1.952, 2.032] sigma 14.49
+drop(powerlaw) - drop(random): -3.07 [-8.73, +2.77], no late slowdown specific to this layout
+drop(clustered) - drop(random): +5.43 [-0.60, +11.70], no late slowdown specific to this layout
+swarm action: no_listed_action: otherwise (some value in 1.0 to < 2.0 and none < 1.0). Table 8 has no row for this band. None is added
+exit=0
+$ uv run python tools/analyze.py --bench results/real/bench/bench.csv
+line_1: pass, B median 133 operations, limit 4000
+line_2: pass, B median 133 vs grid_eq 582088
+line_3: pass, selected arena 80.0 m, B 157456 vs A 524288 bytes
+G1: pass
+degenerate B rows (all cells visited): 10 m, 10 m, 10 m, 20 m
+exit=0
+exit11 check: G1 now pass | v1 pass | equal True
+# exit 6 breakages (scratchpad copies under /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk)
+$ [breakage b1] uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b1
 exit=1
-FAIL run=set S3 file=- column=arm=qmap distribution=clustered: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
-SUMMARY runs=1 failed=2 problems=8
-$ check_runs.py <scratchpad>/b2 (breakage)
-exit=1
-FAIL run=set S3 file=- column=arm=qmap distribution=clustered: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
-SUMMARY runs=1 failed=2 problems=7
-$ check_runs.py <scratchpad>/b3 (breakage)
-exit=1
-FAIL run=/private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate/b3 file=manifest.json column=mock: root mixes 1 mock runs (MOCK_20261112-000000_cpfa_clustered_s2001, ...) and 1 real runs (MOCK_20261112-000000_cpfa_clustered_s2002, ...). The check stops
-SUMMARY runs=2 failed=1 problems=1
 FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=forage_per_minute.csv column=minute: expected column is missing
 FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=forage_per_minute.csv column=minute_renamed: unexpected column
+$ [breakage b2] uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b2
+exit=1
 FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=stdout.log column=metrics.collected: is 341 but the score line says 340
+$ [breakage b3] uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b3
+exit=1
+FAIL run=/private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b3 file=manifest.json column=mock: root mixes 1 mock runs (MOCK_20261
+$ [breakage b4a] uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/probe/runs.csv
+exit=1
+refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/proj/results/real/probe/S3 must be inside /private/tmp/claude-
+$ [breakage b4b] uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/real/probe/runs.csv
+exit=1
+refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/proj/results/real/probe/S1 must be inside /private/tmp/claude-
+b4 files under results/real before=6 after=6
+$ [breakage b5] uv run python tools/invariance.py mock/runs/S0 --out results/real/S0/x.json
+exit=1
+FAIL refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/proj/results/real/S0/x.json must be inside /private/tmp/c
+b5 x.json exists: no
+$ [breakage b6] uv run python tools/invariance.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b6/S0 --out /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b6/inv_MOCK.json
+exit=1
+FAIL refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b6/inv_MOCK.json must be inside /Users/tio/Documents/mscs
+$ [breakage b7] uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_c2/brk/b7
+exit=1
+FAIL run=MOCK_20261112-000000_qmap-s2c90_clustered_s1001 file=manifest.json column=metrics.n_block_cells_reached: is 121 but 30 tours reach at most 120 cells
+$ [breakage b6, rerun inside project copy] invariance.py mock/runs/S0 --out results/mock/S0/x_inv_MOCK.json
+exit=1
+FAIL pair distribution=random seed=3001: per-minute rows differ at minute 5
+FAIL 14 of 15 pairs equal, written to results/mock/S0/x_inv_MOCK.json
+# exit 7 render: index.html and stage_7_cost_vs_arena.html rendered (Chrome, answering.md §3): no horizontal scroll, no overlap
+# note: breakage b6 first run was refused on the output path (scratchpad outside results/mock, D-038); rerun inside a project copy named the pair and minute 5

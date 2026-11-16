@@ -1,0 +1,214 @@
+{
+  "title": "Idea T5 food halo: r_halo 0.6 m vs 0 inside the S2 factorial batch",
+  "schema_version": 1,
+  "mock": false,
+  "idea_id": "halo",
+  "tactic": "T5 (DESIGN.md 3.1 steps 1 and 2, 3.6)",
+  "serves": "RQ3 (which part gives the effect) and R14 (Clustered root-cause memo). Explores only. Feeds no pick",
+  "source": "DESIGN.md 3.1, 3.6, 6.3 (Table 6, Table 6b), 6.5, Table 8, Table 9 R10 R14; DECISIONS.md D-011, D-013, D-022, D-023, D-024, D-026, D-027, D-029, D-030; research/lu_papers_p2.md 1.1, 1.3, 2 T-A; research/applied_vs_not.md 4.2 P2, P4; prereg/S1_headroom.json",
+  "written": "2026-11-16, before any S2 run and before prereg/S2_tuning.json exists",
+  "runs_csv_schema_version": 2,
+  "mechanism_note": "research/ideas/halo.md",
+
+  "note": "Exploration on tuning seeds 1001 to 1010 inside the one S2 factorial batch (D-022, D-029). No win is claimed from it. It does not change the S2 pick rule, the D-023 no-harm guard or the frozen values. Any effect claim needs the S3 evaluation seeds 2001 to 2050",
+
+  "input": {
+    "file": "results/real/runs.csv",
+    "rows": "set = S2, arm = qmap-s2c<NN> for the 24 factorial configs. The cpfa control and the T6 config are not in the halo contrast",
+    "factor_levels_from": "the config table that maps NN to (search_mode, r_halo, q_map, t_res). See needs_fields item 1",
+    "points_csv_use": "checks only (pickup rows present, kind values). No decisive number comes from points.csv (D-013)"
+  },
+
+  "factorial_cell": {
+    "factors": {"search_mode": ["walk", "spiral", "hybrid"], "r_halo": [0, 0.6], "q_map": [0, 0.5], "t_res": [60, 120]},
+    "matched_pair": "two configs with equal search_mode, q_map and t_res, r_halo 0.6 vs 0, same distribution and same seed",
+    "pairs_per_seed": 12
+  },
+
+  "hypotheses": [
+    {
+      "distribution": "clustered",
+      "sign": "+",
+      "why": "Visit points logged inside a 1.2 m vendor cluster mark its cells visited. The nearest-available query then sends map robots away from the cluster. That is the Grid-Based Complete Foraging Algorithm (GCFA) failure (research/lu_papers_p2.md 1.1, PDF p. 7). The halo drops this trip's buffered points within 0.6 m of the pickup, so cluster cells stay available",
+      "expected_size": "small (inference). Site fidelity and pheromone already send robots back to clusters. The halo acts only through the map branch"
+    },
+    {
+      "distribution": "powerlaw",
+      "sign": "+",
+      "why": "Adaptive Repulsive Pheromone Clustering (ARPC) lost on Powerlaw because isolated items near dense groups fell inside repulsive zones (research/lu_papers_p2.md 1.3, Section 6.2). The halo keeps ground near each find open. 0.6 m fits the largest group (inference, research/applied_vs_not.md 4.2 P2)",
+      "expected_size": "smaller than Clustered (inference). Many groups are 1 or 2 items, and their halo reopens mostly empty ground"
+    },
+    {
+      "distribution": "random",
+      "sign": "-",
+      "why": "Items and respawns are uniform. Ground near a find holds no more food than other ground. The halo reopens searched ground, and nearest-first may pull map robots onto it (research/applied_vs_not.md 4.2 P2 limit 2)",
+      "expected_size": "small (inference). Limit 3 self-corrects: a fruitless halo search logs visits and closes the cells"
+    }
+  ],
+
+  "primary_metric": {
+    "name": "collected",
+    "definition": "runs.csv collected, the score at 720 s",
+    "unit": "items"
+  },
+
+  "primary_contrast": {
+    "name": "halo_marginal",
+    "per": "distribution",
+    "per_seed": "d_s = mean over the 12 matched pairs of (collected at r_halo 0.6 minus collected at r_halo 0)",
+    "statistic": "mean over seeds of d_s, in items",
+    "reported_beside": "pct = 100 * mean(d_s) / mean(collected over the 120 r_halo 0 runs of that distribution), ratio of means",
+    "why_marginal": "One value per seed keeps the seed as the resample unit. Averaging over the other 3 factors is the halo main effect of the factorial"
+  },
+
+  "report_only_contrasts": [
+    {
+      "name": "halo_at_pick",
+      "definition": "per seed, collected at (pick search_mode, pick q_map, pick t_res, r_halo 0.6) minus the same at r_halo 0. Same bootstrap",
+      "pick_levels": "the search_mode, q_map and t_res of the S2 pick (DESIGN.md 6.3 items 5 and 6)",
+      "fallback_levels": "no eligible config (6.3 item 7) or the pick is the T6 config: start values walk, q_map 0, t_res 60",
+      "bias_note": "The pick is chosen on the same 10 seeds. The cell where halo looks best is likely picked. So this contrast is biased upward and gives no verdict"
+    },
+    {
+      "name": "halo_by_stratum",
+      "definition": "the halo_marginal statistic inside each level of q_map (6 pairs per seed), search_mode (4 pairs) and t_res (6 pairs)",
+      "interaction": "halo x q_map = per seed, d_s at q_map 0.5 minus d_s at q_map 0, same bootstrap",
+      "why": "At q_map 0 the map fires only when the pheromone list is empty (DESIGN.md 3.1 step 6). The halo then has little route to the score. A larger effect at q_map 0.5 is expected (inference)"
+    },
+    {
+      "name": "specificity",
+      "definition": "mean d_s(clustered) minus mean d_s(random), and powerlaw minus random",
+      "resampling": "seed index of each distribution resampled independently. Seeds share numbers, not layouts (as prereg/S1_headroom.json late_phase_reading)"
+    }
+  ],
+
+  "decision_rule": {
+    "only_rule": "95 % percentile bootstrap interval of mean(d_s), paired by seed, per distribution",
+    "interval_settings": {
+      "interval": "percentile_bootstrap",
+      "interval_level": 0.95,
+      "n_resamples": 10000,
+      "resample_unit": "seed_index (10 seeds, each carrying its d_s)",
+      "bootstrap_seed": 20261112,
+      "bootstrap_seed_note": "same value as prereg/S1_headroom.json. Settings are set once and reused (rules/research.md 7 item 2)",
+      "rng": "numpy.random.default_rng",
+      "library": "numpy only (D-011)"
+    },
+    "small_n_note": "10 seeds give a coarse percentile interval. The interval is the noise line (rules/measurement.md 1). The D-023 allowance delta_d = 2 * sigma_d * sqrt(2/10) from results/real/S1/headroom.json is printed beside it as a scale, not as a line",
+    "verdict_per_distribution": {
+      "for_sign_plus": {
+        "supports": "interval lower bound > 0",
+        "contradicts": "interval upper bound < 0",
+        "unresolved": "otherwise"
+      },
+      "for_sign_minus": {
+        "supports": "interval upper bound < 0",
+        "contradicts": "interval lower bound > 0",
+        "unresolved": "otherwise"
+      }
+    },
+    "idea_reading": {
+      "supports": "clustered supports, and powerlaw does not contradict",
+      "contradicts": "clustered contradicts. Or random's interval lower bound > 0 while clustered does not support (the halo helps where food does not cluster, not where it does, so the mechanism is wrong)",
+      "unresolved": "otherwise. This includes clustered supports with powerlaw contradicts: the halo would then fix one paper failure and repeat the other",
+      "why_clustered_leads": "The halo exists for the clustered failure (D-024, R14). Random is reported per distribution beside it"
+    },
+    "closing": {
+      "supports": "the exploration closes. The halo is named in the RQ3 reading as a candidate cause. S3 and S5 decide any effect",
+      "unresolved": "the exploration closes. No extra runs, no new seeds, no new r_halo levels follow. The frozen r_halo comes from the DESIGN.md 6.3 pick alone",
+      "contradicts": "kill condition K2"
+    }
+  },
+
+  "completeness_rule": {
+    "pair_valid": "both runs exist, pass tools/check_runs.py and have complete = 1",
+    "duplicates": "a repeated (config, distribution, seed) cell keeps the latest complete run (DESIGN.md 6.6 item 4)",
+    "seed_valid": "all 12 pairs valid for that distribution and seed. A partial seed is dropped whole, so every d_s averages the same 12 cells",
+    "distribution_valid": "at least 8 valid seeds. Fewer: no verdict for that distribution, reading = incomplete, root-cause memo",
+    "pairing_check": "layout_sha equal across the 24 configs for each (distribution, seed). tools/check_runs.py checks only S3 and S4 (LAYOUT_SETS). A mismatch is reported per seed. The seed stays in, and the reading says pairing is partial (R9)"
+  },
+
+  "diagnostics": {
+    "status": "report-only. No threshold, no verdict. Each uses the halo_marginal pairing and the same bootstrap",
+    "items": [
+      {
+        "column": "near_pickup_target_share",
+        "question": "Does the halo send more map targets near earlier pickups?",
+        "expected": "higher with halo on clustered and powerlaw (inference). This is the direct mechanism reading",
+        "empty_rule": "Empty when the run made no map query (D-026). A pair counts only if both runs have a value. Per seed, d_s averages the pairs with values. The number of usable pairs per seed and per q_map level is printed. A seed with no usable pair is dropped for this diagnostic only"
+      },
+      {
+        "column": "pickup_near_share_1m",
+        "question": "Do pickups land nearer to earlier pickups with the halo?",
+        "expected": "higher with halo on clustered (inference)",
+        "caveat": "Late pickups are near on every layout (prereg/S1_headroom.json saturation_note). The column may not separate"
+      },
+      {
+        "column": "pickup_near_prev_same_robot_share_1m",
+        "question": "Same, against the same robot's previous pickup. Does not saturate",
+        "expected": "higher with halo on clustered (inference)"
+      },
+      {
+        "columns": ["collected_4min", "collected_8min", "collected"],
+        "question": "When does the halo effect appear?",
+        "per_seed_segments": ["early = collected_4min", "mid = collected_8min - collected_4min", "late = collected - collected_8min"],
+        "expected": "effect grows from early to late on clustered, because visited cells accumulate over the run (inference)",
+        "link": "D-027 late-phase reading in results/real/S1/headroom.json"
+      },
+      {
+        "columns": ["points_inserted", "share_map", "n_queries", "targets_reached_share"],
+        "question": "Did the map branch fire, and how much did the server store?",
+        "caveat": "points_inserted is the server count (tools/collect_runs.py, queries.csv points_inserted_total). At r_halo 0 it also holds the pickup points. So it falls under halo even without any dropped visit. It is not an engagement check"
+      }
+    ]
+  },
+
+  "engagement_check": {
+    "E1": "sum of n_halo_dropped over the 120 r_halo 0.6 runs of a distribution > 0. Needs needs_fields item 2",
+    "E1_fallback": "if n_halo_dropped is missing: the reading is printed with the label engagement_unverified. The near_pickup_target_share difference is shown beside it as indirect evidence"
+  },
+
+  "kill_condition": {
+    "K1_not_engaged": "E1 sum = 0 in any distribution. The halo code never dropped a point. No score reading for the idea. Root-cause memo (code path)",
+    "K2_contradicted": "idea_reading = contradicts. The halo idea closes. No new r_halo levels and no halo variants are proposed after S2. The R14 memo cites this reading",
+    "K3_incomplete": "fewer than 8 valid seeds on clustered. No idea_reading. Root-cause memo",
+    "K4_no_batch": "S2 skipped by R10 (M3 not done by 2026-11-22). No data. The idea stays unresolved and nothing extra runs",
+    "scope": "No kill condition changes the S2 pick, the D-023 guard or a frozen value. Those follow DESIGN.md 6.3 only"
+  },
+
+  "needs_fields": [
+    {
+      "item": 1,
+      "what": "map from arm qmap-s2c<NN> to (search_mode, r_halo, q_map, t_res)",
+      "where": "a config table in prereg/S2_tuning.json (Table 6b row order), or 4 runs.csv columns r_halo, search_mode, q_map, t_res",
+      "why_not_existing": "runs.csv carries only arm. Levels sit in manifest params (DESIGN.md 6.5 arm row). prereg/S2_tuning.json is not written yet",
+      "blocking": "yes. Without it no matched pair can be formed"
+    },
+    {
+      "item": 2,
+      "what": "runs.csv n_halo_dropped (int): visit points dropped from buffers by the halo in the run. Empty when r_halo = 0",
+      "where": "controller metrics line (IS_METRICS) to collect_runs.py",
+      "why_not_existing": "No v2 column counts dropped points. points_inserted is confounded (see diagnostics)",
+      "blocking": "no. The reading then carries engagement_unverified"
+    },
+    {
+      "item": 3,
+      "what": "the v2 columns used here: collected_4min, collected_8min, near_pickup_target_share (D-026), pickup_near_share_1m, pickup_near_prev_same_robot_share_1m (D-030)",
+      "where": "tools/schema.py RUNS_COLUMNS and tools/collect_runs.py",
+      "why_not_existing": "On 2026-11-16 tools/schema.py still says SCHEMA_VERSION = 1 and lists none of them. The two D-030 columns are also missing from the DESIGN.md 6.5 table",
+      "blocking": "no for the primary contrast (collected only). Yes for the diagnostics"
+    }
+  ],
+
+  "output": {
+    "file": "results/real/S2/idea_halo.json",
+    "script": "tools/ideas/analyze_halo.py (numpy only, saved outputs only). The main session runs it as OMP_NUM_THREADS=1 timeout 300 uv run python. The analysis agent writes it and hands it back",
+    "per_distribution": ["valid seeds", "mean d_s", "interval", "pct", "verdict", "delta_d scale", "halo_by_stratum", "halo_at_pick (biased, report-only)", "diagnostics with usable-pair counts", "pairing flags"],
+    "swarm_level": ["idea_reading", "specificity contrasts", "engagement label", "kill condition that fired, if any"],
+    "records": "this file path and its sha256, the analysis script path and its sha256 (rules/measurement.md 4.1)",
+    "memo": "research/ideas/halo.md, section Phase 2 results, appended in phase 2"
+  },
+
+  "seed_rules": "Seeds 1001 to 1010 only. Never the evaluation seeds 2001 to 2050 (DESIGN.md 6.1, D-022)",
+  "change_rule": "Nothing here changes after the first S2 run. A needed change makes a new file and is reported as post hoc"
+}

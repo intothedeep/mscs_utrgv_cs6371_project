@@ -1,0 +1,238 @@
+{
+  "title": "Idea search_mode: walk vs spiral vs hybrid at the map target (exploration, S2 batch)",
+  "schema_version": 1,
+  "mock": false,
+  "idea_id": "search_mode",
+  "serves": "RQ3, G2. Exploration under D-022. Feeds the S2 report (DESIGN.md 6.3 item 8), never the S2 pick",
+  "source": "DESIGN.md 3.1, 3.6 (T4 form, Figure 4b), 5.1, 6.3 (Table 6, Table 6b), 6.5, Table 8, Table 9 (R4, R13). DECISIONS.md D-011, D-018, D-022, D-023, D-025, D-026, D-029, D-030. research/lu_papers_p2.md 1.5 and the cpfa-vs-ddsa-icra-2019 row. research/applied_vs_not.md 4 P3 and 5. prereg/S1_headroom.json",
+  "runs_csv_schema_version": 2,
+  "written": "2026-11-16, before any S2 run",
+  "mechanism_note": "research/ideas/search_mode.md",
+
+  "note": "This is exploration on the tuning seeds 1001 to 1010 (D-022). No win is claimed from it. A 'supports' reading only says the S2 data lean the predicted way. Only S3 on seeds 2001 to 2050 can show an improvement (DESIGN.md 6.2). This file never changes the S2 pick rule (DESIGN.md 6.3 items 4 to 6, prereg/S2_tuning.json)",
+
+  "data": {
+    "input": "results/real/runs.csv, rows with set = S2 and arm starting qmap-s2c, complete = 1, rows that pass tools/check_runs.py",
+    "set": "S2",
+    "seeds": {"first": 1001, "last": 1010},
+    "distributions": ["random", "powerlaw", "clustered"],
+    "factorial": "search_mode 3 x r_halo 2 x q_map 2 x t_res 2 = 24 configs (DESIGN.md Table 6b)",
+    "other_cells": "the 8 combinations of r_halo in {0, 0.6 m}, q_map in {0, 0.5}, t_res in {60 s, 120 s}",
+    "not_used": "the cpfa control arm and the T6 block-tour config. search_mode exists only in qmap configs, so the cpfa arm has no level of this factor",
+    "conditional_on": "r_res and dist_cap as fixed before the batch (DESIGN.md 6.3 item 2). If R13 fires, r_res = 0.5 m and the spiral to r_res is about 4 times shorter in path (inference: (2 r_res)^2 / 0.18 m). The phase-2 memo records the r_res and dist_cap values used. The hypotheses below were reasoned at r_res = 1.0 m"
+  },
+
+  "hypotheses": [
+    {
+      "id": "H1-random",
+      "contrast": "spiral - walk",
+      "distribution": "random",
+      "sign": "+",
+      "size_expected": "small, likely below the noise at 10 seeds",
+      "reason": "Food is spread evenly. The spiral sweeps a new 0.26 m strip with no overlap, so it finds the first item a little sooner than the correlated walk. Both modes find food within about 1.5 m of path on Random (research/applied_vs_not.md 5, inference), so the gain per trip is a few seconds, and only map-target trips change"
+    },
+    {
+      "id": "H1-powerlaw",
+      "contrast": "spiral - walk",
+      "distribution": "powerlaw",
+      "sign": "+",
+      "size_expected": "small to moderate",
+      "reason": "Powerlaw mixes large clusters, small clusters and single items. A full spiral around an unvisited target checks every point within r_res, so a small cluster near the target is not missed. A find then starts site fidelity and pheromone recruitment, so one find can pay over several trips (inference)"
+    },
+    {
+      "id": "H1-clustered",
+      "contrast": "spiral - walk",
+      "distribution": "clustered",
+      "sign": "-",
+      "size_expected": "small",
+      "reason": "Most of the arena holds no food. Map targets are unvisited cells, mostly between clusters. A spiral keeps the robot inside a 2 r_res box for up to about 139 s (DESIGN.md 3.6, inference). The walk drifts out of the box and can reach a cluster. Same give-up rate in both modes (DESIGN.md 3.6 Give-up row), so the walk covers more distant ground per trip. The Grid-Based Complete Foraging Algorithm (GCFA), which spirals at its targets, lost to the central-place foraging algorithm (CPFA) on clustered layouts (S-LP-1, cause stated there is visit counts, so this link is inference)"
+    },
+    {
+      "id": "H2-random",
+      "contrast": "hybrid - spiral",
+      "distribution": "random",
+      "sign": "+",
+      "size_expected": "small",
+      "reason": "A collision pushes a spiral robot off its path, so the no-overlap gain is already lost (DESIGN.md 3.6 Figure 4b caption). The hybrid then walks instead of steering back to the path in traffic. Map targets are nearest-first from the robot at the nest (DESIGN.md 3.1 query rule), so early spirals sit close to the nest, where 24 robots meet (inference)"
+    },
+    {
+      "id": "H2-powerlaw",
+      "contrast": "hybrid - spiral",
+      "distribution": "powerlaw",
+      "sign": "+",
+      "size_expected": "small",
+      "reason": "Same crowd reason as H2-random. Pheromone robots also converge on large clusters, so spirals near clusters meet more traffic (inference)"
+    },
+    {
+      "id": "H2-clustered",
+      "contrast": "hybrid - spiral",
+      "distribution": "clustered",
+      "sign": "+",
+      "size_expected": "small, may be near 0",
+      "reason": "If H1-clustered holds, each switch to the walk moves a trip toward the better mode. But map targets lie between clusters, away from the pheromone traffic, so the switch may fire rarely there and the hybrid stays close to the spiral (inference)"
+    }
+  ],
+
+  "report_only_contrast": {
+    "contrast": "hybrid - walk",
+    "why": "shows the net of H1 and H2 per distribution. Same statistic and interval. No verdict word, no hypothesis"
+  },
+
+  "primary_metric": {
+    "name": "collected",
+    "column": "runs.csv collected",
+    "meaning": "score at 720 s, the same metric as S2 and S3 (DESIGN.md 6.2 item 1)"
+  },
+
+  "contrasts": {
+    "marginal": {
+      "role": "decides the verdict word of each hypothesis",
+      "per_seed_value": "for distribution d and seed s: m_X(d, s) = mean of collected over the 8 other_cells for mode X",
+      "statistic": "improvement_pct = 100 * (mean_s m_A(d, s) - mean_s m_B(d, s)) / mean_s m_B(d, s), a ratio of means, as DESIGN.md 6.2 item 3. A = first mode of the contrast, B = second",
+      "also_printed": "mean paired difference mean_s (m_A - m_B) in items, with its interval, and the D-023 allowance delta_d = 2 * sigma_d * sqrt(2 / 10) from results/real/S1/headroom.json for scale only",
+      "pairing": "by seed. One resample of the seed index is applied to all 8 cells of both modes at once"
+    },
+    "conditional_at_pick": {
+      "role": "descriptive only. No verdict word. The pick maximises collected over configs, so a contrast taken at the pick's levels is biased toward the picked mode",
+      "levels": "the r_halo, q_map and t_res values of the S2 pick (results/real/S2/pick.json). If no qmap config is eligible (DESIGN.md 6.3 item 7), use the start values r_halo = 0, q_map = 0, t_res = 60 s",
+      "per_seed_value": "collected of mode X in that one cell, seed s",
+      "statistic": "same improvement_pct and mean paired difference, same interval settings"
+    },
+    "interactions_report_only": [
+      "spiral - walk at q_map = 0 vs at q_map = 0.5 (more map trips at 0.5, so a larger contrast is expected)",
+      "spiral - walk at t_res = 60 s vs 120 s (120 s covers more of the about 139 s spiral)",
+      "spiral - walk at r_halo = 0 vs 0.6 m",
+      "hybrid - spiral at q_map = 0 vs 0.5"
+    ]
+  },
+
+  "interval_settings": {
+    "interval": "percentile_bootstrap",
+    "interval_level": 0.95,
+    "n_resamples": 10000,
+    "resample_unit": "seed_index (10 seeds), paired across modes and cells",
+    "bootstrap_seed": 20261116,
+    "rng": "numpy.random.default_rng",
+    "library": "numpy only (D-011)",
+    "order": "for each contrast, in the order listed in hypotheses, then report_only_contrast, draw a fresh index matrix from one generator created once with bootstrap_seed. The phase-2 script fixes this order in code"
+  },
+
+  "decision_rule": {
+    "applies_to": "the marginal contrast of each hypothesis",
+    "sign_plus": {
+      "supports": "interval lower bound > 0",
+      "contradicts": "interval upper bound < 0",
+      "unresolved": "interval covers 0"
+    },
+    "sign_minus": {
+      "supports": "interval upper bound < 0",
+      "contradicts": "interval lower bound > 0",
+      "unresolved": "interval covers 0"
+    },
+    "not_exercised": {
+      "rule": "checked before the verdict. If it fires, the word is not_exercised and no interval is read",
+      "H1": "mean over the 80 runs of the two modes (8 cells x 10 seeds x 2 modes) of n_map_reached = share_map * n_departures * targets_reached_share is below delta_d of that distribution",
+      "n_map_reached_definition": "targets_reached_share = sum(reached) / count of queries.csv rows with a reached value (tools/collect_runs.py line 72). Assumption: only map-branch rows carry a target and a reached value, so the denominator equals share_map * n_departures. The phase-2 agent checks this against tools/collect_runs.py before use. An empty targets_reached_share with share_map = 0 counts as n_map_reached = 0",
+      "H2": "n_crowd_switch is 0 or empty in every hybrid run of that distribution, or its mean per hybrid run is below delta_d",
+      "why_delta_d": "a mode changes only map-target trips, and one trip can move collected by about one item (inference). Fewer changed trips than the D-023 allowance cannot move the score past that allowance. The line comes from S1 noise, not from a round number"
+    },
+    "incomplete": "a missing (config, distribution, seed) cell after tools/check_runs.py makes the marginal contrast of that distribution incomplete. No imputation, no dropped seed. The word is incomplete, and the missing cells are listed",
+    "multiplicity": "6 hypotheses, no correction. Each word is read alone. The memo says so in one line beside the table",
+    "limits": [
+      "10 seeds per distribution. Small effects will read unresolved",
+      "partial pairing: configs share the layout per seed, not the random stream after the first divergence (DESIGN.md Table 9 R9)",
+      "the 8 other cells are averaged with equal weight, so the marginal mixes q_map = 0, where the map fires rarely, with q_map = 0.5",
+      "the not_exercised line assumes one changed trip moves collected by about one item. H1-powerlaw reasons that one find can pay over several trips through site fidelity. Then the line is too strict, and a real effect could read not_exercised"
+    ]
+  },
+
+  "diagnostics": {
+    "status": "reported with the same interval settings on the marginal contrast. No threshold, no verdict, no action",
+    "collision_s": {
+      "read": "spiral - walk and hybrid - spiral, mean paired difference",
+      "expect": "spiral > walk (a fixed path held in traffic). hybrid < spiral. A hybrid gain in collected with no drop in collision_s would not fit the crowd mechanism"
+    },
+    "n_crowd_switch": {
+      "read": "hybrid runs only. Mean per run, and switches per reached map trip = n_crowd_switch / n_map_reached",
+      "note": "n_map_reached is a proxy for spiral starts. It counts reached targets, and a spiral starts at arrival (DESIGN.md 3.6 Scope row). An exact count is in needs_fields",
+      "expect": "highest on Random and Powerlaw, lowest on Clustered (H2 reasons)"
+    },
+    "near_pickup_target_share": {
+      "read": "spiral - walk and hybrid - spiral",
+      "expect": "a spiral logs visit points every rec_period along a dense path, so it marks the box around a target as visited. Later targets then move further from earlier finds. So spiral - walk < 0 is expected, most on Clustered (inference)"
+    },
+    "collected_4min_and_collected_8min": {
+      "segments": ["early = collected_4min", "mid = collected_8min - collected_4min", "late = collected - collected_8min"],
+      "read": "each contrast per segment, mean paired difference",
+      "expect": "hybrid - spiral largest in the early segment, when map targets lie near the crowded nest (inference)"
+    },
+    "search_travel": {
+      "read": "search_s / travel_s per mode, ratio of sums",
+      "why": "a spiral holds robots longer at the target, so search_s may rise per trip"
+    }
+  },
+
+  "kill_condition": {
+    "closes": "the search_mode idea line: no further variants of this tactic (c_crowd, event window, spiral gap, inward spiral) are proposed from this batch",
+    "evaluated_on": "only distributions where the contrast is exercised and complete (not not_exercised, not incomplete). A hybrid - walk interval is exercised when H1 of that distribution is exercised",
+    "fires_when": "on every evaluated distribution, neither the marginal spiral - walk interval nor the marginal hybrid - walk interval has its lower bound > 0, and at least one distribution was evaluated. A supported H1-clustered (spiral worse) does not keep the line open. It only says the mode harms there",
+    "not_tested": "no distribution is evaluated. The idea line stays open, and the memo names the missing exercise or cells",
+    "does_not_fire_on": "the invalid state below",
+    "does_not": "override or bias the S2 pick (DESIGN.md 6.3 items 4 to 6). If the pick holds spiral or hybrid while this idea is killed, both facts are reported side by side"
+  },
+
+  "invalid": {
+    "check": "the switch reached the controller: in at least one (distribution, seed, other cell), walk, spiral and hybrid differ in collected",
+    "fails_when": "walk, spiral and hybrid give identical collected in every one of the 240 (distribution, seed, other cell) triples",
+    "then": "no hypothesis word is written, the kill rule is not evaluated, the idea line stays open, and a root-cause memo is written"
+  },
+
+  "needs_fields": [
+    {
+      "file": "runs.csv (or a config table the phase-2 script can read)",
+      "columns": ["search_mode", "r_halo", "q_map", "t_res"],
+      "meaning": "the factor levels of each qmap-s2cNN arm",
+      "why_not_existing": "schema v2 (DESIGN.md 6.5) keeps them in manifest params only (D-029). Every report number comes from runs.csv (D-013). A committed map from arm to levels, for example in prereg/S2_tuning.json or results/real/S2/configs.csv, would also serve",
+      "blocking": true
+    },
+    {
+      "file": "runs.csv",
+      "columns": ["n_spiral_start"],
+      "meaning": "map-target trips that began a spiral",
+      "why_not_existing": "n_crowd_switch has no denominator in schema v2. The proxy n_map_reached is used until it exists",
+      "blocking": false
+    },
+    {
+      "file": "runs.csv",
+      "columns": ["n_spiral_end"],
+      "meaning": "spirals that reached half-side r_res",
+      "why_not_existing": "shows whether spirals end by food, give-up, switch or full extent. Without it the 139 s estimate stays untested",
+      "blocking": false
+    },
+    {
+      "file": "runs.csv",
+      "columns": ["search_s_map"],
+      "meaning": "search seconds on map-target trips only",
+      "why_not_existing": "search_s sums all branches, so a mode effect is diluted by fidelity, pheromone and random trips",
+      "blocking": false
+    },
+    {
+      "file": "runs.csv",
+      "columns": ["n_giveup"],
+      "meaning": "give-up events per run",
+      "why_not_existing": "tests the claim that spiral and walk give up at the same rate (research/applied_vs_not.md 7, DESIGN.md 3.6 Give-up row)",
+      "blocking": false
+    }
+  ],
+
+  "output": {
+    "folder": "results/real/ideas/search_mode/",
+    "files": ["contrasts.csv (one row per contrast, distribution and kind: marginal, conditional, interaction, diagnostic)", "verdict.json (words per hypothesis, kill flag, this file's sha256, analysis script sha256)", "fig_search_mode_forest.png"],
+    "memo": "research/ideas/search_mode.md, section Phase 2 result, appended by the phase-2 agent"
+  },
+
+  "known_mismatch": "DECISIONS.md D-025 reads 'switch after 2 collision events in a 1.0 s window'. DESIGN.md 3.6 reads 'switch at the 2nd event since the spiral began, an event needs no event in the previous 1.0 s'. This file follows DESIGN.md 3.6. The D-row wording is for Fable to correct",
+
+  "seed_rules": "Seeds 1001 to 1010 only. Seeds 2001 to 2050 are never read for this idea (D-022)",
+  "change_rule": "Nothing here changes after the first S2 run. A needed change makes a new file and a new run set"
+}

@@ -139,10 +139,11 @@
   </ol>
   <div class="steps">
     <div class="step" id="a1"><div class="k">Step 1 of 5</div>
-      <p><b>Record (robot side).</b> While searching, log the position every 2 seconds. Skip a point in the same minimum cell as the last one. Also log the pickup position.</p>
+      <p><b>Record (robot side).</b> While searching, log the position every 2 seconds. Skip a point in the same minimum cell as the last one. Also log the pickup position as <code>kind = pickup</code>. Other points are <code>kind = visit</code> (D-026).</p>
+      <p>When the food halo (T5) is on (<code>r_halo</code> &gt; 0), a pickup removes the buffered visit points within <code>r_halo</code> of the pickup position (D-024).</p>
       <p class="muted">Why: fewer points can still tell visited from unvisited (assignment hint 3). The buffer is first-in first-out with 100 slots. 2 seconds is a start value (inference).</p></div>
     <div class="step" id="a2"><div class="k">Step 2 of 5</div>
-      <p><b>Upload (robot side).</b> On return to the nest, send the buffer to the server with the upload time. Then clear the buffer.</p>
+      <p><b>Upload (robot side).</b> On return to the nest, send the buffer to the server with the upload time. Then clear the buffer. The server inserts every <code>visit</code> point. It inserts the <code>pickup</code> point only when <code>r_halo</code> = 0 (D-024). <code>points.csv</code> logs every uploaded row with its <code>kind</code> (D-026).</p>
       <p class="muted">Why: it is the place where the baseline pushes the pheromone. We build no new communication path.</p></div>
     <div class="step" id="a3"><div class="k">Step 3 of 5</div>
       <p><b>Store (server side).</b> Each cell keeps two times. <code>t_last</code> is the last visit time. <code>t_res_until</code> is the time the reservation ends.</p>
@@ -155,7 +156,7 @@
       <p>If no cell is available, fall back to the baseline random location and log it.</p>
       <p class="muted">Why: the reservation keeps 24 robots from crowding into one cell. The professor's student grid has no reservation. Start values are 1.0 m and 60 seconds (inference).</p></div>
     <div class="step" id="a5"><div class="k">Step 5 of 5</div>
-      <p><b>Travel (robot side).</b> A robot with a map target skips the switch-to-search test that runs every 5 seconds. It drives to the target and then searches by random walk.</p>
+      <p><b>Travel (robot side).</b> A robot with a map target skips the switch-to-search test that runs every 5 seconds. It drives to the target and then searches by <code>search_mode</code>: <code>walk</code> (baseline walk, default), <code>spiral</code> or <code>hybrid</code> (D-025).</p>
       <p class="muted">Why: with the test, the robot switches to search within 1 m to 2 m and never reaches the target (fact 3 in Table 1). We add a new flag <code>isMapTarget</code>, because reusing the old flag would also turn on the informed walk.</p></div>
   </div>
 </section>
@@ -229,7 +230,7 @@
     <tbody>
       <tr><td>S0 invariance</td><td>vendor, cpfa (switch off)</td><td>3001 to 3005</td><td class="n">30 + 2</td><td>Equal when the switch is off?</td></tr>
       <tr><td>S1 headroom and noise</td><td>cpfa</td><td>1001 to 1030</td><td class="n">90</td><td>branch shares, baseline noise</td></tr>
-      <tr><td>S2 tuning</td><td>qmap candidates</td><td>1001 to 1010</td><td class="n">270</td><td>pick new parameters</td></tr>
+      <tr><td>S2 tuning (one factorial batch, D-029)</td><td>cpfa control, 24 qmap configs</td><td>1001 to 1010</td><td class="n">750 or 780</td><td>pick new parameters</td></tr>
       <tr><td>S3 evaluation (primary)</td><td>cpfa, qmap frozen</td><td>2001 to 2050</td><td class="n">300</td><td>verdict</td></tr>
       <tr><td>S4 sensitivity</td><td>cpfa, qmap frozen</td><td>2001 to 2050</td><td class="n">300</td><td>other reading of nest radius</td></tr>
       <tr><td>S5 ablation</td><td>qmap minus one part</td><td>2001 to 2050</td><td class="n">at most 300</td><td>which part gives the effect</td></tr>
@@ -243,7 +244,50 @@
     <li>The Wilcoxon signed-rank test and the Holm adjustment are reported beside it. They do not decide.</li>
     <li>The verdict rule is pre-registered before evaluation. It does not change after the first evaluation run.</li>
   </ol>
-  <p class="muted">About 1,300 runs in total, one core, sequential, about 2.2 hours (an estimate from the smoke run, inference). A distribution with no improvement gets a root-cause memo. The criterion is never widened.</p>
+  <p class="muted">About 1,800 runs in total, one core, sequential, about 3 hours (an estimate from the smoke run, inference). A distribution with no improvement gets a root-cause memo. The criterion is never widened.</p>
+  <h3 style="font-size:15px">S2 factorial batch (D-029)</h3>
+  <p>Question: which combination of new parameter values collects most on the tuning seeds. The rule is set before the results.</p>
+  <table class="t">
+    <caption>Table 5b. The S2 batch (source: DESIGN.md section 6.3, Table 6b). Each config runs 10 seeds and 3 distributions</caption>
+    <thead><tr><th>Part</th><th>Factors and levels</th><th class="n">Configs</th><th class="n">Runs</th></tr></thead>
+    <tbody>
+      <tr><td>Full factorial</td><td><code>search_mode</code> 3 (walk, spiral, hybrid) × <code>r_halo</code> 2 (0, 0.6 m) × <code>q_map</code> 2 (0, 0.5) × <code>t_res</code> 2 (60, 120 s)</td><td class="n">24</td><td class="n">720</td></tr>
+      <tr><td>Shared control (D-022)</td><td><code>cpfa</code> (switch off)</td><td class="n">1</td><td class="n">30</td></tr>
+      <tr><td>T6 block tour</td><td>Start config plus <code>block_tour</code> on. Only if its code is ready at the batch cut-off</td><td class="n">0 or 1</td><td class="n">0 or 30</td></tr>
+      <tr><td>Total</td><td></td><td class="n">25 or 26</td><td class="n">750 or 780</td></tr>
+    </tbody>
+  </table>
+  <p>The pick rule has a no-harm guard (D-023). A config that drops one distribution by more than the allowance is not picked, even if the sum over three distributions is larger.</p>
+  <ol>
+    <li>For each distribution d, Δ_d = mean collected of the config − mean collected of the <code>cpfa</code> control, on the 10 tuning seeds.</li>
+    <li>Allowance δ_d = 2 · σ_d · √(2/10).</li>
+    <li>σ_d is the standard deviation of collected in the S1 runs (<code>results/real/S1/headroom.json</code>).</li>
+    <li>A config is eligible only if Δ_d ≥ −δ_d for all 3 distributions.</li>
+    <li>Pick the eligible config with the largest sum over 3 distributions of mean collected. A tie goes to the config with fewer changes from the start values.</li>
+    <li>If no <code>qmap</code> config is eligible, freeze the start values and write a root-cause memo.</li>
+    <li>Main effects and two-factor interactions are descriptive only. No improvement is claimed from tuning seeds.</li>
+  </ol>
+  <h3 style="font-size:15px">Schema version 2 (D-026, D-030)</h3>
+  <p>The schema is the contract for the per-run summary table. It was raised once, before the first real run. So the work goes back to the shape phase (MVP1): the mock data is regenerated and the milestone 1 gate runs again.</p>
+  <table class="t">
+    <caption>Table 5c. Columns added by schema version 2 (source: DESIGN.md section 6.5, DECISIONS.md D-026, D-030)</caption>
+    <thead><tr><th>File</th><th>Column</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>points.csv</code></td><td><code>kind</code></td><td><code>visit</code> or <code>pickup</code>. Every arm writes <code>pickup</code> rows. <code>visit</code> rows stay empty for <code>vendor</code> and <code>cpfa</code> (D-030)</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>collision_s</code></td><td>Collision time from the baseline code. All arms</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>collected_4min</code>, <code>collected_8min</code></td><td>Items collected at minutes 4 and 8</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>near_pickup_target_share</code></td><td>Share of map targets within 0.6 m of an earlier pickup</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>n_crowd_switch</code></td><td>Exits from the hybrid spiral. Empty unless <code>hybrid</code></td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>pickup_near_share_1m</code>, <code>pickup_near_prev_same_robot_share_1m</code></td><td>How tightly pickups cluster within 1 m (D-030)</td></tr>
+    </tbody>
+  </table>
+  <h3 style="font-size:15px">The <code>rec_period</code> axis of the benchmark (D-028)</h3>
+  <ul>
+    <li>The input is the saved <code>points.csv</code> of real runs, replayed in time order. No new simulation run.</li>
+    <li>Axis values are 2, 8 and 25 s. Per robot, keep a visit point only if it is at least <code>rec_period</code> after the last kept point.</li>
+    <li>Why: the lab's grid paper (Grid-Based Complete Foraging Algorithm) left the logging interval and the cost of the cell count as future work. The benchmark answers the cost side.</li>
+    <li>The axis is report-only. The score side of <code>rec_period</code> stays future work.</li>
+  </ul>
 </section>
 
 <section id="s8">
@@ -261,10 +305,20 @@
   <h3 style="font-size:15px">Hybrid candidate (D-018)</h3>
   <ul>
     <li>The hybrid rule of the spiral search page walks a spiral, then switches to a random walk when crowded. See the <a href="../../en/projects/spiral-search.html">spiral search page</a>.</li>
-    <li>This project adds that rule as one tuning candidate only. It sits next to the spiral tactic T4.</li>
-    <li>Its exact form is not fixed yet. It will be written into the design document and the tuning plan before the tuning pre-registration.</li>
-    <li>It is off by default. It turns on only if it wins on the tuning seeds. There is no evidence yet.</li>
+    <li>This project adds that rule as one value of <code>search_mode</code> (<code>hybrid</code>) (D-018, D-025).</li>
+    <li>The form is decided (D-025). It runs only on trips to a map target. It is a square spiral outward from the target with gap 0.18 m, up to radius <code>r_res</code>, in 0.08 m steps.</li>
+    <li>On the second collision within a 1.0 s window the robot leaves the spiral for the baseline walk. It draws no new random number.</li>
+    <li>The default is <code>walk</code> (off). It turns on only if it wins in the tuning batch. There is no evidence yet that it wins.</li>
   </ul>
+  <table class="t">
+    <caption>Table 7. Tactics T4 to T6 on top of the map (source: DESIGN.md section 3.6). One tactic is one parameter</caption>
+    <thead><tr><th class="c">ID</th><th>Tactic</th><th>Default</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td class="c">T4</td><td><code>search_mode</code>: <code>walk</code>, <code>spiral</code>, <code>hybrid</code></td><td><code>walk</code></td><td>A spiral covers the target region without overlap. The hybrid leaves the spiral when crowded (D-018, D-025)</td></tr>
+      <tr><td class="c">T5</td><td>Food halo <code>r_halo</code></td><td>0 (off). Candidate 0.6 m</td><td>Visited points that cover food areas lose on clustered layouts. Ground around a find is not searched out (D-024)</td></tr>
+      <tr><td class="c">T6</td><td>Block tour: 2 × 2 cells per trip, fixed order</td><td>off</td><td>Enters only if its code is ready at the batch cut-off (D-029)</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="s9">

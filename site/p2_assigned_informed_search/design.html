@@ -144,10 +144,11 @@
   </ol>
   <div class="steps">
     <div class="step" id="a1"><div class="k">Step 1 of 5</div>
-      <p><b>기록 (로봇 쪽).</b> 탐색 중 2초마다 위치를 적는다. 직전 점과 같은 최소 칸이면 건너뛴다. 먹이를 집은 곳도 적는다.</p>
+      <p><b>기록 (로봇 쪽).</b> 탐색 중 2초마다 위치를 적는다. 직전 점과 같은 최소 칸이면 건너뛴다. 먹이를 집은 곳도 <code>kind = pickup</code>으로 적는다. 다른 점은 <code>kind = visit</code>이다 (D-026).</p>
+      <p>먹이 후광(<a class="t" href="#term-halo">food halo</a>, T5)이 켜지면(<code>r_halo</code> &gt; 0) 먹이를 집을 때 그 자리 <code>r_halo</code> 안의 방문 점을 버퍼에서 지운다 (D-024).</p>
       <p class="muted">왜: 점을 줄여도 방문과 미방문을 가를 수 있다 (과제 힌트 3). 버퍼는 선입선출 100개다. 2초는 시작 값이다 (추정, inference).</p></div>
     <div class="step" id="a2"><div class="k">Step 2 of 5</div>
-      <p><b>올리기 (로봇 쪽).</b> 둥지에 돌아오면 버퍼를 올린 시각과 함께 서버로 보낸다. 그다음 버퍼를 비운다.</p>
+      <p><b>올리기 (로봇 쪽).</b> 둥지에 돌아오면 버퍼를 올린 시각과 함께 서버로 보낸다. 그다음 버퍼를 비운다. 서버는 <code>visit</code> 점을 모두 넣는다. <code>pickup</code> 점은 <code>r_halo</code> = 0일 때만 넣는다 (D-024). <code>points.csv</code>는 올린 행마다 <code>kind</code>를 적는다 (D-026).</p>
       <p class="muted">왜: 기준선이 페로몬을 올리는 자리와 같다. 새 통신 경로를 만들지 않는다.</p></div>
     <div class="step" id="a3"><div class="k">Step 3 of 5</div>
       <p><b>저장 (서버 쪽).</b> 칸마다 시각 둘을 둔다. <code>t_last</code>는 마지막 방문 시각이다. <code>t_res_until</code>은 예약이 끝나는 시각이다.</p>
@@ -160,7 +161,7 @@
       <p>사용 가능한 칸이 없으면 기준선의 무작위 위치로 돌아가고, 그 일을 기록한다.</p>
       <p class="muted">왜: 예약은 24대가 같은 칸으로 몰리지 않게 한다. 교수의 학생 격자에는 예약이 없다. 시작 값은 1.0 m, 60초다 (추정, inference).</p></div>
     <div class="step" id="a5"><div class="k">Step 5 of 5</div>
-      <p><b>이동 (로봇 쪽).</b> 지도 목표를 받은 로봇은 5초마다 하는 탐색 전환 검사를 건너뛴다. 목표까지 가서 무작위 걸음으로 탐색한다.</p>
+      <p><b>이동 (로봇 쪽).</b> 지도 목표를 받은 로봇은 5초마다 하는 탐색 전환 검사를 건너뛴다. 목표까지 가서 <code>search_mode</code>로 탐색한다. 값은 <code>walk</code>(기준선 걸음, 기본), <code>spiral</code>, <code>hybrid</code>다 (D-025).</p>
       <p class="muted">왜: 검사를 두면 로봇이 1 m에서 2 m 안에 탐색으로 바꾸어 목표에 닿지 못한다 (표 1의 사실 3). 새 표시 <code>isMapTarget</code>을 쓰는 까닭은, 기존 표시를 겹쳐 쓰면 안내 걸음까지 켜지기 때문이다.</p></div>
   </div>
 </section>
@@ -234,7 +235,7 @@
     <tbody>
       <tr><td>S0 불변 확인</td><td>vendor, cpfa(스위치 꺼짐)</td><td>3001에서 3005</td><td class="n">30 + 2</td><td>스위치가 꺼지면 같은가</td></tr>
       <tr><td>S1 여유와 잡음</td><td>cpfa</td><td>1001에서 1030</td><td class="n">90</td><td>갈래 비율, 기준선 잡음</td></tr>
-      <tr><td>S2 조정</td><td>qmap 후보</td><td>1001에서 1010</td><td class="n">270</td><td>새 파라미터 고르기</td></tr>
+      <tr><td>S2 조정 (요인 배치 하나, D-029)</td><td>cpfa 대조, qmap 설정 24개</td><td>1001에서 1010</td><td class="n">750 또는 780</td><td>새 파라미터 고르기</td></tr>
       <tr><td>S3 평가 (주)</td><td>cpfa, qmap 고정</td><td>2001에서 2050</td><td class="n">300</td><td>판정</td></tr>
       <tr><td>S4 민감도</td><td>cpfa, qmap 고정</td><td>2001에서 2050</td><td class="n">300</td><td>둥지 반지름의 다른 읽기</td></tr>
       <tr><td>S5 절제(<a class="t" href="#term-ablation">ablation</a>)</td><td>qmap에서 하나 뺌</td><td>2001에서 2050</td><td class="n">300 이하</td><td>효과가 어느 부분에서 오는가</td></tr>
@@ -248,7 +249,50 @@
     <li>윌콕슨 검정(<a class="t" href="#term-wilcoxon">Wilcoxon signed-rank test</a>)과 홀름 보정(<a class="t" href="#term-holm">Holm adjustment</a>)은 곁에 보고한다. 판정에 쓰지 않는다.</li>
     <li>판정 규칙은 평가 전에 사전 등록(<a class="t" href="#term-prereg">pre-registration</a>)한다. 첫 평가 실행 뒤에는 바꾸지 않는다.</li>
   </ol>
-  <p class="muted">총 약 1,300회, 한 코어 순차로 약 2.2시간이다 (연기 시험에서 얻은 추정, inference). 개선이 없으면 원인 메모를 쓴다. 기준을 넓히지 않는다.</p>
+  <p class="muted">총 약 1,800회, 한 코어 순차로 약 3시간이다 (연기 시험에서 얻은 추정, inference). 개선이 없으면 원인 메모를 쓴다. 기준을 넓히지 않는다.</p>
+  <h3 style="font-size:15px">S2 요인 배치 (D-029)</h3>
+  <p>풀려는 질문: 새 파라미터 값 조합 중 어느 것이 조정 시드에서 가장 잘 모으는가. 결과를 보기 전에 규칙을 정한다.</p>
+  <table class="t">
+    <caption>표 5b. S2 배치 (출처: DESIGN.md 6.3절 표 6b). 설정 하나당 시드 10개와 분포 3개를 돌린다</caption>
+    <thead><tr><th>부분</th><th>요인과 값</th><th class="n">설정</th><th class="n">실행</th></tr></thead>
+    <tbody>
+      <tr><td>전체 요인(<a class="t" href="#term-factorial">full factorial</a>)</td><td><code>search_mode</code> 3 (walk, spiral, hybrid) × <code>r_halo</code> 2 (0, 0.6 m) × <code>q_map</code> 2 (0, 0.5) × <code>t_res</code> 2 (60, 120초)</td><td class="n">24</td><td class="n">720</td></tr>
+      <tr><td>공유 대조 (D-022)</td><td><code>cpfa</code> (스위치 꺼짐)</td><td class="n">1</td><td class="n">30</td></tr>
+      <tr><td>T6 블록 순회</td><td>시작 설정에 <code>block_tour</code>를 켠다. 배치 마감 때 코드가 준비된 경우만</td><td class="n">0 또는 1</td><td class="n">0 또는 30</td></tr>
+      <tr><td>합계</td><td></td><td class="n">25 또는 26</td><td class="n">750 또는 780</td></tr>
+    </tbody>
+  </table>
+  <p>선택 규칙에는 해악 방지 가드(<a class="t" href="#term-guard">no-harm guard</a>, D-023)가 있다. 한 분포가 크게 떨어지는 설정은 세 분포 합이 커도 뽑지 않는다.</p>
+  <ol>
+    <li>분포 d마다 Δ_d = 설정의 평균 수집 수 − <code>cpfa</code> 대조의 평균 수집 수다. 조정 시드 10개로 센다.</li>
+    <li>허용치 δ_d = 2 · σ_d · √(2/10)다.</li>
+    <li>σ_d는 S1 실행에서 얻은 수집 수의 표준편차다 (<code>results/real/S1/headroom.json</code>).</li>
+    <li>세 분포 모두 Δ_d ≥ −δ_d인 설정만 자격이 있다.</li>
+    <li>자격 있는 설정 중 세 분포 평균 수집 수의 합이 가장 큰 설정을 뽑는다. 같으면 시작 값에서 덜 바뀐 설정이다.</li>
+    <li>자격 있는 <code>qmap</code> 설정이 없으면 시작 값을 고정하고 원인 메모를 쓴다.</li>
+    <li>주 효과와 두 요인 상호작용은 설명만 한다. 조정 시드로 개선을 주장하지 않는다.</li>
+  </ol>
+  <h3 style="font-size:15px">스키마 2판 (D-026, D-030)</h3>
+  <p>스키마(<a class="t" href="#term-schema">schema</a>)는 실행 요약 표의 열을 정한 계약이다. 첫 실제 실행 전에 한 번 올렸다. 그래서 1단계(모양 단계)로 돌아가, 모의 데이터를 다시 만들고 M1 관문을 다시 돌린다.</p>
+  <table class="t">
+    <caption>표 5c. 스키마 2판이 더한 열 (출처: DESIGN.md 6.5절, DECISIONS.md D-026, D-030)</caption>
+    <thead><tr><th>파일</th><th>열</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td><code>points.csv</code></td><td><code>kind</code></td><td><code>visit</code> 또는 <code>pickup</code>. 모든 팔이 <code>pickup</code> 행을 쓴다. <code>vendor</code>와 <code>cpfa</code>의 <code>visit</code> 행은 비어 있다 (D-030)</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>collision_s</code></td><td>기준선 코드의 충돌 시간. 모든 팔</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>collected_4min</code>, <code>collected_8min</code></td><td>4분과 8분 때의 수집 수</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>near_pickup_target_share</code></td><td>이전 먹이 집은 자리 0.6 m 안의 지도 목표 비율</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>n_crowd_switch</code></td><td>hybrid 나선에서 나온 횟수. <code>hybrid</code>가 아니면 비어 있다</td></tr>
+      <tr><td><code>runs.csv</code></td><td><code>pickup_near_share_1m</code>, <code>pickup_near_prev_same_robot_share_1m</code></td><td>집은 자리가 1 m 안에 몰려 있는 정도 (D-030)</td></tr>
+    </tbody>
+  </table>
+  <h3 style="font-size:15px">벤치마크의 <code>rec_period</code> 축 (D-028)</h3>
+  <ul>
+    <li>입력은 실제 실행에서 저장한 <code>points.csv</code>를 시간순으로 다시 돌린 것이다. 새 시뮬레이션 실행은 없다.</li>
+    <li>축 값은 2, 8, 25초다. 로봇마다 직전에 남긴 점보다 <code>rec_period</code> 이상 뒤의 방문 점만 남긴다.</li>
+    <li>왜: 교수 연구실의 격자 논문(Grid-Based Complete Foraging Algorithm)은 기록 간격과 칸 수 대 계산 비용을 향후 과제로 남겼다. 벤치마크(<a class="t" href="#term-benchmark">benchmark</a>)가 그 비용 쪽 답이다.</li>
+    <li>이 축은 보고 전용이다. 점수 쪽 <code>rec_period</code>는 향후 과제로 남는다.</li>
+  </ul>
 </section>
 
 <section id="s8">
@@ -266,10 +310,20 @@
   <h3 style="font-size:15px">혼합 후보 (D-018)</h3>
   <ul>
     <li>나선 탐색 페이지의 혼합 규칙은 나선으로 걷다가 붐비면 무작위 걸음으로 바꾼다. <a href="../projects/spiral-search.html">나선 탐색 페이지</a>를 보라.</li>
-    <li>이 프로젝트는 그 규칙을 조정 후보 하나로만 더한다. 나선 전술 T4 곁에 둔다.</li>
-    <li>정확한 형태는 아직 정하지 않았다. 설계 문서와 조정 계획에 적은 뒤, 조정 사전 등록 전에 확정한다.</li>
-    <li>기본값은 꺼짐이다. 조정 시드에서 이기면 켠다. 근거는 아직 없다.</li>
+    <li>이 프로젝트는 그 규칙을 <code>search_mode</code>의 값 하나(<code>hybrid</code>)로 더한다 (D-018, D-025).</li>
+    <li>형태를 정했다 (D-025). 지도 목표로 간 길에서만 돈다. 목표 둘레를 바깥으로 도는 정사각형 나선이고 간격은 0.18 m다. 반지름 <code>r_res</code>까지 가고, 걸음은 0.08 m다.</li>
+    <li>나선 중에 1.0초 창 안에서 충돌이 두 번 나면 기준선 걸음으로 바꾼다. 새 난수는 뽑지 않는다.</li>
+    <li>기본값은 <code>walk</code>(꺼짐)다. 조정 배치에서 이기면 켠다. 이긴다는 근거는 아직 없다.</li>
   </ul>
+  <table class="t">
+    <caption>표 7. 지도 위의 전술 T4에서 T6 (출처: DESIGN.md 3.6절). 전술 하나가 파라미터 하나다</caption>
+    <thead><tr><th class="c">ID</th><th>전술</th><th>기본값</th><th>왜</th></tr></thead>
+    <tbody>
+      <tr><td class="c">T4</td><td><code>search_mode</code>: <code>walk</code>, <code>spiral</code>, <code>hybrid</code></td><td><code>walk</code></td><td>나선은 목표 둘레를 겹침 없이 덮는다. hybrid는 붐비면 나선을 떠난다 (D-018, D-025)</td></tr>
+      <tr><td class="c">T5</td><td>먹이 후광(<a class="t" href="#term-halo">food halo</a>) <code>r_halo</code></td><td>0 (꺼짐). 후보 0.6 m</td><td>방문 점이 먹이 구역을 덮으면 군집 배치에서 진다. 먹이를 찾은 곳 둘레는 아직 다 훑지 않은 땅이다 (D-024)</td></tr>
+      <tr><td class="c">T6</td><td>블록 순회: 한 번에 2 × 2 칸을 정해진 순서로</td><td>꺼짐</td><td>배치 마감 때 코드가 준비된 경우만 들어간다 (D-029)</td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="s9">
@@ -302,6 +356,11 @@
     <dt id="term-holm">홀름 보정(Holm adjustment)</dt><dd>여러 검정의 p값을 함께 보정하는 방법이다.</dd>
     <dt id="term-prereg">사전 등록(pre-registration)</dt><dd>실행 전에 판정 규칙을 파일로 적어 두는 일이다.</dd>
     <dt id="term-reservation">예약(reservation)</dt><dd>서버가 어떤 칸을 일정 시간 다른 로봇에게 주지 않는 표시다.</dd>
+    <dt id="term-halo">먹이 후광(food halo)</dt><dd>먹이를 집은 자리 둘레의 방문 점을 지워, 그 땅을 계속 빈 곳으로 두는 규칙이다.</dd>
+    <dt id="term-factorial">전체 요인(full factorial)</dt><dd>요인마다 값을 정해 두고 모든 조합을 돌리는 실험 배치다.</dd>
+    <dt id="term-guard">해악 방지 가드(no-harm guard)</dt><dd>한 분포가 허용치보다 많이 떨어지는 설정을 선택에서 빼는 규칙이다.</dd>
+    <dt id="term-schema">스키마(schema)</dt><dd>표의 열과 뜻을 정한 계약이다. 모의 데이터와 실제 데이터가 같은 스키마를 쓴다.</dd>
+    <dt id="term-benchmark">벤치마크(benchmark)</dt><dd>지도 구조만 따로 돌려 질의 비용을 재는 작은 시험이다. 시뮬레이터를 쓰지 않는다.</dd>
     <dt id="term-mock">모의(mock)</dt><dd>진짜 결과가 아니라 모양을 확인하려고 만든 가짜 데이터다.</dd>
   </dl>
 </section>

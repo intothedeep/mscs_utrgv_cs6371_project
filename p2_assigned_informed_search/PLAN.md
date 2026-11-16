@@ -18,7 +18,7 @@
 - G3: By 2026-11-27, a committed `verdict.json`, plus a root-cause memo for each distribution with no confirmed improvement. (Fable, owner-delegated, 2026-11-12, D-005)
 - Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
-- M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". cycle 1/2; recovery 0/2
+- M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". cycle 1/2 ISSUE; recover approach 0, step 1 (D-038, D-039). cycle 1/2; recovery 0/2
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". cycle 1/2; recovery 0/2
 - M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
@@ -71,7 +71,7 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-16): 0 of 5 milestones closed (M1 gate review pending; schema v2 D-026 re-opens M1 tools). 33 open (M1 0, M2 9, M3 6, M4 9, M5 9), 16 done (M1-01..10, M2-07, M2-08, M3-01, M3-02, M3-04, M3-10), PAUSED 2026-11-16. Resume in this order: (1) syntax-check and finish M2-01..03 and M3-05 (partial in src/), (2) finish M3-03, M2-04..06 (partial in tools/), (3) schema v2 Python side (D-026, D-030), then re-run the M1 gate and dispatch the M1 review, (4) site progress.html generator and papers.html (D-032), (5) idea agents for halo, search_mode, block tour (D-022), (6) M2 gate build and runs. <!-- see TASKS.md -->
+> Current state (2026-11-16): 0 of 5 milestones closed. M1 review cycle 1/2: ISSUE (B1 to B4, `results/reviews/M1_gate.md`). Recover approach 0, step 1. G1 benchmark verdict pass (M3-07). 28 open, 1 of them in progress (M1 4, M2 3, M3 3, M4 9, M5 9), 26 done. Next: M1-11 and M1-12, then M1-13 (one developer round), M1-14 (gate re-run), reviewer cycle 2/2. bench rec_period axis not implemented (report-only). <!-- see TASKS.md -->
 > Gating fact: M1 opens first. M3-01 to M3-03 (pure code) may start during M1 and M2 (DESIGN §7).
 > Detail: [TASKS.md](./TASKS.md)
 
@@ -83,6 +83,6 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 - The `build_baseline/` configure command is not written down. The main session passes it to M2-01.
 - No design unit builds `runs.csv` from run folders. pm proposal: `tools/collect_runs.py`, used for mock and real (M1-04).
 - The vendor build writes no `queries.csv` or `points.csv`. pm proposal: the harness writes them header-only for `arm = vendor`, and `check_runs.py` accepts header-only only for that arm (M1-03, M2-05).
-- DESIGN Table 7 says "300 mock runs pass". The M1 mock writes S1 (90) and S3 (300), so the M1 exit counts 390.
-- The M1 cycle has no mock benchmark stage. The M1 report lists the cost chart as "skipped, not built yet". A mock `bench.csv` can be added if the architect wants the chart shape proved in MVP1.
+- DESIGN Table 7 says "300 mock runs pass". The M1 mock writes S1 (90) and S3 (300), so the M1 exit counts 390. Superseded by D-039: 428 runs, DESIGN fix in M1-11.
+- The M1 cycle has no mock benchmark stage. The M1 report lists the cost chart as "skipped, not built yet". A mock `bench.csv` can be added if the architect wants the chart shape proved in MVP1. Superseded by D-039: stage 7 runs on the real `bench.csv`.
 - Table 8 headroom readings and Table 9 kill conditions have no D-row yet. M2-07 pre-registers Table 8. pm writes the D-row before the S1 run.

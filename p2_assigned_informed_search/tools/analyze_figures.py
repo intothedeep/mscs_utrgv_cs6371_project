@@ -18,7 +18,7 @@ from plot_style import ARM_COLOR, title_of
 if TYPE_CHECKING:
     from analyze import Comparison
 
-__all__ = ["draw_all"]
+__all__ = ["draw_all", "cost_vs_arena"]
 
 HEADROOM = 0.30          # share of the data span kept empty above the data for the numbers
 JITTER_SD, JITTER_SEED = 0.04, 0   # fixed, so two runs draw the same points
@@ -126,3 +126,45 @@ def draw_all(results: list[Comparison], shares: dict, con: dict, out: Path, suff
     boxplot_3dist(results, con, out / f"fig_boxplot_3dist{suffix}.png", is_mock)
     paired_diff(results, con, out / f"fig_paired_diff{suffix}.png", is_mock)
     branch_shares(shares, con, out / f"fig_branch_shares{suffix}.png", is_mock)
+
+
+# Structure -> (label, color, linestyle, marker). Grays for the baselines, blue for our quadtree.
+BENCH_STYLE = {
+    "flat": ("1. flat list", "#9a9a9a", ":", "x"),
+    "grid12": ("2. student grid, n = 12", "#5f5f5f", "--", "s"),
+    "grid_eq": ("3. student grid, equal resolution", "#5f5f5f", "-", "s"),
+    "A": ("4. fine grid", "#222222", "-", "^"),
+    "B": ("5. quadtree, merge on", "#0072b2", "-", "o"),
+    "B_nomerge": ("6. quadtree, merge off", "#0072b2", "--", "o"),
+}
+
+
+def cost_vs_arena(rows: list[dict[str, Any]], judged: dict[str, Any], limit: float, path: Path) -> None:
+    """Median operations and memory per arena side, log scale. `judged` holds input, rec, arena."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), layout="constrained")
+    for ax, (column, ylabel) in zip(axes, (("ops_per_query_median", "Median operations per query"),
+                                            ("memory_bytes", "Memory (bytes)"))):
+        for name, (label, color, style, marker) in BENCH_STYLE.items():
+            pts = sorted((r["arena_m"], r[column]) for r in rows if r["structure"] == name
+                         and r["input"] == judged["input"] and r["rec_period_s"] == judged["rec"])
+            ax.plot(*zip(*pts), color=color, linestyle=style, marker=marker, markersize=4, label=label,
+                    clip_on=False)
+        ax.axvline(judged["arena"], color="black", linestyle="-.", linewidth=0.8)
+        if column == "ops_per_query_median":
+            ax.axhline(limit, color="#d55e00", linestyle="--", linewidth=1)
+        ax.set_xscale("log", base=2)
+        ax.set_yscale("symlog", linthresh=1)   # log above 1, and a median of 0 stays on the axis
+        ax.set_ylim(bottom=0)
+        ax.set_xticks(sorted({r["arena_m"] for r in rows}), [f"{a:g}" for a in sorted({r["arena_m"] for r in rows})])
+        ax.set_xlabel("Arena side (m)")
+        ax.set_ylabel(ylabel)
+    handles, labels = axes[0].get_legend_handles_labels()
+    handles += [Line2D([], [], color="black", linestyle="-.", linewidth=0.8),
+                Line2D([], [], color="#d55e00", linestyle="--")]
+    labels += [f"judged arena ({judged['arena']:g} m)", f"line 1 limit ({limit:g} operations)"]
+    legend = fig.legend(handles, labels, title=f"Query cost and memory against arena side ({judged['input']} input, "
+                        f"recording period {judged['rec']:g} s; symlog axis: 0 sits on the axis)",
+                        loc="outside upper center", ncol=4, frameon=False)
+    legend.get_title().set_fontweight("bold")
+    fig.savefig(path)
+    plt.close(fig)

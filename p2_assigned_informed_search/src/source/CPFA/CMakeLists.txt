@@ -10,6 +10,7 @@ add_library(CPFA_loop_functions SHARED CPFA_loop_functions.h
 
 add_library(CPFA_controller     SHARED CPFA_controller.h
                                        CPFA_controller.cpp
+                                       CPFA_controller_informed.cpp
                                        CPFA_loop_functions.h
                                        CPFA_loop_functions.cpp)
 
@@ -20,7 +21,8 @@ add_library(CPFA_controller     SHARED CPFA_controller.h
 target_link_libraries(CPFA_controller
                       BaseController
                       Pheromone
-                      Nest)
+                      Nest
+                      InformedSearchMap)
 
 target_link_libraries(CPFA_loop_functions
                       CPFA_controller

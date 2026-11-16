@@ -16,15 +16,21 @@
 
 ## 0. Mission block
 
-- No `PLAN.md` exists yet for this project.
-- `rules/docs.md` §0.1: draft lines go back to the main session, never into a design doc.
-- So the mission, vision, constraint, goal and research question drafts are in this unit's hand-back report.
-- `product-manager` writes them into `PLAN.md`. This section then quotes that block.
-- Goal IDs used below (drafts, until `PLAN.md` holds them):
-  - G1: efficiency. The map query cost and memory, measured by a benchmark.
-  - G2: evaluation. 300 checked evaluation runs, box plots and an improvement table.
-  - G3: verdict. A committed verdict file, plus a root-cause memo per non-improving distribution.
-  - Research questions RQ1 to RQ3: score effect, cost scaling, and which part of the method gives the effect.
+Quoted from `PLAN.md` "Mission block" (2026-11-16, `rules/docs.md` §0.1). `PLAN.md` is the truth if the two differ (M1 review N9, `results/reviews/M1_recover_architect.md` §5).
+
+> - Mission: Find ground no robot has searched, so the swarm collects more in 12 minutes. Keep server cost small as swarms and arenas grow. (Fable, owner-delegated, 2026-11-12, D-003)
+> - Vision: One page shows 3-distribution box plots with % improvement over original CPFA and its interval. A query-cost vs arena-size chart sits beside the student grid. Each failure has a cause. (Fable, owner-delegated, 2026-11-12, D-004)
+> - Constraints:
+>   - Local runs: one core, `timeout`, sequential, main session only (D-002). Agents never build, run or commit.
+>   - Vendor code `vendor/Collision_Free_CPFA/` at `9480f2e` is never edited (D-001).
+>   - Switch off (`InformedSearch="0"`) gives runs identical to the vendor build (DESIGN §4.3).
+>   - Criteria are pre-registered before the run. They never change after a run (`rules/measurement.md` §1).
+> - G1: By 2026-11-21, benchmark verdict. Measure: at 80 m and 400,000 points, option B median operations per query ≤ 1 % of a flat-list scan, and below the student grid at the same resolution. Memory line per DESIGN §5.2. (Fable, owner-delegated, 2026-11-12, D-005)
+> - G2: By 2026-11-27, 300 evaluation runs done. Measure: runs passing checks out of 300, plus a per-distribution improvement table. (Fable, owner-delegated, 2026-11-12, D-005)
+> - G3: By 2026-11-27, a committed `verdict.json`, plus a root-cause memo for each distribution with no confirmed improvement. (Fable, owner-delegated, 2026-11-12, D-005)
+> - Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
+> - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
+> - M1 to M5 with exits and counters: see `PLAN.md` (counters change at each gate, so they are not copied here).
 
 Table 0. Traceability of the strategy options (§3) to the goals
 
@@ -307,7 +313,7 @@ Each tactic is one parameter. Each enters only through the S2 factorial batch on
 | T3 | Reservation radius `r_res` and time `t_res` | 1.0 m, 60 s | Spreads 24 robots. The student grid has no reservation [S-IS-2] |
 | T4 | `search_mode` at the map target: `walk`, `spiral`, `hybrid` (form below) | `walk` | Spiral covers the target region without overlap [S-IS-9]. Hybrid leaves the spiral when crowded (D-018, D-025) |
 | T5 | Food halo `r_halo` (§3.1 steps 1 and 2) | 0 (off). Candidate 0.6 m | GCFA and ARPC lost on clustered layouts because visited ground covered the food areas (`research/lu_papers_p2.md` §2 T-A). Ground near a find is not searched out (D-024) |
-| T6 | Block tour: 2 × 2 minimum cells per trip, fixed order | off | Enters the S2 batch only if its code is ready at the batch cut-off (D-029). Needs a block query in `visit_map` |
+| T6 | Block tour: 2 × 2 minimum cells per trip, fixed order (form below) | off | Enters the S2 batch only if its code is ready at the batch cut-off (D-029). No new `visit_map` query: the robot derives the block from the one-cell answer (D-037 draft) |
 
 - `t_res` start value: a 3 m trip at 0.16 m/s takes about 19 s, plus search time. 60 s covers travel and the first search (inference).
 - `r_halo` = 0.6 m: half the side of a vendor Clustered cluster. 8 items per side × 0.15 m spacing = 1.2 m (`xml10:44-47`, `lf.cpp:370`) (D-024).
@@ -339,6 +345,62 @@ Figure 4b. One map-target trip under search_mode = hybrid
 | Switch | At the 2nd event since the spiral began → vendor walk. `c_crowd` = 2, fixed, not tuned | One event can be one robot passing (inference) |
 | Determinism | No new random draw. Nothing runs when the switch is off | §4.1 |
 | Log | `n_crowd_switch` per run in the metrics line (§6.5, D-026) | Cause of a hybrid effect |
+
+#### T6 form: `block_tour` (D-037 draft)
+
+```
+Figure 4c. One map-target trip under block_tour = 1 (cell 0.3125 m, block mirrored away from the nest)
+
+   nest at lower left                 path = SpiralPath, gap = s_min, cut at s = 3 · s_min
+                                      steps 0.08 m along it (same stepping as T4)
+   +-----+-----+
+   |  4  <  3  |      1 = answer cell (query unchanged, reserve unchanged)
+   |     |  ^  |      2 = outward in x, 3 = outward in x and y, 4 = outward in y
+   |  1  >  2  |
+   +-----+-----+
+   s = 0   g   2g   3g      then vendor walk
+        ├─ food found ──> vendor RETURNING (tour cleared)
+        └─ vendor give-up test (unchanged) ──> RETURNING
+```
+
+- Caption: Figure 4c shows the four cell centres a tour visits, answer cell first. Why: a nearest-first query has not yet sent anyone further out.
+
+| Item | Rule (D-037 draft) | Why |
+| --- | --- | --- |
+| Values | `block_tour` 0 (off) or 1 | One parameter, one extra S2 config (Table 6b) |
+| Allowed with | `search_mode` = `walk` only. `r_res` ≥ s_min · √2 (0.442 m). Else `Read()` throws | T6 is one config at `walk` (D-029). The reservation must cover the block (row "Reserve") |
+| Query | Unchanged. `NearestAvailable` gives the answer cell (§3.1 step 4). No new `VisitMap` method | A and B equivalence stays untouched. A per-cell availability call would add a virtual to A and B and to the check |
+| Block | The answer cell, its x neighbour, its y neighbour and the diagonal cell. Neighbours lie on the side away from the nest: sign_x = +1 if answer x ≥ nest x, else −1. Same for y | The query usually runs at the nest. First departure and wall reach also query (D-034 item 2). Cells nearer the nest are mostly visited. Cells further out are more likely fresh (inference) |
+| Availability | Not checked per cell. Every block cell is toured | Cost (row "Query"). Outward neighbours are likely free (row "Block", inference) |
+| Reserve | Unchanged: `Reserve(answer centre, r_res)` | The farthest block centre lies 0.3125 · √2 = 0.442 m away. Contract rule 2 then covers all 4 cells at `r_res` 0.5 m and 1.0 m. This corrects the idea memo's `r_res` 0.5 m note |
+| Path | `SpiralPath` with centre = answer centre, gap = s_min, signs sign_x and sign_y on the x and y legs. The tour ends when s > 3 · s_min | The first 3 legs pass the 4 centres: x by g, y by g, back by g. One path code for T4 and T6 |
+| Order | Fixed by rule: answer, x neighbour, diagonal, y neighbour | Counter-clockwise when both signs are equal. Clockwise when one sign is −1. Order stays fixed relative to the nest |
+| Path length | 3 legs × 0.3125 m = 0.94 m, about 6 s at 0.16 m/s (inference) | Short against `t_res` 60 s |
+| Step targets | Each step target lies `SearchStepSize` (0.08 m) further along the path, as in T4. The last step target is clamped to s = 3 · s_min. A step outside the forage range or inside the nest disk jumps to the leg end | Same stepping as T4. Without the clamp the last step is s = 0.88 m, short of cell 4 at 0.9375 m. A jump on leg 3 ends the tour. At an arena edge it may drop a valid cell 4 |
+| Search state | `SEARCHING` from arrival at the answer cell. Pickup scan every 0.5 s. Visit logging every `rec_period`. No walk inside the tour | A walk ends only on a find or a give-up. A walk at cell 1 would never reach cell 2 |
+| Give-up | Vendor test unchanged (`ctrl.cpp:332-334`), at each reached step target | Same rule as T4. The give-up rate per search second stays as frozen by D-009 (inference, D-034 item 3 risk) |
+| Tour ends | 1. Pickup: vendor `RETURNING`, tour cleared. 2. Give-up: vendor `RETURNING`, tour cleared. 3. Block done (s > 3 · s_min): vendor walk for the rest of the trip | GCFA order: block, then walk (`research/lu_papers_p2.md` §1.1) |
+| Flags | Own flag `isTour` and own path state. `NumSpiralStart` is not counted. The hybrid crowd count is not armed | `n_spiral_start` (D-035) keeps its meaning |
+| Hooks | Start in `StartUninformedSearch()`, before the spiral test. Step in the step chain before the spiral line (`src/source/CPFA/CPFA_controller.cpp:394`). Clear where `isSpiral` is cleared (same file, lines 143, 348, 558) | Same places as T4. Switch off runs none of it (§4.1) |
+| Determinism | No new random draw. The tour start skips the walk start draw, as the spiral does | §4.1 |
+| `queries.csv` | One `map` row per tour, as with the tour off. `target_x`, `target_y` = answer centre. `reached` = the answer cell was reached | Per-query columns mean the same in both arms. `targets_reached_share` and `near_pickup_target_share` stay comparable |
+| Log, metrics line | `n_block_tour` = tours started (arrivals at an answer cell with `block_tour` = 1). `n_block_cells_reached` = block cells reached over all tours, answer cell included | Engagement (E1, K1). Cells per tour = ratio. A cell counts when the robot reaches the first step target at or past its centre |
+| Log, `runs.csv` | Both columns, int. Empty when `block_tour` = 0, as `n_crowd_switch` (§6.5) | Same path as D-033 (b): schema v2 gains columns, mock regenerated, M1 gate re-runs |
+| Matched config (idea contrast) | T6: `walk`, `r_halo` 0, `q_map` 0.5, `t_res` 60. Control: the factorial config at the same 4 levels, `block_tour` 0 | At `q_map` 0 the map fires only on an empty pheromone list (R3). Then few trips tour. At 0.5 half the robots without fidelity take the map first (inference, no S1 shares saved yet). `r_halo` 0 keeps the T5 mechanism out. `t_res` 60 is the start value. This replaces "start config" in Table 6b. The idea prereg then reads `levels_differ` unless re-issued before S2 |
+| Cut-off | D-029 rule unchanged: the `prereg/S2_tuning.json` commit. Code-ready bound: 2026-11-21 (M3 date) | Ready = builds, and one 1-seed smoke per distribution at `BlockTour` = 1 runs with `n_block_tour` > 0. Not ready: K0 of the idea |
+| Cost | About 90 lines. C++ about 70: params 4, `spiral_path.h` signs 4, controller header 5, tour start and step 40, hooks 6, counters and `printf` 8. Python about 20: `schema.py`, `run_argos.py`, `collect_runs.py`, `make_mock_runs.py`, `make_runs.py` | No `visit_map` change |
+
+Idea-form items of `prereg/idea_block_tour.json` (A1 to A7), read against this form:
+
+| Item | Held? | Note |
+| --- | --- | --- |
+| A1 | not held | The server answers one cell. The robot derives the block |
+| A2 | not held | Block cells are not checked for availability |
+| A3 | held in part | Fixed rule. Rotation sense depends on the quadrant |
+| A4 | held | Search state on the legs, pickup active, no walk inside |
+| A5 | held | Visit points every `rec_period` |
+| A6 | held | `walk` after the block |
+| A7 | held | A find ends the tour. Vendor `RETURNING` follows |
 
 ## 4. Integration into the baseline code
 
@@ -444,7 +506,7 @@ Mechanism readings added by schema v2 (D-026). Each lands in `runs.csv` (§6.5).
 - Queries: one per robot return (4,000), from the nest.
 - Equivalence check: A and B return the same cell on the same input (§3.1 query rule). Any difference stops B.
 - Expected wall time: under 10 s per arena size (inference). The main session runs it with `timeout 300`, one core.
-- Output: `results/bench/bench.csv` and `fig_cost_vs_arena.png` (log scale).
+- Output: `results/real/bench/bench.csv` and `fig_cost_vs_arena.png` (log scale) (D-038).
 
 G1 lines (draft, pre-registered in `prereg/G1_bench.json` before the first benchmark run):
 
@@ -547,24 +609,37 @@ p2_assigned_informed_search/
     forage_per_minute.csv        minute, collected
     queries.csv                  §5.1
     points.csv                   uploads (t_s, robot, x, y, kind), kind = visit | pickup, for replay (D-026)
+  runs/<set>/configs.csv         one row per planned arm, CONFIG_COLUMNS of schema.py (D-033 a)
   mock/runs/<set>/<runid>/       same layout, runid starts MOCK_
+  mock/runs/<set>/configs.csv    same file in every mock set (D-039)
+  results/real/  results/mock/   outputs, one folder per kind (isolation rule below, D-038)
 ```
 
 - Each run has its own working directory. Vendor result files append with no arm label (BCM §5.1). The directory isolates them.
 - The harness parses the score line by the pattern `^\s*([0-9.]+), ([0-9.]+), (\d+)\s*$`, not by "last line".
 - Library paths in `run.argos` are absolute, to `build_ours/` or `build_baseline/`.
-- `manifest.json` adds: `schema_version`, `mock`, `arm`, `distribution`, `seed`, `set`, `git_commit`, `git_dirty`, `lib_sha` (controller, loop functions, 12 hex), `xml_sha`, `prereg_sha`, `nest_radius_xml`, `nest_radius_eff` (parsed from the log), `respawn`, `param_set`, `layout_sha`, `env` (machine, ARGoS 3.0.0-beta59, threads), `wall_s`.
+- Isolation rule (D-038). The one place this rule is written:
+  - An output's folder kind equals its input's kind.
+  - Input kind: manifest `mock`, or the `runs.csv` `mock` column. `bench.csv` has no flag, so the criteria file `mock` key gives it.
+  - Mixed kinds, or rows and criteria file of different kinds: refuse.
+  - Mock writes only under `<project>/results/mock/`. Real writes only under `<project>/results/real/`.
+  - `<project>` = the parent of the `tools/` folder of the running script. Scratchpad copies of `tools/` and `results/` still run.
+  - The test uses the resolved path, so `results/mock/../real/` is caught.
+  - It runs before any `mkdir` or write. A refusal exits 1 and leaves no file and no folder.
+  - Code: one function in `tools/run_io.py`. Callers: `collect_runs.py`, `analyze.py` (set, `--headroom`, `--bench`), `invariance.py`, `report.py`.
+  - A report page may show a stage of the other kind. Its title and the index table name that kind. Its file name carries the kind of its data (`_MOCK` only for mock data, D-020).
+- `manifest.json` adds: `schema_version`, `mock`, `arm`, `distribution`, `seed`, `set`, `git_commit`, `git_dirty`, `lib_sha` (controller, loop functions, `map` (D-034 item 6, D-039), each 12 hex), `xml_sha`, `prereg_sha`, `nest_radius_xml`, `nest_radius_eff` (parsed from the log), `respawn`, `param_set`, `layout_sha`, `env` (machine, ARGoS 3.0.0-beta59, threads), `wall_s`.
 
 ### 6.5 Per-run summary schema (the single contract)
 
-`results/<real|mock>/runs.csv`, one row per run. `schema_version = 2` (D-026). Mock and real write exactly these columns.
+`results/<real|mock>/runs.csv`, one row per run. `schema_version = 2` (D-026). Mock and real write exactly these 45 columns (D-039).
 
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `schema_version` | int | 2 (D-026) |
 | `mock` | int | 1 mock, 0 real |
 | `run_id` | str | as §6.4 |
-| `set` | str | S0 to S5 |
+| `set` | str | `schema.SETS`: S0, S0det, S0v2, S1, S2, S3, S4, S5, SMK (D-039) |
 | `arm` | str | `vendor`, `cpfa`, `qmap`, `qmap-<ablation>`, `qmap-s2c<NN>` (S2 config NN of Table 6b, values in manifest `params`, D-029) |
 | `distribution` | str | `random`, `powerlaw`, `clustered` |
 | `seed` | int | |
@@ -590,6 +665,13 @@ p2_assigned_informed_search/
 | `collected_4min`, `collected_8min` | int | collected at minutes 4 and 8 (D-026, D-027) |
 | `near_pickup_target_share` | float | share of map targets within 0.6 m of an earlier pickup. Empty with no map query (D-026) |
 | `n_crowd_switch` | int | hybrid spiral exits. Empty unless `search_mode` = `hybrid` (D-026) |
+| `n_halo_dropped` | int | visit points dropped by the T5 halo. 0 when `r_halo` = 0 (D-033) |
+| `n_giveup` | int | search give-ups, swarm total (D-035) |
+| `n_spiral_start` | int | spiral starts (D-035) |
+| `n_block_tour` | int | T6 block tours started. Empty unless `block_tour` = 1 (D-037, D-039) |
+| `n_block_cells_reached` | int | T6 block cells reached over all tours, answer cell included. Empty unless `block_tour` = 1 (D-037, D-039) |
+| `pickup_near_share_1m` | float | share of pickups within 1 m of an earlier pickup, from `points.csv` `kind = pickup` (D-030) |
+| `pickup_near_prev_same_robot_share_1m` | float | same, but only the same robot's earlier pickups (D-030) |
 | `wall_s` | float | |
 
 - Columns that do not apply (cost columns in the baseline arm) are empty, not 0.
@@ -605,6 +687,7 @@ p2_assigned_informed_search/
 5. `layout_sha` is equal across arms for each (distribution, seed) in S3 and S4.
 6. All S3 runs share one `prereg_sha`, one `code_commit`, and `git_dirty` = 0.
 7. Deliberate breakage at the M1 gate: a renamed column, a changed score and a mixed root each fail the check.
+8. `n_block_tour` and `n_block_cells_reached` are both null or both set. When set, `n_block_cells_reached` ≤ 4 · `n_block_tour` (4 cells per tour, Figure 4c). No lower bound: an edge jump can end a tour early (D-039).
 
 ### 6.7 Analysis outputs (`tools/analyze.py`, `tools/report.py`)
 
@@ -613,15 +696,14 @@ p2_assigned_informed_search/
 | `fig_boxplot_3dist.png` | 3 distributions on one x axis. Gray box `cpfa`, colored box `qmap`. 50 points each, overlaid. % improvement and interval written above each pair |
 | `fig_paired_diff.png` | mean paired difference per distribution, 95 % interval, zero line |
 | `improvement.csv` | per distribution: means, medians, % improvement, interval, verdict, Wilcoxon p, Holm p, detectable size |
-| `verdict.json` | `rules/measurement.md` §4.1: comparison, pairs, criteria file hash, analysis code hash |
+| `verdict.json` | `rules/measurement.md` §4.1: comparison, pairs, criteria file hash, the sha of `analyze.py` and of each helper that touches rows or pairs (M1 review B1, D-039) |
 | `fig_cost_vs_arena.png` | from `bench.csv` (§5.2) |
 | `fig_branch_shares.png` | departures per branch, both arms (mechanism) |
-| `report.html` | one page with `skills/html-theme/theme.css`, linking the stage reports |
+| `headroom.json` | `analyze.py --headroom`: Table 8 readings, σ per distribution, criteria and code shas. Mock: `results/mock/S1/headroom_MOCK.json` (D-039) |
+| `invariance.json` | `invariance.py` root mode: each vendor and `cpfa` pair, pass count, code shas. Mock: `results/mock/S0/invariance_MOCK.json` (D-038, D-039) |
+| `index.html` | one page with `skills/html-theme/theme.css`, linking the stage reports (D-020) |
 
-- Wilcoxon: `../01_pheromone/pyproject.toml` has numpy and matplotlib only.
-  - Picked: numpy only, no SciPy (D-011).
-  - Option 2: a numpy Wilcoxon (normal approximation with tie correction), checked against one hand-worked example.
-  - Recommendation: option 1 if the owner agrees, else option 2. The verdict does not depend on it (§6.2 item 4).
+- Wilcoxon: numpy only, normal approximation with tie correction, checked against one hand-worked example. No SciPy (D-011). The verdict does not depend on it (§6.2 item 4).
 - Mock outputs carry "MOCK DATA" in every title and `_MOCK` in every file name.
 
 ## 7. Minimum viable product (MVP) ladder and milestones
@@ -643,7 +725,7 @@ Table 7. Milestones and exit criteria
 
 | M | Phase | End-to-end cycle | Exit criterion (runnable) |
 | --- | --- | --- | --- |
-| M1 | MVP1 | `make_mock_runs.py` writes S1 and S3 mock (300 S3 runs) → `check_runs.py` → `analyze.py` → box plot, `improvement.csv`, `verdict.json`, `report.html` | 300 mock runs pass. All MOCK outputs exist. The 3 deliberate breakages (§6.6 item 7) fail the check |
+| M1 | MVP1 | `make_mock_runs.py` writes S0, S0det, S1, S2, S3 mock (428 runs, `configs.csv` per set) → `check_runs.py` → `collect_runs.py` → `invariance.py` (S0, determinism) → `analyze.py --headroom` (S1) → `analyze.py --set S3` → `analyze.py --bench` on the saved real `bench.csv` → `report.py`, 7 stages, `index.html` (D-039) | 428 mock runs pass. All MOCK outputs exist. The bench stage runs on real data, labelled REAL. The 3 deliberate breakages (§6.6 item 7) and the isolation probes (§6.4, D-038) fail. Exact list: `TASKS.md` "M1 exit" |
 | M2 | MVP2 | `src/` copy builds → `make_runs.py` writes S0 and S1 → `run_argos.py` (one core, timeout) → check → analyze on real `cpfa` only | Determinism holds. S0: 15 of 15 pairs equal. S1: 90 runs pass the check unchanged. Headroom stage report: branch shares, travel and search split, σ per distribution. `analyze.py` lists the missing `qmap` arm and does not crash |
 | M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build |
 | M4 | MVP3 | `prereg/S2_tuning.json` committed → one S2 factorial batch → pick → freeze D-row → `prereg/S3_eval.json` committed (D-029) | Tuning table with every config, Δ_d, eligibility and the pick (D-023). Frozen values in `DECISIONS.md`. Pre-registration committed before any S3 run |

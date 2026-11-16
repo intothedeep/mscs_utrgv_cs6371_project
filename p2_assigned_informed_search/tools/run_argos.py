@@ -9,8 +9,10 @@ params.failed = the reason, plus header-only CSVs. check_runs.py then reports it
 nonzero when any run failed. The vendor ForageData file appends, so an old results/ folder is
 renamed to x_results_<n> before a re-run (soft delete, never rm).
 This script is the only writer of manifest.json. It runs on the standard library only.
-Assumed interfaces of our build (M2-03): the IS_METRICS line (key=value tokens) and, in the run
-folder, queries.csv and points.csv. CODE_VERSION in CPFA_loop_functions.cpp.
+Interfaces of our build (M2-03, D-034): the IS_METRICS line (code_version, n_departures, travel_ticks,
+search_ticks, layout_sha, n_crowd_switch, n_halo_dropped, n_giveup, n_spiral_start, and n_block_tour, n_block_cells_reached when BlockTour is 1)
+and, in the run folder, queries.csv and points.csv. collision_s is read here from the vendor iAntTagData.txt, the same file for every arm.
+CODE_VERSION in CPFA_loop_functions.cpp. The manifest lib_sha holds controller, loop and map.
 """
 from __future__ import annotations
 
@@ -37,15 +39,22 @@ TIMEOUT_S = 120
 ARGOS_COMMAND = ["argos3", "-n", "-c", S.FILE_ARGOS]
 RESULTS_DIR = "results"
 NEST_RADIUS_LINE = re.compile(r"^NestRadius=([0-9.eE+-]+)\s*$", re.MULTILINE)
-METRIC_TOKEN = re.compile(r"(\w+)=(\S+)")
-# Keys of the IS_METRICS line (assumed format of M2-03).
-TAG_TRAVEL, TAG_SEARCH, TAG_DEPARTURES, TAG_LAYOUT = (
-    "travel_ticks", "search_ticks", "n_departures", "layout_sha")
+METRIC_TOKEN = re.compile(r"(\w+)=(\S*)")   # a value may be empty (near_pickup_target_share=)
+# Keys of the IS_METRICS line (M2-03, D-026).
+TAG_TRAVEL, TAG_SEARCH, TAG_DEPARTURES, TAG_LAYOUT, TAG_CROWD = (
+    "travel_ticks", "search_ticks", "n_departures", "layout_sha", "n_crowd_switch")
+TAG_HALO, HALO_ATTRIBUTE = "n_halo_dropped", "RHalo"   # D-033
+TAG_GIVEUP, TAG_SPIRAL = "n_giveup", "n_spiral_start"   # D-035
+TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = "n_block_tour", "n_block_cells_reached"   # D-037
+BLOCK_ATTRIBUTE = "BlockTour"
+HYBRID = "hybrid"                            # SearchMode value that counts crowd switches (D-025)
+SEARCH_MODE_ATTRIBUTE = "SearchMode"
 CODE_VERSION = re.compile(r'CODE_VERSION\s*=\s*"([^"]+)"')
 LOOP_SOURCE = PROJECT / "src" / "source" / "CPFA" / "CPFA_loop_functions.cpp"
 VENDOR_LOOP_SOURCE = PROJECT / "vendor" / "Collision_Free_CPFA" / "source" / "CPFA" / "CPFA_loop_functions.cpp"
 RESPAWN = 1                                  # D-007
 LIB_SUFFIXES = (".dylib", ".so")
+MAP_LIB_DIR, MAP_LIB_NAME = "InformedSearch", "libInformedSearchMap"   # src/source/InformedSearch/CMakeLists.txt
 
 
 # ---- pure: parse and build -------------------------------------------------------
@@ -70,6 +79,19 @@ def parse_metrics_line(stdout: str) -> dict[str, str] | None:
         if line.startswith(S.METRICS_TAG):
             return dict(METRIC_TOKEN.findall(line))
     return None
+
+
+def parse_collision_s(text: str) -> float:
+    """collisions_in_seconds of a vendor iAntTagData file: 2nd field of its one data row.
+
+    The vendor writes a header row, then 'tags_collected, collisions_in_seconds, time, seed'."""
+    rows = [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("tags_collected")]
+    if len(rows) != 1:
+        raise ValueError(f"iAntTagData has {len(rows)} data rows, expected 1")
+    fields = rows[0].split(",")
+    if len(fields) != 4:
+        raise ValueError(f"iAntTagData row has {len(fields)} fields, expected 4")
+    return float(fields[1])
 
 
 def read_argos(text: str) -> dict[str, Any]:
@@ -111,13 +133,17 @@ def build_manifest(identity: dict[str, Any], argos: dict[str, Any], stamp: dict[
 
 
 def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
-                 forage_text: str | None, wall_s: float, run_files: dict[str, bool]) -> dict[str, Any]:
+                 forage_text: str | None, collision_text: str | None, wall_s: float,
+                 run_files: dict[str, bool]) -> dict[str, Any]:
     """Metrics and failure reason from the saved outputs. Never raises: a problem is the reason."""
     out: dict[str, Any] = {"failed": None, "wall_s": round(wall_s, 2), "nest_radius_eff": None,
                            "layout_sha": None, "forage": [],
                            "metrics": {S.MT.collected: None, S.MT.sim_time_s: None, S.MT.complete: 0,
                                        S.MT.n_departures: None, S.MT.travel_s: None,
-                                       S.MT.search_s: None}}
+                                       S.MT.search_s: None, S.MT.collision_s: None,
+                                       S.MT.n_crowd_switch: None, S.MT.n_halo_dropped: None,
+                                       S.MT.n_giveup: None, S.MT.n_spiral_start: None,
+                                       S.MT.n_block_tour: None, S.MT.n_block_cells_reached: None}}
     score = S.parse_score(stdout)
     nest = NEST_RADIUS_LINE.search(stdout)
     if score is None:
@@ -136,17 +162,45 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
     except ValueError as err:
         out["failed"] = f"ForageData: {err}"
         return out
+    try:
+        met[S.MT.collision_s] = parse_collision_s(collision_text or "")
+    except ValueError as err:
+        out["failed"] = f"iAntTagData: {err}"
+        return out
     if identity["arm"] == S.ARMS[0]:
         return out
     tag = parse_metrics_line(stdout)
     absent = [f for f, ok in run_files.items() if not ok]
-    if tag is None or absent or not {TAG_TRAVEL, TAG_SEARCH, TAG_DEPARTURES, TAG_LAYOUT} <= tag.keys():
-        out["failed"] = f"our build wrote no {S.METRICS_TAG} line with its 4 keys, or lacks {absent}"
+    required = {TAG_TRAVEL, TAG_SEARCH, TAG_DEPARTURES, TAG_LAYOUT, TAG_GIVEUP, TAG_SPIRAL}
+    if tag is None or absent or not required <= tag.keys():
+        out["failed"] = f"our build wrote no {S.METRICS_TAG} line with its {len(required)} keys, or lacks {absent}"
         return out
     out["layout_sha"] = tag[TAG_LAYOUT]
     met[S.MT.n_departures] = int(tag[TAG_DEPARTURES])
+    met[S.MT.n_giveup], met[S.MT.n_spiral_start] = int(tag[TAG_GIVEUP]), int(tag[TAG_SPIRAL])
     met[S.MT.travel_s] = round(int(tag[TAG_TRAVEL]) / argos["ticks_per_second"], 2)
     met[S.MT.search_s] = round(int(tag[TAG_SEARCH]) / argos["ticks_per_second"], 2)
+    # The build prints 0 for every mode. Only hybrid has a crowd switch to count (D-026).
+    if argos["cpfa_attributes"].get(SEARCH_MODE_ATTRIBUTE) == HYBRID:
+        if not tag.get(TAG_CROWD):
+            out["failed"] = f"hybrid run: the {S.METRICS_TAG} line has no {TAG_CROWD}"
+            return out
+        met[S.MT.n_crowd_switch] = int(tag[TAG_CROWD])
+    # The build prints 0 for both when the tour is off. They are set only for BlockTour 1 (D-037, D-039).
+    if float(argos["cpfa_attributes"].get(BLOCK_ATTRIBUTE, 0)) == 1:
+        if not (tag.get(TAG_BLOCK_TOUR) and tag.get(TAG_BLOCK_CELLS)):
+            out["failed"] = f"block tour run: the {S.METRICS_TAG} line lacks {TAG_BLOCK_TOUR} or {TAG_BLOCK_CELLS}"
+            return out
+        met[S.MT.n_block_tour], met[S.MT.n_block_cells_reached] = int(tag[TAG_BLOCK_TOUR]), int(tag[TAG_BLOCK_CELLS])
+    # Halo off drops nothing, so 0 is the reading (D-033). Halo on needs the count from the build.
+    is_halo_on = float(argos["cpfa_attributes"].get(HALO_ATTRIBUTE, 0)) > 0
+    if tag.get(TAG_HALO):
+        met[S.MT.n_halo_dropped] = int(tag[TAG_HALO])
+    elif is_halo_on:
+        out["failed"] = f"halo run: the {S.METRICS_TAG} line has no {TAG_HALO}"
+        return out
+    else:
+        met[S.MT.n_halo_dropped] = 0
     return out
 
 
@@ -161,6 +215,11 @@ def find_library(base: str) -> Path | None:
         if Path(base + suffix).is_file():
             return Path(base + suffix)
     return None
+
+
+def map_library(argos: dict[str, Any]) -> str:
+    """Base path of libInformedSearchMap in the build that holds the controller library (D-034)."""
+    return str(Path(argos["controller_lib"]).parent.parent / MAP_LIB_DIR / MAP_LIB_NAME)
 
 
 def write_csv(path: Path, header: tuple[str, ...], rows: list[list[Any]]) -> None:
@@ -225,18 +284,22 @@ def run_folder(run_dir: Path, command: list[str], env_stamp: dict[str, Any]) -> 
     wall_s = time.perf_counter() - started
     forage = sorted((run_dir / RESULTS_DIR).glob("*ForageData.txt"))
     forage_text = forage[0].read_text() if len(forage) == 1 else None
+    collision = sorted((run_dir / RESULTS_DIR).glob("*iAntTagData.txt"))
+    collision_text = collision[0].read_text() if len(collision) == 1 else None
     run_files = {n: (run_dir / n).is_file() for n in (S.FILE_QUERIES, S.FILE_POINTS)}
-    outcome = read_outcome(identity, argos, stdout, forage_text, wall_s, run_files)
+    outcome = read_outcome(identity, argos, stdout, forage_text, collision_text, wall_s, run_files)
     if len(forage) != 1 and not outcome["failed"]:
         outcome["failed"] = f"{len(forage)} ForageData files in results/, expected 1"
     outcome["failed"] = problem or outcome["failed"]
     libs = [find_library(argos["controller_lib"]), find_library(argos["loop_lib"])]
-    if any(lib is None for lib in libs):
+    map_lib = None if identity["arm"] == S.ARMS[0] else find_library(map_library(argos))
+    if any(lib is None for lib in libs) or (identity["arm"] != S.ARMS[0] and map_lib is None):
         raise SystemExit(f"stop: a library of {run_dir.name} is missing")
     code_version, code_sha = code_stamp(identity["arm"])
     stamp = {**env_stamp, "xml_sha": sha12(run_dir / S.FILE_ARGOS), "code_version": code_version,
              "code_sha": code_sha,
-             "lib_sha": {S.L.controller: sha12(libs[0]), S.L.loop: sha12(libs[1])}}
+             "lib_sha": {S.L.controller: sha12(libs[0]), S.L.loop: sha12(libs[1]),
+                         S.L.map: map_lib and sha12(map_lib)}}
     manifest = build_manifest(identity, argos, stamp, outcome)
     if outcome["failed"]:
         forage_rows = []
@@ -269,7 +332,10 @@ def preflight(runs: list[Path]) -> str | None:
         return f"{ARGOS_COMMAND[0]} is not on PATH"
     for run_dir in runs:
         argos = read_argos((run_dir / S.FILE_ARGOS).read_text())
-        for lib in (argos["controller_lib"], argos["loop_lib"]):
+        needed = [argos["controller_lib"], argos["loop_lib"]]
+        if S.parse_runid(run_dir.name)[2] != S.ARMS[0]:
+            needed.append(map_library(argos))
+        for lib in needed:
             if find_library(lib) is None:
                 return f"library {lib} ({LIB_SUFFIXES}) is missing, needed by {run_dir.name}. Build first"
     return None

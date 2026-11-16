@@ -125,23 +125,28 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 1: Mock runs</h1>
 <p class="mockbar"><b>MOCK DATA.</b> Every value here is invented. No simulator ran.</p>
-<p><b>Good: every set and arm has the run count that schema.SET_CELLS fixes.</b></p>
+<p><b>Good: every set and arm has the run count that the mock generator fixes.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 1 report.</caption>
 <tr><th class="text">field</th><th class="text">value</th></tr>
 <tr><td class="text">What</td><td class="text">Write fake runs in the real run layout.</td></tr>
 <tr><td class="text">Why</td><td class="text">M1 exit 1: the flow needs input before any real pipeline exists (MVP ladder).</td></tr>
 <tr><td class="text">Input data</td><td class="text">No input data. The generator invents every value (generated, not simulated).</td></tr>
-<tr><td class="text">Output data</td><td class="text">390 run folders under mock/runs, 6 files each.</td></tr>
-<tr><td class="text">Result</td><td class="text">390 runs, 390 with mock = 1.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: every set and arm has the run count that schema.SET_CELLS fixes.</td></tr>
+<tr><td class="text">Output data</td><td class="text">428 run folders under mock/runs, 6 files each.</td></tr>
+<tr><td class="text">Result</td><td class="text">428 runs, 428 with mock = 1.</td></tr>
+<tr><td class="text">Result note</td><td class="text">Good: every set and arm has the run count that the mock generator fixes.</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_mock_runs_MOCK.png" alt="Mock runs"><figcaption class="muted">Runs per set and arm. Why: a missing run would break the paired analysis. Source: mock/runs</figcaption></figure>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Runs on disk against the expected count.</caption>
 <tr><th>set</th><th>arm</th><th>runs</th><th>expected</th></tr>
+<tr><td>S0</td><td>cpfa</td><td>15</td><td>15</td></tr>
+<tr><td>S0</td><td>vendor</td><td>15</td><td>15</td></tr>
+<tr><td>S0det</td><td>vendor</td><td>2</td><td>2</td></tr>
 <tr><td>S1</td><td>cpfa</td><td>90</td><td>90</td></tr>
+<tr><td>S2</td><td>qmap-s2c90</td><td>3</td><td>3</td></tr>
+<tr><td>S2</td><td>qmap-s2c91</td><td>3</td><td>3</td></tr>
 <tr><td>S3</td><td>cpfa</td><td>150</td><td>150</td></tr>
 <tr><td>S3</td><td>qmap</td><td>150</td><td>150</td></tr>
 </table></div>

@@ -146,17 +146,17 @@ class CPFA_loop_functions : public argos::CLoopFunctions
 		argos::CRandom::CRNG* QMapRNG = NULL; // own stream, so the vendor draws keep their order
 		size_t NumDepartures = 0;             // nest decisions, all branches
 		size_t NumCrowdSwitch = 0;            // hybrid only: trips that left the spiral for the walk
-		size_t NumMapTargets = 0;             // map answers (switch on)
-		size_t NumMapTargetsNearPickup = 0;   // of those, within kNearPickupRadius of an earlier pickup
-		std::vector<InformedSearch::Point> PickupList; // switch on only
-		static constexpr double kNearPickupRadius = 0.6; // D-026 diagnostic radius (m), report only
+		size_t NumHaloDropped = 0;            // T5: buffered visit points dropped at pickups (D-033)
+		size_t NumGiveUp = 0;                 // search give-ups, swarm total, both switch states (D-035)
+		size_t NumSpiralStart = 0;            // spiral starts (D-035)
+		size_t NumBlockTour = 0;              // block tours started (D-037)
+		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included (D-037)
 		std::string LayoutSha;                // sha256[:12] of the initial FoodList
 
 		void SetUpInformedSearch();
 		void PrintMetricsTag();
 		void LogDecision(const std::string& robot, const std::string& branch);
 		void LogPickup(const std::string& robot, double x, double y);
-		void LogMapTarget(double x, double y); // diagnostic count for near_pickup_target_share
 		bool DrawQMap();
 	private:
 

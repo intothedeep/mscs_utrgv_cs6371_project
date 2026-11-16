@@ -5,8 +5,12 @@ Usage:
   make_runs.py --set S0det --arm vendor --dist random --seeds 3001 --repeat 2
   make_runs.py --set <set> --arm cpfa,qmap-ideaa,qmap-ideab --seeds 1011-1020 \
       --arm-params qmap-ideaa=prereg/params_ideaa.json --arm-params qmap-ideab=prereg/params_ideab.json
-A grid file (--grid) is {"factors": {attribute: [level, ...]}}. Every combination of levels becomes
-one arm `qmap-g<NN>` with those attributes (D-029). The control arm `cpfa` is added once, shared.
+A grid file (--grid, set S2 only) is {"factors": {attribute: [level, ...]}}, attribute = an XML name
+of informed_params.h. Every combination of levels becomes one arm `qmap-s2c<NN>` with those attributes
+(D-029). NN counts from 01, first factor slowest (DESIGN Table 6b row order, which the tie rule uses).
+A one-level factor sets a value in every config. The control arm `cpfa` is added once, shared.
+Each call also writes runs/<set>/configs.csv (D-033): one row per planned arm (search_mode, r_halo,
+q_map, t_res, block_tour). Analysis joins it on `arm`. A later call replaces the rows of its arms.
 One call plans a whole batch: every listed arm gets the same (distribution, seed) cells, so one
 shared control arm (`cpfa`) pairs with every idea arm by seed (D-022).
 An arm-params file is a JSON object {attribute: value}. Each pair goes verbatim onto the <CPFA>
@@ -16,6 +20,7 @@ Why this tool does not write manifest.json: run_argos.py is its only writer (M2-
 from __future__ import annotations
 
 import argparse
+import csv
 import itertools
 import json
 import re
@@ -43,6 +48,12 @@ EVAL_SETS = (*S.LAYOUT_SETS, "S5")        # sets that own the evaluation seed bl
 EVAL_SEEDS = S.SET_CELLS[S.LAYOUT_SETS[0]][1]
 REFUSED_SEEDS = (0, 1)                    # clock seed and smoke seed (DESIGN 6.1)
 REPEAT_SET = "S0det"                      # the only set that repeats a cell on purpose
+PARAMS_HEADER = PROJECT / "src" / "source" / "InformedSearch" / "informed_params.h"
+# configs.csv column of each <CPFA> attribute, and its start value (DESIGN Table 6, as informed_params.h).
+CONFIG_ATTRIBUTES = {"SearchMode": "search_mode", "RHalo": "r_halo", "QMap": "q_map",
+                     "TRes": "t_res", "BlockTour": "block_tour"}
+CONFIG_START = {"search_mode": "walk", "r_halo": "0", "q_map": "0", "t_res": "60", "block_tour": "0"}
+GRID_SET = "S2"                         # a factorial grid is the S2 batch (D-029)
 ARM_NAME = re.compile(rf"^{re.escape(S.ABLATION_ARM_PREFIX)}[a-z0-9-]+$")
 
 
@@ -103,6 +114,11 @@ def plan_cells(set_name: str, arms: list[str], dists: list[str], seeds: list[int
     return [(a, d, s) for a in arms for d in dists for s in seeds for _ in range(repeat)]
 
 
+def known_attributes() -> set[str]:
+    """<CPFA> attributes our build reads: the ReadParam names of informed_params.h."""
+    return set(re.findall(r'ReadParam\(node, "(\w+)"', PARAMS_HEADER.read_text()))
+
+
 def load_arm_params(path: Path) -> dict[str, str]:
     """A JSON object of scalars as XML attribute strings. The switch is not settable here."""
     raw = json.loads(path.read_text())
@@ -110,6 +126,9 @@ def load_arm_params(path: Path) -> dict[str, str]:
         raise ValueError(f"{path}: must be a JSON object of attribute to string or number")
     if SWITCH in raw:
         raise ValueError(f"{path}: {SWITCH} is set by the arm name, remove it")
+    unknown = [k for k in raw if k not in known_attributes()]
+    if unknown:
+        raise ValueError(f"{path}: {unknown} is not read by {PARAMS_HEADER.name}")
     return {k: str(v) for k, v in raw.items()}
 
 
@@ -125,8 +144,33 @@ def expand_grid(path: Path) -> dict[str, dict[str, str]]:
         raise ValueError(f"{path}: {SWITCH} is set by the arm name, remove it")
     names = list(factors)
     combos = itertools.product(*(factors[n] for n in names))
-    return {f"{S.ABLATION_ARM_PREFIX}g{i:02d}": {n: str(v) for n, v in zip(names, combo)}
+    unknown = [n for n in names if n not in known_attributes()]
+    if unknown:
+        raise ValueError(f"{path}: {unknown} is not read by {PARAMS_HEADER.name} "
+                         f"(a typo would run the start value without a sound)")
+    return {f"{S.S2_ARM_PREFIX}{i:02d}": {n: str(v) for n, v in zip(names, combo)}
             for i, combo in enumerate(combos, 1)}
+
+
+def config_row(arm: str, extra: dict[str, str]) -> dict[str, str]:
+    """One configs.csv row (D-033). Vendor and cpfa have no method parameters: empty cells.
+
+    An informed arm shows the value its run.argos gets: the attribute, else the start value of
+    DESIGN Table 6 (the same default informed_params.h reads)."""
+    row = {c: "" for c in S.CONFIG_COLUMNS}
+    row[S.CONFIG_COLUMNS[0]] = arm
+    if is_informed(arm):
+        for attribute, column in CONFIG_ATTRIBUTES.items():
+            row[column] = extra.get(attribute, CONFIG_START[column])
+    return row
+
+
+def merge_configs(old: list[dict[str, str]], new: list[dict[str, str]]) -> list[dict[str, str]]:
+    """Rows by arm. A new row replaces the old row of the same arm. Order: first seen."""
+    key = S.CONFIG_COLUMNS[0]
+    merged = {r[key]: r for r in old}
+    merged.update({r[key]: r for r in new})
+    return list(merged.values())
 
 
 def build_argos(template: str, arm: str, distribution: str, seed: int, set_name: str,
@@ -154,6 +198,20 @@ def build_argos(template: str, arm: str, distribution: str, seed: int, set_name:
 
 
 # ---- I/O edge --------------------------------------------------------------------
+
+def write_configs(folder: Path, arms: list[str], arm_params: dict[str, dict[str, str]]) -> None:
+    """folder/configs.csv: one row per planned arm. Rows of an earlier call stay."""
+    path = folder / S.FILE_CONFIGS
+    old = []
+    if path.is_file():
+        with path.open(newline="") as fh:
+            old = list(csv.DictReader(fh))
+    rows = merge_configs(old, [config_row(a, arm_params.get(a, {})) for a in arms])
+    with path.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=S.CONFIG_COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
 
 def existing_cells(folder: Path) -> set[tuple[str, str, int]]:
     cells = set()
@@ -189,6 +247,8 @@ def main(argv: list[str]) -> int:
         arms = [a for a in args.arm.split(",") if a]
         arm_params = {}
         if args.grid:
+            if args.set_name != GRID_SET:
+                raise ValueError(f"--grid is for set {GRID_SET} only (D-029)")
             arm_params = expand_grid(args.grid)
             control = S.ARMS[1]               # shared control: our build, switch off
             arms = [*([control] if control not in arms else []), *arms, *arm_params]
@@ -213,7 +273,8 @@ def main(argv: list[str]) -> int:
         run_dir.mkdir(parents=True)
         (run_dir / S.FILE_ARGOS).write_text(build_argos(template, arm, distribution, seed,
                                                         args.set_name, arm_params.get(arm, {})))
-    print(f"wrote {len(cells)} run.argos under {folder}")
+    write_configs(folder, arms, arm_params)
+    print(f"wrote {len(cells)} run.argos and {S.FILE_CONFIGS} under {folder}")
     return 0
 
 

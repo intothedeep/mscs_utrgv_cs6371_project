@@ -3,7 +3,7 @@
 #include <source/InformedSearch/sha256.h>
 
 // Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-static const char* const CODE_VERSION = "v2";
+static const char* const CODE_VERSION = "v3";
 
 CPFA_loop_functions::CPFA_loop_functions() :
 	RNG(argos::CRandom::CreateRNG("argos")),
@@ -165,6 +165,13 @@ void CPFA_loop_functions::Reset() {
 	FidelityList.clear();
     TargetRayList.clear();
 
+    NumDepartures = 0;
+    NumCrowdSwitch = 0;
+    NumHaloDropped = 0;
+    NumGiveUp = 0;
+    NumSpiralStart = 0;
+    NumBlockTour = 0;
+    NumBlockCellsReached = 0;
     if(InformedSearch) {
         Map->Clear();
     }
@@ -706,36 +713,17 @@ void CPFA_loop_functions::LogDecision(const std::string& robot, const std::strin
 	Logger.LogQuery(getSimTimeInSeconds(), robot, branch);
 }
 
-// Every pickup position, in every arm that runs our build (D-026). Reads state only.
+// Every pickup position, in every arm that runs our build (D-026, D-030). Reads state only.
 void CPFA_loop_functions::LogPickup(const std::string& robot, double x, double y) {
 	Logger.LogPoint(getSimTimeInSeconds(), robot, x, y, "pickup");
-	if(InformedSearch) {
-		InformedSearch::Point point = {x, y};
-		PickupList.push_back(point);
-	}
 }
 
-// Count a map answer, and whether an earlier pickup lies within kNearPickupRadius of it.
-void CPFA_loop_functions::LogMapTarget(double x, double y) {
-	NumMapTargets++;
-	for(size_t i = 0; i < PickupList.size(); i++) {
-		const double dx = PickupList[i].x - x;
-		const double dy = PickupList[i].y - y;
-		if(dx * dx + dy * dy <= kNearPickupRadius * kNearPickupRadius) {
-			NumMapTargetsNearPickup++;
-			break;
-		}
-	}
-}
-
-// One line at run end (DESIGN 5.1, TASKS M2-03, D-026). Key=value pairs, one space apart, parsed by run_argos.py:
-//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex>
-//     collision_s=<s> collected_4min=<n> collected_8min=<n> near_pickup_target_share=<x or empty> n_crowd_switch=<n>
-// Ticks are swarm totals. collision_s uses the vendor formula of iAntTagData.txt (lf.cpp CollisionTime / (2 * ticks
-// per second)), so the vendor arm, which prints no tag line, is read the same way. collected_Nmin = sum of the first
-// N per-minute counts (empty if the run was shorter). near_pickup_target_share is empty unless the switch is on.
+// One line at run end (DESIGN 5.1, TASKS M2-03). Key=value pairs, one space apart, parsed by run_argos.py:
+//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n>
+// Ticks are swarm totals of travelingTime and searchingTime. The other readings of schema v2 are computed
+// in Python from the saved files (D-030), so this line carries no more.
 void CPFA_loop_functions::PrintMetricsTag() {
-	size_t travelTicks = 0, searchTicks = 0, collisionTicks = 0;
+	size_t travelTicks = 0, searchTicks = 0;
 	argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
 	for(argos::CSpace::TMapPerType::iterator it = footbots.begin(); it != footbots.end(); it++) {
 		argos::CFootBotEntity& footBot = *argos::any_cast<argos::CFootBotEntity*>(it->second);
@@ -743,26 +731,11 @@ void CPFA_loop_functions::PrintMetricsTag() {
 		CPFA_controller& c2 = dynamic_cast<CPFA_controller&>(c);
 		travelTicks += c2.GetTravelingTime();
 		searchTicks += c2.GetSearchingTime();
-		collisionTicks += c2.GetCollisionTime();
-	}
-	const double ticksPerSecond = GetSimulator().GetPhysicsEngine("dyn2d").GetInverseSimulationClockTick();
-
-	std::string collected4, collected8;
-	size_t sum = 0;
-	for(size_t minute = 1; minute <= 8 && minute <= ForageList.size(); minute++) {
-		sum += ForageList[minute - 1];
-		if(minute == 4) collected4 = std::to_string(sum);
-		if(minute == 8) collected8 = std::to_string(sum);
 	}
 
-	char nearShare[32] = "";
-	if(InformedSearch && NumMapTargets > 0) {
-		snprintf(nearShare, sizeof(nearShare), "%.6f", (double)NumMapTargetsNearPickup / (double)NumMapTargets);
-	}
-
-	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s "
-	       "collision_s=%.3f collected_4min=%s collected_8min=%s near_pickup_target_share=%s n_crowd_switch=%zu\n",
+	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu\n",
 	       InformedSearch::kMetricsTag, CODE_VERSION, NumDepartures, travelTicks, searchTicks, LayoutSha.c_str(),
-	       collisionTicks / (2.0 * ticksPerSecond), collected4.c_str(), collected8.c_str(), nearShare, NumCrowdSwitch);
+	       NumCrowdSwitch, NumHaloDropped, NumGiveUp, NumSpiralStart,
+	       NumBlockTour, NumBlockCellsReached);
 	Logger.Flush();
 }

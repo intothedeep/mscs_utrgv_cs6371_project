@@ -3,16 +3,20 @@
 Usage:
   invariance.py --determinism <run_a> <run_b>
   invariance.py <root> --out results/real/S0/invariance.json     (S0v2 uses another --out)
+  invariance.py mock/runs/S0 --out results/mock/S0/invariance_MOCK.json
 --determinism compares two runs of one cell: collected and every per-minute row.
 <root> pairs each vendor run with the cpfa run of the same (distribution, seed) and compares the
 same values. The expected pairs come from schema.SET_CELLS for the set in the manifests, so a
 missing run is a failure, never a quiet pass. A run marked failed by run_argos.py is a mismatch.
+A root is mock or real, never both. --out must sit in results/mock for a mock root and in results/real
+for a real root (run_io.out_kind_refusal, D-038). The json records the sha of this file and of run_io.py.
 Exit 0 only when every expected pair is equal. A failure names the pair and the first differing
 minute. Standard library only.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -21,7 +25,7 @@ from typing import Any
 import run_io
 import schema as S
 
-__all__ = ["compare_runs"]
+__all__ = ["compare_runs", "determinism_line"]
 
 PROJECT = Path(__file__).resolve().parent.parent
 MARK_FAILED = "failed"        # run_argos.py writes params.failed for a failed run
@@ -76,12 +80,25 @@ def load_run(run_dir: Path) -> dict[str, Any]:
             "failed": manifest[S.K.params].get(MARK_FAILED)}
 
 
-def determinism(path_a: Path, path_b: Path) -> int:
+def determinism_line(path_a: Path, path_b: Path) -> tuple[bool, str]:
+    """(is_equal, the line --determinism prints). report.py shows the same line."""
     a, b = load_run(path_a), load_run(path_b)
+    cell = [(r["manifest"][S.K.arm], r["manifest"][S.K.distribution], r["manifest"][S.K.seed]) for r in (a, b)]
+    if cell[0] != cell[1]:   # two runs of different cells are not a determinism pair
+        return False, f"FAIL determinism {a['folder']} vs {b['folder']}: cells differ {cell[0]} vs {cell[1]}"
     result = compare_runs(a, b)
-    print(f"{'PASS' if result['equal'] else 'FAIL'} determinism {a['folder']} vs {b['folder']}"
-          + ("" if result["equal"] else f": {result['reason']}"))
-    return 0 if result["equal"] else 1
+    return result["equal"], (f"{'PASS' if result['equal'] else 'FAIL'} determinism {a['folder']} vs "
+                             f"{b['folder']}" + ("" if result["equal"] else f": {result['reason']}"))
+
+
+def determinism(path_a: Path, path_b: Path) -> int:
+    is_equal, line = determinism_line(path_a, path_b)
+    print(line)
+    return 0 if is_equal else 1
+
+
+def sha256_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def pair_root(root: Path, out: Path) -> int:
@@ -89,8 +106,14 @@ def pair_root(root: Path, out: Path) -> int:
     if not runs:
         print(f"FAIL root {root} holds no run")
         return 1
-    if any(r["manifest"][S.K.mock] for r in runs):
-        print("FAIL root holds a mock run. Invariance reads real runs only")
+    kinds = {r["manifest"][S.K.mock] for r in runs}
+    if len(kinds) != 1:
+        print("FAIL root mixes mock and real runs. The check stops")
+        return 1
+    is_mock = kinds == {1}
+    refusal = run_io.out_kind_refusal(out, is_mock)
+    if refusal:
+        print(f"FAIL refused: {refusal}")
         return 1
     by_cell: dict[tuple[str, str, int], dict[str, Any]] = {}
     for r in runs:
@@ -110,8 +133,12 @@ def pair_root(root: Path, out: Path) -> int:
             lines.append(f"FAIL pair {name}: {result['reason']}")
     n_equal = sum(p["equal"] for p in pairs)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"root": str(root), "pairs_total": len(pairs), "pairs_equal": n_equal,
-                               "pairs": pairs}, indent=2) + "\n")
+    here = Path(__file__).resolve()
+    out.write_text(json.dumps({
+        "title": ("MOCK DATA. " if is_mock else "") + "Invariance: switch off equals vendor",
+        S.K.mock: int(is_mock), "root": str(root), "pairs_total": len(pairs), "pairs_equal": n_equal,
+        "code_file": here.name, "invariance_sha256": sha256_of(here),
+        "run_io_sha256": sha256_of(here.with_name("run_io.py")), "pairs": pairs}, indent=2) + "\n")
     print("\n".join(lines + [f"{'PASS' if n_equal == len(pairs) else 'FAIL'} "
                              f"{n_equal} of {len(pairs)} pairs equal, written to {out}"]))
     return 0 if n_equal == len(pairs) else 1

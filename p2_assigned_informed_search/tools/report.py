@@ -2,8 +2,11 @@
 
 Usage: report.py --phase mvp1
 Reads: manifests under mock/runs, results/mock/runs.csv, results/mock/mvp1/check.log
-(check_runs.py --log), results/mock/S3 (analyze.py outputs), results/mock/bench/bench.csv.
-Writes: results/mock/mvp1/index.html, stage_<n>_<name>_MOCK.html, fig_stage_<name>_MOCK.png.
+(check_runs.py --log), results/mock/S0, S1, S3 (invariance, headroom, analyze outputs) and the saved
+REAL benchmark outputs under results/real/bench.
+Writes under results/<phase kind>/<phase>/: index.html, stage_<n>_<name>[_MOCK].html, fig_stage_<name>[_MOCK].png.
+A stage shows data of its own kind (D-038). Its title and the index name that kind. Only mock data
+gets _MOCK in a file name and the MOCK banner.
 A stage whose saved output is absent is reported as skipped with the reason. The script goes on.
 No number is typed here. Every number is read from a saved file.
 """
@@ -15,93 +18,19 @@ import re
 import sys
 from collections import Counter
 from html import escape
-from dataclasses import dataclass, field
-from pathlib import Path
-
-import matplotlib.pyplot as plt
 
 import analyze
 import report_html as H
+import report_stages
 import run_io
 import schema as S
-from plot_style import SERIES_COLOR, title_of
+from report_common import (EVAL_SET, MOCK_SUFFIX, THEME, Paths, Stage, bar_figure, expected_runs, num,
+                           rel, skipped)
 
-PROJECT = Path(__file__).resolve().parent.parent
-THEME = PROJECT.parents[1] / ".claude" / "skills" / "html-theme" / "theme.css"
 PHASE_KIND = {"mvp1": S.KIND_MOCK}
-EVAL_SET = "S3"
+PHASE_TITLE = {"mvp1": "Minimum viable product 1 (MVP1)"}
 SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)")
 MISSING = re.compile(r"SUMMARY .*missing=(\d+)")
-
-
-@dataclass
-class Stage:
-    key: str
-    title: str
-    what: str
-    why: str
-    status: str = "ran"          # ran or skipped
-    reason: str = ""
-    input: str = ""
-    output: str = ""
-    result: list[str] = field(default_factory=list)
-    note: str = ""               # one line: what was good or bad in the output
-    table: tuple[list[str], list[list[str]], str] | None = None   # header, rows, caption
-    figure: tuple[str, str] | None = None                          # path from the page, caption
-
-
-@dataclass
-class Paths:
-    phase: str
-    kind: str
-    suffix: str
-
-    @property
-    def runs(self) -> Path:
-        return PROJECT / self.kind / "runs"
-
-    @property
-    def results(self) -> Path:
-        return PROJECT / "results" / self.kind
-
-    @property
-    def out(self) -> Path:
-        return self.results / self.phase
-
-    def eval_file(self, stem: str, ext: str) -> Path:
-        return self.results / EVAL_SET / f"{stem}{self.suffix}.{ext}"
-
-
-def skipped(key: str, title: str, what: str, why: str, reason: str) -> Stage:
-    return Stage(key, title, what, why, status="skipped", reason=reason)
-
-
-def rel(path: Path) -> str:
-    return str(path.relative_to(PROJECT))
-
-
-def num(row: dict[str, str], column: str, spec: str) -> str:
-    """One saved cell formatted. An empty cell (no S1 runs for the noise line) shows n/a."""
-    return format(float(row[column]), spec) if row[column] != "" else "n/a"
-
-
-def expected_runs(sets: set[str]) -> dict[tuple[str, str], int]:
-    """Runs per (set, arm) that schema.SET_CELLS fixes, for the sets that exist."""
-    return {(s, arm): len(S.DISTRIBUTIONS) * len(S.SET_CELLS[s][1])
-            for s in sorted(sets) if s in S.SET_CELLS for arm in S.SET_CELLS[s][0]}
-
-
-def bar_figure(labels: list[str], values: list[float], ylabel: str, title: str, path: Path,
-               is_mock: bool) -> None:
-    fig, ax = plt.subplots(figsize=(7, 3.6), layout="constrained")
-    bars = ax.bar(labels, values, color=SERIES_COLOR, edgecolor="black", linewidth=0.4)
-    for b, v in zip(bars, values):
-        ax.text(b.get_x() + b.get_width() / 2, v, f"{v:g}", ha="center", va="bottom", fontsize=8)
-    ax.set_ylim(0, max(values + [1]) * 1.18)
-    ax.set_ylabel(ylabel)
-    ax.set_title(title_of(title, is_mock))
-    fig.savefig(path)
-    plt.close(fig)
 
 
 # ---- stage readers ---------------------------------------------------------------
@@ -117,17 +46,17 @@ def stage_mock_runs(p: Paths) -> Stage:
     rows = [[s, a, str(n), str(want.get((s, a), 0))] for (s, a), n in sorted(counts.items())]
     n_mock = sum(m[S.K.mock] == 1 for m in manifests)
     n_bad = sum(r[2] != r[3] for r in rows) + (n_mock != len(manifests))
-    fig = p.out / "fig_stage_mock_runs_MOCK.png"
+    fig = p.out / f"fig_stage_mock_runs{p.suffix}.png"
     p.out.mkdir(parents=True, exist_ok=True)
     bar_figure([f"{s} {a}" for (s, a) in sorted(counts)], [counts[k] for k in sorted(counts)],
-               "Runs on disk", "Runs per set and arm", fig, True)
+               "Runs on disk", "Runs per set and arm", fig, p.is_mock)
     return Stage(
         "mock_runs", "Mock runs", what, why,
         input="No input data. The generator invents every value (generated, not simulated).",
         output=f"{len(manifests)} run folders under {rel(p.runs)}, {len(S.RUN_FILES)} files each.",
         result=[f"{len(manifests)} runs, {n_mock} with mock = 1."],
-        note=("Good: every set and arm has the run count that schema.SET_CELLS fixes."
-              if not n_bad else f"Bad: {n_bad} set, arm or mock flag differs from schema."),
+        note=("Good: every set and arm has the run count that the mock generator fixes."
+              if not n_bad else f"Bad: {n_bad} set, arm or mock flag differs from the generator list."),
         table=([S.C.set, S.C.arm, "runs", "expected"], rows, "Runs on disk against the expected count."),
         figure=(fig.name, f"Runs per set and arm. Why: a missing run would break the paired "
                 f"analysis. Source: {rel(p.runs)}"))
@@ -145,9 +74,9 @@ def stage_check(p: Paths) -> Stage:
     if m is None:
         return skipped("check", "Run check", what, why, f"{rel(log)} has no SUMMARY line")
     runs, failed, problems = map(int, m.groups())
-    fig = p.out / "fig_stage_check_MOCK.png"
+    fig = p.out / f"fig_stage_check{p.suffix}.png"
     p.out.mkdir(parents=True, exist_ok=True)
-    bar_figure(["passed", "failed"], [runs - failed, failed], "Runs", "Run check result", fig, True)
+    bar_figure(["passed", "failed"], [runs - failed, failed], "Runs", "Run check result", fig, p.is_mock)
     fails = [ln for ln in lines if ln.startswith("FAIL")][:5]
     return Stage(
         "check", "Run check", what, why,
@@ -175,11 +104,11 @@ def stage_collect(p: Paths) -> Stage:
     want = expected_runs({s for s, _ in by_key})
     table_rows = [[s, a, str(len(v)), str(want.get((s, a), 0)), f"{sum(v) / len(v):.1f}"]
                   for (s, a), v in sorted(by_key.items())]
-    fig = p.out / "fig_stage_collect_MOCK.png"
+    fig = p.out / f"fig_stage_collect{p.suffix}.png"
     p.out.mkdir(parents=True, exist_ok=True)
     keys = sorted(by_key)
     bar_figure([f"{s} {a}" for s, a in keys], [round(sum(by_key[k]) / len(by_key[k]), 1) for k in keys],
-               "Mean items collected", "Mean collected per set and arm", fig, True)
+               "Mean items collected", "Mean collected per set and arm", fig, p.is_mock)
     same_header = tuple(header) == S.RUNS_COLUMNS
     return Stage(
         "collect", "Collect runs.csv", what, why,
@@ -237,23 +166,13 @@ def stage_analyze(p: Paths) -> Stage:
                 f"Source: {rel(needed[0].parent)}"))
 
 
-def stage_cost(p: Paths) -> Stage:
-    what = "Chart query cost against arena size."
-    why = "M2: the benchmark answers goal G1 (server cost stays small as arenas grow)."
-    bench = p.results / "bench" / "bench.csv"
-    if not bench.is_file():
-        return skipped("cost_vs_arena", "Cost against arena size", what, why,
-                       f"{rel(bench)} does not exist (benchmark not built yet)")
-    return skipped("cost_vs_arena", "Cost against arena size", what, why,
-                   f"{rel(bench)} exists but no chart reader is built in MVP1")
-
-
-STAGES = {"mvp1": (stage_mock_runs, stage_check, stage_collect, stage_analyze, stage_cost)}
+STAGES = {"mvp1": (stage_mock_runs, stage_check, stage_collect, report_stages.stage_invariance,
+                   report_stages.stage_headroom, stage_analyze, report_stages.stage_cost)}
 
 
 # ---- pages -----------------------------------------------------------------------
 
-def stage_page(n: int, s: Stage, theme: str, is_mock: bool) -> str:
+def stage_page(n: int, s: Stage, theme: str) -> str:
     fields = [("What", s.what), ("Why", s.why), ("Input data", s.input or "none"),
               ("Output data", s.output or "none"), ("Result", " | ".join(s.result) or "none"),
               ("Result note", s.note or "none"),
@@ -267,16 +186,15 @@ def stage_page(n: int, s: Stage, theme: str, is_mock: bool) -> str:
         header, rows, caption = s.table
         body.append(H.table(header, rows, caption, text_cols=tuple(range(len(header)))
                             if len(header) == 1 else ()))
-    return H.page(f"Stage {n}: {s.title}", theme, "\n".join(body), is_mock)
+    return H.page(f"Stage {n}: {s.title}", theme, "\n".join(body), s.kind == S.KIND_MOCK)
 
 
 def index_page(stages: list[tuple[Stage, str]], phase: str, theme: str, is_mock: bool) -> str:
-    rows = [[str(i), f'<a href="{name}">{escape(s.title)}</a>', s.status,
+    rows = [[str(i), f'<a href="{name}">{escape(s.title)}</a>', s.kind.upper(), s.status,
              s.note if s.status == "ran" else s.reason] for i, (s, name) in enumerate(stages, 1)]
-    body = [H.table(["stage", "report", "status", "result note"], rows,
-                    f"Stage reports of phase {phase}.", text_cols=(3,), raw_cols=(1,))]
-    return H.page(f"Minimum viable product 1 (MVP1): stage reports ({phase})", theme,
-                  "\n".join(body), is_mock)
+    body = [H.table(["stage", "report", "data kind", "status", "result note"], rows,
+                    f"Stage reports of phase {phase}.", text_cols=(4,), raw_cols=(1,))]
+    return H.page(f"{PHASE_TITLE[phase]}: stage reports ({phase})", theme, "\n".join(body), is_mock)
 
 
 def main(argv: list[str]) -> int:
@@ -288,14 +206,18 @@ def main(argv: list[str]) -> int:
         return 1
     kind = PHASE_KIND[args.phase]
     is_mock = kind == S.KIND_MOCK
-    p = Paths(args.phase, kind, analyze.MOCK_SUFFIX if is_mock else "")
+    p = Paths(args.phase, kind, MOCK_SUFFIX if is_mock else "")
+    refusal = run_io.out_kind_refusal(p.out, is_mock)
+    if refusal:
+        print(f"refused: {refusal}")
+        return 1
     theme = THEME.read_text()
     p.out.mkdir(parents=True, exist_ok=True)
     done: list[tuple[Stage, str]] = []
     for n, reader in enumerate(STAGES[args.phase], 1):
         stage = reader(p)
-        name = f"stage_{n}_{stage.key}{p.suffix}.html"
-        (p.out / name).write_text(stage_page(n, stage, theme, is_mock))
+        name = f"stage_{n}_{stage.key}{MOCK_SUFFIX if stage.kind == S.KIND_MOCK else ''}.html"
+        (p.out / name).write_text(stage_page(n, stage, theme))
         done.append((stage, name))
         print(f"stage {n} {stage.key}: {stage.status}" + (f" ({stage.reason})" if stage.reason else ""))
     (p.out / "index.html").write_text(index_page(done, args.phase, theme, is_mock))

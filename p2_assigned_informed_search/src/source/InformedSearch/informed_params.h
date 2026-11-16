@@ -13,6 +13,9 @@
 
 namespace InformedSearch {
 
+// THROW_ARGOSEXCEPTION names CARGoSException unqualified.
+using argos::CARGoSException;
+
 enum SearchMode { kWalk = 0, kSpiral = 1, kHybrid = 2 };
 
 struct InformedParams {
@@ -28,6 +31,8 @@ struct InformedParams {
     double spiral_gap = 0.18;   // SpiralGap: leg unit g (m), fixed (D-025)
     double crowd_window = 1.0;  // CrowdWindow: seconds that merge collision flags into one event, fixed
     int crowd_events = 2;       // CrowdEvents: c_crowd, events that end a hybrid spiral, fixed
+    int block_tour = 0;         // BlockTour: T6, 0 = off, 1 = tour the 2 x 2 block (D-037)
+    double dist_cap = 0.0;      // DistCap (m): 0 = none. Not built: a non-zero value throws
 
     void Read(argos::TConfigurationNode& node) {
         ReadParam(node, "MapCellSize", cell_size);
@@ -50,6 +55,15 @@ struct InformedParams {
         ReadParam(node, "SpiralGap", spiral_gap);
         ReadParam(node, "CrowdWindow", crowd_window);
         ReadParam(node, "CrowdEvents", crowd_events);
+        ReadParam(node, "BlockTour", block_tour);
+        if (block_tour != 0 && block_tour != 1) THROW_ARGOSEXCEPTION("BlockTour must be 0 or 1, got " << block_tour);
+        // The tour covers the block (DESIGN 3.6 T6 form): the reservation must reach its far corner.
+        if (block_tour == 1 && search_mode != kWalk) THROW_ARGOSEXCEPTION("BlockTour 1 needs SearchMode walk");
+        if (block_tour == 1 && r_res < cell_size * 1.4142135623730951) {
+            THROW_ARGOSEXCEPTION("BlockTour 1 needs RRes >= MapCellSize * sqrt(2), got " << r_res);
+        }
+        ReadParam(node, "DistCap", dist_cap);
+        if (dist_cap != 0.0) THROW_ARGOSEXCEPTION("DistCap is not built (behaviour not in DESIGN 4.2), use 0");
     }
 
 private:

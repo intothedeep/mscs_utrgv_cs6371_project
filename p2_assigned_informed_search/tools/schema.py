@@ -1,4 +1,4 @@
-"""Single Python copy of the run schema (DESIGN.md sections 5.1, 6.4, 6.5; schema_version 1).
+"""Single Python copy of the run schema (DESIGN.md sections 5.1, 6.4, 6.5; schema_version 2, D-026, D-030 and D-035).
 
 Why one copy: mock and real runs write the same files, and every tool reads the
 names from here. A renamed column then fails in one place. Tools never type a
@@ -11,19 +11,19 @@ from types import SimpleNamespace
 
 __all__ = [
     "SCHEMA_VERSION", "SIM_SECONDS", "MOCK_PREFIX", "MOCK_MARK", "METRICS_TAG",
-    "ARMS", "ABLATION_ARM_PREFIX", "DISTRIBUTIONS", "DISTRIBUTION_CODES", "BRANCHES",
+    "ARMS", "ABLATION_ARM_PREFIX", "S2_ARM_PREFIX", "DISTRIBUTIONS", "DISTRIBUTION_CODES", "BRANCHES",
     "SETS", "SET_CELLS", "LAYOUT_SETS",
     "RUN_FILES", "FILE_ARGOS", "FILE_STDOUT", "FILE_MANIFEST", "FILE_FORAGE", "FILE_QUERIES",
-    "FILE_POINTS", "HEADER_ONLY_ARMS",
+    "FILE_POINTS", "HEADER_ONLY_ARMS", "POINT_KINDS", "NO_VISIT_ARMS",
     "RUNS_COLUMNS", "QUERIES_COLUMNS", "QUERIES_TYPES", "QUERIES_REQUIRED",
-    "FORAGE_COLUMNS", "POINTS_COLUMNS", "POINTS_TYPES",
+    "FORAGE_COLUMNS", "POINTS_COLUMNS", "POINTS_TYPES", "FILE_CONFIGS", "CONFIG_COLUMNS",
     "MANIFEST_KEYS", "LIB_SHA_KEYS", "ENV_KEYS", "PARAM_KEYS", "METRICS_KEYS",
     "SHARE_COLUMN_OF_BRANCH", "QUERY_ANSWER_BRANCHES",
     "C", "Q", "F", "P", "K", "L", "E", "PA", "MT",
     "SCORE_PATTERN", "RUNID_PATTERN", "parse_score", "parse_runid", "KIND_MOCK", "KIND_REAL",
 ]
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SIM_SECONDS = 720                 # MaxSimTimeInSeconds (DESIGN 6.1)
 MOCK_PREFIX = "MOCK_"             # runid prefix of every mock run
 KIND_MOCK, KIND_REAL = "mock", "real"   # folder names: mock/runs, results/mock, results/real
@@ -32,6 +32,7 @@ METRICS_TAG = "IS_METRICS"        # prefix of the one stdout line our build prin
 
 ARMS = ("vendor", "cpfa", "qmap")
 ABLATION_ARM_PREFIX = "qmap-"     # arm = qmap-<ablation> in S5
+S2_ARM_PREFIX = "qmap-s2c"        # arm = qmap-s2c<NN>, S2 config NN of DESIGN Table 6b (D-029)
 DISTRIBUTIONS = ("random", "powerlaw", "clustered")
 DISTRIBUTION_CODES = {"random": 0, "clustered": 1, "powerlaw": 2}  # xml10 FoodDistribution
 BRANCHES = ("fidelity", "pheromone", "map", "fallback_random", "random")
@@ -54,8 +55,15 @@ LAYOUT_SETS = ("S3", "S4")        # DESIGN 6.6 items 5 and 6
 FILE_ARGOS, FILE_STDOUT, FILE_MANIFEST = "run.argos", "stdout.log", "manifest.json"
 FILE_FORAGE, FILE_QUERIES, FILE_POINTS = "forage_per_minute.csv", "queries.csv", "points.csv"
 RUN_FILES = (FILE_ARGOS, FILE_STDOUT, FILE_MANIFEST, FILE_FORAGE, FILE_QUERIES, FILE_POINTS)
-# A file with a header and no row is valid only for these arms (D-014, D-015).
-HEADER_ONLY_ARMS = {FILE_QUERIES: ("vendor",), FILE_POINTS: ("vendor", "cpfa")}
+# D-033 a: make_runs.py writes one configs.csv per set folder. Analysis joins it on `arm`.
+# It is not a run file and not a runs.csv column source.
+FILE_CONFIGS = "configs.csv"
+CONFIG_COLUMNS = ("arm", "search_mode", "r_halo", "q_map", "t_res", "block_tour")
+# A file with a header and no row is valid only for these arms. The vendor build has no logger
+# (D-014). Every arm that runs our build writes pickup rows, so `cpfa` left the points list (D-030).
+HEADER_ONLY_ARMS = {FILE_QUERIES: ("vendor",), FILE_POINTS: ("vendor",)}
+POINT_KINDS = ("visit", "pickup")   # points.csv `kind` (D-026)
+NO_VISIT_ARMS = ("vendor", "cpfa")  # switch off: nothing is uploaded, so no visit row (D-030)
 
 
 def _names(names: tuple[str, ...]) -> SimpleNamespace:
@@ -71,7 +79,11 @@ RUNS_COLUMNS = (
     "n_departures", "share_fidelity", "share_pheromone", "share_map", "share_random",
     "travel_s", "search_s", "n_queries", "points_inserted", "nodes_total_end",
     "leaves_total_end", "ops_per_query_median", "ops_per_query_max", "us_per_query_median",
-    "targets_reached_share", "wall_s",
+    "targets_reached_share", "collision_s", "collected_4min", "collected_8min",
+    "near_pickup_target_share", "n_crowd_switch", "n_halo_dropped", "n_giveup", "n_spiral_start",
+    "n_block_tour", "n_block_cells_reached",   # T6 (D-037, D-039). Empty unless block_tour = 1.
+    # D-030 and D-033 columns, listed in DESIGN 6.5.
+    "pickup_near_share_1m", "pickup_near_prev_same_robot_share_1m", "wall_s",
 )
 
 # DESIGN 5.1. Cost and target columns stay empty on rows that ran no map query.
@@ -83,7 +95,7 @@ QUERIES_TYPES: dict[str, type] = {
 QUERIES_COLUMNS = tuple(QUERIES_TYPES)
 QUERIES_REQUIRED = ("t_s", "robot", "branch")
 FORAGE_COLUMNS = ("minute", "collected")   # collected is cumulative at the end of the minute
-POINTS_TYPES: dict[str, type] = {"t_s": float, "robot": str, "x": float, "y": float}
+POINTS_TYPES: dict[str, type] = {"t_s": float, "robot": str, "x": float, "y": float, "kind": str}
 POINTS_COLUMNS = tuple(POINTS_TYPES)
 
 # DESIGN 6.4 plus rules/measurement.md 2.1 (code_version, code_sha, params, env, metrics).
@@ -94,14 +106,22 @@ MANIFEST_KEYS = (
     "nest_radius_xml", "nest_radius_eff", "respawn", "param_set", "layout_sha", "wall_s",
     "code_version", "code_sha", "params", "env", "metrics",
 )
-LIB_SHA_KEYS = ("controller", "loop")
+# `map` = libInformedSearchMap (D-034). The vendor build has none: its value is None there.
+LIB_SHA_KEYS = ("controller", "loop", "map")
 ENV_KEYS = ("machine", "argos", "threads")
 PARAM_KEYS = ("random_seed", "max_sim_time_s", "food_distribution")  # runs may add more
 # Totals the harness takes from the score line and the METRICS_TAG line. None = not printed.
-METRICS_KEYS = ("collected", "sim_time_s", "complete", "n_departures", "travel_s", "search_s")
+# collision_s is read from the vendor iAntTagData.txt (every arm). n_crowd_switch comes from the
+# tag line and stays None unless search_mode is hybrid (D-026). n_halo_dropped comes from the tag
+# line too: 0 when the halo is off, None for the vendor arm (D-033). n_giveup and n_spiral_start come
+# from the tag line for every arm of our build, 0 when the mode never fires, None for vendor (D-035).
+# n_block_tour and n_block_cells_reached are set only when block_tour = 1, else None (D-037, D-039).
+METRICS_KEYS = ("collected", "sim_time_s", "complete", "n_departures", "travel_s", "search_s",
+                "collision_s", "n_crowd_switch", "n_halo_dropped", "n_giveup", "n_spiral_start",
+                "n_block_tour", "n_block_cells_reached")
 
 # Branch value -> share column. A failed map query ends in a random target, so it counts
-# as random: the four shares then sum to 1. Open question to the architect (hand-back).
+# as random: the four shares then sum to 1 (D-016).
 SHARE_COLUMN_OF_BRANCH = {
     "fidelity": "share_fidelity", "pheromone": "share_pheromone", "map": "share_map",
     "fallback_random": "share_random", "random": "share_random",

@@ -23,6 +23,7 @@ Issue = tuple[str, str]                # (column or key, message)
 Problem = tuple[str, str, str, str]    # (run, file, column, message)
 HEX12 = re.compile(r"^[0-9a-f]{12}$")
 SIM_TIME_TOL_S = 1e-6
+BLOCK_CELLS_PER_TOUR = 4   # the 2 x 2 block of T6 (DESIGN 3.6 Figure 4c)
 
 
 def is_int(v: Any) -> bool:
@@ -115,10 +116,31 @@ def manifest_issues(m: Any, folder: str, parent_set: str | None) -> list[Issue]:
         out.append((f"{S.K.params}.{S.PA.food_distribution}", "does not match the distribution"))
     if not is_number(m[S.K.git_dirty]) or m[S.K.git_dirty] not in (0, 1):
         out.append((S.K.git_dirty, "must be the integer 0 or 1"))
+    for n in (S.MT.n_giveup, S.MT.n_spiral_start):  # D-035: a count for our build, null for vendor
+        value = m[S.K.metrics][n]
+        if arm == S.ARMS[0]:
+            if value is not None:
+                out.append((f"{S.K.metrics}.{n}", "must be null for the vendor arm"))
+        elif not is_int(value) or value < 0:
+            out.append((f"{S.K.metrics}.{n}", "must be an integer >= 0 for our build"))
+    tour, cells = m[S.K.metrics][S.MT.n_block_tour], m[S.K.metrics][S.MT.n_block_cells_reached]
+    if (tour is None) != (cells is None):   # D-039: both null or both set
+        out.append((f"{S.K.metrics}.{S.MT.n_block_tour}", f"{S.MT.n_block_tour} and "
+                    f"{S.MT.n_block_cells_reached} must be both null or both set"))
+    elif tour is not None:
+        if not (is_int(tour) and is_int(cells) and tour >= 0 and cells >= 0):
+            out.append((f"{S.K.metrics}.{S.MT.n_block_tour}", "block counts must be integers >= 0"))
+        elif cells > BLOCK_CELLS_PER_TOUR * tour:   # no lower bound: an edge jump can end a tour early
+            out.append((f"{S.K.metrics}.{S.MT.n_block_cells_reached}",
+                        f"is {cells} but {tour} tours reach at most {BLOCK_CELLS_PER_TOUR * tour} cells"))
     if not m[S.K.mock]:  # real runs carry real hashes
-        for name, value in ((f"{S.K.lib_sha}.{n}", m[S.K.lib_sha][n]) for n in S.LIB_SHA_KEYS):
-            if not (isinstance(value, str) and HEX12.match(value)):
-                out.append((name, "must be 12 hex characters in a real run"))
+        for n in S.LIB_SHA_KEYS:
+            value = m[S.K.lib_sha][n]
+            if n == S.L.map and m[S.K.arm] == S.ARMS[0]:  # the vendor build has no map library
+                if value is not None:
+                    out.append((f"{S.K.lib_sha}.{n}", "must be null for the vendor arm"))
+            elif not (isinstance(value, str) and HEX12.match(value)):
+                out.append((f"{S.K.lib_sha}.{n}", "must be 12 hex characters in a real run"))
     return out
 
 
@@ -178,6 +200,11 @@ def rows_issues(file: str, header: list[str], rows: list[list[str]], expected: t
         out.append(("", f"header only, allowed just for arm {S.HEADER_ONLY_ARMS[file]}"))
     if S.Q.branch in cols and set(cols[S.Q.branch]) - set(S.BRANCHES):
         out.append((S.Q.branch, f"value outside {S.BRANCHES}"))
+    if S.P.kind in cols:
+        if set(cols[S.P.kind]) - set(S.POINT_KINDS):
+            out.append((S.P.kind, f"value outside {S.POINT_KINDS}"))
+        elif arm in S.NO_VISIT_ARMS and S.POINT_KINDS[0] in cols[S.P.kind]:
+            out.append((S.P.kind, f"arm {arm} has the switch off, so it has no {S.POINT_KINDS[0]} row"))
     return out
 
 

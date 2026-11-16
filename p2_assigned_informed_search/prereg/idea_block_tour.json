@@ -1,0 +1,267 @@
+{
+  "title": "Idea T6 block tour: block_tour on vs off at the start levels inside the S2 batch (exploration, only if the code is ready at the cut-off)",
+  "schema_version": 1,
+  "mock": false,
+  "idea_id": "block_tour",
+  "tactic": "T6 (DESIGN.md 3.6, Table 6, Table 6b)",
+  "serves": "RQ3 (which part gives the effect), G2. Explores only. Feeds no pick",
+  "source": "DESIGN.md 3.1, 3.6, 6.3 (Table 6, Table 6b, items 1 to 8), 6.5, Table 8, Table 9 R3 R4 R10 R13 R14; DECISIONS.md D-011, D-022, D-023, D-026, D-029, D-030, D-033; research/lu_papers_p2.md 1.1, 1.5, 2 T-A T-D, 3 rank 4; research/applied_vs_not.md 3 A4, 4.1 P7, 4.2 P7; prereg/idea_halo.json; prereg/idea_search_mode.json; src/source/InformedSearch/informed_params.h lines 34 and 58 to 59; tools/schema.py CONFIG_COLUMNS",
+  "written": "2026-11-16, before any S2 run, before prereg/S2_tuning.json exists, and while the T6 code is not built (BlockTour non-zero throws)",
+  "runs_csv_schema_version": 2,
+  "mechanism_note": "research/ideas/block_tour.md",
+
+  "note": "Exploration on tuning seeds 1001 to 1010 inside the one S2 factorial batch (D-022, D-029). No win is claimed from it. A 'supports' reading only says the S2 data lean the predicted way. Any effect claim needs the S3 evaluation seeds 2001 to 2050 (DESIGN.md 6.2). This file does not change the S2 pick rule, the D-023 no-harm guard or any frozen value (DESIGN.md 6.3 items 4 to 9). The T6 config may itself be the S2 pick. That changes nothing here",
+
+  "entry_gate": {
+    "rule": "T6 enters the S2 batch only if its code is ready at the batch cut-off (D-029, DESIGN.md 6.3 item 1). The cut-off is the commit of prereg/S2_tuning.json",
+    "ready_means": [
+      "1. In the build at the cut-off commit, BlockTour = 1 no longer throws. Today src/source/InformedSearch/informed_params.h line 59 throws on any non-zero value",
+      "2. The S2 configs.csv (D-033 a) has exactly one row with block_tour = 1",
+      "3. That row has search_mode = walk, r_halo = 0, q_map = 0, t_res = 60 (the start config, DESIGN.md Table 6b)"
+    ],
+    "not_ready": "items 1 or 2 fail: kill condition K0. The phase 2 agent checks items 1 to 3 from the saved configs.csv and runs.csv only",
+    "levels_differ": "items 1 and 2 hold and item 3 fails (the T6 row ran at other levels): the T6 config did run. The control is then the factorial config with block_tour = 0 and the same four levels as the T6 row. Every word carries the label levels_differ. If no such factorial config exists, K0 applies"
+  },
+
+  "input": {
+    "file": "results/real/runs.csv",
+    "rows": "set = S2, complete = 1, rows that pass tools/check_runs.py",
+    "config_map": "runs/S2/configs.csv (D-033 a), joined on arm. Columns per tools/schema.py CONFIG_COLUMNS: arm, search_mode, r_halo, q_map, t_res, block_tour",
+    "arms_used": {
+      "T6": "the configs.csv row with block_tour = 1",
+      "control": "the configs.csv row with block_tour = 0, search_mode = walk, r_halo = 0, q_map = 0, t_res = 60. It is one of the 24 factorial configs",
+      "cpfa": "the shared control arm cpfa, report-only contrast only"
+    },
+    "no_hardcoded_nn": "Both arms are found by their levels in configs.csv. No config number NN is typed in the script",
+    "points_csv_use": "checks only (pickup rows present, kind values). No decisive number comes from points.csv (D-013)"
+  },
+
+  "conditional_on": {
+    "fixed_values": "r_res and dist_cap as fixed before the batch (DESIGN.md 6.3 item 2: R4, Table 8, R13). The phase 2 memo records the values used",
+    "r_res_note": "The hypotheses were reasoned at r_res = 1.0 m. A 2 x 2 block is 0.625 m on a side (2 x 0.3125 m). At r_res = 1.0 m the reservation around the first cell covers the whole block. At r_res = 0.5 m it may not, and other robots may then be sent into block cells during a tour (inference)",
+    "assumed_form": {
+      "status": "inference. DESIGN.md 3.6 says only '2 x 2 minimum cells per trip, fixed order, needs a block query in visit_map'. The items below are the reading the hypotheses rest on. The form is the architect's to fix, not this file's",
+      "items": [
+        "A1. Block query: the server answers a 2 x 2 block of minimum cells near the robot, in place of one cell, on the same branches as the single-cell query (DESIGN.md 3.1 steps 4 and 6)",
+        "A2. Block availability: the block holds at least one available cell. All 4 available is the stricter reading",
+        "A3. Order: the robot visits the 4 cell centres in one fixed order (GCFA uses counter-clockwise, research/lu_papers_p2.md 1.1)",
+        "A4. Inside the tour: the robot moves from cell centre to cell centre in search state. Pickup is active on the legs. No walk or spiral runs inside the tour. Reason: the vendor walk ends only on a find or a give-up, so a walk at cell 1 would never reach cell 2",
+        "A5. Logging: visit points are logged as in DESIGN.md 3.1 step 1 during the tour legs, every rec_period (2 s)",
+        "A6. After the 4th cell: the config's search_mode runs for the rest of the trip (walk in the T6 config), until a find or the vendor give-up (GCFA order: block, then random walk)",
+        "A7. A find at any point ends the tour. Vendor RETURNING follows, as for a map target"
+      ],
+      "if_built_form_differs": "The prereg does not change. The phase 2 memo lists each item A1 to A7 as held or not held, from DESIGN.md or the D-row that fixes the form. If A4, A5 or A6 does not hold, every hypothesis word is printed with the label form_differs. The verdict rule is applied unchanged"
+    }
+  },
+
+  "hypotheses": [
+    {
+      "id": "H-random",
+      "distribution": "random",
+      "sign": "+",
+      "why": "Food is uniform. A tour spends the first seconds of a map trip on 4 adjacent unvisited cells in a fixed order, so the robot checks fresh ground with less overlap than the walk alone. GCFA's gain was largest on Random (33 % less time, research/lu_papers_p2.md 1.1, PDF p. 5)",
+      "expected_size": "small, likely below the noise at 10 seeds (inference). The tour path is about 0.94 m (3 legs of 0.3125 m), about 6 s at 0.16 m/s. The walk would cover similar ground in that time"
+    },
+    {
+      "id": "H-powerlaw",
+      "distribution": "powerlaw",
+      "sign": "+",
+      "why": "Powerlaw holds many small groups and single items. A tour checks every cell of a 0.625 m block, so a small group next to the target cell is less likely to be missed. One find then starts site fidelity and pheromone, so it can pay over later trips. GCFA gained 14 % on Powerlaw (research/lu_papers_p2.md 1.1, PDF p. 5)",
+      "expected_size": "small (inference)"
+    },
+    {
+      "id": "H-clustered",
+      "distribution": "clustered",
+      "sign": "-",
+      "why": "Most of the arena holds no food. Map targets are unvisited cells, mostly between clusters. A tour keeps the robot in an empty 0.625 m block for its first seconds, where the walk would drift and could reach a cluster. The tour's visit points fall on 4 adjacent cells around the target, so later targets move further out, to empty ground (inference). GCFA lost the last 10 % on Clustered (680.7 s vs 593.5 s) for the visited-cell reason (research/lu_papers_p2.md 1.1, Table III, PDF p. 7)",
+      "expected_size": "small (inference). At q_map = 0 the map fires only when the pheromone list is empty (R3), and on Clustered the pheromone list is often full"
+    }
+  ],
+
+  "primary_metric": {
+    "name": "collected",
+    "definition": "runs.csv collected, the score at 720 s",
+    "unit": "items"
+  },
+
+  "primary_contrast": {
+    "name": "t6_vs_matched",
+    "per": "distribution",
+    "per_seed": "d_s = collected(T6, d, s) - collected(control, d, s). One pair per seed",
+    "shared_levels": "search_mode = walk, r_halo = 0, q_map = 0, t_res = 60, the fixed r_res and dist_cap, the same build, distribution and seed. Only block_tour differs (1 vs 0)",
+    "statistic": "mean over seeds of d_s, in items",
+    "reported_beside": "pct = 100 * mean(d_s) / mean(collected of the control over the valid seeds), a ratio of means",
+    "single_pair_note": "One raw difference per seed, not a mean of 12 pairs as in prereg/idea_halo.json. Run-to-run noise is not averaged down, so the interval is wider than the halo interval (inference). The memo says so beside the table"
+  },
+
+  "report_only_contrasts": [
+    {
+      "name": "t6_vs_cpfa",
+      "definition": "per seed, collected(T6) - collected(cpfa control). Same bootstrap",
+      "why": "Same quantity as the D-023 Delta_d of the T6 config. It is printed beside delta_d = 2 * sigma_d * sqrt(2/10) from results/real/S1/headroom.json. No verdict. Eligibility itself comes from DESIGN.md 6.3 item 4 only"
+    },
+    {
+      "name": "specificity",
+      "definition": "mean d_s(random) - mean d_s(clustered), and mean d_s(powerlaw) - mean d_s(clustered)",
+      "resampling": "seed index of each distribution resampled independently. Seeds share numbers, not layouts (as prereg/S1_headroom.json late_phase_reading)"
+    }
+  ],
+
+  "decision_rule": {
+    "only_rule": "95 % percentile bootstrap interval of mean(d_s), paired by seed, per distribution",
+    "interval_settings": {
+      "interval": "percentile_bootstrap",
+      "interval_level": 0.95,
+      "n_resamples": 10000,
+      "resample_unit": "seed_index (up to 10 valid seeds, each carrying its d_s)",
+      "bootstrap_seed": 20261112,
+      "bootstrap_seed_note": "same value as prereg/S1_headroom.json and prereg/idea_halo.json. Settings are set once and reused (rules/research.md 7 item 2). prereg/idea_search_mode.json uses 20261116. This file follows the S1 value",
+      "rng": "numpy.random.default_rng, created once",
+      "order": "draw one index matrix per contrast, in this order: t6_vs_matched random, powerlaw, clustered, then t6_vs_cpfa in the same distribution order, then specificity, then diagnostics. The phase 2 script fixes this order in code",
+      "library": "numpy only (D-011)"
+    },
+    "small_n_note": "10 seeds and one pair per seed give a coarse percentile interval. The interval is the noise line (rules/measurement.md 1). delta_d is printed beside it as a scale, not as a line",
+    "not_exercised": {
+      "rule": "checked before the verdict, per distribution. If it fires, the word is not_exercised and no interval is read",
+      "fires_when": "mean over the 10 T6 runs of n_map_reached is below delta_d of that distribution",
+      "n_map_reached": "share_map * n_departures * targets_reached_share, as in prereg/idea_search_mode.json. An empty targets_reached_share with share_map = 0 counts as 0. If needs_fields item 2 exists, n_block_tour replaces this proxy",
+      "why": "T6 changes only map trips. At q_map = 0 the map fires only when the pheromone list is empty (DESIGN.md 3.1 step 6, R3). One changed trip moves collected by about one item (inference). Fewer changed trips than the D-023 allowance cannot move the score past that allowance. The line comes from S1 noise, not from a round number",
+      "known_bias": "If one tour writes more than one queries.csv row, targets_reached_share means a different thing in the T6 arm (needs_fields item 4). The memo then prints the proxy with the label proxy_unverified"
+    },
+    "verdict_per_distribution": {
+      "for_sign_plus": {
+        "supports": "interval lower bound > 0",
+        "contradicts": "interval upper bound < 0",
+        "unresolved": "otherwise"
+      },
+      "for_sign_minus": {
+        "supports": "interval upper bound < 0",
+        "contradicts": "interval lower bound > 0",
+        "unresolved": "otherwise"
+      },
+      "other_words": ["not_exercised", "incomplete", "skipped (K0 or K4)"]
+    },
+    "idea_reading": {
+      "supports": "random or powerlaw supports, and clustered does not contradict. Clustered supports (a clear cost there) is allowed: the mechanism predicts it. The tour then helps where food is spread, and any cost sits where the mechanism says. Random or powerlaw supports with clustered contradicts (clustered gains) reads unresolved: the gain is not specific to spread food",
+      "contradicts": "random and powerlaw both contradict (the tour costs score where it should help most). Or clustered's interval lower bound > 0 while random and powerlaw do not support (the tour helps only where the mechanism says it should hurt, so the mechanism is wrong)",
+      "unresolved": "otherwise. This includes every distribution not_exercised or incomplete",
+      "why_random_leads": "T6 is a coverage tactic. Its paper gain sits on Random and Powerlaw (GCFA PDF p. 5). Clustered is the expected cost, reported beside it"
+    },
+    "multiplicity": "3 hypotheses, no correction. Each word is read alone. The memo says so in one line beside the table",
+    "closing": {
+      "supports": "the exploration closes. T6 is named in the RQ3 reading as a candidate. S3 and S5 decide any effect",
+      "unresolved": "the exploration closes. No extra runs, no new seeds, no T6 config at other levels follow",
+      "contradicts": "kill condition K2"
+    }
+  },
+
+  "completeness_rule": {
+    "pair_valid": "both runs exist, pass tools/check_runs.py and have complete = 1",
+    "duplicates": "a repeated (arm, distribution, seed) cell keeps the latest complete run (DESIGN.md 6.6 item 4)",
+    "distribution_valid": "at least 8 valid pairs. Fewer: the word is incomplete for that distribution, and a root-cause memo is written",
+    "pairing_check": "layout_sha equal between the T6 and control runs for each (distribution, seed). tools/check_runs.py checks only S3 and S4 (LAYOUT_SETS). A mismatch is reported per seed. The seed stays in, and the reading says pairing is partial (R9)",
+    "invalid_switch": "checked after not_exercised. Only pairs where the T6 run has share_map > 0 or n_queries > 0 count (a pair with no map trip is identical by determinism). If T6 and control give identical collected on every such pair, and at least one such pair exists, the switch may not have reached the controller. No hypothesis word is written. Root-cause memo (code path)"
+  },
+
+  "diagnostics": {
+    "status": "report-only. No threshold, no verdict. Each uses the t6_vs_matched pairing and the same bootstrap",
+    "comparability_caveat": "If one tour writes 4 targets or 4 queries.csv rows, n_queries, targets_reached_share and near_pickup_target_share count different things in the two arms. The memo prints these three with the label per_query_unit_differs until needs_fields item 4 is answered",
+    "items": [
+      {
+        "columns": ["share_map", "n_queries", "targets_reached_share"],
+        "question": "Did the map branch fire, and were tour targets reached?",
+        "expected": "share_map equal in both arms (T6 does not change the branch choice, inference). targets_reached_share may fall if the 4th cell is often not reached before a find or a give-up"
+      },
+      {
+        "columns": ["search_s", "travel_s"],
+        "question": "Does the tour shift time from search to travel?",
+        "read": "search_s / travel_s per arm, ratio of sums over the 10 seeds",
+        "expected": "about equal under A4 (tour legs count as search). If the built tour legs count as travel, travel_s rises a little in T6"
+      },
+      {
+        "column": "points_inserted",
+        "question": "Does the tour mark more cells visited per trip?",
+        "expected": "about equal (inference). Both arms log every rec_period while searching. The tour changes where points fall (4 adjacent cells), not how many"
+      },
+      {
+        "column": "near_pickup_target_share",
+        "question": "Do tour targets move away from earlier pickups?",
+        "expected": "lower in T6 on clustered (the H-clustered mechanism, inference)",
+        "empty_rule": "Empty when the run made no map query (D-026). A pair counts only if both runs have a value. The number of usable pairs is printed"
+      },
+      {
+        "column": "collision_s",
+        "question": "Do tours near the nest add crowding?",
+        "expected": "higher in T6 early in the run, when nearest-first targets lie near the nest (research/lu_papers_p2.md 2 T-D, inference)"
+      },
+      {
+        "columns": ["collected_4min", "collected_8min", "collected"],
+        "per_seed_segments": ["early = collected_4min", "mid = collected_8min - collected_4min", "late = collected - collected_8min"],
+        "question": "When does the T6 effect appear?",
+        "expected": "on clustered the cost grows late, as visited blocks accumulate (inference). Link: D-027 reading in results/real/S1/headroom.json"
+      },
+      {
+        "columns": ["nodes_total_end", "leaves_total_end"],
+        "question": "Does the tour change map size?",
+        "expected": "small change. Reported for the G1 cost reading only"
+      }
+    ]
+  },
+
+  "engagement_check": {
+    "E1": "sum of n_block_tour over the 10 T6 runs of a distribution > 0. Needs needs_fields item 2",
+    "E1_fallback": "if n_block_tour is missing: the reading is printed with the label engagement_unverified. The not_exercised proxy n_map_reached is shown beside it as indirect evidence"
+  },
+
+  "kill_condition": {
+    "K0_not_ready": "entry_gate.ready_means item 1 or 2 fails at the cut-off (or the levels_differ case finds no matched config). The T6 config does not enter S2, or has no control. The idea is skipped. The main session records the skip in a D-row. The memo gets a Phase 2 line 'skipped, code not ready at the cut-off'. T6 stays listed as future work P7 (research/applied_vs_not.md 4.1). No later T6 runs on tuning or evaluation seeds in this project",
+    "K1_not_engaged": "E1 sum = 0 in every distribution. The tour code never started. No score reading for the idea. Root-cause memo (code path)",
+    "K2_contradicted": "idea_reading = contradicts. The block tour idea closes for this project. No other block sizes (3 x 3), orders or T6 levels are proposed after S2. The memo states the reading",
+    "K3_incomplete": "fewer than 8 valid pairs on both random and powerlaw. No idea_reading. Root-cause memo",
+    "K4_no_batch": "S2 skipped by R10 (M3 not done by 2026-11-22). No data. The idea stays unresolved. Nothing extra runs",
+    "can_fire_and_not_fire": "K0 is read from configs.csv and the build at the cut-off. K1 needs the engagement field. K2 to K4 follow from the words above. Each has an observable not-fire state",
+    "scope": "No kill condition changes the S2 pick, the D-023 guard or a frozen value. Those follow DESIGN.md 6.3 only"
+  },
+
+  "needs_fields": [
+    {
+      "item": 1,
+      "what": "runs/S2/configs.csv with a block_tour column and one row with block_tour = 1 (D-033 a)",
+      "where": "tools/make_runs.py writes it. tools/schema.py CONFIG_COLUMNS already lists block_tour",
+      "why_not_existing": "The S2 set is not planned yet, so the file does not exist on 2026-11-16",
+      "blocking": "yes. Without it neither arm can be identified. Its absence at the cut-off is K0"
+    },
+    {
+      "item": 2,
+      "what": "runs.csv n_block_tour (int): map trips that started a block tour. Optional second column n_block_cells_reached (int): cells reached over all tours. Empty when block_tour = 0",
+      "where": "controller metrics line (IS_METRICS) to tools/collect_runs.py, as D-033 b did for n_halo_dropped",
+      "why_not_existing": "No schema v2 column counts tours. share_map and targets_reached_share cannot tell a started tour from a single-cell target",
+      "blocking": "no. The reading then carries engagement_unverified, and K1 cannot fire"
+    },
+    {
+      "item": 3,
+      "what": "the built T6 form, items A1 to A7 of conditional_on.assumed_form",
+      "where": "DESIGN.md 3.6 T6 row, or the D-row that accepts the T6 code",
+      "why_not_existing": "DESIGN.md 3.6 gives only '2 x 2, fixed order, block query'",
+      "blocking": "no. Hypothesis words then carry form_differs where A4 or A6 does not hold"
+    },
+    {
+      "item": 4,
+      "what": "how a tour is written to queries.csv: one row per tour (target = first cell) or one row per cell, and what reached means for a tour",
+      "where": "DESIGN.md 5.1 or the T6 D-row",
+      "why_not_existing": "queries.csv has one target and one reached value per row (tools/schema.py QUERIES_TYPES). A tour has 4 targets",
+      "blocking": "no. The three per-query diagnostics carry per_query_unit_differs, and the not_exercised proxy carries proxy_unverified"
+    }
+  ],
+
+  "output": {
+    "folder": "results/real/ideas/block_tour/",
+    "folder_note": "follows prereg/idea_search_mode.json (one folder per idea). prereg/idea_halo.json writes to results/real/S2/. Either serves. This file picks the per-idea folder",
+    "files": ["contrasts.csv (one row per contrast, distribution and kind: primary, report-only, diagnostic)", "verdict.json (words per hypothesis, idea_reading, kill condition fired, labels, this file's sha256, analysis script sha256, rules/measurement.md 4.1)", "fig_block_tour_forest.png"],
+    "script": "tools/ideas/analyze_block_tour.py (numpy only, saved outputs only). The main session runs it as OMP_NUM_THREADS=1 timeout 300 uv run python. The analysis agent writes it and hands it back",
+    "memo": "research/ideas/block_tour.md, section Phase 2 results, appended in phase 2"
+  },
+
+  "seed_rules": "Seeds 1001 to 1010 only. Never the evaluation seeds 2001 to 2050 (DESIGN.md 6.1, D-022)",
+  "change_rule": "Nothing here changes after the first S2 run. A needed change makes a new file and is reported as post hoc"
+}

@@ -131,9 +131,9 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><th class="text">field</th><th class="text">value</th></tr>
 <tr><td class="text">What</td><td class="text">Collect one runs.csv row per run.</td></tr>
 <tr><td class="text">Why</td><td class="text">M1 exit 3: runs.csv is the single source of every number in the report.</td></tr>
-<tr><td class="text">Input data</td><td class="text">390 run rows read from run folders (generated, mock).</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/mock/runs.csv, 390 rows, 33 columns.</td></tr>
-<tr><td class="text">Result</td><td class="text">390 rows. The header equals schema.RUNS_COLUMNS.</td></tr>
+<tr><td class="text">Input data</td><td class="text">428 run rows read from run folders (generated, mock).</td></tr>
+<tr><td class="text">Output data</td><td class="text">results/mock/runs.csv, 428 rows, 45 columns.</td></tr>
+<tr><td class="text">Result</td><td class="text">428 rows. The header equals schema.RUNS_COLUMNS.</td></tr>
 <tr><td class="text">Result note</td><td class="text">Good: the header matches the schema and every cell count matches.</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
@@ -141,7 +141,12 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Rows per set and arm, and the mean of collected.</caption>
 <tr><th>set</th><th>arm</th><th>rows</th><th>expected</th><th>mean collected</th></tr>
+<tr><td>S0</td><td>cpfa</td><td>15</td><td>15</td><td>296.5</td></tr>
+<tr><td>S0</td><td>vendor</td><td>15</td><td>15</td><td>296.5</td></tr>
+<tr><td>S0det</td><td>vendor</td><td>2</td><td>2</td><td>234.0</td></tr>
 <tr><td>S1</td><td>cpfa</td><td>90</td><td>90</td><td>298.3</td></tr>
+<tr><td>S2</td><td>qmap-s2c90</td><td>3</td><td>3</td><td>300.7</td></tr>
+<tr><td>S2</td><td>qmap-s2c91</td><td>3</td><td>3</td><td>305.0</td></tr>
 <tr><td>S3</td><td>cpfa</td><td>150</td><td>150</td><td>298.4</td></tr>
 <tr><td>S3</td><td>qmap</td><td>150</td><td>150</td><td>296.8</td></tr>
 </table></div>

@@ -124,6 +124,14 @@ class CPFA_controller : public BaseController {
 		bool hasCrowdEvent = false;
 		size_t lastCrowdEventTick = 0;
 
+		/* block_tour (DESIGN 3.6 T6 form, D-037). Own flag and own path state, apart from the spiral. */
+		bool isTour = false;
+		InformedSearch::SpiralPath tour; // centre = answer cell centre, gap = s_min
+		double tourS = 0.0;             // path length of the last step target
+		double tourSignX = 1.0;         // block lies away from the nest: mirror of the path
+		double tourSignY = 1.0;
+		size_t tourCells = 0;           // block cells counted in this tour
+
 		void RecordVisit(bool isPickup);
 		void UploadVisits();
 		void SetMapTarget();
@@ -132,6 +140,9 @@ class CPFA_controller : public BaseController {
 		void StartSpiral();
 		bool SetSpiralTarget();
 		void CountCrowdEvent();
+		void StartBlockTour();
+		bool SetTourTarget();
+		void CountTourCells();
 
 		CVector2 previous_position;
 
