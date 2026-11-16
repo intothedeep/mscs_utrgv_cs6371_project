@@ -1,10 +1,11 @@
 """One report per stage and one index page, from saved outputs only (rules/answering.md 3).
 
-Usage: report.py --phase mvp1
+Usage: report.py --phase mvp1 | mvp2
 Reads: manifests under mock/runs, results/mock/runs.csv, results/mock/mvp1/check.log
 (check_runs.py --log), results/mock/S0, S1, S3 (invariance, headroom, analyze outputs) and the saved
 REAL benchmark outputs under results/real/bench.
 Writes under results/<phase kind>/<phase>/: index.html, stage_<n>_<name>[_MOCK].html, fig_stage_<name>[_MOCK].png.
+Phase mvp2 reads REAL outputs under results/real (report_mvp2.py).
 A stage shows data of its own kind (D-038). Its title and the index name that kind. Only mock data
 gets _MOCK in a file name and the MOCK banner.
 A stage whose saved output is absent is reported as skipped with the reason. The script goes on.
@@ -21,14 +22,15 @@ from html import escape
 
 import analyze
 import report_html as H
+import report_mvp2 as M2
 import report_stages
 import run_io
 import schema as S
 from report_common import (EVAL_SET, MOCK_SUFFIX, THEME, Paths, Stage, bar_figure, expected_runs, num,
                            rel, skipped)
 
-PHASE_KIND = {"mvp1": S.KIND_MOCK}
-PHASE_TITLE = {"mvp1": "Minimum viable product 1 (MVP1)"}
+PHASE_KIND = {"mvp1": S.KIND_MOCK, "mvp2": S.KIND_REAL}
+PHASE_TITLE = {"mvp1": "Minimum viable product 1 (MVP1)", "mvp2": "Minimum viable product 2 (MVP2)"}
 SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)")
 MISSING = re.compile(r"SUMMARY .*missing=(\d+)")
 
@@ -126,8 +128,8 @@ def stage_collect(p: Paths) -> Stage:
 
 
 EXTRA_FIGURES = (
-    ("fig_paired_diff", "Mean paired difference per distribution. Why: the verdict reads the paired difference."),
-    ("fig_branch_shares", "Share of nest departures per search branch. Why: it shows which branch gives the gain."))
+    ("fig_paired_diff", "Mean paired difference per distribution. Why: the verdict reads the paired difference. Source: "),
+    ("fig_branch_shares", "Share of nest departures per search branch. Why: it shows which branch gives the gain. Source: "))
 
 
 def stage_analyze(p: Paths) -> Stage:
@@ -170,11 +172,13 @@ def stage_analyze(p: Paths) -> Stage:
                 "Items collected per distribution, qmap against cpfa, with improvement and 95 % "
                 "interval above each pair. Why: the verdict rule reads exactly this interval. "
                 f"Source: {rel(needed[0].parent)}"),
-        more_figures=[(f"../{EVAL_SET}/{f.name}", cap) for f, (_, cap) in zip(extra, EXTRA_FIGURES)])
+        more_figures=[(f"../{EVAL_SET}/{f.name}", cap + rel(f.parent)) for f, (_, cap) in zip(extra, EXTRA_FIGURES)])
 
 
 STAGES = {"mvp1": (stage_mock_runs, stage_check, stage_collect, report_stages.stage_invariance,
-                   report_stages.stage_headroom, stage_analyze, report_stages.stage_cost)}
+                   report_stages.stage_headroom, stage_analyze, report_stages.stage_cost),
+          "mvp2": (M2.stage_build, M2.stage_determinism, M2.stage_invariance, M2.stage_check,
+                   M2.stage_collect, M2.stage_headroom, M2.stage_s3_guard)}
 
 
 # ---- pages -----------------------------------------------------------------------

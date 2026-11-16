@@ -18,7 +18,7 @@
 - G3: By 2026-11-27, a committed `verdict.json`, plus a root-cause memo for each distribution with no confirmed improvement. (Fable, owner-delegated, 2026-11-12, D-005)
 - Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
-- M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". approach 0 stopped by K1 after cycle 2/2 ISSUE (results/reviews/M1_cycle2_root_cause.md). Approach 1 open (D-042). cycle 0/2; recovery 1/2
+- M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". Closed 2026-11-16: approach 1 cycle 1 PASS (results/reviews/M1_gate.md). Approach 0 stopped by K1 (D-042). cycle 1/2; recovery 1/2
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". cycle 1/2; recovery 0/2
 - M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
@@ -71,7 +71,7 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-16): 0 of 5 milestones closed. M1 review cycle 1/2: ISSUE (B1 to B4, `results/reviews/M1_gate.md`). Recover approach 0, step 1. G1 benchmark verdict pass (M3-07). 28 open, 1 of them in progress (M1 4, M2 3, M3 3, M4 9, M5 9), 26 done. Next: M1-11 and M1-12, then M1-13 (one developer round), M1-14 (gate re-run), reviewer cycle 2/2. bench rec_period axis not implemented (report-only). <!-- see TASKS.md -->
+> Current state (2026-11-16): 1 of 5 milestones closed (M1 PASS, approach 1 cycle 1). G1 benchmark pass. 24 open (M1-17 carried to M2, M2 3, M3 2, M4 9, M5 9), 32 done. Next: M2-12 cleanup, then M2 gate (S0det 2, S0 30, S1 90 real runs), then M3 gate and the S2 factorial batch. <!-- see TASKS.md -->
 > Gating fact: M1 opens first. M3-01 to M3-03 (pure code) may start during M1 and M2 (DESIGN §7).
 > Detail: [TASKS.md](./TASKS.md)
 

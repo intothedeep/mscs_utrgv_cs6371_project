@@ -9,7 +9,8 @@ __all__ = ["page", "table", "figure"]
 # Theme cells are nowrap and right aligned. Long text needs the wrap class (1040 px page).
 PAGE_CSS = """
 .wrap p, .wrap li { max-width: 100ch; }
-td.text, th.text { white-space: normal; text-align: left; }
+td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 .mockbar { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); padding: 8px 12px; }
@@ -28,6 +29,10 @@ def page(title: str, theme_css: str, body: str, is_mock: bool) -> str:
 def table(header: list[str], rows: list[list[str]], caption: str, text_cols: tuple[int, ...] = (),
           raw_cols: tuple[int, ...] = ()) -> str:
     """Narrow table. text_cols wrap. raw_cols hold ready HTML (links), the rest is escaped."""
+    # A column with any long cell (command line, path) wraps, else it pushes the others off the page.
+    text_cols = tuple(sorted(set(text_cols) | {i for r in rows for i, v in enumerate(r)
+                                                if i not in raw_cols and len(v) > 40}))
+
     def cell(tag: str, i: int, v: str) -> str:
         cls = ' class="text"' if i in text_cols else ""
         return f"<{tag}{cls}>{v if i in raw_cols and tag == 'td' else escape(v)}</{tag}>"

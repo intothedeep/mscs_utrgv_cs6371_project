@@ -1,0 +1,257 @@
+"""Stage readers of `report.py --phase mvp2` (M2-13, M2 exit 8). Every stage shows REAL saved outputs.
+
+Inputs, all under results/real/: mvp2/gate_log.txt (items 1, 2 and 7), S0/invariance.json,
+mvp2/check_S1.log, runs.csv, S1/headroom.json. A missing or unreadable input makes the stage
+"skipped" with the reason, and the script goes on. No number is typed here: each is read from a file.
+Gate log form (the main session writes it, as in results/mock/mvp1/gate_log.txt): a header line
+`## item <n> (expected exit <k>)`, command lines that start with `$ `, one `exit=<code>` line per command,
+and for item 7 one line `item 7 count: verdict_files=<n>`.
+"""
+from __future__ import annotations
+
+import json
+import re
+
+import analyze
+import schema as S
+from report_common import Paths, Stage, bar_figure, rel, skipped
+
+__all__ = ["stage_build", "stage_determinism", "stage_invariance", "stage_check", "stage_collect",
+           "stage_headroom", "stage_s3_guard"]
+
+K = S.KIND_REAL
+ITEM_HEADER = re.compile(r"^## item (\d+) \(expected exit (\d+)\)", re.MULTILINE)
+EXIT_LINE = re.compile(r"^exit=(-?\d+)\s*$", re.MULTILINE)
+VERDICT_COUNT = re.compile(r"^item 7 count: verdict_files=(\d+)\s*$", re.MULTILINE)
+SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)")
+# TASKS.md M2 exit 5: S0det 2 runs. S0 and S1 come from schema.SET_CELLS (cells x 3 distributions).
+S0DET_RUNS = 2
+GATE_ITEM = {"build": 1, "determinism": 2, "s3_guard": 7}
+
+
+def _expected_rows() -> dict[str, int]:
+    rows = {s: len(arms) * len(seeds) * len(S.DISTRIBUTIONS) for s, (arms, seeds) in S.SET_CELLS.items()
+            if s in ("S0", "S1")}
+    return {"S0det": S0DET_RUNS, **rows}
+
+
+def _gate_item(p: Paths, item: int) -> tuple[str, int, list[int], list[str]] | str:
+    """(text, expected exit, every exit code, command lines) of one gate-log item, or the reason it is absent."""
+    log = p.out / "gate_log.txt"
+    if not log.is_file():
+        return f"{rel(log)} is absent"
+    text = log.read_text()
+    heads = list(ITEM_HEADER.finditer(text))
+    for i, m in enumerate(heads):
+        if int(m[1]) == item:
+            end = heads[i + 1].start() if i + 1 < len(heads) else len(text)
+            body = text[m.start():end]
+            codes = [int(c) for c in EXIT_LINE.findall(body)]
+            if not codes:
+                return f"item {item} of {rel(log)} has no exit= line"
+            cmds = [ln[2:] for ln in body.splitlines() if ln.startswith("$ ")]
+            return body, int(m[2]), codes, cmds
+    return f"{rel(log)} has no item {item}"
+
+
+def _exit_figure(p: Paths, key: str, title: str, codes: list[int]) -> str:
+    fig = p.out / f"fig_stage_{key}.png"
+    p.out.mkdir(parents=True, exist_ok=True)
+    bar_figure([f"command {i}" for i in range(1, len(codes) + 1)], [float(c) for c in codes],
+               "Exit code (0 = success)", title, fig, False)
+    return fig.name
+
+
+def _gate_stage(p: Paths, key: str, title: str, what: str, why: str, item: int, good: str, bad: str,
+                last_only: bool = False) -> Stage:
+    """Stage that shows the exit codes of one gate-log item. `last_only` judges the last command alone."""
+    got = _gate_item(p, item)
+    if isinstance(got, str):
+        return skipped(key, title, what, why, got, K)
+    _, expected, codes, cmds = got
+    judged = codes[-1:] if last_only else codes
+    is_good = all(c == expected for c in judged)
+    rows = [[c, str(n)] for c, n in zip(cmds or ["(no command line)"] * len(codes), codes)]
+    fig = _exit_figure(p, key, title, codes)
+    return Stage(
+        key, title, what, why, kind=K,
+        input=f"The saved gate log, item {item} (real run, measured).",
+        output=f"{rel(p.out / 'gate_log.txt')}, item {item}: {len(codes)} command(s).",
+        result=[f"Exit codes {codes}. Expected {expected}."],
+        note=good if is_good else bad,
+        table=(["command", "exit"], rows, f"Commands of gate-log item {item} and their exit codes."),
+        figure=(fig, f"Exit code of each command in item {item}. Why: the gate reads exit codes first. "
+                f"Source: {rel(p.out)}"))
+
+
+def stage_build(p: Paths) -> Stage:
+    return _gate_stage(
+        p, "build", "Build of our code",
+        "Build build_ours/ from src/ with the baseline configure command.",
+        "M2 exit 1: no real run can start before our build works.", GATE_ITEM["build"],
+        "Good: the build exits 0.", "Bad: the build exits nonzero.")
+
+
+def stage_determinism(p: Paths) -> Stage:
+    return _gate_stage(
+        p, "determinism", "Determinism of S0det",
+        "Run one vendor cell twice and compare the two runs.",
+        "M2 exit 2 (kill R1): a paired design needs a run that repeats exactly.", GATE_ITEM["determinism"],
+        "Good: the 2 runs match (exit 0).", "Bad: the 2 runs differ or a command failed (kill R1).",
+        last_only=True)
+
+
+def stage_invariance(p: Paths) -> Stage:
+    what = "Check that the switch-off arm cpfa equals the vendor arm on set S0."
+    why = "M2 exit 3 (kill R2): every later gain is measured against this equality."
+    title = "Invariance of S0"
+    path = p.results / "S0" / "invariance.json"
+    if not path.is_file():
+        return skipped("invariance", title, what, why, f"{rel(path)} is absent", K)
+    saved = json.loads(path.read_text())
+    by_dist = {d: [x for x in saved["pairs"] if x[S.K.distribution] == d] for d in S.DISTRIBUTIONS}
+    rows = [[d, str(len(v)), str(sum(x["equal"] for x in v))] for d, v in by_dist.items()]
+    fig = p.out / "fig_stage_invariance.png"
+    p.out.mkdir(parents=True, exist_ok=True)
+    bar_figure(list(by_dist), [sum(x["equal"] for x in v) for v in by_dist.values()],
+               "Equal pairs", "Vendor and cpfa pairs that are equal", fig, False)
+    is_good = saved["pairs_equal"] == saved["pairs_total"]
+    return Stage(
+        "invariance", title, what, why, kind=K,
+        input=f"{saved['pairs_total']} vendor and cpfa pairs of set S0 (real runs).",
+        output=f"{rel(path)}.",
+        result=[f"{saved['pairs_equal']} of {saved['pairs_total']} pairs equal."],
+        note=("Good: every pair is equal." if is_good else "Bad: a pair differs (kill R2: no S3 run)."),
+        table=(["distribution", "pairs", "equal"], rows, "Pairs per distribution."),
+        figure=(fig.name, f"Equal vendor and cpfa pairs per distribution. Why: switch off must equal the "
+                f"vendor build. Source: {rel(path.parent)}"))
+
+
+def stage_check(p: Paths) -> Stage:
+    what = "Check every S1 run folder against the schema."
+    why = "M2 exit 4: the headroom reading trusts only checked runs."
+    title = "S1 run check"
+    log = p.out / "check_S1.log"
+    if not log.is_file():
+        return skipped("check", title, what, why, f"{rel(log)} is absent", K)
+    text = log.read_text()
+    m = SUMMARY.search(text)
+    if m is None:
+        return skipped("check", title, what, why, f"{rel(log)} has no SUMMARY line", K)
+    runs, failed, problems = map(int, m.groups())
+    fig = p.out / "fig_stage_check.png"
+    p.out.mkdir(parents=True, exist_ok=True)
+    bar_figure(["passed", "failed"], [runs - failed, failed], "Runs", "S1 run check result", fig, False)
+    fails = [ln for ln in text.splitlines() if ln.startswith("FAIL")][:5]
+    return Stage(
+        "check", title, what, why, kind=K,
+        input=f"{runs} run folders of set S1 (real runs).", output=f"Log {rel(log)}.",
+        result=[f"{runs - failed} of {runs} runs passed, {problems} problems."],
+        note="Good: no run breaks the schema." if problems == 0 else f"Bad: {failed} runs fail.",
+        table=(["log line"], [[ln] for ln in (fails or ["no FAIL line"])], "Failure lines (first 5)."),
+        figure=(fig.name, f"Runs that passed and failed the check. Why: the analysis trusts only checked "
+                f"runs. Source: {rel(log.parent)}"))
+
+
+def stage_collect(p: Paths) -> Stage:
+    what = "Collect one runs.csv row per real run."
+    why = "M2 exit 5: runs.csv is the single source of every number in this report."
+    title = "Collect runs.csv"
+    path = p.results / "runs.csv"
+    if not path.is_file():
+        return skipped("collect", title, what, why, f"{rel(path)} does not exist", K)
+    rows = analyze.read_runs(path)
+    header = tuple(rows[0]) if rows else ()
+    counts: dict[str, int] = {}
+    for r in rows:
+        counts[r[S.C.set]] = counts.get(r[S.C.set], 0) + 1
+    want = _expected_rows()
+    table_rows = [[s, str(counts.get(s, 0)), str(n)] for s, n in want.items()]
+    n_mock = sum(r[S.C.mock] != "0" for r in rows)
+    is_good = header == S.RUNS_COLUMNS and all(r[1] == r[2] for r in table_rows) and n_mock == 0
+    fig = p.out / "fig_stage_collect.png"
+    p.out.mkdir(parents=True, exist_ok=True)
+    bar_figure(list(want), [counts.get(s, 0) for s in want], "Rows", "Rows per set", fig, False)
+    return Stage(
+        "collect", title, what, why, kind=K,
+        input=f"{len(rows)} run rows read from run folders (real runs).",
+        output=f"{rel(path)}, {len(rows)} rows, {len(header)} columns.",
+        result=[f"{len(rows)} rows, {n_mock} with mock not 0. The header "
+                f"{'equals' if header == S.RUNS_COLUMNS else 'differs from'} schema.RUNS_COLUMNS."],
+        note=("Good: the header, the row counts and the mock flag all match." if is_good
+              else "Bad: the header, a row count or the mock flag differs."),
+        table=(["set", "rows", "expected"], table_rows, "Rows per set against the M2 exit 5 count."),
+        figure=(fig.name, f"Rows per set. Why: a missing run would break the headroom reading. "
+                f"Source: {rel(path.parent)}"))
+
+
+def _cell(value: dict | None, key: str, spec: str) -> str:
+    return format(value[key], spec) if value else "n/a"
+
+
+def stage_headroom(p: Paths) -> Stage:
+    what = "Read the S1 headroom numbers and the report-only diagnostics per distribution."
+    why = "M2 exit 6: Table 8 reads these numbers to decide what round 2 builds."
+    title = "S1 headroom"
+    path = p.results / "S1" / "headroom.json"
+    if not path.is_file():
+        return skipped("headroom", title, what, why, f"{rel(path)} is absent", K)
+    saved = json.loads(path.read_text())
+    dists = saved["distributions"]
+    done = {d: r for d, r in dists.items() if r["is_complete"]}
+    rows = []
+    for d, r in done.items():
+        clustering = r["pickup_clustering"]
+        near = clustering["pickup_near_share_1m"] if clustering["available"] else None
+        rows.append([d, f"{r['share_random_pooled']['value']:.3f}", f"{r['search_travel_ratio']['value']:.3f}",
+                     f"{r['sigma_collected']:.2f}", f"{r['late_phase']['mean_mid_minus_late']:+.2f}",
+                     _cell(near, "mean", ".3f")])
+    fig = p.out / "fig_stage_headroom.png"
+    p.out.mkdir(parents=True, exist_ok=True)
+    bar_figure(list(done), [round(r["share_random_pooled"]["value"], 3) for r in done.values()],
+               "Share of random departures", "Pooled random share per distribution", fig, False)
+    actions = [f"{d}: {a['action']}" for d, rr in saved["table_8"]["per_distribution"].items()
+               for a in (rr["share_random_row"], rr["search_travel_row"]) if a]
+    return Stage(
+        "headroom", title, what, why, kind=K,
+        input=f"{sum(r['n_runs'] for r in dists.values())} cpfa runs of set S1 (real runs). "
+              f"Criteria: {saved['criteria_file']}.",
+        output=f"{rel(path)}, with the shas of the criteria file and the analysis modules.",
+        result=[f"{len(done)} of {len(dists)} distributions complete.", *actions,
+                f"Swarm rule: {saved['table_8']['swarm']['rule']}."],
+        note=("Good: all distributions have a reading." if len(done) == len(dists)
+              else "Bad: a distribution has fewer runs than the criteria file needs."),
+        table=(["distribution", "random share", "search/travel", "sigma (items)",
+                "mid minus late (items)", "pickup near share 1 m"], rows,
+               "Readings per distribution. The last 2 columns are report-only diagnostics."),
+        figure=(fig.name, "Pooled random share per distribution. Why: Table 8 reads this share first. "
+                f"Source: {rel(path.parent)}"))
+
+
+def stage_s3_guard(p: Paths) -> Stage:
+    what = "Run the S3 analysis with mock criteria on real rows. It must refuse and write no verdict."
+    why = "M2 exit 7 (D-041): no S3 verdict may exist before S3 data exists."
+    title = "S3 guard"
+    got = _gate_item(p, GATE_ITEM["s3_guard"])
+    if isinstance(got, str):
+        return skipped("s3_guard", title, what, why, got, K)
+    text, _, codes, cmds = got
+    count = VERDICT_COUNT.search(text)
+    if count is None:
+        return skipped("s3_guard", title, what, why,
+                       f"item 7 of {rel(p.out / 'gate_log.txt')} has no 'item 7 count: verdict_files=<n>' line", K)
+    n_verdict = int(count[1])
+    refused = codes[-1] != 0
+    fig = _exit_figure(p, "s3_guard", title, codes + [n_verdict])
+    rows = [[c, str(n)] for c, n in zip(cmds or ["(no command line)"] * len(codes), codes)]
+    rows.append(["verdict*.json files under results/real/", str(n_verdict)])
+    return Stage(
+        "s3_guard", title, what, why, kind=K,
+        input="The saved gate log, item 7 (real run, measured).",
+        output=f"{rel(p.out / 'gate_log.txt')}, item 7.",
+        result=[f"Exit {codes[-1]} ({'refused' if refused else 'accepted'}). {n_verdict} verdict files."],
+        note=("Good: the analysis refused and no verdict file exists." if refused and n_verdict == 0
+              else "Bad: the analysis exited 0 or a verdict file exists."),
+        table=(["check", "value"], rows, "Exit code of the S3 call and the verdict file count."),
+        figure=(fig, "Exit codes of item 7, last bar the verdict file count. Why: both must show a refusal. "
+                f"Source: {rel(p.out)}"))

@@ -1,0 +1,443 @@
+# M2 gate (M2-10), 2026-11-16 17:39, git 5d42dd1, dirty files 9
+
+## item 1 (expected exit 0)
+$ cd build_ours && cmake ../src -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release && make -j1
+CMake Warning (deprecated) at CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+-- Found ARGoS: /usr/local/lib/argos3/libargos3core_simulator.dylib
+-- Found Qt6: version 6.11.2
+-- Found Qt6Widgets: version 6.11.2
+-- Found Qt6Gui: version 6.11.2
+-- Found Qt6OpenGLWidgets: version 6.11.2
+-- Configuring done (0.9s)
+-- Generating done (0.1s)
+-- Build files have been written to: /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours
+/opt/homebrew/bin/cmake -S/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src -B/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours --check-build-system CMakeFiles/Makefile.cmake 0
+/opt/homebrew/bin/cmake -E cmake_progress_start /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/CMakeFiles /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours//CMakeFiles/progress.marks
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f CMakeFiles/Makefile2 all
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/BaseController_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/BaseController_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" BaseController_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/BaseController_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/Base/CMakeFiles/BaseController_autogen_timestamp_deps.dir/build'.
+[  0%] Built target BaseController_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController_autogen.dir/build.make source/Base/CMakeFiles/BaseController_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/BaseController_autogen.dir/DependInfo.cmake "--color=" BaseController_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController_autogen.dir/build.make source/Base/CMakeFiles/BaseController_autogen.dir/build
+make[2]: Nothing to be done for `source/Base/CMakeFiles/BaseController_autogen.dir/build'.
+[  2%] Built target BaseController_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController.dir/build.make source/Base/CMakeFiles/BaseController.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/BaseController.dir/DependInfo.cmake "--color=" BaseController
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController.dir/build.make source/Base/CMakeFiles/BaseController.dir/build
+[  5%] Linking CXX shared library libBaseController.dylib
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/BaseController.dir/link.txt --verbose=1
+ld: warning: ignoring duplicate libraries: '-largos3core_simulator', '-largos3plugin_simulator_footbot', '-largos3plugin_simulator_genericrobot'
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libBaseController.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libBaseController.dylib CMakeFiles/BaseController.dir/BaseController_autogen/mocs_compilation.cpp.o CMakeFiles/BaseController.dir/BaseController.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+[ 13%] Built target BaseController
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" Pheromone_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/build'.
+[ 13%] Built target Pheromone_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone_autogen.dir/build.make source/Base/CMakeFiles/Pheromone_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Pheromone_autogen.dir/DependInfo.cmake "--color=" Pheromone_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone_autogen.dir/build.make source/Base/CMakeFiles/Pheromone_autogen.dir/build
+make[2]: Nothing to be done for `source/Base/CMakeFiles/Pheromone_autogen.dir/build'.
+[ 15%] Built target Pheromone_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone.dir/build.make source/Base/CMakeFiles/Pheromone.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Pheromone.dir/DependInfo.cmake "--color=" Pheromone
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone.dir/build.make source/Base/CMakeFiles/Pheromone.dir/build
+[ 18%] Linking CXX shared library libPheromone.dylib
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/Pheromone.dir/link.txt --verbose=1
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libPheromone.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libPheromone.dylib CMakeFiles/Pheromone.dir/Pheromone_autogen/mocs_compilation.cpp.o CMakeFiles/Pheromone.dir/Pheromone.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+[ 26%] Built target Pheromone
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" Nest_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/build'.
+[ 26%] Built target Nest_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest_autogen.dir/build.make source/Base/CMakeFiles/Nest_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Nest_autogen.dir/DependInfo.cmake "--color=" Nest_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest_autogen.dir/build.make source/Base/CMakeFiles/Nest_autogen.dir/build
+make[2]: Nothing to be done for `source/Base/CMakeFiles/Nest_autogen.dir/build'.
+[ 28%] Built target Nest_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest.dir/build.make source/Base/CMakeFiles/Nest.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Nest.dir/DependInfo.cmake "--color=" Nest
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest.dir/build.make source/Base/CMakeFiles/Nest.dir/build
+[ 31%] Linking CXX shared library libNest.dylib
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/Nest.dir/link.txt --verbose=1
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libNest.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libNest.dylib CMakeFiles/Nest.dir/Nest_autogen/mocs_compilation.cpp.o CMakeFiles/Nest.dir/Nest.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+[ 39%] Built target Nest
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" InformedSearchMap_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/build'.
+[ 39%] Built target InformedSearchMap_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap_autogen.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/InformedSearchMap_autogen.dir/DependInfo.cmake "--color=" InformedSearchMap_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap_autogen.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap_autogen.dir/build
+make[2]: Nothing to be done for `source/InformedSearch/CMakeFiles/InformedSearchMap_autogen.dir/build'.
+[ 42%] Built target InformedSearchMap_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/InformedSearchMap.dir/DependInfo.cmake "--color=" InformedSearchMap
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap.dir/build
+[ 44%] Linking CXX shared library libInformedSearchMap.dylib
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/InformedSearchMap.dir/link.txt --verbose=1
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libInformedSearchMap.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/libInformedSearchMap.dylib CMakeFiles/InformedSearchMap.dir/InformedSearchMap_autogen/mocs_compilation.cpp.o CMakeFiles/InformedSearchMap.dir/visit_map.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+[ 52%] Built target InformedSearchMap
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" bench_visit_map_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/build'.
+[ 52%] Built target bench_visit_map_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map_autogen.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/bench_visit_map_autogen.dir/DependInfo.cmake "--color=" bench_visit_map_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map_autogen.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map_autogen.dir/build
+make[2]: Nothing to be done for `source/InformedSearch/CMakeFiles/bench_visit_map_autogen.dir/build'.
+[ 55%] Built target bench_visit_map_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/bench_visit_map.dir/DependInfo.cmake "--color=" bench_visit_map
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map.dir/build
+[ 57%] Linking CXX executable bench_visit_map
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/bench_visit_map.dir/link.txt --verbose=1
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -Wl,-search_paths_first -Wl,-headerpad_max_install_names CMakeFiles/bench_visit_map.dir/bench_visit_map_autogen/mocs_compilation.cpp.o CMakeFiles/bench_visit_map.dir/bench_visit_map.cpp.o -o bench_visit_map -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib libInformedSearchMap.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
+[ 65%] Built target bench_visit_map
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_controller_autogen_timestamp_deps.dir/build.make source/CPFA/CMakeFiles/CPFA_controller_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_controller_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" CPFA_controller_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_controller_autogen_timestamp_deps.dir/build.make source/CPFA/CMakeFiles/CPFA_controller_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/CPFA/CMakeFiles/CPFA_controller_autogen_timestamp_deps.dir/build'.
+[ 65%] Built target CPFA_controller_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_controller_autogen.dir/build.make source/CPFA/CMakeFiles/CPFA_controller_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_controller_autogen.dir/DependInfo.cmake "--color=" CPFA_controller_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_controller_autogen.dir/build.make source/CPFA/CMakeFiles/CPFA_controller_autogen.dir/build
+make[2]: Nothing to be done for `source/CPFA/CMakeFiles/CPFA_controller_autogen.dir/build'.
+[ 68%] Built target CPFA_controller_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_controller.dir/build.make source/CPFA/CMakeFiles/CPFA_controller.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_controller.dir/DependInfo.cmake "--color=" CPFA_controller
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_controller.dir/build.make source/CPFA/CMakeFiles/CPFA_controller.dir/build
+[ 71%] Linking CXX shared library libCPFA_controller.dylib
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/CPFA_controller.dir/link.txt --verbose=1
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libCPFA_controller.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/libCPFA_controller.dylib CMakeFiles/CPFA_controller.dir/CPFA_controller_autogen/mocs_compilation.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_controller.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_controller_informed.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_loop_functions.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib ../Base/libBaseController.dylib ../Base/libPheromone.dylib ../Base/libNest.dylib ../InformedSearch/libInformedSearchMap.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
+[ 84%] Built target CPFA_controller
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" CPFA_loop_functions_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/build
+make[2]: Nothing to be done for `source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/build'.
+[ 84%] Built target CPFA_loop_functions_autogen_timestamp_deps
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions_autogen.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions_autogen.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_loop_functions_autogen.dir/DependInfo.cmake "--color=" CPFA_loop_functions_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions_autogen.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions_autogen.dir/build
+make[2]: Nothing to be done for `source/CPFA/CMakeFiles/CPFA_loop_functions_autogen.dir/build'.
+[ 86%] Built target CPFA_loop_functions_autogen
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions.dir/depend
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_loop_functions.dir/DependInfo.cmake "--color=" CPFA_loop_functions
+/Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions.dir/build
+[ 89%] Linking CXX shared library libCPFA_loop_functions.dylib
+cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/CPFA_loop_functions.dir/link.txt --verbose=1
+ld: warning: ignoring duplicate libraries: '-largos3core_simulator', '-largos3plugin_simulator_footbot', '-largos3plugin_simulator_genericrobot'
+ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libCPFA_loop_functions.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/libCPFA_loop_functions.dylib CMakeFiles/CPFA_loop_functions.dir/CPFA_loop_functions_autogen/mocs_compilation.cpp.o CMakeFiles/CPFA_loop_functions.dir/CPFA_loop_functions.cpp.o CMakeFiles/CPFA_loop_functions.dir/CPFA_qt_user_functions.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib libCPFA_controller.dylib -largos3core_simulator -largos3plugin_simulator_entities -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot -largos3plugin_simulator_qtopengl -framework OpenGL -framework GLUT -framework Cocoa ../Base/libBaseController.dylib -largos3core_simulator ../Base/libPheromone.dylib ../Base/libNest.dylib ../InformedSearch/libInformedSearchMap.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
+[100%] Built target CPFA_loop_functions
+/opt/homebrew/bin/cmake -E cmake_progress_start /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/CMakeFiles 0
+exit=0
+
+## item 2a (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set S0det --arm vendor --dist random --seeds 3001 --repeat 2
+wrote 2 run.argos and configs.csv under /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/runs/S0det
+exit=0
+
+## item 2b (expected exit 0)
+$ OMP_NUM_THREADS=1 uv run python tools/run_argos.py runs/S0det
+[1/2] 20261116-173926_vendor_random_s3001
+[2/2] 20261116-173927_vendor_random_s3001
+SUMMARY ran=2 failed=0
+exit=0 wall_s=10
+
+## item 2c (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py --determinism runs/S0det/20261116-173926_vendor_random_s3001 runs/S0det/20261116-173927_vendor_random_s3001
+PASS determinism 20261116-173926_vendor_random_s3001 vs 20261116-173927_vendor_random_s3001
+exit=0
+
+## item 3a (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set S0 --arm vendor,cpfa --seeds 3001-3005
+wrote 30 run.argos and configs.csv under /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/runs/S0
+exit=0
+
+## item 3b (expected exit 0)
+$ OMP_NUM_THREADS=1 uv run python tools/run_argos.py runs/S0
+[1/30] 20261116-173936_cpfa_clustered_s3001
+[2/30] 20261116-173936_cpfa_clustered_s3002
+[3/30] 20261116-173936_cpfa_clustered_s3003
+[4/30] 20261116-173936_cpfa_clustered_s3004
+[5/30] 20261116-173936_cpfa_clustered_s3005
+[6/30] 20261116-173936_cpfa_powerlaw_s3001
+[7/30] 20261116-173936_cpfa_powerlaw_s3002
+[8/30] 20261116-173936_cpfa_powerlaw_s3003
+[9/30] 20261116-173936_cpfa_powerlaw_s3004
+[10/30] 20261116-173936_cpfa_powerlaw_s3005
+[11/30] 20261116-173936_cpfa_random_s3001
+[12/30] 20261116-173936_cpfa_random_s3002
+[13/30] 20261116-173936_cpfa_random_s3003
+[14/30] 20261116-173936_cpfa_random_s3004
+[15/30] 20261116-173936_cpfa_random_s3005
+[16/30] 20261116-173936_vendor_clustered_s3001
+[17/30] 20261116-173936_vendor_clustered_s3002
+[18/30] 20261116-173936_vendor_clustered_s3003
+[19/30] 20261116-173936_vendor_clustered_s3004
+[20/30] 20261116-173936_vendor_clustered_s3005
+[21/30] 20261116-173936_vendor_powerlaw_s3001
+[22/30] 20261116-173936_vendor_powerlaw_s3002
+[23/30] 20261116-173936_vendor_powerlaw_s3003
+[24/30] 20261116-173936_vendor_powerlaw_s3004
+[25/30] 20261116-173936_vendor_powerlaw_s3005
+[26/30] 20261116-173936_vendor_random_s3001
+[27/30] 20261116-173936_vendor_random_s3002
+[28/30] 20261116-173936_vendor_random_s3003
+[29/30] 20261116-173936_vendor_random_s3004
+[30/30] 20261116-173936_vendor_random_s3005
+SUMMARY ran=30 failed=0
+exit=0 wall_s=143
+
+## item 3c (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py runs/S0 --out results/real/S0/invariance.json
+PASS 15 of 15 pairs equal, written to results/real/S0/invariance.json
+exit=0
+
+## item 4a (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set S1 --arm cpfa --seeds 1001-1030
+wrote 90 run.argos and configs.csv under /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/runs/S1
+exit=0
+
+## item 4b (expected exit 0)
+$ OMP_NUM_THREADS=1 uv run python tools/run_argos.py runs/S1
+[1/90] 20261116-174159_cpfa_clustered_s1001
+[2/90] 20261116-174159_cpfa_clustered_s1002
+[3/90] 20261116-174159_cpfa_clustered_s1003
+[4/90] 20261116-174159_cpfa_clustered_s1004
+[5/90] 20261116-174159_cpfa_clustered_s1005
+[6/90] 20261116-174159_cpfa_clustered_s1006
+[7/90] 20261116-174159_cpfa_clustered_s1007
+[8/90] 20261116-174159_cpfa_clustered_s1008
+[9/90] 20261116-174159_cpfa_clustered_s1009
+[10/90] 20261116-174159_cpfa_clustered_s1010
+[11/90] 20261116-174159_cpfa_clustered_s1011
+[12/90] 20261116-174159_cpfa_clustered_s1012
+[13/90] 20261116-174159_cpfa_clustered_s1013
+[14/90] 20261116-174159_cpfa_clustered_s1014
+[15/90] 20261116-174159_cpfa_clustered_s1015
+[16/90] 20261116-174159_cpfa_clustered_s1016
+[17/90] 20261116-174159_cpfa_clustered_s1017
+[18/90] 20261116-174159_cpfa_clustered_s1018
+[19/90] 20261116-174159_cpfa_clustered_s1019
+[20/90] 20261116-174159_cpfa_clustered_s1020
+[21/90] 20261116-174159_cpfa_clustered_s1021
+[22/90] 20261116-174159_cpfa_clustered_s1022
+[23/90] 20261116-174159_cpfa_clustered_s1023
+[24/90] 20261116-174159_cpfa_clustered_s1024
+[25/90] 20261116-174159_cpfa_clustered_s1025
+[26/90] 20261116-174159_cpfa_clustered_s1026
+[27/90] 20261116-174159_cpfa_clustered_s1027
+[28/90] 20261116-174159_cpfa_clustered_s1028
+[29/90] 20261116-174159_cpfa_clustered_s1029
+[30/90] 20261116-174159_cpfa_clustered_s1030
+[31/90] 20261116-174159_cpfa_powerlaw_s1001
+[32/90] 20261116-174159_cpfa_powerlaw_s1002
+[33/90] 20261116-174159_cpfa_powerlaw_s1003
+[34/90] 20261116-174159_cpfa_powerlaw_s1004
+[35/90] 20261116-174159_cpfa_powerlaw_s1005
+[36/90] 20261116-174159_cpfa_powerlaw_s1006
+[37/90] 20261116-174159_cpfa_powerlaw_s1007
+[38/90] 20261116-174159_cpfa_powerlaw_s1008
+[39/90] 20261116-174159_cpfa_powerlaw_s1009
+[40/90] 20261116-174159_cpfa_powerlaw_s1010
+[41/90] 20261116-174159_cpfa_powerlaw_s1011
+[42/90] 20261116-174159_cpfa_powerlaw_s1012
+[43/90] 20261116-174159_cpfa_powerlaw_s1013
+[44/90] 20261116-174159_cpfa_powerlaw_s1014
+[45/90] 20261116-174159_cpfa_powerlaw_s1015
+[46/90] 20261116-174159_cpfa_powerlaw_s1016
+[47/90] 20261116-174159_cpfa_powerlaw_s1017
+[48/90] 20261116-174159_cpfa_powerlaw_s1018
+[49/90] 20261116-174159_cpfa_powerlaw_s1019
+[50/90] 20261116-174159_cpfa_powerlaw_s1020
+[51/90] 20261116-174159_cpfa_powerlaw_s1021
+[52/90] 20261116-174159_cpfa_powerlaw_s1022
+[53/90] 20261116-174159_cpfa_powerlaw_s1023
+[54/90] 20261116-174159_cpfa_powerlaw_s1024
+[55/90] 20261116-174159_cpfa_powerlaw_s1025
+[56/90] 20261116-174159_cpfa_powerlaw_s1026
+[57/90] 20261116-174159_cpfa_powerlaw_s1027
+[58/90] 20261116-174159_cpfa_powerlaw_s1028
+[59/90] 20261116-174159_cpfa_powerlaw_s1029
+[60/90] 20261116-174159_cpfa_powerlaw_s1030
+[61/90] 20261116-174159_cpfa_random_s1001
+[62/90] 20261116-174159_cpfa_random_s1002
+[63/90] 20261116-174159_cpfa_random_s1003
+[64/90] 20261116-174159_cpfa_random_s1004
+[65/90] 20261116-174159_cpfa_random_s1005
+[66/90] 20261116-174159_cpfa_random_s1006
+[67/90] 20261116-174159_cpfa_random_s1007
+[68/90] 20261116-174159_cpfa_random_s1008
+[69/90] 20261116-174159_cpfa_random_s1009
+[70/90] 20261116-174159_cpfa_random_s1010
+[71/90] 20261116-174159_cpfa_random_s1011
+[72/90] 20261116-174159_cpfa_random_s1012
+[73/90] 20261116-174159_cpfa_random_s1013
+[74/90] 20261116-174159_cpfa_random_s1014
+[75/90] 20261116-174159_cpfa_random_s1015
+[76/90] 20261116-174159_cpfa_random_s1016
+[77/90] 20261116-174159_cpfa_random_s1017
+[78/90] 20261116-174159_cpfa_random_s1018
+[79/90] 20261116-174159_cpfa_random_s1019
+[80/90] 20261116-174159_cpfa_random_s1020
+[81/90] 20261116-174159_cpfa_random_s1021
+[82/90] 20261116-174159_cpfa_random_s1022
+[83/90] 20261116-174159_cpfa_random_s1023
+[84/90] 20261116-174159_cpfa_random_s1024
+[85/90] 20261116-174159_cpfa_random_s1025
+[86/90] 20261116-174159_cpfa_random_s1026
+[87/90] 20261116-174159_cpfa_random_s1027
+[88/90] 20261116-174159_cpfa_random_s1028
+[89/90] 20261116-174159_cpfa_random_s1029
+[90/90] 20261116-174159_cpfa_random_s1030
+SUMMARY ran=90 failed=0
+exit=0 wall_s=427
+
+## item 4c (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S1 --log results/real/mvp2/check_S1.log
+FAIL run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log column=collected: last per-minute row 198 != score line 199
+SUMMARY runs=90 failed=1 problems=1
+exit=1
+item 4 schema unchanged since M1: 
+
+## item 5 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/collect_runs.py runs --out results/real/runs.csv
+wrote 122 rows to results/real/runs.csv
+exit=0
+item 5 rows=122
+
+## item 6 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom.json results/real/runs.csv
+random: share_random 1.000 [1.000, 1.000] search/travel 1.258 [1.236, 1.279] sigma 5.77
+powerlaw: share_random 0.974 [0.946, 0.994] search/travel 1.289 [1.173, 1.379] sigma 46.42
+clustered: share_random 0.881 [0.810, 0.931] search/travel 1.514 [1.245, 1.786] sigma 45.36
+drop(powerlaw) - drop(random): +3.07 [-1.50, +8.27], no late slowdown specific to this layout
+drop(clustered) - drop(random): -5.00 [-8.27, -1.33], interval below 0 (opposite sign, no word in the criteria file)
+swarm action: no_listed_action: otherwise (some value in 1.0 to < 2.0 and none < 1.0). Table 8 has no row for this band. None is added
+exit=0
+
+## item 7 (expected exit nonzero)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv
+refused: runs.csv mock=0 but the criteria file mock=True
+exit=1
+item 7 verdict files before=0 after=0
+item 7 count: verdict_files=0
+
+## item 8 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp2
+stage 1 build: ran
+stage 2 determinism: skipped (results/real/mvp2/gate_log.txt has no item 2)
+stage 3 invariance: ran
+stage 4 check: ran
+stage 5 collect: ran
+stage 6 headroom: ran
+stage 7 s3_guard: skipped (results/real/mvp2/gate_log.txt has no item 7)
+wrote 7 stage reports and results/real/mvp2/index.html
+exit=0
+item 8 files: check_S1.log fig_stage_build.png fig_stage_check.png fig_stage_collect.png fig_stage_headroom.png fig_stage_invariance.png gate_log.txt index.html stage_1_build.html stage_2_determinism.html stage_3_invariance.html stage_4_check.html stage_5_collect.html stage_6_headroom.html stage_7_s3_guard.html 
+
+# rerun of items 4c to 8 after D-043 (check_runs.py final-step WARN rule), 2026-11-16 17:51; runs/ not re-run (results/real/mvp2/root_cause_item4c.md)
+
+## item 4c (expected exit 0) [rerun after D-043]
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S1 --log results/real/mvp2/check_S1.log
+WARN run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
+SUMMARY runs=90 failed=0 problems=0 warnings=1
+exit=0
+item 4 schema unchanged since M1 except D-043:  (schema.py)
+
+## item 5 (expected exit 0) [rerun after D-043]
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/collect_runs.py runs --out results/real/runs.csv
+wrote 122 rows to results/real/runs.csv
+exit=0
+item 5 rows=122
+
+## item 6 (expected exit 0) [rerun after D-043]
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom.json results/real/runs.csv
+random: share_random 1.000 [1.000, 1.000] search/travel 1.258 [1.236, 1.279] sigma 5.77
+powerlaw: share_random 0.974 [0.946, 0.994] search/travel 1.289 [1.173, 1.379] sigma 46.42
+clustered: share_random 0.881 [0.810, 0.931] search/travel 1.514 [1.245, 1.786] sigma 45.36
+drop(powerlaw) - drop(random): +3.07 [-1.50, +8.27], no late slowdown specific to this layout
+drop(clustered) - drop(random): -5.00 [-8.27, -1.33], interval below 0 (opposite sign, no word in the criteria file)
+swarm action: no_listed_action: otherwise (some value in 1.0 to < 2.0 and none < 1.0). Table 8 has no row for this band. None is added
+exit=0
+
+## item 7 (expected exit nonzero) [rerun after D-043]
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv
+refused: runs.csv mock=0 but the criteria file mock=True
+exit=1
+item 7 count: verdict_files=0
+
+## item 8 (expected exit 0) [rerun after D-043]
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp2
+stage 1 build: ran
+stage 2 determinism: skipped (results/real/mvp2/gate_log.txt has no item 2)
+stage 3 invariance: ran
+stage 4 check: ran
+stage 5 collect: ran
+stage 6 headroom: ran
+stage 7 s3_guard: skipped (results/real/mvp2/gate_log.txt has no item 7)
+wrote 7 stage reports and results/real/mvp2/index.html
+exit=0
+item 8 files: check_S1.log fig_stage_build.png fig_stage_check.png fig_stage_collect.png fig_stage_headroom.png fig_stage_invariance.png gate_log.txt index.html root_cause_item4c.md stage_1_build.html stage_2_determinism.html stage_3_invariance.html stage_4_check.html stage_5_collect.html stage_6_headroom.html stage_7_s3_guard.html 
+
+# item 7 and 8 rerun with a numeric expected exit (report_mvp2.py parses '## item <n> (expected exit <k>)'; the refusal exit is 1)
+
+## item 7 (expected exit 1)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv
+refused: runs.csv mock=0 but the criteria file mock=True
+exit=1
+item 7 count: verdict_files=0
+
+## item 8 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp2
+stage 1 build: ran
+stage 2 determinism: skipped (results/real/mvp2/gate_log.txt has no item 2)
+stage 3 invariance: ran
+stage 4 check: ran
+stage 5 collect: ran
+stage 6 headroom: ran
+stage 7 s3_guard: ran
+wrote 7 stage reports and results/real/mvp2/index.html
+exit=0
+
+# item 2 rerun of the determinism check under a numeric header (sub-items 2a, 2b, 2c above are not parsed by report_mvp2.py)
+
+## item 2 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py --determinism runs/S0det/20261116-173926_vendor_random_s3001 runs/S0det/20261116-173927_vendor_random_s3001
+PASS determinism 20261116-173926_vendor_random_s3001 vs 20261116-173927_vendor_random_s3001
+exit=0
+
+## item 8 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp2
+stage 1 build: ran
+stage 2 determinism: ran
+stage 3 invariance: ran
+stage 4 check: ran
+stage 5 collect: ran
+stage 6 headroom: ran
+stage 7 s3_guard: ran
+wrote 7 stage reports and results/real/mvp2/index.html
+exit=0

@@ -24,6 +24,9 @@ Problem = tuple[str, str, str, str]    # (run, file, column, message)
 HEX12 = re.compile(r"^[0-9a-f]{12}$")
 SIM_TIME_TOL_S = 1e-6
 BLOCK_CELLS_PER_TOUR = 4   # the 2 x 2 block of T6 (DESIGN 3.6 Figure 4c)
+# D-043: the vendor PreStep samples minute 12 before the last step, so the score line may
+# exceed the last per-minute row by up to this many items. Inside [0, bound] it is a WARN.
+FINAL_STEP_GAP_MAX = 3
 
 
 def is_int(v: Any) -> bool:
@@ -144,19 +147,28 @@ def manifest_issues(m: Any, folder: str, parent_set: str | None) -> list[Issue]:
     return out
 
 
-def score_issues(stdout: str, m: dict, forage_last: int | None) -> list[Issue]:
-    """DESIGN 6.6 item 2: metrics.collected = score line = last per-minute row."""
+def score_issues(stdout: str, m: dict, forage_last: int | None) -> tuple[list[Issue], list[str]]:
+    """DESIGN 6.6 item 2: metrics.collected = score line = last per-minute row.
+
+    Returns (issues, warnings). A gap of 0 to FINAL_STEP_GAP_MAX is a warning (D-043).
+    """
     met = m[S.K.metrics]
     score = S.parse_score(stdout)
     if score is None:
-        return [("", "no line matches the score pattern")]
+        return [("", "no line matches the score pattern")], []
     collected, sim_time, seed = score
     out: list[Issue] = []
+    warns: list[str] = []
     if met[S.MT.collected] != collected:
         out.append((f"{S.K.metrics}.{S.MT.collected}",
                     f"is {met[S.MT.collected]!r} but the score line says {collected}"))
     if forage_last is not None and forage_last != collected:
-        out.append((S.F.collected, f"last per-minute row {forage_last} != score line {collected}"))
+        gap = collected - forage_last
+        if 0 <= gap <= FINAL_STEP_GAP_MAX:
+            warns.append(f"score line {collected} exceeds last per-minute row {forage_last}, "
+                         f"gap {gap} (final-step delivery, D-043)")
+        else:
+            out.append((S.F.collected, f"last per-minute row {forage_last} != score line {collected}"))
     if not (is_number(met[S.MT.sim_time_s])
             and abs(met[S.MT.sim_time_s] - sim_time) <= SIM_TIME_TOL_S):
         out.append((f"{S.K.metrics}.{S.MT.sim_time_s}",
@@ -166,7 +178,7 @@ def score_issues(stdout: str, m: dict, forage_last: int | None) -> list[Issue]:
     if met[S.MT.complete] != int(sim_time >= S.SIM_SECONDS):
         out.append((f"{S.K.metrics}.{S.MT.complete}",
                     f"is {met[S.MT.complete]!r} but sim time is {sim_time} of {S.SIM_SECONDS} s"))
-    return out
+    return out, warns
 
 
 def forage_issues(header: list[str], rows: list[list[str]]) -> tuple[list[Issue], int | None]:
@@ -266,8 +278,8 @@ def pairing_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
 
 # ---- I/O edge --------------------------------------------------------------------
 
-def check_run(run_dir: Path) -> tuple[list[Problem], dict | None]:
-    run, problems = run_dir.name, []
+def check_run(run_dir: Path) -> tuple[list[Problem], dict | None, list[str]]:
+    run, problems, warnings = run_dir.name, [], []
 
     def add(file: str, issues: list[Issue]) -> None:
         problems.extend((run, file, col, msg) for col, msg in issues)
@@ -275,31 +287,33 @@ def check_run(run_dir: Path) -> tuple[list[Problem], dict | None]:
     absent = [f for f in S.RUN_FILES if not (run_dir / f).is_file()]
     add("-", [("", f"{f} is missing") for f in absent])
     if S.FILE_MANIFEST in absent:
-        return problems, None
+        return problems, None, warnings
     try:
         m = run_io.read_manifest(run_dir)
     except json.JSONDecodeError as err:
         add(S.FILE_MANIFEST, [("", f"invalid JSON: {err}")])
-        return problems, None
+        return problems, None, warnings
     parent = run_dir.parent.name
     bad = manifest_issues(m, run, parent if parent in S.SETS else None)
     add(S.FILE_MANIFEST, bad)
     if bad:
-        return problems, None
+        return problems, None, warnings
     arm = m[S.K.arm]
     forage_last = None
     if S.FILE_FORAGE not in absent:
         bad, forage_last = forage_issues(*run_io.read_csv(run_dir / S.FILE_FORAGE))
         add(S.FILE_FORAGE, bad)
     if S.FILE_STDOUT not in absent:
-        add(S.FILE_STDOUT, score_issues((run_dir / S.FILE_STDOUT).read_text(), m, forage_last))
+        bad, warns = score_issues((run_dir / S.FILE_STDOUT).read_text(), m, forage_last)
+        add(S.FILE_STDOUT, bad)
+        warnings += [f"WARN run={run} file={S.FILE_STDOUT}: {w}" for w in warns]
     if S.FILE_QUERIES not in absent:
         add(S.FILE_QUERIES, rows_issues(S.FILE_QUERIES, *run_io.read_csv(run_dir / S.FILE_QUERIES),
                                         S.QUERIES_COLUMNS, S.QUERIES_TYPES, S.QUERIES_REQUIRED, arm))
     if S.FILE_POINTS not in absent:
         add(S.FILE_POINTS, rows_issues(S.FILE_POINTS, *run_io.read_csv(run_dir / S.FILE_POINTS),
                                        S.POINTS_COLUMNS, S.POINTS_TYPES, S.POINTS_COLUMNS, arm))
-    return problems, m
+    return problems, m, warnings
 
 
 def mixed_root_problem(root: Path, manifests: dict[str, dict]) -> Problem | None:
@@ -329,14 +343,16 @@ def check_root(root: Path) -> tuple[list[Problem], list[str], int]:
     if mixed:
         return [mixed], [], len(run_dirs)
     problems: list[Problem] = []
+    warnings: list[str] = []
     manifests: dict[str, tuple[str, dict]] = {}
     for run_dir in run_dirs:
-        bad, manifest = check_run(run_dir)
+        bad, manifest, warns = check_run(run_dir)
         problems += bad
+        warnings += warns
         if manifest is not None:
             manifests[run_dir.name] = (str(run_dir), manifest)
     kept, notes = keep_latest(manifests)
-    return problems + cell_problems(kept) + pairing_problems(kept), notes, len(run_dirs)
+    return problems + cell_problems(kept) + pairing_problems(kept), warnings + notes, len(run_dirs)
 
 
 def main(argv: list[str]) -> int:
@@ -353,7 +369,8 @@ def main(argv: list[str]) -> int:
     if n_runs == 0:
         lines.append(f"FAIL root {args.root} holds no run folder")
     failed = len({p[0] for p in problems})
-    lines.append(f"SUMMARY runs={n_runs} failed={failed} problems={len(problems)}")
+    n_warn = sum(line.startswith("WARN ") for line in notes)
+    lines.append(f"SUMMARY runs={n_runs} failed={failed} problems={len(problems)} warnings={n_warn}")
     print("\n".join(lines))
     if args.log:
         args.log.parent.mkdir(parents=True, exist_ok=True)

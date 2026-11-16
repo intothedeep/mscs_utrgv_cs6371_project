@@ -65,3 +65,12 @@
 2026-11-16 M1 review cycle 2/2: ISSUE (C1 gate order and log form, C2 x-label overlap); B1 to B4 closed. K1 fired; approach 1 opened, recovery 1/2, cycle 0/2 (results/reviews/M1_gate.md, M1_cycle2_root_cause.md, D-042)
 2026-11-16 M1-15: C2 horizontal bars in bar_figure, N11 _MOCK name guard, N13 stage 6 links; checked on scratchpad copy, all 7 stages ran and rendered (developer)
 2026-11-16 M1-16: gate approach 1 run in architect order, items 1 to 11 exit as expected, 7 breakages named, 8 pages rendered and read, 7 of 7 stages ran (results/mock/mvp1/gate_log.txt; old outputs x_runs_v3, x_mock_v3, x_G1_verdict_v2.json)
+2026-11-16 M1 closed: review approach 1 cycle 1 PASS, 0 blocking, non-blocking N10, N14 to N17 as rows or open items (results/reviews/M1_gate.md)
+2026-11-16 gap: report.py has no mvp2 phase, M2 exit 8 had no task; row M2-13 added, same developer as M2-12 (TASKS.md)
+2026-11-16 M2-12: run_argos.py literals from schema.py, read_outcome byte-identical on 120 cases; N17 captions and docstring; M2-13 report.py --phase mvp2 (report_mvp2.py), tested on scratchpad real-kind copy (developer)
+2026-11-16 open: M1-02 literal grep still matches outside run_argos.py (analyze*.py, invariance.py, report_stages.py); non-blocking, row M2-14
+2026-11-16 M2 gate first run: items 1 to 3 and 5 to 8 as expected; item 4c FAIL on 1 of 90 S1 runs (score 199, last per-minute 198), root cause vendor final-step delivery; D-043 WARN rule (results/real/mvp2/root_cause_item4c.md)
+2026-11-16 M2 gate pass 2 (clean log, numeric headers): items 1 to 8 as expected; determinism pass; S0 invariance 15 of 15 equal; S1 90 runs, 0 failed, 1 D-043 WARN; 122 rows; S3 guard refused, 0 verdict files; 7 of 7 stages ran (results/real/mvp2/gate_log.txt; pass-1 log x_gate_log_pass1.txt)
+2026-11-16 S1 headroom (real): random share 1.000 / 0.974 / 0.881, sigma 5.77 / 46.42 / 45.36 items (random / powerlaw / clustered); memo M2-11 in progress (results/real/S1/headroom.json)
+2026-11-16 render: stage 7 command cell overflows the page width; fix dispatched before the M2 review
+2026-11-16 M2-10 gate run done; report_html.py wraps long cells (stage 7 overflow fixed, developer); M1-17 applied (whole outputs logged) (results/real/mvp2/gate_log.txt)

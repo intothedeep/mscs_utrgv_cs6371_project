@@ -11,7 +11,7 @@ missing run is a failure, never a quiet pass. A run marked failed by run_argos.p
 A root is mock or real, never both. --out must sit in results/mock for a mock root and in results/real
 for a real root (run_io.out_kind_refusal, D-038). A mock --out name must end in _MOCK. The json records the sha of this file and of run_io.py.
 Exit 0 only when every expected pair is equal. A failure names the pair and the first differing
-minute. Standard library only.
+minute. Standard library, schema.py, run_io.py and analyze_io.py only (no third-party package).
 """
 from __future__ import annotations
 

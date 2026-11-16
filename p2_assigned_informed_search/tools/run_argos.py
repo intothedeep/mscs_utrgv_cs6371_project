@@ -41,11 +41,12 @@ RESULTS_DIR = "results"
 NEST_RADIUS_LINE = re.compile(r"^NestRadius=([0-9.eE+-]+)\s*$", re.MULTILINE)
 METRIC_TOKEN = re.compile(r"(\w+)=(\S*)")   # a value may be empty (near_pickup_target_share=)
 # Keys of the IS_METRICS line (M2-03, D-026).
+# Tag keys that equal a schema name read it from schema.py. The two tick keys exist only in the tag line.
 TAG_TRAVEL, TAG_SEARCH, TAG_DEPARTURES, TAG_LAYOUT, TAG_CROWD = (
-    "travel_ticks", "search_ticks", "n_departures", "layout_sha", "n_crowd_switch")
-TAG_HALO, HALO_ATTRIBUTE = "n_halo_dropped", "RHalo"   # D-033
-TAG_GIVEUP, TAG_SPIRAL = "n_giveup", "n_spiral_start"   # D-035
-TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = "n_block_tour", "n_block_cells_reached"   # D-037
+    "travel_ticks", "search_ticks", S.MT.n_departures, S.C.layout_sha, S.MT.n_crowd_switch)
+TAG_HALO, HALO_ATTRIBUTE = S.MT.n_halo_dropped, "RHalo"   # D-033
+TAG_GIVEUP, TAG_SPIRAL = S.MT.n_giveup, S.MT.n_spiral_start   # D-035
+TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = S.MT.n_block_tour, S.MT.n_block_cells_reached   # D-037
 BLOCK_ATTRIBUTE = "BlockTour"
 HYBRID = "hybrid"                            # SearchMode value that counts crowd switches (D-025)
 SEARCH_MODE_ATTRIBUTE = "SearchMode"
@@ -101,7 +102,7 @@ def read_argos(text: str) -> dict[str, Any]:
     return {
         "ticks_per_second": int(root.find("framework/experiment").get("ticks_per_second")),
         "threads": int(root.find("framework/system").get("threads")),
-        "nest_radius_xml": float(root.find("loop_functions/settings").get("NestRadius")),
+        S.K.nest_radius_xml: float(root.find("loop_functions/settings").get("NestRadius")),
         "controller_lib": root.find("controllers/CPFA_controller").get("library"),
         "loop_lib": root.find("loop_functions").get("library"),
         "cpfa_attributes": dict(cpfa.attrib) if cpfa is not None else {},
@@ -111,20 +112,20 @@ def read_argos(text: str) -> dict[str, Any]:
 def build_manifest(identity: dict[str, Any], argos: dict[str, Any], stamp: dict[str, Any],
                    outcome: dict[str, Any]) -> dict[str, Any]:
     """manifest.json from four parts. `outcome` holds metrics and the failure reason (or None)."""
-    params = {S.PA.random_seed: identity["seed"], S.PA.max_sim_time_s: S.SIM_SECONDS,
-              S.PA.food_distribution: S.DISTRIBUTION_CODES[identity["distribution"]],
+    params = {S.PA.random_seed: identity[S.C.seed], S.PA.max_sim_time_s: S.SIM_SECONDS,
+              S.PA.food_distribution: S.DISTRIBUTION_CODES[identity[S.C.distribution]],
               "cpfa_attributes": argos["cpfa_attributes"]}
     if outcome["failed"]:
         params["failed"] = outcome["failed"]
     return {
-        S.K.schema_version: S.SCHEMA_VERSION, S.K.mock: 0, S.K.set: identity["set"],
-        S.K.arm: identity["arm"], S.K.distribution: identity["distribution"],
-        S.K.seed: identity["seed"], S.K.git_commit: stamp["git_commit"],
-        S.K.git_dirty: stamp["git_dirty"], S.K.lib_sha: stamp["lib_sha"],
+        S.K.schema_version: S.SCHEMA_VERSION, S.K.mock: 0, S.K.set: identity[S.C.set],
+        S.K.arm: identity[S.C.arm], S.K.distribution: identity[S.C.distribution],
+        S.K.seed: identity[S.C.seed], S.K.git_commit: stamp["git_commit"],
+        S.K.git_dirty: stamp[S.K.git_dirty], S.K.lib_sha: stamp["lib_sha"],
         S.K.xml_sha: stamp["xml_sha"], S.K.prereg_sha: None,
-        S.K.nest_radius_xml: argos["nest_radius_xml"], S.K.nest_radius_eff: outcome["nest_radius_eff"],
-        S.K.respawn: RESPAWN, S.K.param_set: PARAM_SET, S.K.layout_sha: outcome["layout_sha"],
-        S.K.wall_s: outcome["wall_s"], S.K.code_version: stamp["code_version"],
+        S.K.nest_radius_xml: argos[S.K.nest_radius_xml], S.K.nest_radius_eff: outcome[S.K.nest_radius_eff],
+        S.K.respawn: RESPAWN, S.K.param_set: PARAM_SET, S.K.layout_sha: outcome[S.K.layout_sha],
+        S.K.wall_s: outcome[S.K.wall_s], S.K.code_version: stamp["code_version"],
         S.K.code_sha: stamp["code_sha"], S.K.params: params,
         S.K.env: {S.E.machine: stamp["machine"], S.E.argos: stamp["argos_version"],
                   S.E.threads: argos["threads"]},
@@ -136,8 +137,8 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
                  forage_text: str | None, collision_text: str | None, wall_s: float,
                  run_files: dict[str, bool]) -> dict[str, Any]:
     """Metrics and failure reason from the saved outputs. Never raises: a problem is the reason."""
-    out: dict[str, Any] = {"failed": None, "wall_s": round(wall_s, 2), "nest_radius_eff": None,
-                           "layout_sha": None, "forage": [],
+    out: dict[str, Any] = {"failed": None, S.K.wall_s: round(wall_s, 2), S.K.nest_radius_eff: None,
+                           S.K.layout_sha: None, "forage": [],
                            "metrics": {S.MT.collected: None, S.MT.sim_time_s: None, S.MT.complete: 0,
                                        S.MT.n_departures: None, S.MT.travel_s: None,
                                        S.MT.search_s: None, S.MT.collision_s: None,
@@ -153,7 +154,7 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
         out["failed"] = "no NestRadius= line in stdout.log"
         return out
     collected, sim_time, _ = score
-    out["nest_radius_eff"] = float(nest.group(1))
+    out[S.K.nest_radius_eff] = float(nest.group(1))
     met = out["metrics"]
     met[S.MT.collected], met[S.MT.sim_time_s] = collected, sim_time
     met[S.MT.complete] = int(sim_time >= S.SIM_SECONDS)
@@ -167,7 +168,7 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
     except ValueError as err:
         out["failed"] = f"iAntTagData: {err}"
         return out
-    if identity["arm"] == S.ARMS[0]:
+    if identity[S.C.arm] == S.ARMS[0]:
         return out
     tag = parse_metrics_line(stdout)
     absent = [f for f, ok in run_files.items() if not ok]
@@ -175,7 +176,7 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
     if tag is None or absent or not required <= tag.keys():
         out["failed"] = f"our build wrote no {S.METRICS_TAG} line with its {len(required)} keys, or lacks {absent}"
         return out
-    out["layout_sha"] = tag[TAG_LAYOUT]
+    out[S.K.layout_sha] = tag[TAG_LAYOUT]
     met[S.MT.n_departures] = int(tag[TAG_DEPARTURES])
     met[S.MT.n_giveup], met[S.MT.n_spiral_start] = int(tag[TAG_GIVEUP]), int(tag[TAG_SPIRAL])
     met[S.MT.travel_s] = round(int(tag[TAG_TRAVEL]) / argos["ticks_per_second"], 2)
@@ -267,7 +268,7 @@ def run_folder(run_dir: Path, command: list[str], env_stamp: dict[str, Any]) -> 
     """Run one folder, write its files. Returns the failure reason or None."""
     argos = read_argos((run_dir / S.FILE_ARGOS).read_text())
     parsed = S.parse_runid(run_dir.name)
-    identity = {"set": run_dir.parent.name, "arm": parsed[2], "distribution": parsed[3], "seed": parsed[4]}
+    identity = {S.C.set: run_dir.parent.name, S.C.arm: parsed[2], S.C.distribution: parsed[3], S.C.seed: parsed[4]}
     retire_results(run_dir)
     (run_dir / RESULTS_DIR).mkdir()
     for name in (S.FILE_QUERIES, S.FILE_POINTS):   # a stale file must not pass for this run
@@ -292,10 +293,10 @@ def run_folder(run_dir: Path, command: list[str], env_stamp: dict[str, Any]) -> 
         outcome["failed"] = f"{len(forage)} ForageData files in results/, expected 1"
     outcome["failed"] = problem or outcome["failed"]
     libs = [find_library(argos["controller_lib"]), find_library(argos["loop_lib"])]
-    map_lib = None if identity["arm"] == S.ARMS[0] else find_library(map_library(argos))
-    if any(lib is None for lib in libs) or (identity["arm"] != S.ARMS[0] and map_lib is None):
+    map_lib = None if identity[S.C.arm] == S.ARMS[0] else find_library(map_library(argos))
+    if any(lib is None for lib in libs) or (identity[S.C.arm] != S.ARMS[0] and map_lib is None):
         raise SystemExit(f"stop: a library of {run_dir.name} is missing")
-    code_version, code_sha = code_stamp(identity["arm"])
+    code_version, code_sha = code_stamp(identity[S.C.arm])
     stamp = {**env_stamp, "xml_sha": sha12(run_dir / S.FILE_ARGOS), "code_version": code_version,
              "code_sha": code_sha,
              "lib_sha": {S.L.controller: sha12(libs[0]), S.L.loop: sha12(libs[1]),
@@ -307,7 +308,7 @@ def run_folder(run_dir: Path, command: list[str], env_stamp: dict[str, Any]) -> 
         forage_rows = [[i + 1, v] for i, v in enumerate(outcome["forage"])]
     write_csv(run_dir / S.FILE_FORAGE, S.FORAGE_COLUMNS, forage_rows)
     for name, header in ((S.FILE_QUERIES, S.QUERIES_COLUMNS), (S.FILE_POINTS, S.POINTS_COLUMNS)):
-        if identity["arm"] == S.ARMS[0] or outcome["failed"] or not (run_dir / name).is_file():
+        if identity[S.C.arm] == S.ARMS[0] or outcome["failed"] or not (run_dir / name).is_file():
             write_csv(run_dir / name, header, [])   # vendor (D-014) and failed runs: header only
     (run_dir / S.FILE_MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
     return outcome["failed"]
@@ -351,7 +352,7 @@ def main(argv: list[str]) -> int:
         print(f"stop: {reason}")
         return 2
     commit, dirty = git_stamp()
-    env_stamp = {"git_commit": commit, "git_dirty": dirty, "argos_version": argos_version(),
+    env_stamp = {"git_commit": commit, S.K.git_dirty: dirty, "argos_version": argos_version(),
                  "machine": f"{platform.system()} {platform.machine()}"}
     failed: list[tuple[str, str]] = []
     for i, run_dir in enumerate(runs, 1):

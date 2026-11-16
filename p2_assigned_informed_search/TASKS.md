@@ -157,10 +157,14 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
   - Static: C2 fixed in `tools/report_common.py` `bar_figure`: no x-label overlap in any stage figure with the 7 mock sets (rendered PNG checked).
   - Static: N11 `invariance.py` refuses a mock output name without `_MOCK`. N13 `fig_paired_diff_MOCK.png` and `fig_branch_shares_MOCK.png` are linked from stage 6.
   - Depends on: M1-14.
-- [x] M1-16 → M1: M1 gate re-run, approach 1 cycle 1 (main session, D-042)
+- [x] M1-16 → M1: M1 gate re-run, approach 1 cycle 1 (main session, D-042) (AC PARTIALLY MET: breakage output filtered with head -3, N14; see M1-17)
   - Gate: architect §6 step 3 items 0 to 11 in that order, full command lines with `OMP_NUM_THREADS=1 timeout 300`, no truncated output, every stage page rendered and read. Old outputs renamed `mock/x_runs_v3/`, `results/x_mock_v3/`.
   - Then reviewer, `cycle 1/2; recovery 1/2`.
   - Depends on: M1-15.
+- [x] M1-17 → M2: breakage and gate scripts log whole output, no grep or head filter (main session, M1 review N14). Applies from the M2 gate on.
+- N15 (open item): PLAN stub and exit 12, 13 wording refreshed at M1 close (main session, 2026-11-16).
+- N16 (open item): M1 exit 11 compared G1 with x_G1_verdict_v2.json, not v1; both pass. Accepted.
+- N17 (open item): figure captions lack "Source:" in 2 places; invariance.py docstring stale. Folded into M2-12.
 - N10 (open item, non-blocking): a level 0.90 mutant passes `--selfcheck`, since hand cases B and C hold for 0.8906 to 0.9785. Accepted limit (D-040 G-a); M4-05 fixes the real level.
 
 ### Open items from the M1 cycle 1 review (non-blocking)
@@ -178,7 +182,7 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
 1. `build_ours/` builds from `src/` with the same configure command used for `build_baseline/`, with no error.
 2. Determinism: `make_runs.py --set S0det --arm vendor --dist random --seeds 3001 --repeat 2`, then `run_argos.py runs/S0det`. Then `invariance.py --determinism` on the 2 runs exits 0.
 3. S0: `make_runs.py --set S0 --arm vendor,cpfa --seeds 3001-3005`, then `run_argos.py runs/S0`. `invariance.py runs/S0 --out results/real/S0/invariance.json` reports 15 of 15 pairs equal.
-4. S1: `make_runs.py --set S1 --arm cpfa --seeds 1001-1030`, then `run_argos.py runs/S1` (90 runs). `check_runs.py runs/S1` exits 0 with `check_runs.py` and `schema.py` unchanged since M1.
+4. S1: `make_runs.py --set S1 --arm cpfa --seeds 1001-1030`, then `run_argos.py runs/S1` (90 runs). `check_runs.py runs/S1` exits 0 with `check_runs.py` and `schema.py` unchanged since M1, except the D-043 final-step WARN rule.
 5. `collect_runs.py runs --out results/real/runs.csv` writes one row per run under `runs/` (S0det 2, S0 30, S1 90).
 6. `analyze.py --headroom results/real/runs.csv` writes `results/real/S1/headroom.json` (Table 8 readings, σ per distribution).
 7. `analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv` exits nonzero (mock criteria on real rows, D-038), and no `verdict*.json` appears under `results/real/` (D-041).
@@ -249,11 +253,15 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
   - Static: thresholds are read from `prereg/S1_headroom.json`, never typed in the script.
   - Gate: M2 exit 6.
   - Depends on: M1-06, M2-07.
-- [ ] M2-12 → M2: column literals out of `tools/run_argos.py` (developer, M1 review N4)
+- [ ] M2-14 → M3: remove remaining quoted RUNS_COLUMNS literals from analyze*.py, invariance.py, report_stages.py (developer, M2-12 finding; M1-02 grep)
+- [x] M2-13 → M2: `report.py --phase mvp2` with 7 real stages (build, determinism, invariance, S1 check, collect, headroom, S3 guard), missing input = skipped (developer; gap found before the M2 gate: M2 exit 8 had no task)
+  - Static: `report.py --phase mvp2` on a scratchpad real-kind copy writes index.html and 7 stage pages, no `_MOCK` in names (D-038).
+  - Depends on: M2-12.
+- [x] M2-12 → M2: column literals out of `tools/run_argos.py` (developer, M1 review N4)
   - Static: the `tools/run_argos.py` literals (`"n_departures"`, `"layout_sha"`, `"n_crowd_switch"`, `"n_halo_dropped"`, `"n_giveup"`, `"n_spiral_start"`, `"nest_radius_xml"`, `"nest_radius_eff"`, `"wall_s"`) come from `schema.py` names.
   - Static: the M1-02 grep passes: each name of `RUNS_COLUMNS` as a quoted literal in `tools/*.py` matches only `schema.py`.
   - Depends on: M1-13 (same file, T6 edit).
-- [ ] M2-10 → M2: M2 gate run (main session)
+- [x] M2-10 → M2: M2 gate run (main session)
   - Gate: M2 exit 0 to 8 in order. S0 is 30 runs. S0det is 2 runs. S1 is 90 runs. Log to `results/real/mvp2/gate_log.txt`.
   - Gate: records whether the vendor build accepts our attributes (DESIGN §10).
   - Depends on: M2-01 to M2-09, M2-12, M1 gate PASS.
