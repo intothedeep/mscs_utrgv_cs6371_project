@@ -10,6 +10,7 @@ __all__ = ["page", "table", "figure"]
 PAGE_CSS = """
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -27,14 +28,15 @@ def page(title: str, theme_css: str, body: str, is_mock: bool) -> str:
 
 
 def table(header: list[str], rows: list[list[str]], caption: str, text_cols: tuple[int, ...] = (),
-          raw_cols: tuple[int, ...] = ()) -> str:
-    """Narrow table. text_cols wrap. raw_cols hold ready HTML (links), the rest is escaped."""
+          raw_cols: tuple[int, ...] = (), keep_cols: tuple[int, ...] = ()) -> str:
+    """Narrow table. text_cols wrap. raw_cols hold ready HTML (links), the rest is escaped.
+    keep_cols never wrap (field names)."""
     # A column with any long cell (command line, path) wraps, else it pushes the others off the page.
     text_cols = tuple(sorted(set(text_cols) | {i for r in rows for i, v in enumerate(r)
                                                 if i not in raw_cols and len(v) > 40}))
 
     def cell(tag: str, i: int, v: str) -> str:
-        cls = ' class="text"' if i in text_cols else ""
+        cls = ' class="keep"' if i in keep_cols else ' class="text"' if i in text_cols else ""
         return f"<{tag}{cls}>{v if i in raw_cols and tag == 'td' else escape(v)}</{tag}>"
     head = "".join(cell("th", i, h) for i, h in enumerate(header))
     body = "\n".join("<tr>" + "".join(cell("td", i, v) for i, v in enumerate(r)) + "</tr>"

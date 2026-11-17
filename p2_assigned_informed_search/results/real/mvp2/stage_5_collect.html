@@ -118,6 +118,7 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -129,14 +130,14 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <p><b>Good: the header, the row counts and the mock flag all match.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 5 report.</caption>
-<tr><th class="text">field</th><th class="text">value</th></tr>
-<tr><td class="text">What</td><td class="text">Collect one runs.csv row per real run.</td></tr>
-<tr><td class="text">Why</td><td class="text">M2 exit 5: runs.csv is the single source of every number in this report.</td></tr>
-<tr><td class="text">Input data</td><td class="text">122 run rows read from run folders (real runs).</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/runs.csv, 122 rows, 45 columns.</td></tr>
-<tr><td class="text">Result</td><td class="text">122 rows, 0 with mock not 0. The header equals schema.RUNS_COLUMNS.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: the header, the row counts and the mock flag all match.</td></tr>
-<tr><td class="text">Status</td><td class="text">ran</td></tr>
+<tr><th class="keep">field</th><th class="text">value</th></tr>
+<tr><td class="keep">What</td><td class="text">Collect one runs.csv row per real run.</td></tr>
+<tr><td class="keep">Why</td><td class="text">M2 exit 5: runs.csv is the single source of every number in this report.</td></tr>
+<tr><td class="keep">Input data</td><td class="text">155 run rows read from run folders (real runs).</td></tr>
+<tr><td class="keep">Output data</td><td class="text">results/real/runs.csv, 155 rows, 45 columns.</td></tr>
+<tr><td class="keep">Result</td><td class="text">155 rows, 0 with mock not 0. The header equals schema.RUNS_COLUMNS.</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Good: the header, the row counts and the mock flag all match.</td></tr>
+<tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_collect.png" alt="Collect runs.csv"><figcaption class="muted">Rows per set. Why: a missing run would break the headroom reading. Source: results/real</figcaption></figure>
 <div class="scroll-x"><table>

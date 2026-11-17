@@ -5,13 +5,14 @@
   "pairs_total": 15,
   "pairs_equal": 15,
   "pairs_pass": 15,
+  "warn_runs": [],
   "criteria_file": null,
   "criteria_sha256": null,
   "manifest_prereg_sha": [
     null
   ],
   "code_file": "invariance.py",
-  "invariance_sha256": "19e359f550abd0ec3acbe6ddc60148769e92161cf014ecd6c5275891d6eebcfa",
+  "invariance_sha256": "9c77060193b1e1b667754c2c01278c9f2a5ba6b284d62c7bb2c02eb5137ff23d",
   "run_io_sha256": "9e19cdda15943fed2e3916e765088dd67dd2678a45d7a8907c3e628f0a400552",
   "pairs": [
     {

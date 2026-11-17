@@ -118,6 +118,7 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -129,14 +130,14 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <p><b>Good: the 2 runs match (exit 0).</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 2 report.</caption>
-<tr><th class="text">field</th><th class="text">value</th></tr>
-<tr><td class="text">What</td><td class="text">Run one vendor cell twice and compare the two runs.</td></tr>
-<tr><td class="text">Why</td><td class="text">M2 exit 2 (kill R1): a paired design needs a run that repeats exactly.</td></tr>
-<tr><td class="text">Input data</td><td class="text">The saved gate log, item 2: 2 S0det runs made in x_gate_log_pass1.txt item 2b (ran=2 failed=0), compared by 3 command(s) here (real run, measured).</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/mvp2/gate_log.txt, item 2: 3 command(s).</td></tr>
-<tr><td class="text">Result</td><td class="text">Exit codes [0, 0, 0]. Expected 0.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: the 2 runs match (exit 0).</td></tr>
-<tr><td class="text">Status</td><td class="text">ran</td></tr>
+<tr><th class="keep">field</th><th class="text">value</th></tr>
+<tr><td class="keep">What</td><td class="text">Run one vendor cell twice and compare the two runs.</td></tr>
+<tr><td class="keep">Why</td><td class="text">M2 exit 2 (kill R1): a paired design needs a run that repeats exactly.</td></tr>
+<tr><td class="keep">Input data</td><td class="text">The saved gate log, item 2: 2 S0det runs made in x_gate_log_pass1.txt item 2b (ran=2 failed=0), compared by 3 command(s) here (real run, measured).</td></tr>
+<tr><td class="keep">Output data</td><td class="text">results/real/mvp2/gate_log.txt, item 2: 3 command(s).</td></tr>
+<tr><td class="keep">Result</td><td class="text">Exit codes [0, 0, 0]. Expected 0.</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Good: the 2 runs match (exit 0).</td></tr>
+<tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_determinism.png" alt="Determinism of S0det"><figcaption class="muted">Exit code of each command in item 2. Why: the gate reads exit codes first. Source: results/real/mvp2</figcaption></figure>
 <div class="scroll-x"><table>

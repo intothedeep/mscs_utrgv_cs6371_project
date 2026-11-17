@@ -118,6 +118,7 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -126,21 +127,21 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 3: A and B equivalence</h1>
 
-<p><b>Good: every replay cell reports A and B equal.</b></p>
+<p><b>Good: every synthetic cell reports A and B equal.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 3 report.</caption>
-<tr><th class="text">field</th><th class="text">value</th></tr>
-<tr><td class="text">What</td><td class="text">Check that the grid (A) and the quadtree (B) give the same answers on the replay.</td></tr>
-<tr><td class="text">Why</td><td class="text">M3: a cost comparison is valid only when both structures answer alike (G1 precondition).</td></tr>
-<tr><td class="text">Input data</td><td class="text">18 replay cells in results/real/bench/bench_log.txt (measured), 72000 queries in the equal cells.</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/bench/bench_log.txt.</td></tr>
-<tr><td class="text">Result</td><td class="text">18 of 18 cells report A and B equal, 72000 queries.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: every replay cell reports A and B equal.</td></tr>
-<tr><td class="text">Status</td><td class="text">ran</td></tr>
+<tr><th class="keep">field</th><th class="text">value</th></tr>
+<tr><td class="keep">What</td><td class="text">Check that the grid (A) and the quadtree (B) give the same answers on synthetic input.</td></tr>
+<tr><td class="keep">Why</td><td class="text">M3: a cost comparison is valid only when both structures answer alike (G1 precondition).</td></tr>
+<tr><td class="keep">Input data</td><td class="text">18 synthetic cells in results/real/bench/bench_log.txt (measured), 72000 queries in the equal cells.</td></tr>
+<tr><td class="keep">Output data</td><td class="text">results/real/bench/bench_log.txt.</td></tr>
+<tr><td class="keep">Result</td><td class="text">18 of 18 cells report A and B equal, 72000 queries.</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Good: every synthetic cell reports A and B equal.</td></tr>
+<tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
-<figure><img src="fig_stage_equivalence.png" alt="A and B equivalence"><figcaption class="muted">Replay cells with A and B equal, and the others. Why: any other cell voids the cost comparison. Source: results/real/bench</figcaption></figure>
+<figure><img src="fig_stage_equivalence.png" alt="A and B equivalence"><figcaption class="muted">Synthetic cells with A and B equal, and the others. Why: any other cell voids the cost comparison. Source: results/real/bench</figcaption></figure>
 <div class="scroll-x"><table>
-<caption class="muted" style="text-align:left">Replay cells with A and B equal.</caption>
+<caption class="muted" style="text-align:left">Synthetic cells with A and B equal.</caption>
 <tr><th>arena side (m)</th><th>rec period (s)</th><th>queries</th></tr>
 <tr><td>10</td><td>2</td><td>4000</td></tr>
 <tr><td>10</td><td>8</td><td>4000</td></tr>

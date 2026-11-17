@@ -118,6 +118,7 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -129,14 +130,14 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <p><b>Good: G1 is pass.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 4 report.</caption>
-<tr><th class="text">field</th><th class="text">value</th></tr>
-<tr><td class="text">What</td><td class="text">Read the G1 verdict and chart the query cost against the arena side.</td></tr>
-<tr><td class="text">Why</td><td class="text">M3: the benchmark answers goal G1 (server cost stays small as arenas grow).</td></tr>
-<tr><td class="text">Input data</td><td class="text">results/real/bench/bench.csv (measured). Criteria: prereg/G1_bench.json.</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/bench/G1_verdict.json and the chart beside it. This stage writes no copy.</td></tr>
-<tr><td class="text">Result</td><td class="text">G1: pass. | line_1: pass. | line_2: pass. | line_3: pass.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: G1 is pass.</td></tr>
-<tr><td class="text">Status</td><td class="text">ran</td></tr>
+<tr><th class="keep">field</th><th class="text">value</th></tr>
+<tr><td class="keep">What</td><td class="text">Read the G1 verdict and chart the query cost against the arena side.</td></tr>
+<tr><td class="keep">Why</td><td class="text">M3: the benchmark answers goal G1 (server cost stays small as arenas grow).</td></tr>
+<tr><td class="keep">Input data</td><td class="text">results/real/bench/bench.csv (measured). Criteria: prereg/G1_bench.json.</td></tr>
+<tr><td class="keep">Output data</td><td class="text">results/real/bench/G1_verdict.json and the chart beside it. This stage writes no copy.</td></tr>
+<tr><td class="keep">Result</td><td class="text">G1: pass. | line_1: pass. | line_2: pass. | line_3: pass.</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Good: G1 is pass.</td></tr>
+<tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="../bench/fig_cost_vs_arena.png" alt="G1 verdict (REAL data)"><figcaption class="muted">Query cost against arena size. Why: G1 asks that the cost stays small as the arena grows. Source: results/real/bench</figcaption></figure>
 <div class="scroll-x"><table>

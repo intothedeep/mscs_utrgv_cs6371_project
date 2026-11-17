@@ -101,7 +101,7 @@ Review: `results/reviews/M2_gate.md` "Cycle 2 (2026-11-16)", PASS, non-blocking 
   - Static: the same bullet lists the mock-only key `mock_generator_seed`. It says `params.tool_sha` and `params.tools_dirty` are in mock and real manifests (33 of 33 SMK and S0v2 manifests, `results/reviews/M3_gate.md` "Pinning"; C6 closed there). AC reworded 2026-11-16 (pm, M3 review B2).
   - Static: DESIGN text only. No schema change in this row.
   - Depends on: none. Done before M3-08.
-- [ ] M2-26 → M3: M2-22 Gate remainder, logged (main session, M3 review B1, D-053)
+- [x] M2-26 → M3: M2-22 Gate remainder, logged (main session, M3 review B1, D-053)
   - Gate, on scratchpad copies: one real run set to FAIL is dropped with a NOTE.
   - Gate: the real re-run gives per-distribution completeness equal to `results/real/S1/headroom_prereg_rule.json`.
   - Gate: the mock FAIL case runs on a scratchpad copy only, so `check_runs.py mock/runs` still exits 0 (M1 exit 2).
@@ -218,7 +218,7 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
   - Static: a `src/` edit is named in the developer report (N9). Then M3-13 re-runs S0v2. `schema.py` has no diff (L1).
   - Static: developers never run. Every run check is a Gate line in M3-13.
   - Depends on: D-053.
-- [ ] M3-13 → M3: M3 gate re-run, cycle 2 (main session, D-053)
+- [x] M3-13 → M3: M3 gate re-run, cycle 2 (main session, D-053)
   - Gate, first: renames, no `rm`. `mock/runs/` → `mock/x_runs_v5/`, `results/mock/` → `results/x_mock_v5/` (v4 is taken by M2-17; check the suffix is free). `results/real/mvp3/gate_log.txt` → `x_gate_log_cycle1.txt`. `results/real/S0v2/invariance.json` → `x_invariance_v1.json`.
   - Gate: log `find src -newer <v4 library>` whole. S0v2 runs re-run (M3 exit 6) only if a `src/` file changed or a library sha differs from the S0v2 manifests (N9). Otherwise exits 1 to 5 reuse their saved outputs, and the log says so.
   - Gate: `check_runs.py --write-results` on every set an analysis in this gate reads (`runs/S1`, `runs/SMK`, `runs/S0v2`), before that analysis (D-053 (b)).

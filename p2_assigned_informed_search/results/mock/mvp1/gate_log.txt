@@ -1,5 +1,5 @@
-# M1 gate, re-run inside M2-17 (D-044, new mock with the gap run), 2026-11-16 18:22, git caad2a3
-# item 0: mock/runs -> mock/x_runs_v4, results/mock -> results/x_mock_v4 (no rm)
+# M1 gate, re-run inside M3-13 (D-053: gap run in mock S2, check --write-results), 2026-11-17 03:34, git 367ba0d
+# item 0: mock/runs -> mock/x_runs_v5, results/mock -> results/x_mock_v5 (no rm)
 
 ## item 1 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_mock_runs.py
@@ -13,8 +13,8 @@ item 1 set S2: 6 runs
 item 1 set S3: 300 runs
 
 ## item 2 (expected exit 0)
-$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py mock/runs --log results/mock/mvp1/check.log
-WARN run=MOCK_20261112-000000_cpfa_powerlaw_s1029 file=stdout.log: score line 295 exceeds last per-minute row 294, gap 1 (final-step delivery, D-043)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py mock/runs --write-results --log results/mock/mvp1/check.log
+WARN run=MOCK_20261112-000000_qmap-s2c90_powerlaw_s1001 file=stdout.log: score line 301 exceeds last per-minute row 300, gap 1 (final-step delivery, D-043)
 NOTE run=MOCK_20261112-000100_vendor_random_s3001: duplicate of MOCK_20261112-000101_vendor_random_s3001, not used for the cell checks
 SUMMARY runs=428 failed=0 problems=0 warnings=1
 exit=0
@@ -28,7 +28,7 @@ item 3 columns: n_block_tour non-empty arms ['qmap-s2c90']; n_crowd_switch non-e
 
 ## item 4 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/mock/S0/invariance_MOCK.json
-PASS 15 of 15 pairs equal on 2 builds, written to results/mock/S0/invariance_MOCK.json
+PASS 15 of 15 pairs equal on 2 builds, 0 WARN runs listed, written to results/mock/S0/invariance_MOCK.json
 exit=0
 
 ## item 5 (expected exit 0)
@@ -39,15 +39,16 @@ exit=0
 ## item 6 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/mock/runs.csv
 random: share_random 0.303 [0.296, 0.311] search/travel 1.993 [1.959, 2.027] sigma 15.23
-powerlaw: share_random 0.300 [0.295, 0.305] search/travel 2.033 [1.998, 2.069] sigma 14.28
+powerlaw: share_random 0.300 [0.295, 0.305] search/travel 2.031 [1.995, 2.067] sigma 14.28
 clustered: share_random 0.300 [0.293, 0.306] search/travel 1.990 [1.952, 2.032] sigma 14.49
-drop(powerlaw) - drop(random): -3.10 [-8.77, +2.73], no late slowdown specific to this layout
+drop(powerlaw) - drop(random): -3.07 [-8.73, +2.77], no late slowdown specific to this layout
 drop(clustered) - drop(random): +5.43 [-0.60, +11.70], no late slowdown specific to this layout
 swarm action: no_listed_action: otherwise (some value in 1.0 to < 2.0 and none < 1.0). Table 8 has no row for this band. None is added
 exit=0
 
 ## item 7 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv
+NOTE noise_line.sigma_source names set S1 arm cpfa, ignored (D-045): sigma is read from the S3 cpfa runs of this analysis
 random: improves, improvement +7.53 % [+6.66, +8.40], pairs 50
 powerlaw: not resolved, improvement +0.08 % [-0.88, +1.03], pairs 50
 clustered: worse, improvement -6.34 % [-6.92, -5.77], pairs 50
@@ -60,7 +61,7 @@ item 7 sha check results/mock/S1/headroom_MOCK.json: analyze:ok analyze_io:ok an
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck
 selfcheck passed
 exit=0
-# item 9: results/real/bench/G1_verdict.json -> x_G1_verdict_v3.json
+# item 9: results/real/bench/G1_verdict.json -> x_G1_verdict_m1c5.json
 
 ## item 9 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --bench results/real/bench/bench.csv
@@ -73,8 +74,8 @@ exit=0
 item 9 G1 now pass, previous pass, equal True
 
 ## item 10 breakages (expected exit nonzero each, cause named)
-# exit 6 breakages (scratchpad copies under /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk)
-$ [breakage b1] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/b1
+# exit 6 breakages (scratchpad copies under /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk)
+$ [breakage b1] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/b1
 exit=1
 FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=forage_per_minute.csv column=minute: expected column is missing
 FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=forage_per_minute.csv column=minute_renamed: unexpected column
@@ -85,7 +86,7 @@ FAIL run=set S3 file=- column=arm=qmap distribution=random: 50 of 50 cells missi
 FAIL run=set S3 file=- column=arm=qmap distribution=powerlaw: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
 FAIL run=set S3 file=- column=arm=qmap distribution=clustered: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
 SUMMARY runs=1 failed=2 problems=8 warnings=0
-$ [breakage b2] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/b2
+$ [breakage b2] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/b2
 exit=1
 FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=stdout.log column=metrics.collected: is 341 but the score line says 340
 FAIL run=set S3 file=- column=arm=cpfa distribution=random: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
@@ -95,29 +96,30 @@ FAIL run=set S3 file=- column=arm=qmap distribution=random: 50 of 50 cells missi
 FAIL run=set S3 file=- column=arm=qmap distribution=powerlaw: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
 FAIL run=set S3 file=- column=arm=qmap distribution=clustered: 50 of 50 cells missing, seeds [2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050]
 SUMMARY runs=1 failed=2 problems=7 warnings=0
-$ [breakage b3] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/b3
+$ [breakage b3] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/b3
 exit=1
-FAIL run=/private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/b3 file=manifest.json column=mock: root mixes 1 mock runs (MOCK_20261112-000000_cpfa_clustered_s2001, ...) and 1 real runs (MOCK_20261112-000000_cpfa_clustered_s2002, ...). The check stops
+FAIL run=/private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/b3 file=manifest.json column=mock: root mixes 1 mock runs (MOCK_20261112-000000_cpfa_clustered_s2001, ...) and 1 real runs (MOCK_20261112-000000_cpfa_clustered_s2002, ...). The check stops
 SUMMARY runs=2 failed=1 problems=1 warnings=0
 $ [breakage b4a] OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/probe/runs.csv
 exit=1
-refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/proj/results/real/probe/S3 must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/proj/results/mock for mock input
+refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/proj/results/real/probe/S3 must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/proj/results/mock for mock input
 $ [breakage b4b] OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/real/probe/runs.csv
 exit=1
-refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/proj/results/real/probe/S1 must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/proj/results/mock for mock input
-b4 files under results/real before=39 after=39
+refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/proj/results/real/probe/S1 must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/proj/results/mock for mock input
+b4 files under results/real before=63 after=63
 $ [breakage b5] OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/real/S0/x.json
 exit=1
-FAIL refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/proj/results/real/S0/x.json must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/proj/results/mock for mock input
+FAIL refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/proj/results/real/S0/x.json must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/proj/results/mock for mock input
 b5 x.json exists: no
 $ [breakage b6] OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/mock/S0/x_inv_MOCK.json
 exit=1
 FAIL pair distribution=random seed=3001: per-minute rows differ at minute 5
-FAIL 14 of 15 pairs equal on 2 builds, written to results/mock/S0/x_inv_MOCK.json
-$ [breakage b7] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/brk/b7
+FAIL 14 of 15 pairs equal on 2 builds, 0 WARN runs listed, written to results/mock/S0/x_inv_MOCK.json
+$ [breakage b7] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/brk/b7
 exit=1
 FAIL run=MOCK_20261112-000000_qmap-s2c90_clustered_s1001 file=manifest.json column=metrics.n_block_cells_reached: is 121 but 30 tours reach at most 120 cells
-SUMMARY runs=6 failed=1 problems=1 warnings=0
+WARN run=MOCK_20261112-000000_qmap-s2c90_powerlaw_s1001 file=stdout.log: score line 301 exceeds last per-minute row 300, gap 1 (final-step delivery, D-043)
+SUMMARY runs=6 failed=1 problems=1 warnings=1
 
 ## item 11 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp1
@@ -132,15 +134,17 @@ wrote 7 stage reports and results/mock/mvp1/index.html
 exit=0
 item 11 files: check.log fig_stage_check_MOCK.png fig_stage_collect_MOCK.png fig_stage_headroom_MOCK.png fig_stage_invariance_MOCK.png fig_stage_mock_runs_MOCK.png gate_log.txt index.html stage_1_mock_runs_MOCK.html stage_2_check_MOCK.html stage_3_collect_MOCK.html stage_4_invariance_MOCK.html stage_5_headroom_MOCK.html stage_6_analyze_MOCK.html stage_7_cost_vs_arena.html 
 
-## item 11 re-run after the stage-2 WARN display fix (tools/report.py, M2-17 requirement)
-$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp1
-stage 1 mock_runs: ran
-stage 2 check: ran
-stage 3 collect: ran
-stage 4 invariance: ran
-stage 5 headroom: ran
-stage 6 analyze: ran
-stage 7 cost_vs_arena: ran
-wrote 7 stage reports and results/mock/mvp1/index.html
+## M2-26 and M2 review C7 (mock, project copy)
+# C7: one mock S0 cpfa manifest given the vendor lib_sha; expected exit nonzero, pair named
+$ (project copy /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/proj226) OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/mock/S0/x_samebuild_MOCK.json
+FAIL pair distribution=random seed=3001: both arms used one build ('MOCKbaseline', 'MOCKbaseline'), equal rows prove nothing
+FAIL 14 of 15 pairs equal on 2 builds, 0 WARN runs listed, written to results/mock/S0/x_samebuild_MOCK.json
+exit=1
+# M2-26 mock FAIL case: one mock S1 run marked FAIL in check_result.json; headroom drops it with a NOTE
+before: {'verdict': 'PASS', 'rule_version': 'D-043 final-step gap band', 'checker_sha256': 'be5822362c0baf8d84b6c7c8c6caa448f159cb9b12cc7dc787c5026da75dba9f'}
+$ (project copy /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m3c2/proj226) OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/mock/runs.csv
+powerlaw: incomplete, 29 runs
+random: share_random 0.303 [0.296, 0.311] search/travel 1.993 [1.959, 2.027] sigma 15.23
+clustered: share_random 0.300 [0.293, 0.306] search/travel 1.990 [1.952, 2.032] sigma 14.49
+swarm action: not_evaluated: a distribution is incomplete
 exit=0
-render: stage_2_check_MOCK.html rendered (answering.md §3) and read: WARN line for MOCK_20261112-000000_cpfa_powerlaw_s1029 in the Result row and the table, no overflow

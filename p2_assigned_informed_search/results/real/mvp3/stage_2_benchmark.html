@@ -118,6 +118,7 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -126,27 +127,27 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 2: Benchmark table (REAL data)</h1>
 
-<p><b>Good: the table reads, with no repeated cell and the expected header (108 rows).</b></p>
+<p><b>Good: the table reads, with no repeated cell and the expected header (126 rows).</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 2 report.</caption>
-<tr><th class="text">field</th><th class="text">value</th></tr>
-<tr><td class="text">What</td><td class="text">Read the benchmark table: query cost per structure and arena side.</td></tr>
-<tr><td class="text">Why</td><td class="text">M3: goal G1 asks whether the server cost stays small as arenas grow.</td></tr>
-<tr><td class="text">Input data</td><td class="text">108 rows of results/real/bench/bench.csv (measured by the benchmark, not generated).</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/bench/bench.csv, 6 structures.</td></tr>
-<tr><td class="text">Result</td><td class="text">108 rows, 6 structures.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: the table reads, with no repeated cell and the expected header (108 rows).</td></tr>
-<tr><td class="text">Status</td><td class="text">ran</td></tr>
+<tr><th class="keep">field</th><th class="text">value</th></tr>
+<tr><td class="keep">What</td><td class="text">Read the benchmark table: query cost per structure and arena side.</td></tr>
+<tr><td class="keep">Why</td><td class="text">M3: goal G1 asks whether the server cost stays small as arenas grow.</td></tr>
+<tr><td class="keep">Input data</td><td class="text">126 rows of results/real/bench/bench.csv (measured by the benchmark, not generated).</td></tr>
+<tr><td class="keep">Output data</td><td class="text">results/real/bench/bench.csv, 6 structures.</td></tr>
+<tr><td class="keep">Result</td><td class="text">126 rows, 6 structures.</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Good: the table reads, with no repeated cell and the expected header (126 rows).</td></tr>
+<tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_benchmark.png" alt="Benchmark table (REAL data)"><figcaption class="muted">Largest median operations per query of each structure. Why: it shows which structure grows with the arena. Source: results/real/bench</figcaption></figure>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Rows per structure, the arena range and the largest median operation count.</caption>
 <tr><th>structure</th><th>rows</th><th>arena side (m)</th><th>largest median operations</th></tr>
-<tr><td>flat</td><td>18</td><td>10 to 320</td><td>200000</td></tr>
-<tr><td>grid12</td><td>18</td><td>10 to 320</td><td>1156</td></tr>
-<tr><td>grid_eq</td><td>18</td><td>10 to 320</td><td>9.40641e+06</td></tr>
-<tr><td>A</td><td>18</td><td>10 to 320</td><td>12321</td></tr>
-<tr><td>B</td><td>18</td><td>10 to 320</td><td>141</td></tr>
-<tr><td>B_nomerge</td><td>18</td><td>10 to 320</td><td>141</td></tr>
+<tr><td>flat</td><td>21</td><td>10 to 320</td><td>200000</td></tr>
+<tr><td>grid12</td><td>21</td><td>10 to 320</td><td>1156</td></tr>
+<tr><td>grid_eq</td><td>21</td><td>10 to 320</td><td>9.40641e+06</td></tr>
+<tr><td>A</td><td>21</td><td>10 to 320</td><td>12321</td></tr>
+<tr><td>B</td><td>21</td><td>10 to 320</td><td>141</td></tr>
+<tr><td>B_nomerge</td><td>21</td><td>10 to 320</td><td>141</td></tr>
 </table></div>
 </div></body></html>

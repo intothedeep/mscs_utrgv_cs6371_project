@@ -118,6 +118,7 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 .wrap p, .wrap li { max-width: 100ch; }
 td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
 td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
@@ -129,14 +130,14 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <p><b>Bad: 1 distribution(s) incomplete under the governing rule, swarm rule not_evaluated. The D-043 reading below is a sensitivity, not governing.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 6 report.</caption>
-<tr><th class="text">field</th><th class="text">value</th></tr>
-<tr><td class="text">What</td><td class="text">Read the S1 headroom numbers and the report-only diagnostics per distribution.</td></tr>
-<tr><td class="text">Why</td><td class="text">M2 exit 6: Table 8 reads these numbers to decide what round 2 builds.</td></tr>
-<tr><td class="text">Input data</td><td class="text">89 cpfa runs of set S1 (real runs). Criteria: prereg/S1_headroom.json.</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/S1/headroom_prereg_rule.json (governing), results/real/S1/headroom.json (sensitivity (D-043, not governing)), with the shas of the criteria file and the analysis modules.</td></tr>
-<tr><td class="text">Result</td><td class="text">GOVERNING reading (original check rule, D-044, D-045), results/real/S1/headroom_prereg_rule.json: 2 of 3 distributions complete. | powerlaw: 29 complete runs, fewer than 30 complete runs: no reading (failure_condition) | Swarm rule: not_evaluated (a distribution is incomplete). | sensitivity (D-043, not governing), results/real/S1/headroom.json: 3 of 3 distributions complete, powerlaw sigma 46.42, swarm rule no_listed_action. | sensitivity (D-043, not governing): random: keep the round-2 list (§6.3) | sensitivity (D-043, not governing): powerlaw: keep the round-2 list (§6.3) | sensitivity (D-043, not governing): clustered: keep the round-2 list (§6.3)</td></tr>
-<tr><td class="text">Result note</td><td class="text">Bad: 1 distribution(s) incomplete under the governing rule, swarm rule not_evaluated. The D-043 reading below is a sensitivity, not governing.</td></tr>
-<tr><td class="text">Status</td><td class="text">ran</td></tr>
+<tr><th class="keep">field</th><th class="text">value</th></tr>
+<tr><td class="keep">What</td><td class="text">Read the S1 headroom numbers and the report-only diagnostics per distribution.</td></tr>
+<tr><td class="keep">Why</td><td class="text">M2 exit 6: Table 8 reads these numbers to decide what round 2 builds.</td></tr>
+<tr><td class="keep">Input data</td><td class="text">89 cpfa runs of set S1 (real runs). Criteria: prereg/S1_headroom.json.</td></tr>
+<tr><td class="keep">Output data</td><td class="text">results/real/S1/headroom_prereg_rule.json (governing), results/real/S1/headroom.json (sensitivity (D-043, not governing)), with the shas of the criteria file and the analysis modules.</td></tr>
+<tr><td class="keep">Result</td><td class="text">GOVERNING reading (original check rule, D-044, D-045), results/real/S1/headroom_prereg_rule.json: 2 of 3 distributions complete. | powerlaw: 29 complete runs, fewer than 30 complete runs: no reading (failure_condition) | Swarm rule: not_evaluated (a distribution is incomplete). | sensitivity (D-043, not governing), results/real/S1/headroom.json: 3 of 3 distributions complete, powerlaw sigma 46.42, swarm rule no_listed_action. | sensitivity (D-043, not governing): random: keep the round-2 list (§6.3) | sensitivity (D-043, not governing): powerlaw: keep the round-2 list (§6.3) | sensitivity (D-043, not governing): clustered: keep the round-2 list (§6.3)</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Bad: 1 distribution(s) incomplete under the governing rule, swarm rule not_evaluated. The D-043 reading below is a sensitivity, not governing.</td></tr>
+<tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_headroom.png" alt="S1 headroom"><figcaption class="muted">Search to travel ratio per complete distribution, governing reading, the pre-registered primary metric. Why: Table 8 reads it first. Source: results/real/S1</figcaption></figure>
 <div class="scroll-x"><table>

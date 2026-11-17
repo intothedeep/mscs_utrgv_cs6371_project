@@ -199,7 +199,7 @@ def stage_page(n: int, s: Stage, theme: str) -> str:
               ("Status", s.status + (f": {s.reason}" if s.reason else ""))]
     lead = s.note if s.status == "ran" else f"Skipped. {s.reason}"
     body = [f"<p><b>{escape(lead)}</b></p>",
-            H.table(["field", "value"], [[k, v] for k, v in fields], f"Stage {n} report.", (0, 1))]
+            H.table(["field", "value"], [[k, v] for k, v in fields], f"Stage {n} report.", (0, 1), keep_cols=(0,))]
     if s.figure:
         body.append(H.figure(s.figure[0], s.figure[1], s.title))
     body += [H.figure(src, caption, s.title) for src, caption in s.more_figures]

@@ -2,7 +2,7 @@
   "title": "G1 benchmark criteria (map query cost and memory, judged at 80 m)",
   "mock": 0,
   "bench_csv": "results/real/bench/bench.csv",
-  "bench_csv_sha256": "07fc9825292930cd3f423900ff3481ad2c1331146bfa070306d1e61b7d6b47c0",
+  "bench_csv_sha256": "f166af4a26f49376f5fe74506c2d4047874da0df3d35cbcf60d4e5f6ce9c48ee",
   "criteria_file": "prereg/G1_bench.json",
   "criteria_sha256": "92ab5325690157797ed1b68abd005da923054572dfb71a3858311dc37cf484a7",
   "code_file": "tools/analyze.py",
@@ -14,7 +14,7 @@
   "analyze_figures_sha256": "691ae77460e702f9d1db7997d95d59ef542b03e7c20c163dd58a5ef45de14732",
   "check_result_sha256": "fc01f4058c16ecb2e4462e0b57c7731457482fdbaa477a33e90bd92caf3e0e63",
   "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
-  "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3",
+  "schema_sha256": "a3201ef9bea7543d61742dc0c39d129995260a847a29516710358417b6ead074",
   "judged_values": {
     "arena_m": 80.0,
     "structure_names": {
@@ -113,7 +113,7 @@
         "ops_per_query_p95": 380000.0,
         "ops_per_query_max": 400000.0,
         "memory_bytes": 4800000.0,
-        "us_per_query_median": 64.75,
+        "us_per_query_median": 65.5,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -126,7 +126,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.791,
+        "us_per_query_median": 0.792,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -139,7 +139,7 @@
         "ops_per_query_p95": 8200.0,
         "ops_per_query_max": 8200.0,
         "memory_bytes": 3844.0,
-        "us_per_query_median": 5.041,
+        "us_per_query_median": 5.166,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -152,7 +152,7 @@
         "ops_per_query_p95": 1024.0,
         "ops_per_query_max": 1024.0,
         "memory_bytes": 8192.0,
-        "us_per_query_median": 3.0,
+        "us_per_query_median": 3.041,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -191,7 +191,7 @@
         "ops_per_query_p95": 95000.0,
         "ops_per_query_max": 100000.0,
         "memory_bytes": 1200000.0,
-        "us_per_query_median": 16.0,
+        "us_per_query_median": 16.25,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -204,7 +204,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -217,7 +217,7 @@
         "ops_per_query_p95": 8200.0,
         "ops_per_query_max": 8200.0,
         "memory_bytes": 3844.0,
-        "us_per_query_median": 5.042,
+        "us_per_query_median": 5.083,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -230,7 +230,7 @@
         "ops_per_query_p95": 1024.0,
         "ops_per_query_max": 1024.0,
         "memory_bytes": 8192.0,
-        "us_per_query_median": 2.959,
+        "us_per_query_median": 3.0,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -269,7 +269,7 @@
         "ops_per_query_p95": 30400.0,
         "ops_per_query_max": 32000.0,
         "memory_bytes": 384000.0,
-        "us_per_query_median": 5.334,
+        "us_per_query_median": 5.25,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -282,7 +282,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -295,7 +295,7 @@
         "ops_per_query_p95": 8200.0,
         "ops_per_query_max": 8200.0,
         "memory_bytes": 3844.0,
-        "us_per_query_median": 5.083,
+        "us_per_query_median": 5.084,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -347,7 +347,7 @@
         "ops_per_query_p95": 380000.0,
         "ops_per_query_max": 400000.0,
         "memory_bytes": 4800000.0,
-        "us_per_query_median": 63.667,
+        "us_per_query_median": 65.75,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -360,7 +360,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.792,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -373,7 +373,7 @@
         "ops_per_query_p95": 34888.0,
         "ops_per_query_max": 34888.0,
         "memory_bytes": 15876.0,
-        "us_per_query_median": 20.583,
+        "us_per_query_median": 20.75,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -386,7 +386,7 @@
         "ops_per_query_p95": 4096.0,
         "ops_per_query_max": 4096.0,
         "memory_bytes": 32768.0,
-        "us_per_query_median": 11.584,
+        "us_per_query_median": 11.667,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -425,7 +425,7 @@
         "ops_per_query_p95": 95000.0,
         "ops_per_query_max": 100000.0,
         "memory_bytes": 1200000.0,
-        "us_per_query_median": 16.042,
+        "us_per_query_median": 16.333,
         "cells_touched_pct": 99.9756,
         "judged": false
       },
@@ -438,7 +438,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -451,7 +451,7 @@
         "ops_per_query_p95": 34888.0,
         "ops_per_query_max": 34888.0,
         "memory_bytes": 15876.0,
-        "us_per_query_median": 20.583,
+        "us_per_query_median": 20.667,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -464,7 +464,7 @@
         "ops_per_query_p95": 4096.0,
         "ops_per_query_max": 4096.0,
         "memory_bytes": 32768.0,
-        "us_per_query_median": 11.458,
+        "us_per_query_median": 11.625,
         "cells_touched_pct": 99.9756,
         "judged": false
       },
@@ -503,7 +503,7 @@
         "ops_per_query_p95": 30400.0,
         "ops_per_query_max": 32000.0,
         "memory_bytes": 384000.0,
-        "us_per_query_median": 5.125,
+        "us_per_query_median": 5.25,
         "cells_touched_pct": 99.4141,
         "judged": false
       },
@@ -529,7 +529,7 @@
         "ops_per_query_p95": 34888.0,
         "ops_per_query_max": 34888.0,
         "memory_bytes": 15876.0,
-        "us_per_query_median": 20.333,
+        "us_per_query_median": 20.584,
         "cells_touched_pct": 99.8236,
         "judged": false
       },
@@ -542,7 +542,7 @@
         "ops_per_query_p95": 4096.0,
         "ops_per_query_max": 4096.0,
         "memory_bytes": 32768.0,
-        "us_per_query_median": 8.208,
+        "us_per_query_median": 8.333,
         "cells_touched_pct": 99.4141,
         "judged": false
       },
@@ -555,7 +555,7 @@
         "ops_per_query_p95": 82.0,
         "ops_per_query_max": 95.0,
         "memory_bytes": 7952.0,
-        "us_per_query_median": 1.25,
+        "us_per_query_median": 1.334,
         "cells_touched_pct": 99.4141,
         "judged": false
       },
@@ -568,7 +568,7 @@
         "ops_per_query_p95": 82.0,
         "ops_per_query_max": 95.0,
         "memory_bytes": 87376.0,
-        "us_per_query_median": 1.083,
+        "us_per_query_median": 1.084,
         "cells_touched_pct": 99.4141,
         "judged": false
       },
@@ -581,7 +581,7 @@
         "ops_per_query_p95": 380000.0,
         "ops_per_query_max": 400000.0,
         "memory_bytes": 4800000.0,
-        "us_per_query_median": 63.875,
+        "us_per_query_median": 67.458,
         "cells_touched_pct": 83.606,
         "judged": false
       },
@@ -594,7 +594,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 97.9167,
         "judged": false
       },
@@ -607,7 +607,7 @@
         "ops_per_query_p95": 143560.0,
         "ops_per_query_max": 143560.0,
         "memory_bytes": 64516.0,
-        "us_per_query_median": 81.958,
+        "us_per_query_median": 83.5,
         "cells_touched_pct": 84.2272,
         "judged": false
       },
@@ -620,7 +620,7 @@
         "ops_per_query_p95": 16384.0,
         "ops_per_query_max": 16384.0,
         "memory_bytes": 131072.0,
-        "us_per_query_median": 22.667,
+        "us_per_query_median": 23.375,
         "cells_touched_pct": 83.606,
         "judged": false
       },
@@ -633,7 +633,7 @@
         "ops_per_query_p95": 168.0,
         "ops_per_query_max": 190.0,
         "memory_bytes": 109328.0,
-        "us_per_query_median": 7.459,
+        "us_per_query_median": 7.875,
         "cells_touched_pct": 83.606,
         "judged": false
       },
@@ -646,7 +646,7 @@
         "ops_per_query_p95": 168.0,
         "ops_per_query_max": 190.0,
         "memory_bytes": 324432.0,
-        "us_per_query_median": 3.75,
+        "us_per_query_median": 3.875,
         "cells_touched_pct": 83.606,
         "judged": false
       },
@@ -659,7 +659,7 @@
         "ops_per_query_p95": 95000.0,
         "ops_per_query_max": 100000.0,
         "memory_bytes": 1200000.0,
-        "us_per_query_median": 15.792,
+        "us_per_query_median": 16.792,
         "cells_touched_pct": 67.9565,
         "judged": false
       },
@@ -672,7 +672,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 98.6111,
         "judged": false
       },
@@ -685,7 +685,7 @@
         "ops_per_query_p95": 143560.0,
         "ops_per_query_max": 143560.0,
         "memory_bytes": 64516.0,
-        "us_per_query_median": 82.0,
+        "us_per_query_median": 83.5,
         "cells_touched_pct": 68.4915,
         "judged": false
       },
@@ -698,7 +698,7 @@
         "ops_per_query_p95": 11025.0,
         "ops_per_query_max": 12321.0,
         "memory_bytes": 131072.0,
-        "us_per_query_median": 13.167,
+        "us_per_query_median": 13.584,
         "cells_touched_pct": 67.9565,
         "judged": false
       },
@@ -711,7 +711,7 @@
         "ops_per_query_p95": 151.0,
         "ops_per_query_max": 171.0,
         "memory_bytes": 178064.0,
-        "us_per_query_median": 6.167,
+        "us_per_query_median": 6.416,
         "cells_touched_pct": 67.9565,
         "judged": false
       },
@@ -724,7 +724,7 @@
         "ops_per_query_p95": 151.0,
         "ops_per_query_max": 171.0,
         "memory_bytes": 309200.0,
-        "us_per_query_median": 3.125,
+        "us_per_query_median": 3.25,
         "cells_touched_pct": 67.9565,
         "judged": false
       },
@@ -737,7 +737,7 @@
         "ops_per_query_p95": 30400.0,
         "ops_per_query_max": 32000.0,
         "memory_bytes": 384000.0,
-        "us_per_query_median": 5.125,
+        "us_per_query_median": 5.209,
         "cells_touched_pct": 56.7688,
         "judged": false
       },
@@ -750,7 +750,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 100.0,
         "judged": false
       },
@@ -763,7 +763,7 @@
         "ops_per_query_p95": 143560.0,
         "ops_per_query_max": 143560.0,
         "memory_bytes": 64516.0,
-        "us_per_query_median": 82.084,
+        "us_per_query_median": 83.625,
         "cells_touched_pct": 57.3625,
         "judged": false
       },
@@ -776,7 +776,7 @@
         "ops_per_query_p95": 7225.0,
         "ops_per_query_max": 8649.0,
         "memory_bytes": 131072.0,
-        "us_per_query_median": 6.916,
+        "us_per_query_median": 7.042,
         "cells_touched_pct": 56.7688,
         "judged": false
       },
@@ -789,7 +789,7 @@
         "ops_per_query_p95": 120.0,
         "ops_per_query_max": 146.0,
         "memory_bytes": 237200.0,
-        "us_per_query_median": 4.584,
+        "us_per_query_median": 4.833,
         "cells_touched_pct": 56.7688,
         "judged": false
       },
@@ -802,7 +802,7 @@
         "ops_per_query_p95": 120.0,
         "ops_per_query_max": 146.0,
         "memory_bytes": 302992.0,
-        "us_per_query_median": 2.333,
+        "us_per_query_median": 2.375,
         "cells_touched_pct": 56.7688,
         "judged": false
       },
@@ -815,7 +815,7 @@
         "ops_per_query_p95": 380000.0,
         "ops_per_query_max": 400000.0,
         "memory_bytes": 4800000.0,
-        "us_per_query_median": 64.333,
+        "us_per_query_median": 66.792,
         "cells_touched_pct": 22.1603,
         "judged": true
       },
@@ -828,7 +828,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.75,
+        "us_per_query_median": 0.791,
         "cells_touched_pct": 37.5,
         "judged": true
       },
@@ -841,7 +841,7 @@
         "ops_per_query_p95": 582088.0,
         "ops_per_query_max": 582088.0,
         "memory_bytes": 260100.0,
-        "us_per_query_median": 332.375,
+        "us_per_query_median": 336.0,
         "cells_touched_pct": 22.2976,
         "judged": true
       },
@@ -854,7 +854,7 @@
         "ops_per_query_p95": 16641.0,
         "ops_per_query_max": 18225.0,
         "memory_bytes": 524288.0,
-        "us_per_query_median": 22.917,
+        "us_per_query_median": 23.417,
         "cells_touched_pct": 22.1603,
         "judged": true
       },
@@ -867,7 +867,7 @@
         "ops_per_query_p95": 182.0,
         "ops_per_query_max": 226.0,
         "memory_bytes": 157456.0,
-        "us_per_query_median": 8.25,
+        "us_per_query_median": 8.375,
         "cells_touched_pct": 22.1603,
         "judged": true
       },
@@ -880,7 +880,7 @@
         "ops_per_query_p95": 182.0,
         "ops_per_query_max": 226.0,
         "memory_bytes": 368848.0,
-        "us_per_query_median": 4.084,
+        "us_per_query_median": 4.209,
         "cells_touched_pct": 22.1603,
         "judged": true
       },
@@ -919,7 +919,7 @@
         "ops_per_query_p95": 582088.0,
         "ops_per_query_max": 582088.0,
         "memory_bytes": 260100.0,
-        "us_per_query_median": 329.833,
+        "us_per_query_median": 332.5,
         "cells_touched_pct": 17.2626,
         "judged": false
       },
@@ -932,7 +932,7 @@
         "ops_per_query_p95": 11025.0,
         "ops_per_query_max": 12321.0,
         "memory_bytes": 524288.0,
-        "us_per_query_median": 13.458,
+        "us_per_query_median": 13.5,
         "cells_touched_pct": 17.2226,
         "judged": false
       },
@@ -945,7 +945,7 @@
         "ops_per_query_p95": 155.0,
         "ops_per_query_max": 178.0,
         "memory_bytes": 215888.0,
-        "us_per_query_median": 6.583,
+        "us_per_query_median": 6.708,
         "cells_touched_pct": 17.2226,
         "judged": false
       },
@@ -958,7 +958,7 @@
         "ops_per_query_p95": 155.0,
         "ops_per_query_max": 178.0,
         "memory_bytes": 345872.0,
-        "us_per_query_median": 3.375,
+        "us_per_query_median": 3.417,
         "cells_touched_pct": 17.2226,
         "judged": false
       },
@@ -971,7 +971,7 @@
         "ops_per_query_p95": 30400.0,
         "ops_per_query_max": 32000.0,
         "memory_bytes": 384000.0,
-        "us_per_query_median": 5.292,
+        "us_per_query_median": 5.167,
         "cells_touched_pct": 14.3738,
         "judged": false
       },
@@ -997,7 +997,7 @@
         "ops_per_query_p95": 582088.0,
         "ops_per_query_max": 582088.0,
         "memory_bytes": 260100.0,
-        "us_per_query_median": 329.833,
+        "us_per_query_median": 330.25,
         "cells_touched_pct": 14.4667,
         "judged": false
       },
@@ -1010,7 +1010,7 @@
         "ops_per_query_p95": 7225.0,
         "ops_per_query_max": 8649.0,
         "memory_bytes": 524288.0,
-        "us_per_query_median": 7.0,
+        "us_per_query_median": 7.125,
         "cells_touched_pct": 14.3738,
         "judged": false
       },
@@ -1023,7 +1023,7 @@
         "ops_per_query_p95": 124.0,
         "ops_per_query_max": 150.0,
         "memory_bytes": 281680.0,
-        "us_per_query_median": 4.958,
+        "us_per_query_median": 5.042,
         "cells_touched_pct": 14.3738,
         "judged": false
       },
@@ -1036,7 +1036,7 @@
         "ops_per_query_p95": 124.0,
         "ops_per_query_max": 150.0,
         "memory_bytes": 346320.0,
-        "us_per_query_median": 2.542,
+        "us_per_query_median": 2.583,
         "cells_touched_pct": 14.3738,
         "judged": false
       },
@@ -1049,7 +1049,7 @@
         "ops_per_query_p95": 380000.0,
         "ops_per_query_max": 400000.0,
         "memory_bytes": 4800000.0,
-        "us_per_query_median": 64.083,
+        "us_per_query_median": 65.458,
         "cells_touched_pct": 5.54008,
         "judged": false
       },
@@ -1062,7 +1062,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.791,
+        "us_per_query_median": 0.792,
         "cells_touched_pct": 11.1111,
         "judged": false
       },
@@ -1075,7 +1075,7 @@
         "ops_per_query_p95": 2343880.0,
         "ops_per_query_max": 2343880.0,
         "memory_bytes": 1044484.0,
-        "us_per_query_median": 1328.25,
+        "us_per_query_median": 1334.12,
         "cells_touched_pct": 5.55413,
         "judged": false
       },
@@ -1088,7 +1088,7 @@
         "ops_per_query_p95": 16641.0,
         "ops_per_query_max": 18225.0,
         "memory_bytes": 2097152.0,
-        "us_per_query_median": 23.083,
+        "us_per_query_median": 23.708,
         "cells_touched_pct": 5.54008,
         "judged": false
       },
@@ -1101,7 +1101,7 @@
         "ops_per_query_p95": 186.0,
         "ops_per_query_max": 230.0,
         "memory_bytes": 157712.0,
-        "us_per_query_median": 8.667,
+        "us_per_query_median": 9.125,
         "cells_touched_pct": 5.54008,
         "judged": false
       },
@@ -1114,7 +1114,7 @@
         "ops_per_query_p95": 186.0,
         "ops_per_query_max": 230.0,
         "memory_bytes": 369104.0,
-        "us_per_query_median": 4.5,
+        "us_per_query_median": 4.75,
         "cells_touched_pct": 5.54008,
         "judged": false
       },
@@ -1127,7 +1127,7 @@
         "ops_per_query_p95": 95000.0,
         "ops_per_query_max": 100000.0,
         "memory_bytes": 1200000.0,
-        "us_per_query_median": 16.125,
+        "us_per_query_median": 16.333,
         "cells_touched_pct": 4.30565,
         "judged": false
       },
@@ -1153,7 +1153,7 @@
         "ops_per_query_p95": 2343880.0,
         "ops_per_query_max": 2343880.0,
         "memory_bytes": 1044484.0,
-        "us_per_query_median": 1329.38,
+        "us_per_query_median": 1333.25,
         "cells_touched_pct": 4.31333,
         "judged": false
       },
@@ -1166,7 +1166,7 @@
         "ops_per_query_p95": 11025.0,
         "ops_per_query_max": 12321.0,
         "memory_bytes": 2097152.0,
-        "us_per_query_median": 13.833,
+        "us_per_query_median": 14.042,
         "cells_touched_pct": 4.30565,
         "judged": false
       },
@@ -1179,7 +1179,7 @@
         "ops_per_query_p95": 159.0,
         "ops_per_query_max": 182.0,
         "memory_bytes": 216208.0,
-        "us_per_query_median": 7.208,
+        "us_per_query_median": 7.542,
         "cells_touched_pct": 4.30565,
         "judged": false
       },
@@ -1192,7 +1192,7 @@
         "ops_per_query_p95": 159.0,
         "ops_per_query_max": 182.0,
         "memory_bytes": 346192.0,
-        "us_per_query_median": 3.792,
+        "us_per_query_median": 3.917,
         "cells_touched_pct": 4.30565,
         "judged": false
       },
@@ -1205,7 +1205,7 @@
         "ops_per_query_p95": 30400.0,
         "ops_per_query_max": 32000.0,
         "memory_bytes": 384000.0,
-        "us_per_query_median": 5.208,
+        "us_per_query_median": 5.291,
         "cells_touched_pct": 3.59344,
         "judged": false
       },
@@ -1218,7 +1218,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.791,
+        "us_per_query_median": 0.792,
         "cells_touched_pct": 15.2778,
         "judged": false
       },
@@ -1231,7 +1231,7 @@
         "ops_per_query_p95": 2343880.0,
         "ops_per_query_max": 2343880.0,
         "memory_bytes": 1044484.0,
-        "us_per_query_median": 1326.46,
+        "us_per_query_median": 1334.12,
         "cells_touched_pct": 3.61671,
         "judged": false
       },
@@ -1244,7 +1244,7 @@
         "ops_per_query_p95": 7225.0,
         "ops_per_query_max": 8649.0,
         "memory_bytes": 2097152.0,
-        "us_per_query_median": 7.167,
+        "us_per_query_median": 7.625,
         "cells_touched_pct": 3.59344,
         "judged": false
       },
@@ -1257,7 +1257,7 @@
         "ops_per_query_p95": 128.0,
         "ops_per_query_max": 156.0,
         "memory_bytes": 281936.0,
-        "us_per_query_median": 5.542,
+        "us_per_query_median": 5.834,
         "cells_touched_pct": 3.59344,
         "judged": false
       },
@@ -1270,7 +1270,7 @@
         "ops_per_query_p95": 128.0,
         "ops_per_query_max": 156.0,
         "memory_bytes": 346576.0,
-        "us_per_query_median": 3.042,
+        "us_per_query_median": 3.167,
         "cells_touched_pct": 3.59344,
         "judged": false
       },
@@ -1283,7 +1283,7 @@
         "ops_per_query_p95": 380000.0,
         "ops_per_query_max": 400000.0,
         "memory_bytes": 4800000.0,
-        "us_per_query_median": 65.333,
+        "us_per_query_median": 65.541,
         "cells_touched_pct": 1.38502,
         "judged": false
       },
@@ -1309,7 +1309,7 @@
         "ops_per_query_p95": 9406408.0,
         "ops_per_query_max": 9406408.0,
         "memory_bytes": 4186116.0,
-        "us_per_query_median": 5330.17,
+        "us_per_query_median": 5358.38,
         "cells_touched_pct": 1.38878,
         "judged": false
       },
@@ -1322,7 +1322,7 @@
         "ops_per_query_p95": 16641.0,
         "ops_per_query_max": 18225.0,
         "memory_bytes": 8388608.0,
-        "us_per_query_median": 24.709,
+        "us_per_query_median": 26.042,
         "cells_touched_pct": 1.38502,
         "judged": false
       },
@@ -1335,7 +1335,7 @@
         "ops_per_query_p95": 190.0,
         "ops_per_query_max": 234.0,
         "memory_bytes": 157968.0,
-        "us_per_query_median": 10.042,
+        "us_per_query_median": 11.125,
         "cells_touched_pct": 1.38502,
         "judged": false
       },
@@ -1348,7 +1348,7 @@
         "ops_per_query_p95": 190.0,
         "ops_per_query_max": 234.0,
         "memory_bytes": 369360.0,
-        "us_per_query_median": 5.041,
+        "us_per_query_median": 5.458,
         "cells_touched_pct": 1.38502,
         "judged": false
       },
@@ -1361,7 +1361,7 @@
         "ops_per_query_p95": 95000.0,
         "ops_per_query_max": 100000.0,
         "memory_bytes": 1200000.0,
-        "us_per_query_median": 16.208,
+        "us_per_query_median": 17.167,
         "cells_touched_pct": 1.07641,
         "judged": false
       },
@@ -1374,7 +1374,7 @@
         "ops_per_query_p95": 1156.0,
         "ops_per_query_max": 1156.0,
         "memory_bytes": 576.0,
-        "us_per_query_median": 0.792,
+        "us_per_query_median": 0.833,
         "cells_touched_pct": 2.77778,
         "judged": false
       },
@@ -1387,7 +1387,7 @@
         "ops_per_query_p95": 9406408.0,
         "ops_per_query_max": 9406408.0,
         "memory_bytes": 4186116.0,
-        "us_per_query_median": 5338.54,
+        "us_per_query_median": 5419.58,
         "cells_touched_pct": 1.07699,
         "judged": false
       },
@@ -1400,7 +1400,7 @@
         "ops_per_query_p95": 11025.0,
         "ops_per_query_max": 12321.0,
         "memory_bytes": 8388608.0,
-        "us_per_query_median": 15.5,
+        "us_per_query_median": 16.917,
         "cells_touched_pct": 1.07641,
         "judged": false
       },
@@ -1413,7 +1413,7 @@
         "ops_per_query_p95": 163.0,
         "ops_per_query_max": 186.0,
         "memory_bytes": 216400.0,
-        "us_per_query_median": 8.833,
+        "us_per_query_median": 10.958,
         "cells_touched_pct": 1.07641,
         "judged": false
       },
@@ -1426,7 +1426,7 @@
         "ops_per_query_p95": 163.0,
         "ops_per_query_max": 186.0,
         "memory_bytes": 346384.0,
-        "us_per_query_median": 4.416,
+        "us_per_query_median": 5.125,
         "cells_touched_pct": 1.07641,
         "judged": false
       },
@@ -1439,7 +1439,7 @@
         "ops_per_query_p95": 30400.0,
         "ops_per_query_max": 32000.0,
         "memory_bytes": 384000.0,
-        "us_per_query_median": 5.291,
+        "us_per_query_median": 5.5,
         "cells_touched_pct": 0.898361,
         "judged": false
       },
@@ -1465,7 +1465,7 @@
         "ops_per_query_p95": 9406408.0,
         "ops_per_query_max": 9406408.0,
         "memory_bytes": 4186116.0,
-        "us_per_query_median": 5326.54,
+        "us_per_query_median": 5378.21,
         "cells_touched_pct": 0.903367,
         "judged": false
       },
@@ -1478,7 +1478,7 @@
         "ops_per_query_p95": 7225.0,
         "ops_per_query_max": 8649.0,
         "memory_bytes": 8388608.0,
-        "us_per_query_median": 7.875,
+        "us_per_query_median": 8.709,
         "cells_touched_pct": 0.898361,
         "judged": false
       },
@@ -1491,7 +1491,7 @@
         "ops_per_query_p95": 132.0,
         "ops_per_query_max": 160.0,
         "memory_bytes": 282192.0,
-        "us_per_query_median": 6.459,
+        "us_per_query_median": 7.958,
         "cells_touched_pct": 0.898361,
         "judged": false
       },
@@ -1504,8 +1504,242 @@
         "ops_per_query_p95": 132.0,
         "ops_per_query_max": 160.0,
         "memory_bytes": 346832.0,
-        "us_per_query_median": 3.417,
+        "us_per_query_median": 3.917,
         "cells_touched_pct": 0.898361,
+        "judged": false
+      },
+      {
+        "structure": "flat",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_clustered_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 1630.0,
+        "ops_per_query_p95": 2536.0,
+        "ops_per_query_max": 2598.0,
+        "memory_bytes": 31176.0,
+        "us_per_query_median": 0.583,
+        "cells_touched_pct": 84.4727,
+        "judged": false
+      },
+      {
+        "structure": "grid12",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_clustered_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 1156.0,
+        "ops_per_query_p95": 1156.0,
+        "ops_per_query_max": 1156.0,
+        "memory_bytes": 576.0,
+        "us_per_query_median": 0.792,
+        "cells_touched_pct": 97.9167,
+        "judged": false
+      },
+      {
+        "structure": "grid_eq",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_clustered_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 8200.0,
+        "ops_per_query_p95": 8200.0,
+        "ops_per_query_max": 8200.0,
+        "memory_bytes": 3844.0,
+        "us_per_query_median": 5.083,
+        "cells_touched_pct": 81.7898,
+        "judged": false
+      },
+      {
+        "structure": "A",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_clustered_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 225.0,
+        "ops_per_query_p95": 529.0,
+        "ops_per_query_max": 625.0,
+        "memory_bytes": 8192.0,
+        "us_per_query_median": 0.459,
+        "cells_touched_pct": 84.4727,
+        "judged": false
+      },
+      {
+        "structure": "B",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_clustered_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 15.0,
+        "ops_per_query_p95": 31.0,
+        "ops_per_query_max": 35.0,
+        "memory_bytes": 13264.0,
+        "us_per_query_median": 0.958,
+        "cells_touched_pct": 84.4727,
+        "judged": false
+      },
+      {
+        "structure": "B_nomerge",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_clustered_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 15.0,
+        "ops_per_query_p95": 31.0,
+        "ops_per_query_max": 35.0,
+        "memory_bytes": 21648.0,
+        "us_per_query_median": 0.542,
+        "cells_touched_pct": 84.4727,
+        "judged": false
+      },
+      {
+        "structure": "flat",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_powerlaw_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 588.0,
+        "ops_per_query_p95": 1133.0,
+        "ops_per_query_max": 1156.0,
+        "memory_bytes": 13872.0,
+        "us_per_query_median": 0.209,
+        "cells_touched_pct": 61.7188,
+        "judged": false
+      },
+      {
+        "structure": "grid12",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_powerlaw_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 1156.0,
+        "ops_per_query_p95": 1156.0,
+        "ops_per_query_max": 1156.0,
+        "memory_bytes": 576.0,
+        "us_per_query_median": 0.791,
+        "cells_touched_pct": 91.6667,
+        "judged": false
+      },
+      {
+        "structure": "grid_eq",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_powerlaw_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 8200.0,
+        "ops_per_query_p95": 8200.0,
+        "ops_per_query_max": 8200.0,
+        "memory_bytes": 3844.0,
+        "us_per_query_median": 5.042,
+        "cells_touched_pct": 60.0416,
+        "judged": false
+      },
+      {
+        "structure": "A",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_powerlaw_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 169.0,
+        "ops_per_query_p95": 361.0,
+        "ops_per_query_max": 361.0,
+        "memory_bytes": 8192.0,
+        "us_per_query_median": 0.375,
+        "cells_touched_pct": 61.7188,
+        "judged": false
+      },
+      {
+        "structure": "B",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_powerlaw_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 15.0,
+        "ops_per_query_p95": 27.0,
+        "ops_per_query_max": 36.0,
+        "memory_bytes": 16464.0,
+        "us_per_query_median": 0.875,
+        "cells_touched_pct": 61.7188,
+        "judged": false
+      },
+      {
+        "structure": "B_nomerge",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_powerlaw_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 15.0,
+        "ops_per_query_p95": 27.0,
+        "ops_per_query_max": 36.0,
+        "memory_bytes": 19472.0,
+        "us_per_query_median": 0.542,
+        "cells_touched_pct": 61.7188,
+        "judged": false
+      },
+      {
+        "structure": "flat",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_random_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 329.0,
+        "ops_per_query_p95": 726.0,
+        "ops_per_query_max": 760.0,
+        "memory_bytes": 9120.0,
+        "us_per_query_median": 0.125,
+        "cells_touched_pct": 44.2383,
+        "judged": false
+      },
+      {
+        "structure": "grid12",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_random_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 1156.0,
+        "ops_per_query_p95": 1156.0,
+        "ops_per_query_max": 1156.0,
+        "memory_bytes": 576.0,
+        "us_per_query_median": 0.792,
+        "cells_touched_pct": 75.6944,
+        "judged": false
+      },
+      {
+        "structure": "grid_eq",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_random_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 8200.0,
+        "ops_per_query_p95": 8200.0,
+        "ops_per_query_max": 8200.0,
+        "memory_bytes": 3844.0,
+        "us_per_query_median": 5.083,
+        "cells_touched_pct": 41.3111,
+        "judged": false
+      },
+      {
+        "structure": "A",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_random_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 121.0,
+        "ops_per_query_p95": 289.0,
+        "ops_per_query_max": 361.0,
+        "memory_bytes": 8192.0,
+        "us_per_query_median": 0.375,
+        "cells_touched_pct": 44.2383,
+        "judged": false
+      },
+      {
+        "structure": "B",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_random_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 16.0,
+        "ops_per_query_p95": 26.0,
+        "ops_per_query_max": 40.0,
+        "memory_bytes": 15376.0,
+        "us_per_query_median": 1.0,
+        "cells_touched_pct": 44.2383,
+        "judged": false
+      },
+      {
+        "structure": "B_nomerge",
+        "arena_m": 10.0,
+        "input": "replay:20261116-230216_qmap_random_s1001",
+        "rec_period_s": 2.0,
+        "ops_per_query_median": 16.0,
+        "ops_per_query_p95": 26.0,
+        "ops_per_query_max": 40.0,
+        "memory_bytes": 16528.0,
+        "us_per_query_median": 0.583,
+        "cells_touched_pct": 44.2383,
         "judged": false
       }
     ],
@@ -1558,7 +1792,11 @@
       "values_absent": [],
       "input": "synthetic only (D-036); replay rows, if any, run at the logged density"
     },
-    "other_inputs": []
+    "other_inputs": [
+      "replay:20261116-230216_qmap_clustered_s1001",
+      "replay:20261116-230216_qmap_powerlaw_s1001",
+      "replay:20261116-230216_qmap_random_s1001"
+    ]
   },
   "precondition_equivalence": "not read here: bench_log.txt and the benchmark exit code carry it"
 }

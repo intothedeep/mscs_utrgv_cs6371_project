@@ -3,18 +3,33 @@
   "mock": 1,
   "set": "S1",
   "runs_csv": "results/mock/runs.csv",
-  "runs_csv_sha256": "6b5f5c511a53c8b31ffa6b858b757b597efcb797a6e21e3cb2da98dc5e8d4a95",
+  "runs_csv_sha256": "9eee23f727cdf39ce81b8cdad996b7ba3895fa37709c32b27d9025df38521e9d",
   "criteria_file": "prereg/S1_headroom_MOCK.json",
   "criteria_sha256": "103cf29359c99d557a656ec85e65931cc89d8e0fa279f0034ef6bd86a45cff5c",
   "code_file": "tools/analyze.py",
-  "code_sha256": "add556d2cba07f374d267bc10af6bb64ad1e45e34493566b641c7106ef6bbe7c",
-  "analyze_io_sha256": "b839f8f0dcefea359da08228ecad767373ac842f33dee96661fe4ec3bcb23707",
-  "analyze_modes_sha256": "d34e77525a90fb42f419ec2c224d224057e33f072c36e755570efde5c376cde0",
-  "analyze_bench_sha256": "6c0f2bf96b5c3e2228cfd97a483b3d8b85a3def0dea03809b55b10c66b0cbe5b",
-  "analyze_headroom_sha256": "06dcaeb88a83e61373001a15581ba4fb18df37906afd31703349bea9d90cb27b",
-  "analyze_figures_sha256": "15f4f3331db026fbc9e1d4aa7f3a3a947365792dd19f3f779ee5753935eaad32",
+  "code_sha256": "b381c950bbc16f816564a9375e8333374d1e0390b92bfd7d44f3d54a4acdeecc",
+  "analyze_io_sha256": "3966590c52c40fbee49e8fc4270a0f7ec6192c1fcbd27c0a3e1d6a348762cfe6",
+  "analyze_modes_sha256": "b21676d612ece29e60e03cb4edf49c1834287754ed03547ed6aa75f5b799461d",
+  "analyze_bench_sha256": "334543b60bcf4b35389f5991edd9d29d40f8a8c99881f95a10bde473a3e6eaca",
+  "analyze_headroom_sha256": "645a79282c6fd7b670c0a7e52378777a110426d3affae15da21af55842f092fc",
+  "analyze_figures_sha256": "691ae77460e702f9d1db7997d95d59ef542b03e7c20c163dd58a5ef45de14732",
+  "check_result_sha256": "fc01f4058c16ecb2e4462e0b57c7731457482fdbaa477a33e90bd92caf3e0e63",
   "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
-  "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3",
+  "schema_sha256": "a3201ef9bea7543d61742dc0c39d129995260a847a29516710358417b6ead074",
+  "check_results": {
+    "warn_counts_as_pass": false,
+    "counts": {
+      "PASS": 90,
+      "WARN": 0,
+      "FAIL": 0
+    },
+    "checker_sha256": [
+      "be5822362c0baf8d84b6c7c8c6caa448f159cb9b12cc7dc787c5026da75dba9f"
+    ],
+    "rule_versions": [
+      "D-043 final-step gap band"
+    ]
+  },
   "notes": [],
   "distributions": {
     "random": {
@@ -73,16 +88,16 @@
       "is_complete": true,
       "n_runs": 30,
       "share_random_pooled": {
-        "value": 0.3001701995977099,
-        "ci_low": 0.2949966718965433,
-        "ci_high": 0.30514927777097356,
+        "value": 0.30020116572961253,
+        "ci_low": 0.29505486339073245,
+        "ci_high": 0.3051577672191793,
         "line": 0.2,
         "crossed_lines": []
       },
       "search_travel_ratio": {
-        "value": 2.0333026185283805,
-        "ci_low": 1.9980712323337524,
-        "ci_high": 2.0687923145557026,
+        "value": 2.030909392289385,
+        "ci_low": 1.9953135062236087,
+        "ci_high": 2.067104163994715,
         "lines": [
           1.0,
           2.0
@@ -91,13 +106,13 @@
           2.0
         ]
       },
-      "sigma_collected": 14.27657835950801,
+      "sigma_collected": 14.284506517089822,
       "is_zero_spread": false,
       "late_phase": {
-        "mean_mid_minus_late": -6.233333333333333
+        "mean_mid_minus_late": -6.2
       },
       "turnover": {
-        "mean": 1.16328125,
+        "mean": 1.1631510416666666,
         "min": 1.05859375,
         "max": 1.28125,
         "denominator": 256.0,
@@ -110,12 +125,12 @@
       "pickup_clustering": {
         "available": true,
         "pickup_near_share_1m": {
-          "mean": 0.8868464616144617,
+          "mean": 0.88716455263409,
           "min": 0.8639455782312925,
           "max": 0.9061488673139159
         },
         "pickup_near_prev_same_robot_share_1m": {
-          "mean": 0.02560326194162774,
+          "mean": 0.025387582478944626,
           "min": 0.009375,
           "max": 0.04216867469879518
         }
@@ -177,9 +192,9 @@
   "late_phase_contrasts": [
     {
       "contrast": "drop(powerlaw) - drop(random)",
-      "value": -3.1,
-      "ci_low": -8.766666666666666,
-      "ci_high": 2.7333333333333334,
+      "value": -3.066666666666667,
+      "ci_low": -8.733333333333334,
+      "ci_high": 2.766666666666667,
       "reading": "no late slowdown specific to this layout"
     },
     {
@@ -228,7 +243,7 @@
   },
   "noise_line_for_S3": {
     "random": 15.227017730518252,
-    "powerlaw": 14.27657835950801,
+    "powerlaw": 14.284506517089822,
     "clustered": 14.48836235321856
   }
 }
