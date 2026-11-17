@@ -16,7 +16,7 @@
     },
     "prereg/idea_halo.json": {
       "status": "superseded for reading by prereg/idea_halo_v2.json",
-      "reason": "v1 names 24 configs with a search_mode factor. v2 names the 16 D-068 configs on the SW base"
+      "reason": "v1 names 24 configs with a search_mode factor. v2 names the 8 S2 configs on the SW base (D-068, D-070)"
     }
   },
   "decision": "D-068 (DESIGN.md 6.3 item 3, last bullet)"

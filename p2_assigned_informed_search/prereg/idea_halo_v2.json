@@ -4,10 +4,10 @@
   "mock": false,
   "idea_id": "halo",
   "version": 2,
-  "replaces_for_reading": "prereg/idea_halo.json (v1, unchanged). v1 names 24 configs with a search_mode factor that D-068 removed, so v1 has no S2 rows to read. This file is the one the halo analysis reads",
+  "replaces_for_reading": "prereg/idea_halo.json (v1, unchanged). v1 names 24 configs with a search_mode factor that D-068 removed, so v1 has no S2 rows to read. This file is the one the halo analysis reads. Revised before its first commit to follow D-070 (8 configs, SenseOnTravel 0)",
   "tactic": "T5 (DESIGN.md 3.1 steps 1 and 2, 3.6)",
   "serves": "RQ3 (which part gives the effect) and R14 (Clustered root-cause memo). Explores only. Feeds no pick",
-  "source": "prereg/idea_halo.json (v1). DESIGN.md 6.3 (Table 6, Table 6b). DECISIONS.md D-022, D-024, D-033, D-045, D-046, D-067, D-068, D-069. prereg/S2_tuning.json. prereg/S2_grid.json. results/reviews/S2_design_update.md 3.4",
+  "source": "prereg/idea_halo.json (v1). DESIGN.md 6.3 (Table 6, Table 6b). DECISIONS.md D-022, D-024, D-033, D-045, D-046, D-067, D-068, D-069, D-070. prereg/S2_tuning.json. prereg/S2_grid.json. results/reviews/S2_design_update.md 3.4",
   "written": "2026-11-17, before any S2 run, with prereg/S2_tuning.json",
   "runs_csv_schema_version": 2,
   "mechanism_note": "research/ideas/halo.md",
@@ -16,9 +16,9 @@
 
   "changes_from_v1": [
     "Base: every config is on the SW base, SwitchWithin 1000 (D-067, D-068)",
-    "Factors: search_mode removed (fixed walk, D-068). sense_on_travel {0, 2} added. The halo contrast is RHalo 0.6 vs 0 inside the D-068 factorial",
-    "Matched pairs per seed: 8 (was 12). r_halo 0 runs per distribution on 10 seeds: 80 (was 120)",
-    "Strata: q_map, t_res, sense_on_travel, 4 pairs each. The search_mode stratum is dropped",
+    "Factors: search_mode removed (fixed walk, D-068). SenseOnTravel stays 0 (D-070). The halo contrast is RHalo 0.6 vs 0 inside the RHalo x QMap x TRes factorial",
+    "Matched pairs per seed: 4 (was 12). RHalo 0 runs per distribution on 10 seeds: 40 (was 120)",
+    "Strata: QMap and TRes, 2 pairs each. The search_mode stratum is dropped",
     "Factor levels: from the expansion of prereg/S2_grid.json and runs/S2/configs.csv (D-069). v1 needs_fields item 1 is closed by this",
     "Scale beside the interval: delta_d from the S2 cpfa control on seeds 1001 to 1010 (S2_design_update.md 3.4 option a, D-045). v1 used the S1 sigma",
     "halo_at_pick fallback: the S2 start config levels. The T6 case is gone",
@@ -32,20 +32,20 @@
 
   "input": {
     "file": "results/real/runs.csv",
-    "rows": "set = S2, arm = qmap-s2c01 to qmap-s2c16, seeds 1001 to 1010 per distribution. The analysis filters the seeds itself. cpfa is not in the halo contrast",
+    "rows": "set = S2, arm = qmap-s2c01 to qmap-s2c08, seeds 1001 to 1010 per distribution. The analysis filters the seeds itself. cpfa is not in the halo contrast",
     "pass_filter": "only runs whose check_result.json passes. WARN counts as pass (prereg/S2_tuning.json check_warn_counts_as_pass)",
     "factor_levels_from": "the expansion of prereg/S2_grid.json (tools/make_runs.py expand_grid), cross-checked with runs/S2/configs.csv. A difference: no reading, root-cause memo",
     "points_csv_use": "checks only (pickup rows present, kind values). No decisive number comes from points.csv (D-013)"
   },
 
   "factorial_cell": {
-    "factors": {"SenseOnTravel": [0, 2], "RHalo": [0, 0.6], "QMap": [0, 0.5], "TRes": [60, 120]},
-    "base": "SwitchWithin 1000, SearchMode walk, BlockTour 0",
-    "matched_pair": "two configs with equal SenseOnTravel, QMap and TRes, RHalo 0.6 vs 0, same distribution and same seed",
-    "pairs_per_seed": 8,
+    "factors": "as prereg/S2_grid.json: RHalo [0, 0.6], QMap [0, 0.5], TRes [60, 120] (D-070)",
+    "base": "SwitchWithin 1000. SenseOnTravel 0, SearchMode walk, BlockTour 0 at build defaults",
+    "matched_pair": "two configs with equal QMap and TRes, RHalo 0.6 vs 0, same distribution and same seed",
+    "pairs_per_seed": 4,
     "pair_count_arithmetic": [
-      "pairs per seed = 2 (SenseOnTravel) x 2 (QMap) x 2 (TRes) = 8",
-      "r_halo 0 runs per distribution = 8 configs x 10 seeds = 80"
+      "pairs per seed = 2 (QMap) x 2 (TRes) = 4",
+      "RHalo 0 runs per distribution = 4 configs x 10 seeds = 40"
     ]
   },
 
@@ -60,23 +60,23 @@
   "primary_contrast": {
     "name": "halo_marginal",
     "per": "distribution",
-    "per_seed": "d_s = mean over the 8 matched pairs of (collected at RHalo 0.6 minus collected at RHalo 0)",
+    "per_seed": "d_s = mean over the 4 matched pairs of (collected at RHalo 0.6 minus collected at RHalo 0)",
     "statistic": "mean over seeds of d_s, in items",
-    "reported_beside": "pct = 100 * mean(d_s) / mean(collected over the 80 RHalo 0 runs of that distribution), ratio of means",
-    "why_marginal": "One value per seed keeps the seed as the resample unit. Averaging over the other 3 factors is the halo main effect of the factorial"
+    "reported_beside": "pct = 100 * mean(d_s) / mean(collected over the 40 RHalo 0 runs of that distribution), ratio of means",
+    "why_marginal": "One value per seed keeps the seed as the resample unit. Averaging over the other 2 factors is the halo main effect of the factorial"
   },
 
   "report_only_contrasts": [
     {
       "name": "halo_at_pick",
-      "definition": "per seed, collected at (pick SenseOnTravel, pick QMap, pick TRes, RHalo 0.6) minus the same at RHalo 0. Same bootstrap",
+      "definition": "per seed, collected at (pick QMap, pick TRes, RHalo 0.6) minus the same at RHalo 0. Same bootstrap",
       "pick_levels": "the levels of the S2 pick (prereg/S2_tuning.json pick_rule)",
-      "fallback_levels": "no eligible config or no_verdict: start levels SenseOnTravel 0, QMap 0, TRes 60",
+      "fallback_levels": "no eligible config or no_verdict: start levels QMap 0, TRes 60",
       "bias_note": "The pick is chosen on these seeds plus 20 more. The cell where halo looks best is likely picked. So this contrast is biased upward and gives no verdict"
     },
     {
       "name": "halo_by_stratum",
-      "definition": "the halo_marginal statistic inside each level of QMap, TRes and SenseOnTravel (4 pairs per seed each)",
+      "definition": "the halo_marginal statistic inside each level of QMap and TRes (2 pairs per seed each)",
       "interaction": "halo x QMap = per seed, d_s at QMap 0.5 minus d_s at QMap 0, same bootstrap",
       "why": "At QMap 0 the map fires only when the pheromone list is empty (DESIGN.md 3.1 step 6). A larger effect at QMap 0.5 is expected (inference)"
     },
@@ -108,15 +108,15 @@
 
   "completeness_rule": {
     "pair_valid": "both runs exist, pass the check and have complete = 1",
-    "seed_valid": "all 8 pairs valid for that distribution and seed. A partial seed is dropped whole",
+    "seed_valid": "all 4 pairs valid for that distribution and seed. A partial seed is dropped whole",
     "distribution_valid": "at least 8 valid seeds. Fewer: no verdict for that distribution, reading = incomplete, root-cause memo",
-    "pairing_check": "layout_sha equal across the 16 configs for each (distribution, seed). A mismatch is reported per seed. The seed stays in, and the reading says pairing is partial (R9)"
+    "pairing_check": "layout_sha equal across the 8 configs for each (distribution, seed). A mismatch is reported per seed. The seed stays in, and the reading says pairing is partial (R9)"
   },
 
-  "diagnostics": "as prereg/idea_halo.json diagnostics, unchanged, with 8 pairs per seed and strata of 4",
+  "diagnostics": "as prereg/idea_halo.json diagnostics, unchanged, with 4 pairs per seed and strata of 2",
 
   "engagement_check": {
-    "E1": "sum of n_halo_dropped over the 80 RHalo 0.6 runs of a distribution > 0 (runs.csv column, D-033 b)"
+    "E1": "sum of n_halo_dropped over the 40 RHalo 0.6 runs of a distribution > 0 (runs.csv column, D-033 b)"
   },
 
   "kill_condition": {

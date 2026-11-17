@@ -5,7 +5,7 @@
 
 ## 1. Result of this page
 
-**After the 1,190 S2 runs pass `tools/check_runs.py`, the data-analyst writes one script, `results/real/S2/s2_verdict.py`. It writes the pick or the fallback into `S2_verdict.json`.**
+**After the 630 S2 runs (9 arms × 70, D-070) pass `tools/check_runs.py`, the data-analyst writes one script, `results/real/S2/s2_verdict.py`. It writes the pick or the fallback into `S2_verdict.json`.**
 
 ```
 runs/S2/*  ──┐
@@ -24,7 +24,7 @@ S0v2, S1, SW ┘                                         └─> S2_verdict.json
 | Run | `OMP_NUM_THREADS=1 timeout 300 uv run python results/real/S2/s2_verdict.py`, from the project folder |
 | Library | numpy only (D-011). `math.comb` for the sign test |
 | Who | data-analyst, saved outputs only |
-| Arms | `cpfa`, `qmap-s2c01` to `qmap-s2c16` (levels from the `prereg/S2_grid.json` expansion) |
+| Arms | `cpfa`, `qmap-s2c01` to `qmap-s2c08` (levels from the `prereg/S2_grid.json` expansion) |
 
 ## 3. Inputs
 
@@ -47,12 +47,12 @@ S0v2, S1, SW ┘                                         └─> S2_verdict.json
 2. No-verdict checks, batch-wide, in the file's order:
    - `s0v2_not_passed`
    - `build_mismatch` (v6, one commit, clean)
-   - `missing_cell` (all 1,190)
+   - `missing_cell` (all 630)
    - `grid_mismatch` (`qmap-s2c01` = start levels, `configs.csv` = expansion)
    - `attribute_mismatch`
    - `control_mismatch` (S2 `cpfa` vs S1)
    - `start_config_mismatch` (`qmap-s2c01` vs SW `qmap-sw`: values with defaults filled, then `collected` on 70 pairs)
-   - `switch_not_reached`
+   - `switch_not_reached` (any config with `n_switch_on_travel` 0 in all 70 runs)
    - `X_d_undefined`
 3. Lines from the S2 `cpfa` control: δ_d = 2 · σ_d · √(2 / N_d), ddof 1. X_d = 0.6 · mean `collected` of control runs with `share_pheromone` = 0.
 4. Per config: E1 (Δ_d ≥ −δ_d on all 3), E2 (sign test p ≥ 0.05 on powerlaw and clustered).

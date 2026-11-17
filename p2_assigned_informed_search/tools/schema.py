@@ -59,7 +59,7 @@ SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
     "SW": (("cpfa", "qmap-ref", "qmap-sw", "qmap-sw1", "qmap-arr", "qmap-t7b"),
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
     # S2 factorial of D-068: the control and 16 configs (DESIGN Table 6b), D-046 seeds
-    "S2": (("cpfa", *(f"{S2_ARM_PREFIX}{i:02d}" for i in range(1, 17))),
+    "S2": (("cpfa", *(f"{S2_ARM_PREFIX}{i:02d}" for i in range(1, 9))),  # 8 configs, D-070
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
 }
 LAYOUT_SETS = ("S3", "S4")        # DESIGN 6.6 items 5 and 6

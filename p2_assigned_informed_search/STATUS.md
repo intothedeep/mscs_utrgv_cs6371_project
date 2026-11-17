@@ -120,3 +120,5 @@
 ~~2026-11-17 D-068 smoke SenseOnTravel 2 on SW base (1 seed, no claim): 3 of 3 exit 0; out-leg pickups 10 / 4 / 0 (clustered switches early, 182 switches); smoke passes as an engagement check, factor enters S2; DESIGN leftovers for D-068 done (architect) (results/real/SW/run_log.txt)~~ <!-- SUPERSEDED 2026-11-17 -->
 2026-11-17 make_runs plans S2 (17 configs, 1,190 runs on copy), start config qmap-s2c01 equals qmap-sw by value; D-069 (developer, DECISIONS.md)
 2026-11-17 D-070: smoke fails DESIGN §6.3 item 1 (clustered 0 out-leg pickups); SenseOnTravel stays 0; S2 = 9 configs, 630 runs (DECISIONS.md)
+2026-11-17 schema S2 arms 16 -> 8 (D-070); planning on a copy gives 630 runs, c01 = start config, every qmap config has SwitchWithin 1000, no SenseOnTravel 2, cpfa has none (main session)
+2026-11-17 S2 prereg, halo v2, idea status updated to 9 configs, 630 runs (D-070); JSON ok (data-analyst, main session)
