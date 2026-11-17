@@ -1,0 +1,3721 @@
+{
+  "title": "S2 tuning verdict",
+  "mock": 0,
+  "set": "S2",
+  "criteria_file": "prereg/S2_tuning.json",
+  "criteria_sha256": "4cbde22ab8e6ed9d081e84a1e9986c5794215f4720d8d04b603de0ce11c6dcc2",
+  "grid_file": "prereg/S2_grid.json",
+  "grid_sha256": "6af1a54737f2cdef66053c438f11250b034e520e292ad2aabfcb7f73e83e7e83",
+  "rates_file": "prereg/step2_screen.json",
+  "rates_file_sha256": "237a2d63d734b2e4d5d893ef1498f91b1894e1c58bdc990c2d5197bcfe34a08b",
+  "script": "results/real/S2/s2_verdict.py",
+  "script_sha256": "e6713783c7d46e1326df476855902f07b93c1e0cccd36164281393a800c4475e",
+  "runs_csv_sha256": "d52e2b32eada7eebbe9000f9acfe199dd898b442e7e4164887be48ab810fd4c4",
+  "s0v2_invariance_sha256": "d00ad42072a999e3af6ffbd094adabbfbef2dd4ec8981af84c4e88d59ae632da",
+  "check_warn_counts_as_pass": true,
+  "reading_choices": [
+    "sha_mismatch is a refusal with no output (verdict_plan.md step 1), not a written no_verdict",
+    "s0v2_not_passed: invariance.json pairs and criteria sha, and the S0v2 cpfa code_version v6. Commit equality with S2 is not required (code.precondition names v6 only). Shown as info",
+    "build_mismatch: the manifest key is git_commit. runs.csv code_commit is checked too",
+    "grid_mismatch: expansion re-implemented (make_runs.py form, JSON key order). configs.csv has no SwitchWithin column, so SwitchWithin is checked on the expansion only",
+    "attribute_mismatch: exact string compare. start_config_mismatch (a): numeric, defaults filled both sides",
+    "start_config_mismatch (b): an SW or S2 cell that is not one usable row cannot be confirmed and is listed",
+    "control_mismatch: valid S1 run = complete 1 and not the dropped_run of prereg_rule_inputs.json",
+    "switch_not_reached: '0 in every run' needs the counter known in all 70 runs",
+    "near_line = ci_low < line < ci_high (strict, T7 and SW form)",
+    "near-tie in_band = ci_low <= 0 <= ci_high (interval covers 0, closed)",
+    "exact tie on integers: lcm * score_3d = sum over d of sum_d * (lcm / N_d)",
+    "effects: main = mean(high) - mean(low) per seed. Interaction = half-difference of the 2x2 means",
+    "collapse random: the X_d formula applied to the random control, report-only, no line",
+    "share_pheromone 'pooled' read as the mean of per-run shares"
+  ],
+  "state": "PICKED",
+  "pick": "qmap-s2c07",
+  "fallback": null,
+  "frozen_config": {
+    "arm": "qmap-s2c07",
+    "levels": {
+      "SwitchWithin": "1000",
+      "RHalo": "0.6",
+      "QMap": "0.5",
+      "TRes": "60"
+    },
+    "why": "pick_rule.pick"
+  },
+  "eligible_configs": [
+    "qmap-s2c01",
+    "qmap-s2c02",
+    "qmap-s2c03",
+    "qmap-s2c04",
+    "qmap-s2c05",
+    "qmap-s2c06",
+    "qmap-s2c07",
+    "qmap-s2c08"
+  ],
+  "tied_at_best": [],
+  "near_tie": {
+    "status": "report-only, never changes the pick (D-048)",
+    "pick": "qmap-s2c07",
+    "band": [
+      {
+        "config": "qmap-s2c01",
+        "S_point": 27.166666666666664,
+        "ci_low": 13.0,
+        "ci_high": 42.13333333333333,
+        "in_band": false
+      },
+      {
+        "config": "qmap-s2c02",
+        "S_point": 29.666666666666668,
+        "ci_low": 14.799166666666673,
+        "ci_high": 44.733333333333334,
+        "in_band": false
+      },
+      {
+        "config": "qmap-s2c03",
+        "S_point": 0.4333333333333331,
+        "ci_low": -9.333333333333334,
+        "ci_high": 10.634166666666655,
+        "in_band": true
+      },
+      {
+        "config": "qmap-s2c04",
+        "S_point": 6.7,
+        "ci_low": -5.033333333333332,
+        "ci_high": 17.90083333333332,
+        "in_band": true
+      },
+      {
+        "config": "qmap-s2c05",
+        "S_point": 21.133333333333333,
+        "ci_low": 11.933333333333334,
+        "ci_high": 30.733333333333334,
+        "in_band": false
+      },
+      {
+        "config": "qmap-s2c06",
+        "S_point": 23.599999999999998,
+        "ci_low": 9.699166666666674,
+        "ci_high": 37.93333333333334,
+        "in_band": false
+      },
+      {
+        "config": "qmap-s2c08",
+        "S_point": 0.5999999999999996,
+        "ci_low": -10.066666666666666,
+        "ci_high": 11.200833333333321,
+        "in_band": true
+      }
+    ],
+    "in_band": [
+      "qmap-s2c03",
+      "qmap-s2c04",
+      "qmap-s2c08"
+    ]
+  },
+  "configs": {
+    "qmap-s2c01": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0",
+        "TRes": "60"
+      },
+      "n_changes_from_start": 0,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 7.2,
+            "line": -5.55297717945568,
+            "ci": [
+              0.8,
+              13.4
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -11.7,
+            "line": -23.97138140443269,
+            "ci": [
+              -32.500833333333325,
+              8.566666666666666
+            ],
+            "near_line": true
+          },
+          "clustered": {
+            "passes": true,
+            "delta": -5.8,
+            "line": -23.42418437839626,
+            "ci": [
+              -30.334166666666658,
+              18.800833333333323
+            ],
+            "near_line": true
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 4,
+            "c": 1,
+            "n": 5,
+            "p": 0.1875,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1004,
+              1011,
+              1016,
+              1018
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 7,
+            "c": 7,
+            "n": 14,
+            "p": 0.604736328125,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1003,
+              1004,
+              1008,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1018,
+              1021,
+              1024,
+              1027
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 218.1,
+        "powerlaw": 175.4,
+        "clustered": 100.9
+      },
+      "score_3d": 494.4,
+      "score_3d_times_lcm": 14832
+    },
+    "qmap-s2c02": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0",
+        "TRes": "120"
+      },
+      "n_changes_from_start": 1,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 1.9,
+            "line": -5.55297717945568,
+            "ci": [
+              -3.7,
+              7.4
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -12.5,
+            "line": -23.97138140443269,
+            "ci": [
+              -32.6,
+              7.534166666666654
+            ],
+            "near_line": true
+          },
+          "clustered": {
+            "passes": true,
+            "delta": -2.2,
+            "line": -23.42418437839626,
+            "ci": [
+              -29.76749999999999,
+              26.000833333333322
+            ],
+            "near_line": true
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 4,
+            "c": 1,
+            "n": 5,
+            "p": 0.1875,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1011,
+              1013,
+              1016,
+              1018
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 9,
+            "c": 9,
+            "n": 18,
+            "p": 0.5927352905273438,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1003,
+              1008,
+              1010,
+              1012,
+              1013,
+              1014,
+              1017,
+              1018,
+              1021,
+              1024,
+              1027,
+              1028
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 212.8,
+        "powerlaw": 174.6,
+        "clustered": 104.5
+      },
+      "score_3d": 491.9,
+      "score_3d_times_lcm": 14757
+    },
+    "qmap-s2c03": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0.5",
+        "TRes": "60"
+      },
+      "n_changes_from_start": 1,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 7.2,
+            "line": -5.55297717945568,
+            "ci": [
+              0.8,
+              13.3
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -4.566666666666666,
+            "line": -23.97138140443269,
+            "ci": [
+              -21.633333333333333,
+              13.5
+            ],
+            "near_line": false
+          },
+          "clustered": {
+            "passes": true,
+            "delta": 13.8,
+            "line": -23.42418437839626,
+            "ci": [
+              -6.367499999999993,
+              33.833333333333336
+            ],
+            "near_line": false
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 2,
+            "c": 1,
+            "n": 3,
+            "p": 0.5,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1016,
+              1018
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 2,
+            "c": 11,
+            "n": 13,
+            "p": 0.998291015625,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1008,
+              1010,
+              1024
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 218.1,
+        "powerlaw": 182.53333333333333,
+        "clustered": 120.5
+      },
+      "score_3d": 521.1333333333333,
+      "score_3d_times_lcm": 15634
+    },
+    "qmap-s2c04": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0.5",
+        "TRes": "120"
+      },
+      "n_changes_from_start": 2,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 1.9,
+            "line": -5.55297717945568,
+            "ci": [
+              -3.6,
+              7.5
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -4.5,
+            "line": -23.97138140443269,
+            "ci": [
+              -21.300833333333326,
+              12.834166666666656
+            ],
+            "near_line": false
+          },
+          "clustered": {
+            "passes": true,
+            "delta": 12.766666666666667,
+            "line": -23.42418437839626,
+            "ci": [
+              -10.500833333333325,
+              36.367499999999986
+            ],
+            "near_line": false
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 2,
+            "c": 2,
+            "n": 4,
+            "p": 0.6875,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1016
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 6,
+            "c": 10,
+            "n": 16,
+            "p": 0.8949432373046875,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1008,
+              1010,
+              1012,
+              1017,
+              1018,
+              1021,
+              1024,
+              1027
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 212.8,
+        "powerlaw": 182.6,
+        "clustered": 119.46666666666667
+      },
+      "score_3d": 514.8666666666667,
+      "score_3d_times_lcm": 15446
+    },
+    "qmap-s2c05": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0",
+        "TRes": "60"
+      },
+      "n_changes_from_start": 1,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 4.5,
+            "line": -5.55297717945568,
+            "ci": [
+              0.4,
+              9.3
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -11.666666666666666,
+            "line": -23.97138140443269,
+            "ci": [
+              -31.500833333333325,
+              7.967499999999988
+            ],
+            "near_line": true
+          },
+          "clustered": {
+            "passes": true,
+            "delta": 2.9,
+            "line": -23.42418437839626,
+            "ci": [
+              -24.3,
+              29.635833333333295
+            ],
+            "near_line": true
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 3,
+            "c": 1,
+            "n": 4,
+            "p": 0.3125,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1011,
+              1016,
+              1018
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 7,
+            "c": 8,
+            "n": 15,
+            "p": 0.696380615234375,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1003,
+              1008,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1018,
+              1021,
+              1024,
+              1027
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 215.4,
+        "powerlaw": 175.43333333333334,
+        "clustered": 109.6
+      },
+      "score_3d": 500.4333333333334,
+      "score_3d_times_lcm": 15013
+    },
+    "qmap-s2c06": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0",
+        "TRes": "120"
+      },
+      "n_changes_from_start": 2,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 4.7,
+            "line": -5.55297717945568,
+            "ci": [
+              -0.5,
+              9.4
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -7.066666666666666,
+            "line": -23.97138140443269,
+            "ci": [
+              -28.066666666666666,
+              12.733333333333333
+            ],
+            "near_line": true
+          },
+          "clustered": {
+            "passes": true,
+            "delta": -4.366666666666666,
+            "line": -23.42418437839626,
+            "ci": [
+              -30.03416666666666,
+              21.4
+            ],
+            "near_line": true
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 3,
+            "c": 1,
+            "n": 4,
+            "p": 0.3125,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1011,
+              1016,
+              1018
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 9,
+            "c": 8,
+            "n": 17,
+            "p": 0.5,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1003,
+              1008,
+              1010,
+              1011,
+              1012,
+              1013,
+              1014,
+              1017,
+              1018,
+              1021,
+              1024,
+              1026,
+              1027
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 215.6,
+        "powerlaw": 180.03333333333333,
+        "clustered": 102.33333333333333
+      },
+      "score_3d": 497.96666666666664,
+      "score_3d_times_lcm": 14939
+    },
+    "qmap-s2c07": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0.5",
+        "TRes": "60"
+      },
+      "n_changes_from_start": 2,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 4.5,
+            "line": -5.55297717945568,
+            "ci": [
+              0.4,
+              9.4
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -4.666666666666667,
+            "line": -23.97138140443269,
+            "ci": [
+              -21.266666666666666,
+              12.634166666666655
+            ],
+            "near_line": false
+          },
+          "clustered": {
+            "passes": true,
+            "delta": 17.033333333333335,
+            "line": -23.42418437839626,
+            "ci": [
+              -4.6,
+              39.03416666666665
+            ],
+            "near_line": false
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 3,
+            "c": 1,
+            "n": 4,
+            "p": 0.3125,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1011,
+              1016,
+              1018
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 4,
+            "c": 11,
+            "n": 15,
+            "p": 0.982421875,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1008,
+              1010,
+              1013,
+              1024,
+              1027
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 215.4,
+        "powerlaw": 182.43333333333334,
+        "clustered": 123.73333333333333
+      },
+      "score_3d": 521.5666666666667,
+      "score_3d_times_lcm": 15647
+    },
+    "qmap-s2c08": {
+      "levels": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0.5",
+        "TRes": "120"
+      },
+      "n_changes_from_start": 3,
+      "E1": {
+        "passes": true,
+        "per_distribution": {
+          "random": {
+            "passes": true,
+            "delta": 4.7,
+            "line": -5.55297717945568,
+            "ci": [
+              -0.5,
+              9.3
+            ],
+            "near_line": false
+          },
+          "powerlaw": {
+            "passes": true,
+            "delta": -1.1666666666666667,
+            "line": -23.97138140443269,
+            "ci": [
+              -18.90166666666665,
+              16.566666666666666
+            ],
+            "near_line": false
+          },
+          "clustered": {
+            "passes": true,
+            "delta": 12.733333333333333,
+            "line": -23.42418437839626,
+            "ci": [
+              -9.6,
+              34.867499999999986
+            ],
+            "near_line": false
+          }
+        }
+      },
+      "E2": {
+        "passes": true,
+        "per_distribution": {
+          "powerlaw": {
+            "X_d": 122.95199999999998,
+            "b": 3,
+            "c": 2,
+            "n": 5,
+            "p": 0.5,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1001,
+              1002,
+              1011,
+              1016
+            ]
+          },
+          "clustered": {
+            "X_d": 86.04,
+            "b": 6,
+            "c": 10,
+            "n": 16,
+            "p": 0.8949432373046875,
+            "alpha": 0.05,
+            "passes": true,
+            "flagged_seeds_config": [
+              1008,
+              1010,
+              1012,
+              1017,
+              1018,
+              1021,
+              1024,
+              1027
+            ]
+          }
+        }
+      },
+      "eligible": true,
+      "failed": {
+        "E1": [],
+        "E2": []
+      },
+      "mean_collected": {
+        "random": 215.6,
+        "powerlaw": 185.93333333333334,
+        "clustered": 119.43333333333334
+      },
+      "score_3d": 520.9666666666667,
+      "score_3d_times_lcm": 15629
+    }
+  },
+  "lines": {
+    "sigma_cpfa": {
+      "random": 6.2084172253839744,
+      "powerlaw": 46.42038048247699,
+      "clustered": 45.36073799801033
+    },
+    "delta_d_S2": {
+      "random": 5.55297717945568,
+      "powerlaw": 23.97138140443269,
+      "clustered": 23.42418437839626
+    }
+  },
+  "X_d": {
+    "powerlaw": {
+      "X_d": 122.95199999999998,
+      "n_cpfa_pheromone_zero": 25
+    },
+    "clustered": {
+      "X_d": 86.04,
+      "n_cpfa_pheromone_zero": 15
+    }
+  },
+  "score_lcm": 30,
+  "contrasts": [
+    {
+      "id": "E1_qmap-s2c01_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c01",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 7.2,
+      "ci_low": 0.8,
+      "ci_high": 13.4,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        7,
+        3,
+        0
+      ],
+      "per_seed_diff": [
+        16.0,
+        16.0,
+        -7.0,
+        -8.0,
+        7.0,
+        -5.0,
+        10.0,
+        14.0,
+        23.0,
+        6.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c01_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c01",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -11.7,
+      "ci_low": -32.500833333333325,
+      "ci_high": 8.566666666666666,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        10,
+        18,
+        2
+      ],
+      "per_seed_diff": [
+        -138.0,
+        18.0,
+        5.0,
+        -98.0,
+        8.0,
+        -8.0,
+        -9.0,
+        -4.0,
+        -8.0,
+        0.0,
+        -139.0,
+        5.0,
+        16.0,
+        -10.0,
+        48.0,
+        -157.0,
+        -7.0,
+        0.0,
+        -1.0,
+        165.0,
+        19.0,
+        -7.0,
+        14.0,
+        -3.0,
+        -4.0,
+        9.0,
+        -47.0,
+        -8.0,
+        -6.0,
+        -4.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c01_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c01",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -5.8,
+      "ci_low": -30.334166666666658,
+      "ci_high": 18.800833333333323,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        16,
+        14,
+        0
+      ],
+      "per_seed_diff": [
+        86.0,
+        102.0,
+        -87.0,
+        8.0,
+        17.0,
+        -15.0,
+        14.0,
+        -119.0,
+        5.0,
+        16.0,
+        13.0,
+        -101.0,
+        -118.0,
+        -4.0,
+        86.0,
+        -12.0,
+        -26.0,
+        -110.0,
+        58.0,
+        7.0,
+        -16.0,
+        91.0,
+        13.0,
+        -122.0,
+        99.0,
+        -34.0,
+        -106.0,
+        6.0,
+        82.0,
+        -7.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c02_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c02",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 1.9,
+      "ci_low": -3.7,
+      "ci_high": 7.4,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        6,
+        4,
+        0
+      ],
+      "per_seed_diff": [
+        7.0,
+        19.0,
+        1.0,
+        -3.0,
+        2.0,
+        -14.0,
+        -6.0,
+        9.0,
+        9.0,
+        -5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c02_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c02",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -12.5,
+      "ci_low": -32.6,
+      "ci_high": 7.534166666666654,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        11,
+        18,
+        1
+      ],
+      "per_seed_diff": [
+        -132.0,
+        26.0,
+        -5.0,
+        1.0,
+        12.0,
+        -6.0,
+        -7.0,
+        -13.0,
+        -32.0,
+        3.0,
+        -120.0,
+        -11.0,
+        -82.0,
+        -11.0,
+        62.0,
+        -156.0,
+        5.0,
+        4.0,
+        0.0,
+        158.0,
+        -52.0,
+        -8.0,
+        -1.0,
+        -2.0,
+        4.0,
+        7.0,
+        -10.0,
+        -8.0,
+        4.0,
+        -5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c02_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c02",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -2.2,
+      "ci_low": -29.76749999999999,
+      "ci_high": 26.000833333333322,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        13,
+        16,
+        1
+      ],
+      "per_seed_diff": [
+        80.0,
+        127.0,
+        -83.0,
+        94.0,
+        13.0,
+        -12.0,
+        0.0,
+        -119.0,
+        4.0,
+        19.0,
+        100.0,
+        -95.0,
+        -118.0,
+        -6.0,
+        74.0,
+        -18.0,
+        -64.0,
+        -111.0,
+        122.0,
+        -56.0,
+        -5.0,
+        92.0,
+        27.0,
+        -123.0,
+        95.0,
+        -18.0,
+        -109.0,
+        -44.0,
+        87.0,
+        -19.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c03_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c03",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 7.2,
+      "ci_low": 0.8,
+      "ci_high": 13.3,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        7,
+        3,
+        0
+      ],
+      "per_seed_diff": [
+        16.0,
+        16.0,
+        -7.0,
+        -8.0,
+        7.0,
+        -5.0,
+        10.0,
+        14.0,
+        23.0,
+        6.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c03_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c03",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -4.566666666666666,
+      "ci_low": -21.633333333333333,
+      "ci_high": 13.5,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        10,
+        18,
+        2
+      ],
+      "per_seed_diff": [
+        -102.0,
+        50.0,
+        5.0,
+        -67.0,
+        8.0,
+        -8.0,
+        -9.0,
+        -4.0,
+        -8.0,
+        0.0,
+        -74.0,
+        5.0,
+        16.0,
+        -10.0,
+        48.0,
+        -121.0,
+        -7.0,
+        0.0,
+        -1.0,
+        165.0,
+        19.0,
+        -7.0,
+        14.0,
+        -3.0,
+        -4.0,
+        9.0,
+        -33.0,
+        -8.0,
+        -6.0,
+        -4.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c03_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c03",
+      "b": "cpfa",
+      "N": 30,
+      "delta": 13.8,
+      "ci_low": -6.367499999999993,
+      "ci_high": 33.833333333333336,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        18,
+        12,
+        0
+      ],
+      "per_seed_diff": [
+        87.0,
+        112.0,
+        -45.0,
+        59.0,
+        17.0,
+        -15.0,
+        14.0,
+        -66.0,
+        5.0,
+        10.0,
+        52.0,
+        -46.0,
+        -70.0,
+        54.0,
+        86.0,
+        -12.0,
+        -4.0,
+        -53.0,
+        82.0,
+        7.0,
+        28.0,
+        91.0,
+        13.0,
+        -104.0,
+        99.0,
+        -13.0,
+        -55.0,
+        6.0,
+        82.0,
+        -7.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c04_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c04",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 1.9,
+      "ci_low": -3.6,
+      "ci_high": 7.5,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        6,
+        4,
+        0
+      ],
+      "per_seed_diff": [
+        7.0,
+        19.0,
+        1.0,
+        -3.0,
+        2.0,
+        -14.0,
+        -6.0,
+        9.0,
+        9.0,
+        -5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c04_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c04",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -4.5,
+      "ci_low": -21.300833333333326,
+      "ci_high": 12.834166666666656,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        11,
+        18,
+        1
+      ],
+      "per_seed_diff": [
+        -107.0,
+        29.0,
+        -5.0,
+        1.0,
+        12.0,
+        -6.0,
+        -7.0,
+        -13.0,
+        -8.0,
+        3.0,
+        -77.0,
+        -11.0,
+        -49.0,
+        -11.0,
+        62.0,
+        -123.0,
+        5.0,
+        49.0,
+        0.0,
+        158.0,
+        -18.0,
+        -8.0,
+        -1.0,
+        -2.0,
+        4.0,
+        7.0,
+        -10.0,
+        -8.0,
+        4.0,
+        -5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c04_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c04",
+      "b": "cpfa",
+      "N": 30,
+      "delta": 12.766666666666667,
+      "ci_low": -10.500833333333325,
+      "ci_high": 36.367499999999986,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        15,
+        13,
+        2
+      ],
+      "per_seed_diff": [
+        80.0,
+        127.0,
+        -45.0,
+        94.0,
+        13.0,
+        -12.0,
+        0.0,
+        -70.0,
+        4.0,
+        27.0,
+        100.0,
+        -61.0,
+        -67.0,
+        72.0,
+        74.0,
+        -18.0,
+        -31.0,
+        -77.0,
+        122.0,
+        -29.0,
+        6.0,
+        92.0,
+        27.0,
+        -96.0,
+        95.0,
+        0.0,
+        -81.0,
+        -31.0,
+        87.0,
+        -19.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c05_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c05",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 4.5,
+      "ci_low": 0.4,
+      "ci_high": 9.3,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        5,
+        4,
+        1
+      ],
+      "per_seed_diff": [
+        13.0,
+        1.0,
+        11.0,
+        -2.0,
+        -1.0,
+        0.0,
+        -1.0,
+        6.0,
+        20.0,
+        -2.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c05_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c05",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -11.666666666666666,
+      "ci_low": -31.500833333333325,
+      "ci_high": 7.967499999999988,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        11,
+        18,
+        1
+      ],
+      "per_seed_diff": [
+        -136.0,
+        14.0,
+        -8.0,
+        -1.0,
+        4.0,
+        -14.0,
+        -4.0,
+        -2.0,
+        -4.0,
+        -15.0,
+        -130.0,
+        -24.0,
+        2.0,
+        -18.0,
+        47.0,
+        -162.0,
+        -77.0,
+        -2.0,
+        4.0,
+        161.0,
+        20.0,
+        -3.0,
+        5.0,
+        -2.0,
+        4.0,
+        6.0,
+        -2.0,
+        -14.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c05_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c05",
+      "b": "cpfa",
+      "N": 30,
+      "delta": 2.9,
+      "ci_low": -24.3,
+      "ci_high": 29.635833333333295,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        15,
+        14,
+        1
+      ],
+      "per_seed_diff": [
+        85.0,
+        123.0,
+        -87.0,
+        97.0,
+        16.0,
+        0.0,
+        -1.0,
+        -119.0,
+        2.0,
+        26.0,
+        27.0,
+        -101.0,
+        -123.0,
+        -3.0,
+        81.0,
+        -19.0,
+        29.0,
+        -110.0,
+        109.0,
+        -5.0,
+        -15.0,
+        97.0,
+        -5.0,
+        -122.0,
+        104.0,
+        9.0,
+        -103.0,
+        13.0,
+        87.0,
+        -5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c06_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c06",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 4.7,
+      "ci_low": -0.5,
+      "ci_high": 9.4,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        7,
+        3,
+        0
+      ],
+      "per_seed_diff": [
+        15.0,
+        11.0,
+        -4.0,
+        7.0,
+        5.0,
+        -8.0,
+        5.0,
+        13.0,
+        11.0,
+        -8.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c06_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c06",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -7.066666666666666,
+      "ci_low": -28.066666666666666,
+      "ci_high": 12.733333333333333,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        16,
+        14,
+        0
+      ],
+      "per_seed_diff": [
+        -141.0,
+        29.0,
+        3.0,
+        -4.0,
+        12.0,
+        -4.0,
+        -5.0,
+        -11.0,
+        -5.0,
+        2.0,
+        -124.0,
+        -70.0,
+        3.0,
+        -2.0,
+        56.0,
+        -162.0,
+        -3.0,
+        -4.0,
+        11.0,
+        155.0,
+        24.0,
+        2.0,
+        12.0,
+        11.0,
+        2.0,
+        4.0,
+        -6.0,
+        -11.0,
+        9.0,
+        5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c06_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c06",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -4.366666666666666,
+      "ci_low": -30.03416666666666,
+      "ci_high": 21.4,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": true,
+      "wins_losses_ties": [
+        16,
+        13,
+        1
+      ],
+      "per_seed_diff": [
+        80.0,
+        106.0,
+        -83.0,
+        94.0,
+        21.0,
+        4.0,
+        -4.0,
+        -119.0,
+        12.0,
+        6.0,
+        21.0,
+        -95.0,
+        -123.0,
+        -5.0,
+        83.0,
+        6.0,
+        -64.0,
+        -111.0,
+        67.0,
+        0.0,
+        -14.0,
+        105.0,
+        17.0,
+        -121.0,
+        92.0,
+        -74.0,
+        -106.0,
+        7.0,
+        81.0,
+        -14.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c07_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c07",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 4.5,
+      "ci_low": 0.4,
+      "ci_high": 9.4,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        5,
+        4,
+        1
+      ],
+      "per_seed_diff": [
+        13.0,
+        1.0,
+        11.0,
+        -2.0,
+        -1.0,
+        0.0,
+        -1.0,
+        6.0,
+        20.0,
+        -2.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c07_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c07",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -4.666666666666667,
+      "ci_low": -21.266666666666666,
+      "ci_high": 12.634166666666655,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        12,
+        17,
+        1
+      ],
+      "per_seed_diff": [
+        -101.0,
+        60.0,
+        -8.0,
+        -1.0,
+        4.0,
+        -14.0,
+        -4.0,
+        -2.0,
+        -4.0,
+        -15.0,
+        -91.0,
+        -15.0,
+        2.0,
+        -18.0,
+        47.0,
+        -111.0,
+        -59.0,
+        10.0,
+        4.0,
+        161.0,
+        20.0,
+        -3.0,
+        5.0,
+        -2.0,
+        4.0,
+        6.0,
+        -2.0,
+        -14.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c07_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c07",
+      "b": "cpfa",
+      "N": 30,
+      "delta": 17.033333333333335,
+      "ci_low": -4.6,
+      "ci_high": 39.03416666666665,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        18,
+        11,
+        1
+      ],
+      "per_seed_diff": [
+        85.0,
+        123.0,
+        -39.0,
+        97.0,
+        16.0,
+        0.0,
+        -1.0,
+        -64.0,
+        2.0,
+        7.0,
+        59.0,
+        -48.0,
+        -84.0,
+        47.0,
+        81.0,
+        -21.0,
+        29.0,
+        -57.0,
+        109.0,
+        -5.0,
+        34.0,
+        97.0,
+        5.0,
+        -101.0,
+        104.0,
+        9.0,
+        -68.0,
+        13.0,
+        87.0,
+        -5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c08_random",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-s2c08",
+      "b": "cpfa",
+      "N": 10,
+      "delta": 4.7,
+      "ci_low": -0.5,
+      "ci_high": 9.3,
+      "line": -5.55297717945568,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        7,
+        3,
+        0
+      ],
+      "per_seed_diff": [
+        15.0,
+        11.0,
+        -4.0,
+        7.0,
+        5.0,
+        -8.0,
+        5.0,
+        13.0,
+        11.0,
+        -8.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c08_powerlaw",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-s2c08",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -1.1666666666666667,
+      "ci_low": -18.90166666666665,
+      "ci_high": 16.566666666666666,
+      "line": -23.97138140443269,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        17,
+        13,
+        0
+      ],
+      "per_seed_diff": [
+        -109.0,
+        34.0,
+        3.0,
+        -4.0,
+        12.0,
+        -4.0,
+        -5.0,
+        -11.0,
+        -5.0,
+        2.0,
+        -98.0,
+        -45.0,
+        3.0,
+        -2.0,
+        56.0,
+        -128.0,
+        -3.0,
+        51.0,
+        11.0,
+        155.0,
+        24.0,
+        2.0,
+        12.0,
+        11.0,
+        2.0,
+        4.0,
+        -6.0,
+        -11.0,
+        9.0,
+        5.0
+      ]
+    },
+    {
+      "id": "E1_qmap-s2c08_clustered",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-s2c08",
+      "b": "cpfa",
+      "N": 30,
+      "delta": 12.733333333333333,
+      "ci_low": -9.6,
+      "ci_high": 34.867499999999986,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": false,
+      "wins_losses_ties": [
+        17,
+        12,
+        1
+      ],
+      "per_seed_diff": [
+        80.0,
+        106.0,
+        -41.0,
+        94.0,
+        21.0,
+        4.0,
+        -4.0,
+        -70.0,
+        12.0,
+        41.0,
+        62.0,
+        -67.0,
+        -62.0,
+        70.0,
+        83.0,
+        6.0,
+        -29.0,
+        -76.0,
+        89.0,
+        0.0,
+        -2.0,
+        105.0,
+        17.0,
+        -90.0,
+        92.0,
+        -44.0,
+        -89.0,
+        7.0,
+        81.0,
+        -14.0
+      ]
+    }
+  ],
+  "report_only": {
+    "status": "report-only. No threshold, no verdict, no action (report_only.status)",
+    "config_table": [
+      {
+        "arm": "cpfa",
+        "eligible": "",
+        "mean_random": 210.9,
+        "pct_vs_cpfa_random": 0.0,
+        "mean_powerlaw": 187.1,
+        "pct_vs_cpfa_powerlaw": 0.0,
+        "mean_clustered": 106.7,
+        "pct_vs_cpfa_clustered": 0.0,
+        "score_3d": 504.7
+      },
+      {
+        "arm": "qmap-s2c01",
+        "eligible": true,
+        "mean_random": 218.1,
+        "pct_vs_cpfa_random": 3.413940256045514,
+        "mean_powerlaw": 175.4,
+        "pct_vs_cpfa_powerlaw": -6.253340459647242,
+        "mean_clustered": 100.9,
+        "pct_vs_cpfa_clustered": -5.4358013120899695,
+        "score_3d": 494.4
+      },
+      {
+        "arm": "qmap-s2c02",
+        "eligible": true,
+        "mean_random": 212.8,
+        "pct_vs_cpfa_random": 0.9009009009009036,
+        "mean_powerlaw": 174.6,
+        "pct_vs_cpfa_powerlaw": -6.680919294494923,
+        "mean_clustered": 104.5,
+        "pct_vs_cpfa_clustered": -2.0618556701030952,
+        "score_3d": 491.9
+      },
+      {
+        "arm": "qmap-s2c03",
+        "eligible": true,
+        "mean_random": 218.1,
+        "pct_vs_cpfa_random": 3.413940256045514,
+        "mean_powerlaw": 182.53333333333333,
+        "pct_vs_cpfa_powerlaw": -2.4407625155888097,
+        "mean_clustered": 120.5,
+        "pct_vs_cpfa_clustered": 12.933458294283033,
+        "score_3d": 521.1333333333333
+      },
+      {
+        "arm": "qmap-s2c04",
+        "eligible": true,
+        "mean_random": 212.8,
+        "pct_vs_cpfa_random": 0.9009009009009036,
+        "mean_powerlaw": 182.6,
+        "pct_vs_cpfa_powerlaw": -2.405130946018172,
+        "mean_clustered": 119.46666666666667,
+        "pct_vs_cpfa_clustered": 11.965010934083097,
+        "score_3d": 514.8666666666667
+      },
+      {
+        "arm": "qmap-s2c05",
+        "eligible": true,
+        "mean_random": 215.4,
+        "pct_vs_cpfa_random": 2.1337126600284493,
+        "mean_powerlaw": 175.43333333333334,
+        "pct_vs_cpfa_powerlaw": -6.235524674861922,
+        "mean_clustered": 109.6,
+        "pct_vs_cpfa_clustered": 2.7179006560449777,
+        "score_3d": 500.4333333333334
+      },
+      {
+        "arm": "qmap-s2c06",
+        "eligible": true,
+        "mean_random": 215.6,
+        "pct_vs_cpfa_random": 2.2285443338074864,
+        "mean_powerlaw": 180.03333333333333,
+        "pct_vs_cpfa_powerlaw": -3.7769463744877942,
+        "mean_clustered": 102.33333333333333,
+        "pct_vs_cpfa_clustered": -4.092471102780388,
+        "score_3d": 497.96666666666664
+      },
+      {
+        "arm": "qmap-s2c07",
+        "eligible": true,
+        "mean_random": 215.4,
+        "pct_vs_cpfa_random": 2.1337126600284493,
+        "mean_powerlaw": 182.43333333333334,
+        "pct_vs_cpfa_powerlaw": -2.494209869944766,
+        "mean_clustered": 123.73333333333333,
+        "pct_vs_cpfa_clustered": 15.963761324586063,
+        "score_3d": 521.5666666666667
+      },
+      {
+        "arm": "qmap-s2c08",
+        "eligible": true,
+        "mean_random": 215.6,
+        "pct_vs_cpfa_random": 2.2285443338074864,
+        "mean_powerlaw": 185.93333333333334,
+        "pct_vs_cpfa_powerlaw": -0.6235524674861878,
+        "mean_clustered": 119.43333333333334,
+        "pct_vs_cpfa_clustered": 11.933770696657296,
+        "score_3d": 520.9666666666667
+      }
+    ],
+    "effects": [
+      {
+        "id": "main_RHalo",
+        "kind": "report_only",
+        "distribution": "random",
+        "a": "RHalo high",
+        "b": "RHalo low",
+        "N": 10,
+        "delta": 0.05,
+        "ci_low": -3.5,
+        "ci_high": 3.3,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_QMap",
+        "kind": "report_only",
+        "distribution": "random",
+        "a": "QMap high",
+        "b": "QMap low",
+        "N": 10,
+        "delta": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_TRes",
+        "kind": "report_only",
+        "distribution": "random",
+        "a": "TRes high",
+        "b": "TRes low",
+        "N": 10,
+        "delta": -2.55,
+        "ci_low": -6.15,
+        "ci_high": 1.2,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_RHaloxQMap",
+        "kind": "report_only",
+        "distribution": "random",
+        "a": "RHaloxQMap",
+        "b": "half-difference",
+        "N": 10,
+        "delta": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_RHaloxTRes",
+        "kind": "report_only",
+        "distribution": "random",
+        "a": "RHaloxTRes",
+        "b": "half-difference",
+        "N": 10,
+        "delta": 2.75,
+        "ci_low": -1.1,
+        "ci_high": 5.75,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_QMapxTRes",
+        "kind": "report_only",
+        "distribution": "random",
+        "a": "QMapxTRes",
+        "b": "half-difference",
+        "N": 10,
+        "delta": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_RHalo",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "RHalo high",
+        "b": "RHalo low",
+        "N": 30,
+        "delta": 2.175,
+        "ci_low": -3.1083333333333334,
+        "ci_high": 7.291666666666667,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_QMap",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "QMap high",
+        "b": "QMap low",
+        "N": 30,
+        "delta": 7.008333333333334,
+        "ci_low": 2.9916666666666667,
+        "ci_high": 11.675,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_TRes",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "TRes high",
+        "b": "TRes low",
+        "N": 30,
+        "delta": 1.8416666666666666,
+        "ci_low": -3.8337499999999967,
+        "ci_high": 7.7,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_RHaloxQMap",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "RHaloxQMap",
+        "b": "half-difference",
+        "N": 30,
+        "delta": -0.5583333333333333,
+        "ci_low": -2.058333333333333,
+        "ci_high": 0.875,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_RHaloxTRes",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "RHaloxTRes",
+        "b": "half-difference",
+        "N": 30,
+        "delta": 2.2083333333333335,
+        "ci_low": -2.825,
+        "ci_high": 7.358333333333333,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_QMapxTRes",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "QMapxTRes",
+        "b": "half-difference",
+        "N": 30,
+        "delta": -0.058333333333333334,
+        "ci_low": -2.2416666666666667,
+        "ci_high": 2.341666666666667,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_RHalo",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "RHalo high",
+        "b": "RHalo low",
+        "N": 30,
+        "delta": 2.433333333333333,
+        "ci_low": -1.425,
+        "ci_high": 6.516874999999997,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_QMap",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "QMap high",
+        "b": "QMap low",
+        "N": 30,
+        "delta": 16.45,
+        "ci_low": 9.774791666666669,
+        "ci_high": 23.45854166666666,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "main_TRes",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "TRes high",
+        "b": "TRes low",
+        "N": 30,
+        "delta": -2.25,
+        "ci_low": -8.258749999999996,
+        "ci_high": 3.4002083333333304,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_RHaloxQMap",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "RHaloxQMap",
+        "b": "half-difference",
+        "N": 30,
+        "delta": -0.8333333333333334,
+        "ci_low": -2.1666666666666665,
+        "ci_high": 0.4083333333333333,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_RHaloxTRes",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "RHaloxTRes",
+        "b": "half-difference",
+        "N": 30,
+        "delta": -3.533333333333333,
+        "ci_low": -9.408541666666665,
+        "ci_high": 1.8337499999999938,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "int_QMapxTRes",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "QMapxTRes",
+        "b": "half-difference",
+        "N": 30,
+        "delta": -0.4166666666666667,
+        "ci_low": -3.0668749999999982,
+        "ci_high": 2.233541666666664,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      }
+    ],
+    "collapse": {
+      "X_d": {
+        "powerlaw": {
+          "X_d": 122.95199999999998,
+          "n_cpfa_pheromone_zero": 25
+        },
+        "clustered": {
+          "X_d": 86.04,
+          "n_cpfa_pheromone_zero": 15
+        }
+      },
+      "random": {
+        "X_random_report_only": 126.53999999999999,
+        "n_cpfa_pheromone_zero": 10
+      },
+      "counts": {
+        "powerlaw": {
+          "cpfa": 3,
+          "qmap-s2c01": 6,
+          "qmap-s2c02": 6,
+          "qmap-s2c03": 4,
+          "qmap-s2c04": 3,
+          "qmap-s2c05": 5,
+          "qmap-s2c06": 5,
+          "qmap-s2c07": 5,
+          "qmap-s2c08": 4
+        },
+        "clustered": {
+          "cpfa": 12,
+          "qmap-s2c01": 12,
+          "qmap-s2c02": 12,
+          "qmap-s2c03": 3,
+          "qmap-s2c04": 8,
+          "qmap-s2c05": 11,
+          "qmap-s2c06": 13,
+          "qmap-s2c07": 5,
+          "qmap-s2c08": 8
+        },
+        "random": {
+          "cpfa": 0,
+          "qmap-s2c01": 0,
+          "qmap-s2c02": 0,
+          "qmap-s2c03": 0,
+          "qmap-s2c04": 0,
+          "qmap-s2c05": 0,
+          "qmap-s2c06": 0,
+          "qmap-s2c07": 0,
+          "qmap-s2c08": 0
+        }
+      },
+      "qmap_contrast": [
+        {
+          "id": "collapse_QMap_0.5_vs_0",
+          "kind": "report_only",
+          "distribution": "random",
+          "a": "collapse count over ['qmap-s2c03', 'qmap-s2c04', 'qmap-s2c07', 'qmap-s2c08']",
+          "b": "collapse count over ['qmap-s2c01', 'qmap-s2c02', 'qmap-s2c05', 'qmap-s2c06']",
+          "N": 10,
+          "delta": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "line": null,
+          "passes": null,
+          "near_line": null
+        },
+        {
+          "id": "collapse_QMap_0.5_vs_0",
+          "kind": "report_only",
+          "distribution": "powerlaw",
+          "a": "collapse count over ['qmap-s2c03', 'qmap-s2c04', 'qmap-s2c07', 'qmap-s2c08']",
+          "b": "collapse count over ['qmap-s2c01', 'qmap-s2c02', 'qmap-s2c05', 'qmap-s2c06']",
+          "N": 30,
+          "delta": -0.2,
+          "ci_low": -0.4,
+          "ci_high": -0.03333333333333333,
+          "line": null,
+          "passes": null,
+          "near_line": null
+        },
+        {
+          "id": "collapse_QMap_0.5_vs_0",
+          "kind": "report_only",
+          "distribution": "clustered",
+          "a": "collapse count over ['qmap-s2c03', 'qmap-s2c04', 'qmap-s2c07', 'qmap-s2c08']",
+          "b": "collapse count over ['qmap-s2c01', 'qmap-s2c02', 'qmap-s2c05', 'qmap-s2c06']",
+          "N": 30,
+          "delta": -0.8,
+          "ci_low": -1.2666666666666666,
+          "ci_high": -0.4,
+          "line": null,
+          "passes": null,
+          "near_line": null
+        }
+      ]
+    },
+    "blocking": [
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c01",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 61.0,
+        "ci_low": 0.0,
+        "ci_high": 165.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c01",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -19.77777777777778,
+        "ci_low": -39.74074074074074,
+        "ci_high": -2.7027777777777913,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c01",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 51.75,
+        "ci_low": 27.583333333333332,
+        "ci_high": 75.66666666666667,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c01",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -44.166666666666664,
+        "ci_low": -68.94444444444444,
+        "ci_high": -20.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c02",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 62.666666666666664,
+        "ci_low": 4.0,
+        "ci_high": 158.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c02",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -20.85185185185185,
+        "ci_low": -39.44444444444444,
+        "ci_high": -4.6657407407407545,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c02",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 73.25,
+        "ci_low": 47.33125000000002,
+        "ci_high": 96.5,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c02",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -52.5,
+        "ci_low": -75.72222222222223,
+        "ci_high": -28.99861111111113,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c03",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 71.66666666666667,
+        "ci_low": 0.0,
+        "ci_high": 165.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c03",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -13.037037037037036,
+        "ci_low": -27.482407407407397,
+        "ci_high": -0.4074074074074074,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c03",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 70.16666666666667,
+        "ci_low": 53.083333333333336,
+        "ci_high": 85.66666666666667,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c03",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -23.77777777777778,
+        "ci_low": -40.111111111111114,
+        "ci_high": -8.38888888888889,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c04",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 78.66666666666667,
+        "ci_low": 29.0,
+        "ci_high": 158.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c04",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -13.74074074074074,
+        "ci_low": -27.88888888888889,
+        "ci_high": -1.1851851851851851,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c04",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 81.33333333333333,
+        "ci_low": 61.08125000000002,
+        "ci_high": 99.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c04",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -32.94444444444444,
+        "ci_low": -49.27777777777778,
+        "ci_high": -17.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c05",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 57.666666666666664,
+        "ci_low": -2.0,
+        "ci_high": 161.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c05",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -19.37037037037037,
+        "ci_low": -38.334259259259255,
+        "ci_high": -3.074074074074074,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c05",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 68.16666666666667,
+        "ci_low": 41.666666666666664,
+        "ci_high": 92.33333333333333,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c05",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -40.611111111111114,
+        "ci_low": -67.05555555555556,
+        "ci_high": -15.333333333333334,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c06",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 60.0,
+        "ci_low": -4.0,
+        "ci_high": 155.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c06",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -14.518518518518519,
+        "ci_low": -34.44537037037036,
+        "ci_high": 2.2222222222222223,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c06",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 59.666666666666664,
+        "ci_low": 35.166666666666664,
+        "ci_high": 82.58333333333333,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c06",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -47.05555555555556,
+        "ci_low": -72.83333333333333,
+        "ci_high": -21.55416666666669,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c07",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 77.0,
+        "ci_low": 10.0,
+        "ci_high": 161.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c07",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -13.74074074074074,
+        "ci_low": -28.0,
+        "ci_high": -1.4444444444444444,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c07",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 77.5,
+        "ci_low": 58.0,
+        "ci_high": 95.25,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c07",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -23.27777777777778,
+        "ci_low": -41.111111111111114,
+        "ci_high": -6.611111111111111,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c08",
+        "b": "cpfa",
+        "N": 3,
+        "delta": 80.0,
+        "ci_low": 34.0,
+        "ci_high": 155.0,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "powerlaw",
+        "a": "qmap-s2c08",
+        "b": "cpfa",
+        "N": 27,
+        "delta": -10.185185185185185,
+        "ci_low": -26.074074074074073,
+        "ci_high": 3.5925925925925926,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_collapsed",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c08",
+        "b": "cpfa",
+        "N": 12,
+        "delta": 75.08333333333333,
+        "ci_low": 56.833333333333336,
+        "ci_high": 89.66666666666667,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      },
+      {
+        "id": "block_normal",
+        "kind": "report_only",
+        "distribution": "clustered",
+        "a": "qmap-s2c08",
+        "b": "cpfa",
+        "N": 18,
+        "delta": -28.833333333333332,
+        "ci_low": -46.611111111111114,
+        "ci_high": -11.27638888888891,
+        "line": null,
+        "passes": null,
+        "near_line": null
+      }
+    ],
+    "columns": {
+      "cpfa": {
+        "random": {
+          "collision_s_median": 1090.115,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": null
+        },
+        "powerlaw": {
+          "collision_s_median": 914.8205,
+          "share_pheromone_mean_of_runs": 0.07052845882209016,
+          "near_pickup_target_share_mean": null
+        },
+        "clustered": {
+          "collision_s_median": 614.6795,
+          "share_pheromone_mean_of_runs": 0.21044763360051486,
+          "near_pickup_target_share_mean": null
+        }
+      },
+      "qmap-s2c01": {
+        "random": {
+          "collision_s_median": 1042.325,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.6988751954305356
+        },
+        "powerlaw": {
+          "collision_s_median": 876.578,
+          "share_pheromone_mean_of_runs": 0.06312105194224926,
+          "near_pickup_target_share_mean": 0.5897764292079426
+        },
+        "clustered": {
+          "collision_s_median": 1171.225,
+          "share_pheromone_mean_of_runs": 0.16698596985638742,
+          "near_pickup_target_share_mean": 0.31669316653253027
+        }
+      },
+      "qmap-s2c02": {
+        "random": {
+          "collision_s_median": 1052.345,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.5203158948440318
+        },
+        "powerlaw": {
+          "collision_s_median": 885.1015,
+          "share_pheromone_mean_of_runs": 0.0664298367607952,
+          "near_pickup_target_share_mean": 0.46263883276440393
+        },
+        "clustered": {
+          "collision_s_median": 587.617,
+          "share_pheromone_mean_of_runs": 0.1493054840487829,
+          "near_pickup_target_share_mean": 0.2793757333292717
+        }
+      },
+      "qmap-s2c03": {
+        "random": {
+          "collision_s_median": 1042.325,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.6988751954305356
+        },
+        "powerlaw": {
+          "collision_s_median": 876.578,
+          "share_pheromone_mean_of_runs": 0.0461248901439508,
+          "near_pickup_target_share_mean": 0.6175978871068094
+        },
+        "clustered": {
+          "collision_s_median": 856.8515,
+          "share_pheromone_mean_of_runs": 0.11360806924904052,
+          "near_pickup_target_share_mean": 0.3917874319590324
+        }
+      },
+      "qmap-s2c04": {
+        "random": {
+          "collision_s_median": 1052.345,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.5203158948440318
+        },
+        "powerlaw": {
+          "collision_s_median": 885.1015,
+          "share_pheromone_mean_of_runs": 0.04752744927062736,
+          "near_pickup_target_share_mean": 0.4851500510767534
+        },
+        "clustered": {
+          "collision_s_median": 587.617,
+          "share_pheromone_mean_of_runs": 0.10000937558606919,
+          "near_pickup_target_share_mean": 0.3321205047685563
+        }
+      },
+      "qmap-s2c05": {
+        "random": {
+          "collision_s_median": 1075.39,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.7416426876352568
+        },
+        "powerlaw": {
+          "collision_s_median": 929.9765,
+          "share_pheromone_mean_of_runs": 0.0622490503270313,
+          "near_pickup_target_share_mean": 0.616021567076915
+        },
+        "clustered": {
+          "collision_s_median": 548.2815,
+          "share_pheromone_mean_of_runs": 0.13624713926004423,
+          "near_pickup_target_share_mean": 0.372011449143829
+        }
+      },
+      "qmap-s2c06": {
+        "random": {
+          "collision_s_median": 1041.435,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.5574954598713802
+        },
+        "powerlaw": {
+          "collision_s_median": 892.328,
+          "share_pheromone_mean_of_runs": 0.05794785551666284,
+          "near_pickup_target_share_mean": 0.5091499433633725
+        },
+        "clustered": {
+          "collision_s_median": 596.703,
+          "share_pheromone_mean_of_runs": 0.1545843037515006,
+          "near_pickup_target_share_mean": 0.3024390765999208
+        }
+      },
+      "qmap-s2c07": {
+        "random": {
+          "collision_s_median": 1075.39,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.7416426876352568
+        },
+        "powerlaw": {
+          "collision_s_median": 929.9765,
+          "share_pheromone_mean_of_runs": 0.04159465558646507,
+          "near_pickup_target_share_mean": 0.6477128517252633
+        },
+        "clustered": {
+          "collision_s_median": 548.2815,
+          "share_pheromone_mean_of_runs": 0.08640233365962928,
+          "near_pickup_target_share_mean": 0.4304691659560568
+        }
+      },
+      "qmap-s2c08": {
+        "random": {
+          "collision_s_median": 1041.435,
+          "share_pheromone_mean_of_runs": 0.0,
+          "near_pickup_target_share_mean": 0.5574954598713802
+        },
+        "powerlaw": {
+          "collision_s_median": 892.328,
+          "share_pheromone_mean_of_runs": 0.03758752897497844,
+          "near_pickup_target_share_mean": 0.5325771451575033
+        },
+        "clustered": {
+          "collision_s_median": 596.703,
+          "share_pheromone_mean_of_runs": 0.09520724096618409,
+          "near_pickup_target_share_mean": 0.37553813604637293
+        }
+      }
+    },
+    "counters": {
+      "per_arm": {
+        "cpfa": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          }
+        },
+        "qmap-s2c01": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2589.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 42.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6168.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 146.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 3687.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 153.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          }
+        },
+        "qmap-s2c02": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2519.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 41.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6074.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 136.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 3683.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 134.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          }
+        },
+        "qmap-s2c03": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2589.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 42.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6403.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 149.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 4350.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 170.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          }
+        },
+        "qmap-s2c04": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2519.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 41.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6358.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 138.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 4229.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 139.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 0.0
+          }
+        },
+        "qmap-s2c05": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2559.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 48.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 4305.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6200.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 153.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 10593.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 4118.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 151.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 6995.0
+          }
+        },
+        "qmap-s2c06": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2560.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 45.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 4259.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6327.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 146.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 10744.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 3689.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 137.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 6531.0
+          }
+        },
+        "qmap-s2c07": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2559.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 48.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 4305.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6442.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 156.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 10993.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 4633.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 170.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 7831.0
+          }
+        },
+        "qmap-s2c08": {
+          "random": {
+            "n_switch_on_travel": {
+              "sum": 2560.0,
+              "n_known": 10
+            },
+            "n_map_arrivals": {
+              "sum": 45.0,
+              "n_known": 10
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 10
+            },
+            "n_halo_dropped_sum": 4259.0
+          },
+          "powerlaw": {
+            "n_switch_on_travel": {
+              "sum": 6551.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 145.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 11109.0
+          },
+          "clustered": {
+            "n_switch_on_travel": {
+              "sum": 4334.0,
+              "n_known": 30
+            },
+            "n_map_arrivals": {
+              "sum": 139.0,
+              "n_known": 30
+            },
+            "n_travel_pickups": {
+              "sum": 0.0,
+              "n_known": 30
+            },
+            "n_halo_dropped_sum": 7600.0
+          }
+        }
+      },
+      "n_travel_pickups_nonzero": []
+    },
+    "reproduction": {
+      "SW": {
+        "pairs_equal": 70,
+        "pairs_differ": 0,
+        "differences": [],
+        "absent": []
+      },
+      "T7": {
+        "pairs_equal": 70,
+        "pairs_differ": 0,
+        "differences": [],
+        "absent": []
+      }
+    },
+    "sigma_diff": {
+      "qmap-s2c01": {
+        "random": 10.757942802103631,
+        "powerlaw": 59.34885177403647,
+        "clustered": 69.53213099984286
+      },
+      "qmap-s2c02": {
+        "random": 9.46866176159839,
+        "powerlaw": 56.46588839046224,
+        "clustered": 79.13863871669157
+      },
+      "qmap-s2c03": {
+        "random": 10.757942802103631,
+        "powerlaw": 48.8048070931778,
+        "clustered": 57.152186430556654
+      },
+      "qmap-s2c04": {
+        "random": 9.46866176159839,
+        "powerlaw": 48.3441327610062,
+        "clustered": 66.74433119843539
+      },
+      "qmap-s2c05": {
+        "random": 7.706418681131261,
+        "powerlaw": 56.922411399555344,
+        "clustered": 75.6185299312643
+      },
+      "qmap-s2c06": {
+        "random": 8.55115326854935,
+        "powerlaw": 57.09999295448554,
+        "clustered": 73.85609648841283
+      },
+      "qmap-s2c07": {
+        "random": 7.706418681131261,
+        "powerlaw": 48.15874134376948,
+        "clustered": 61.897848736130726
+      },
+      "qmap-s2c08": {
+        "random": 8.55115326854935,
+        "powerlaw": 49.96625297920196,
+        "clustered": 62.580118762813285
+      }
+    }
+  },
+  "gate": {
+    "fired": [],
+    "details": {
+      "s0v2_not_passed": [],
+      "build_mismatch": [],
+      "missing_cell": [],
+      "grid_mismatch": [],
+      "attribute_mismatch": [],
+      "control_mismatch": [],
+      "start_config_mismatch": [],
+      "switch_not_reached": [],
+      "X_d_undefined": []
+    },
+    "notes": [
+      "cpfa/powerlaw/s1029: WARN counted as pass (check_warn_counts_as_pass) (20261117-083426_cpfa_powerlaw_s1029)",
+      "qmap-s2c03/clustered/s1024: WARN counted as pass (check_warn_counts_as_pass) (20261117-083426_qmap-s2c03_clustered_s1024)"
+    ],
+    "checker": {
+      "counts": {
+        "PASS": 628,
+        "WARN": 2,
+        "FAIL": 0
+      },
+      "checker_sha256": [
+        "3c4bfd5a3251402144006a27c94fa281120330d21ab5b199239b25ea550d77b5"
+      ],
+      "rule_versions": [
+        "D-043 final-step gap band"
+      ]
+    },
+    "code_commit": [
+      "4036f0b046198047621906aa87848cdb6c1d69eb"
+    ],
+    "n_cells_usable": 630,
+    "n_cells_expected": 630,
+    "evaluated_on_partial_cells": false,
+    "s0v2": {
+      "s0v2_commits": [
+        "c2ff72ca5cc76af9f436b40ae3834ae32a1bb0c6"
+      ],
+      "s2_commits": [
+        "4036f0b046198047621906aa87848cdb6c1d69eb"
+      ],
+      "s0v2_cpfa_lib_sha": [
+        "{\"controller\": \"d15064734690\", \"loop\": \"2c6ed9daa159\", \"map\": \"2cd9b65ece1f\"}"
+      ],
+      "note": "commit and lib_sha shown for the reader. Not a criterion (code.precondition names v6 only)"
+    },
+    "expansion": {
+      "qmap-s2c01": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0",
+        "TRes": "60"
+      },
+      "qmap-s2c02": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0",
+        "TRes": "120"
+      },
+      "qmap-s2c03": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0.5",
+        "TRes": "60"
+      },
+      "qmap-s2c04": {
+        "SwitchWithin": "1000",
+        "RHalo": "0",
+        "QMap": "0.5",
+        "TRes": "120"
+      },
+      "qmap-s2c05": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0",
+        "TRes": "60"
+      },
+      "qmap-s2c06": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0",
+        "TRes": "120"
+      },
+      "qmap-s2c07": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0.5",
+        "TRes": "60"
+      },
+      "qmap-s2c08": {
+        "SwitchWithin": "1000",
+        "RHalo": "0.6",
+        "QMap": "0.5",
+        "TRes": "120"
+      }
+    },
+    "control": {
+      "n_pairs_compared": 69,
+      "s1_dropped_runs": [
+        "20261116-174159_cpfa_powerlaw_s1029"
+      ],
+      "info": [
+        {
+          "distribution": "powerlaw",
+          "seed": 1029,
+          "s2_collected": 199,
+          "s1_collected": 199,
+          "s1_run": "20261116-174159_cpfa_powerlaw_s1029",
+          "why": "S1 run dropped by its own check rule, not a valid run"
+        }
+      ]
+    },
+    "start_config": {
+      "pairs_equal": 70,
+      "pairs_expected": 70,
+      "n_attribute_sets": {
+        "s2": 1,
+        "sw": 1
+      }
+    },
+    "switch": {
+      "qmap-s2c01": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 12444.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c02": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 12276.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c03": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 13342.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c04": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 13106.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c05": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 12877.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c06": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 12576.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c07": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 13634.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      },
+      "qmap-s2c08": {
+        "n_runs": 70,
+        "n_known": 70,
+        "sum": 13445.0,
+        "all_absent": false,
+        "zero_in_every_run": false
+      }
+    },
+    "counters": {
+      "sources": {
+        "n_travel_pickups": {
+          "manifest": 630
+        },
+        "n_switch_on_travel": {
+          "manifest": 630
+        },
+        "n_map_arrivals": {
+          "manifest": 630
+        },
+        "map_outleg_ticks_sum": {
+          "manifest": 630
+        }
+      },
+      "manifest_vs_stdout_differences": []
+    }
+  }
+}

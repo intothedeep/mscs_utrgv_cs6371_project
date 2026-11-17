@@ -315,7 +315,7 @@ Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking 
   - Static: `tune.py --round k` writes the round's candidates as runs on seeds 1001 to 1010. It refuses a candidate that changes more than one parameter from the current best.
   - Static: `pick.py` reads saved runs only and writes `tuning_table.csv` and `pick.json` by the pre-registered rule.
   - Depends on: M3-06, M4-01.
-- [ ] M4-03 → M4: S2 rounds 1 to 3 (main session)
+- [x] M4-03 → M4: S2 rounds 1 to 3 (main session)
   - Gate: each round runs, then `pick.py`. M4 exit 1. `tune.py` uses the `run_argos.py` form (no 300 s cap, `timeout 120` per run).
   - Depends on: M4-02, M4-08, M4-12, M3-16, M3 gate PASS (2026-11-17).
 - [ ] M4-04 → M4: freeze D-row (product-manager)

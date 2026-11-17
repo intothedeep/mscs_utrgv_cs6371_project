@@ -142,7 +142,7 @@ Our method adds new parameters (Table 6). The baseline has no such knobs.
 | F4-c | Equal budget: same tuner, same candidate count, same tuning seeds, applied to the baseline's 7 parameters | Required whenever F4-b is used |
 
 - **Recommendation: F4-a.**
-- Tuning budget, pre-registered: one factorial batch, 16 configs on the SW base plus a `cpfa` control, tuning seeds random 10, powerlaw 30, clustered 30, 3 distributions. 1,190 runs, about 94 min (§6.3, D-029, D-046, D-067, D-068).
+- Tuning budget, pre-registered: one factorial batch, 8 configs on the SW base plus a `cpfa` control, tuning seeds random 10, powerlaw 30, clustered 30, 3 distributions. 630 runs, about 50 min (§6.3, D-029, D-046, D-067, D-068, D-070).
 - One parameter set for all 3 distributions. The metric is the sum of mean collected over the 3 distributions, under a per-distribution no-harm guard (D-023).
 - Why one set: the baseline uses one set for all 3 (F3-a). Per-distribution tuning would give our arm knowledge the baseline lacks.
 - If F4-b is ever opened, the headline stays "vs the shipped baseline" [TASK: "original CPFA"]. The equal-budget comparison is reported beside it. This is fixed now, before any run.
@@ -525,7 +525,7 @@ G1 lines (draft, pre-registered in `prereg/G1_bench.json` before the first bench
 | --- | --- | --- | --- | --- | --- |
 | S0 invariance | vendor, `cpfa` (switch off) | 3 | 3001 to 3005 | 30, plus 2 determinism | §4.3 |
 | S1 headroom and noise | `cpfa` | 3 | 1001 to 1030 | 90 | branch shares, travel and search split, baseline noise |
-| S2 tuning, one factorial batch (D-029) | `cpfa` control, 16 `qmap` configs on the SW base (D-067, D-068) | 3 | random 1001 to 1010, powerlaw and clustered 1001 to 1030 (D-046) | 1,190: 17 configs × 70 (D-068) | §6.3 |
+| S2 tuning, one factorial batch (D-029) | `cpfa` control, 8 `qmap` configs on the SW base (D-067, D-070) | 3 | random 1001 to 1010, powerlaw and clustered 1001 to 1030 (D-046) | 630: 9 configs × 70 (D-070) | §6.3 |
 | S3 evaluation, F1-a (primary) | `cpfa`, `qmap` frozen | 3 | 2001 to 2050 | 300 | G2, G3 |
 | S4 sensitivity, F1-b | `cpfa`, `qmap` frozen | 3 | 2001 to 2050 | 300 | nest radius reading |
 | S5 ablation (RQ3) | `qmap` minus one tactic | 3 | 2001 to 2050 | ≤ 300 | which part gives the effect |
@@ -533,7 +533,7 @@ G1 lines (draft, pre-registered in `prereg/G1_bench.json` before the first bench
 - `cpfa` = our build with the switch off. After S0 passes, it stands for the vendor baseline.
 - Seed 0 (clock seed, BCM §5.2) and seed 1 (smoke) are never used.
 - Tuning seeds and evaluation seeds never overlap. The same 50 evaluation seeds serve both arms, paired by seed.
-- S2 runs: 1,190. At 4.7 s each (SW `run_log.txt` line 499): about 94 min, one core, sequential (D-068). Was ≈ 1,800 at an inferred 6 s (D-029).
+- S2 runs: 630. At 4.7 s each (SW `run_log.txt` line 499): about 50 min, one core, sequential (D-070). Was ≈ 1,800 at an inferred 6 s (D-029).
 
 ### 6.2 Pre-registration
 
@@ -573,7 +573,7 @@ Table 6. Method parameters (start value first, all inference)
 | `r_halo` (T5) | 0 | 0, 0.6 m (D-024, D-029, kept by D-068) | clustered-layout risk. Acts in the map content, so it still shapes the query answer (D-068) |
 | `block_tour` (T6) | off | not in S2 (D-068). Was one extra config if ready (D-029) | Starts only on arrival, as T4. Inert on the SW base (D-068) |
 | `switch_within` (`SwitchWithin`) | 0 (off) | fixed 1000, "switch anywhere" (D-066, D-067) | SW screen winner. Base of every S2 `qmap` config (D-067) |
-| `sense_on_travel` (`SenseOnTravel`, T7b) | 0 | 0, 2 (D-065, D-068) | The only out-leg lever with a positive saved reading: clustered `qmap-t7b` − `qmap-ref` (`results/real/SW/SW_contrasts.csv`). Value 1 (T7) stays out (D-062). Code reads both attributes: sensing first, then the switch test (`src/source/CPFA/CPFA_controller_informed.cpp:127-139`) (D-068) |
+| `sense_on_travel` (`SenseOnTravel`, T7b) | 0 | fixed 0 (D-070). Was 0, 2 (D-065, D-068) | The only out-leg lever with a positive saved reading: clustered `qmap-t7b` − `qmap-ref` (`results/real/SW/SW_contrasts.csv`). Value 1 (T7) stays out (D-062). Code reads both attributes: sensing first, then the switch test (`src/source/CPFA/CPFA_controller_informed.cpp:127-139`) (D-068) |
 | `dist_cap` | none | fixed. 3 m if R4 or Table 8 fires (D-029) | far targets cost a fixed-time count |
 
 - SW base, read from saved outputs (D-068):
@@ -588,21 +588,22 @@ Table 6b. S2 batch (D-029, D-046, D-067, D-068)
 
 | Part | Factors and levels | Configs | Runs (× 70 = random 10 + powerlaw 30 + clustered 30 seeds, D-046) |
 | --- | --- | --- | --- |
-| Base of every `qmap` config | `SwitchWithin` 1000, `search_mode` `walk`, `block_tour` 0, other Table 6 values fixed (D-067, D-068) | none | none |
-| Full factorial | `sense_on_travel` 2 × `r_halo` 2 × `q_map` 2 × `t_res` 2 (D-068) | 16 | 1,120 |
+| Base of every `qmap` config | `SwitchWithin` 1000, `sense_on_travel` 0, `search_mode` `walk`, `block_tour` 0, other Table 6 values fixed (D-067, D-068, D-070) | none | none |
+| Full factorial | `r_halo` 2 × `q_map` 2 × `t_res` 2 (D-070) | 8 | 560 |
 | Shared control (D-022) | `cpfa` (switch off) | 1 | 70 |
-| Total | | 17 (D-068) | 1,190. About 94 min at 4.7 s per run: 420 SW runs in `wall_s` 1,992 (`results/real/SW/run_log.txt` line 499) (D-068) |
+| Total | | 9 (D-070) | 630. About 50 min at 4.7 s per run: 420 SW runs in `wall_s` 1,992 (`results/real/SW/run_log.txt` line 499) (D-070) |
 
-- Start config = base with `sense_on_travel` 0, `r_halo` 0, `q_map` 0, `t_res` 60. It equals the SW arm `qmap-sw` (D-068).
-- Removed (D-068): `search_mode` `spiral` and `hybrid` (16 configs), and the T6 row.
-- `sense_on_travel` is passed per config through an `--arm-params` file, as in set SW (D-064, D-066) (D-068).
+- Start config = base with `r_halo` 0, `q_map` 0, `t_res` 60. It equals the SW arm `qmap-sw` (D-068, D-070).
+- Removed (D-068): `search_mode` `spiral` and `hybrid`, and the T6 row.
+- Removed (D-070): `sense_on_travel` 2. The item 1 smoke failed: clustered s1001 gave 0 out-leg pickups (`results/real/SW/run_log.txt`, smoke lines).
+- `SwitchWithin` reaches every `qmap` config through an `--arm-params` file, as in set SW (D-064, D-066) (D-068).
   - `configs.csv` keeps `CONFIG_COLUMNS` (`tools/schema.py:71`). No schema change. `search_mode` reads `walk` and `block_tour` 0 in every row (D-068).
-  - The level of each config lives in `prereg/S2_tuning.json` (config table) and its committed params files. Main effects read it there, not from run folders (D-013, D-068).
-  - `tools/make_runs.py` builds the S2 grid from 5 `CONFIG_ATTRIBUTES`. Adding `SenseOnTravel` per config is a tool task, not a schema change (D-068).
+  - The level of each config lives in `prereg/S2_grid.json` (config table) and its committed params files. Main effects read it there, not from run folders (D-013, D-070).
   - Before any reading, the S2 analysis compares manifest `params.cpfa_attributes` with the config table. Any mismatch: no verdict (the SW `attribute_check` form) (D-068).
 
 1. Batch cut-off: the commit of `prereg/S2_tuning.json`. Configs not ready then do not enter (D-029).
    - Ready for `sense_on_travel` 2 on the SW base: one 1-seed smoke per distribution with `n_travel_pickups` > 0 and `n_switch_on_travel` > 0. The main session runs it. Not ready: the factor drops to 0 and the batch has 8 configs (D-068).
+   - Outcome: not ready. Clustered gave 0 `n_travel_pickups`. `sense_on_travel` stays 0 (D-070).
 2. Fixed values set before the batch, from saved readings only:
    - R4: `targets_reached_share` < 50 % in SMK (start config) → `dist_cap` 3 m in every `qmap` config.
    - Table 8: `search_s / travel_s` < 1 in S1 → `dist_cap` 3 m in every `qmap` config.
@@ -614,7 +615,7 @@ Table 6b. S2 batch (D-029, D-046, D-067, D-068)
    - Budget fallback: SMK median `wall_s` > 10,800 s / runs → powerlaw 1001 to 1020 (D-046).
    - Check: the S2 `cpfa` control equals S1 `collected` per (distribution, seed) where S1 has a valid run. Any mismatch stops S2 as R2 (D-046).
    - Check: the S2 start config equals SW `qmap-sw` `collected` per (distribution, seed), on the same v6 build. Any mismatch stops S2 as R2 (D-068).
-   - Budget fallback above: not expected to fire. 1,190 runs × 4.7 s is well under 10,800 s (Table 6b) (D-068).
+   - Budget fallback above: not expected to fire. 630 runs × 4.7 s is well under 10,800 s (Table 6b) (D-070).
    - Blocking: report-only, Δ_d split by the control's regime per seed (D-046).
    - Idea analyses (`prereg/idea_halo.json`, `prereg/idea_block_tour.json`, `prereg/idea_search_mode.json`) filter S2 rows to seeds 1001 to 1010, per their `seed_rules` and `seeds` keys. The halo and T6 `rows` keys do not filter by seed, so each analysis applies the filter itself (D-046).
    - On the SW base, `prereg/idea_search_mode.json` and `prereg/idea_block_tour.json` have no S2 rows: their factor is fixed or absent. They are re-issued as not run, with this reason. `prereg/idea_halo.json` is re-issued to name the SW base (D-067, D-068).
@@ -629,7 +630,7 @@ Table 6b. S2 batch (D-029, D-046, D-067, D-068)
    - Why (b): the mean guard trips only at about 9 flips of 18 normal clustered seeds, and gains on other seeds can mask it. The sign test trips at 5 (`results/reviews/S2_design_update.md` §3.1, D-047).
 5. Pick: among eligible configs, the largest sum over 3 distributions of mean `collected`.
 6. Tie: the config with fewer changes from the start values, then Table 6b row order.
-   - Start values for this rule: `sense_on_travel` 0, `r_halo` 0, `q_map` 0, `t_res` 60. Base attributes are not counted. Row order: factors in Table 6b order, levels low first (D-068).
+   - Start values for this rule: `r_halo` 0, `q_map` 0, `t_res` 60 (D-070). Base attributes are not counted. Row order: factors in Table 6b order, levels low first (D-068).
    - Near-tie set, report-only: configs whose summed paired difference to the best has a 95 % bootstrap interval covering 0. Printed beside the pick. It never changes the pick (D-048).
 7. No eligible `qmap` config: freeze the start values, D-row, root-cause memo.
    - On the SW base, "start values" means the Table 6b start config (`SwitchWithin` 1000 included) (D-068).
@@ -637,7 +638,7 @@ Table 6b. S2 batch (D-029, D-046, D-067, D-068)
    - Report-only, pre-registered: collapse count per config and distribution, and the `q_map` 0.5 vs 0 contrast on it, paired by seed, pooled over the other factors (D-049).
    - Also report-only: `collision_s` median, `share_pheromone` pooled, `near_pickup_target_share` (D-049). No schema change.
    - Also report-only: `n_switch_on_travel`, `n_map_arrivals`, `n_travel_pickups` per config, read from manifest `params` (D-056 path) (D-068).
-   - One config serves all 3 distributions (F4). A `sense_on_travel` 2 config wins only if it passes the item 4 guards on random and powerlaw too. No per-distribution pick (D-068).
+   - One config serves all 3 distributions (F4). No per-distribution pick (D-068).
 9. Freeze in a D-row before S3. Never re-tune on evaluation seeds.
 
 ### 6.4 Run layout
@@ -692,7 +693,7 @@ p2_assigned_informed_search/
 | `mock` | int | 1 mock, 0 real |
 | `run_id` | str | as §6.4 |
 | `set` | str | `schema.SETS`: S0, S0det, S0v2, S1, S2, S3, S4, S5, SMK (D-039) |
-| `arm` | str | `vendor`, `cpfa`, `qmap`, `qmap-<ablation>`, `qmap-s2c<NN>` (S2 config NN of Table 6b, values in manifest `params`, D-029). `SwitchWithin` and `SenseOnTravel` sit in manifest `params` only, not in `configs.csv` (D-068) |
+| `arm` | str | `vendor`, `cpfa`, `qmap`, `qmap-<ablation>`, `qmap-s2c<NN>` (S2 config NN of Table 6b, values in manifest `params`, D-029). `SwitchWithin` sits in manifest `params` only, not in `configs.csv` (D-068). `SenseOnTravel` stays at its default 0 in S2 (D-070) |
 | `distribution` | str | `random`, `powerlaw`, `clustered` |
 | `seed` | int | |
 | `collected` | int | score at 720 s |
@@ -790,7 +791,7 @@ Table 7. Milestones and exit criteria
 - M2: `prereg/S1_headroom.json` carries the D-027 late-phase reading and the σ values the D-023 guard needs.
 - M3: the benchmark carries the `rec_period` axis (D-028). SMK feeds the R4 and R13 fixed values of §6.3 item 2. T6 code, if built, must be ready at the S2 cut-off (D-029).
 - M4: S2 is one batch, not rounds (D-029). R10 still applies: M3 not done by 2026-11-22 → S2 skipped, start values frozen.
-- M4: the batch is 1,190 runs on 70 seed cells per config (D-046, D-068). `prereg/S2_tuning.json` carries the §6.3 item 4 guard (a, b) (D-047), the report-only near-tie set (D-048), and the report-only collapse count and `q_map` contrast (D-049). Read the SMK `wall_s` median before the commit (D-046 fallback).
+- M4: the batch is 630 runs on 70 seed cells per config (D-046, D-070). `prereg/S2_tuning.json` carries the §6.3 item 4 guard (a, b) (D-047), the report-only near-tie set (D-048), and the report-only collapse count and `q_map` contrast (D-049). Read the SMK `wall_s` median before the commit (D-046 fallback).
 
 Table 8. Headroom readings, pre-registered now (S1, baseline arm)
 
