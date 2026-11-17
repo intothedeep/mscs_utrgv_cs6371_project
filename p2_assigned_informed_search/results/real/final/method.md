@@ -13,11 +13,15 @@ Figure 1. Server and robot query flow, one trip
                                           reserve cells within 1.0 m,
                                           for t_res = 60 s
  <────────────── map target (centre of one 0.3125 m cell)
- drive to target, search, return
+ drive toward target; vendor switch test runs on the way
+   about 97 % switch to search before arrival
+ search, return
    none available ──> fall back to the vendor random wall point
 ```
 
 Figure 1 shows the two server calls. The robot uploads visited points at the nest. The robot then asks for one target. Why: the baseline sends robots to random wall points, so they search the same ground again.
+
+With `SwitchWithin` 1000, the map target gives a direction only. About 97 % of map trips start searching before they arrive (166.24 of 171.48 queries per run end on the way, S3 clustered, means per run). Source: `results/real/S3/root_cause_numbers.json` `trip_table.S3|qmap|clustered`.
 
 ## 1. The problem
 
@@ -37,7 +41,7 @@ Baseline: the Central-Place Foraging Algorithm (CPFA), the professor's code at c
 - A robot leaves the nest and takes a target.
 - The target comes from site fidelity (it returns to its last food site), from a pheromone trail, or from a random wall point.
 - The random wall point is used only when the pheromone list is empty.
-- An uninformed robot switches to searching after about 1 to 2 m of travel. So a new target alone is never reached.
+- An uninformed robot switches to searching after about 1 to 2 m of travel (an estimate, not a measured value: the architect review reads about 0.7 m). So a new target alone is rarely reached.
 - Food is sensed only while searching, every 0.5 s, within a radius of 0.13 m.
 - Every pickup respawns one resource at a uniform point.
 
@@ -50,11 +54,13 @@ The student grid is the Grid-Based Complete Foraging Algorithm (GCFA) visitation
 | Reservation | none | yes |
 | Grows with | nothing, but regions are coarse | the visited boundary |
 
-At equal resolution (n = 256) the student grid needs 65,536 counters at an 80 m arena. The professor names this limit.
+At equal resolution (cell side 0.3131 m, 255 per side) the student grid needs 65,025 counters (255²) at an 80 m arena. The professor names this limit. Source: `results/real/bench/bench.csv`, `grid_eq` at 80 m (260,100 bytes).
 
 ## 3. Our method
 
 The method has three parts: the visit map, the reservation, and the availability rule.
+
+The measured gain path is a fourth effect: `q_map` makes a robot without site fidelity skip the pheromone branch. In code, `SetTargetPheromone()` returns early when the map target is taken (`CPFA_controller.cpp:584`, `:850`). So the robot does not follow a pheromone trail. The gain sits on seeds where the baseline collapses under pheromone recruitment and `qmap` does not (`results/reviews/project_end_architect.md` §3.1). That link is an inference.
 
 ### 3.1 Region quadtree visit map
 
@@ -85,7 +91,7 @@ Figure 2 shows that never visited and fully visited space stay as large nodes. O
 
 - The server picks a target cell and reserves every minimum cell within `r_res` = 1.0 m of it.
 - The reservation lasts `t_res` seconds.
-- Why: a reserved disk steers other robots to other targets. This spreads the 24 robots.
+- Why: a reserved disk changes the answers of the next robots, so it acts at the query. Robots rarely reach the reserved disk. The disk works as a heading spreader, not as a protected search area.
 
 ### 3.3 Availability rule
 
@@ -104,8 +110,8 @@ Figure 2 shows that never visited and fully visited space stay as large nodes. O
 | --- | --- | --- |
 | `q_map` | A robot without site fidelity takes the map target with probability `q_map`, before the pheromone branch. At 0 the map replaces only the random branch | The random branch may rarely fire while pheromones are active |
 | `SwitchWithin` | Distance limit for the vendor switch to searching on the out leg. A value of 1000 means "switch anywhere": the vendor switch test runs on the whole out leg | The screen winner. A map target gives only a direction, and most map trips switch before arrival |
-| `RHalo` | Food halo radius. At a pickup, the buffered visit points within `RHalo` of the pickup are dropped, and the pickup point is not inserted | Ground near a find is not searched out. Visited ground must not cover a food area |
-| `TRes` | Reservation time in seconds | It covers travel plus the first search |
+| `RHalo` | Food halo radius. At a pickup, the buffered visit points within `RHalo` of the pickup are dropped, and the pickup point is not inserted | Ground near a find is not searched out. The halo clears only the robot's own buffer since its last upload. Points that other robots uploaded near the find stay in the map |
+| `TRes` | Reservation time in seconds | Planned to cover travel plus the first search. Almost no robot arrives, so the time acts on the next robots' answers |
 
 The code adds a flag `isMapTarget`, so the informed walk does not turn on at the target. With `InformedSearch` = 0 the code runs exactly as the vendor code. An invariance check compares the two builds.
 

@@ -1,0 +1,934 @@
+{
+  "title": "RQ2 query cost numbers (post hoc, descriptive, no verdict)",
+  "inputs_sha256": {
+    "results/real/bench/bench.csv": "f166af4a26f49376f5fe74506c2d4047874da0df3d35cbcf60d4e5f6ce9c48ee",
+    "results/real/bench/G1_verdict.json": "c28e549a4c5b112eb1c5f1ecc4f9f0e90ba197e1c9f6ba81c3c586622c6b189f",
+    "results/real/mvp3/stage_5_smoke.html": "fbb3ab3c3a547639bf85d071ca8ac6f73d2454983a90e78933d163f1ef9e847e"
+  },
+  "script_sha256": "0f03f6f8e6235fadd1702c9ad9a64a89a51d14a82924ed7c05a741591fc18567",
+  "selfcheck": {
+    "s3_files_per_dist": {
+      "random": 50,
+      "powerlaw": 50,
+      "clustered": 50
+    },
+    "s3_files_ok": true,
+    "line1_repro": {
+      "bench_B_80_rec2": 133.0,
+      "G1_line_1_value": 133.0,
+      "ok": true
+    },
+    "G1_word": "pass",
+    "visited_constant_80_320": {
+      "max_rel_spread": 0.0,
+      "ok": true
+    },
+    "stage5_rows": 3,
+    "stage5_ok": true
+  },
+  "bench": {
+    "table": {
+      "rec2": {
+        "10": {
+          "visited_cells": 1024.0,
+          "visited_area_m2": 100.0,
+          "arena_area_m2": 100.0,
+          "flat_ops_median": 200000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 8200.0,
+          "A_ops_median": 1024.0,
+          "B_ops_median": 0.0,
+          "B_nomerge_ops_median": 0.0,
+          "flat_ops_max": 400000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 8200.0,
+          "A_ops_max": 1024.0,
+          "B_ops_max": 32.0,
+          "B_nomerge_ops_max": 32.0,
+          "flat_memory_bytes": 4800000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 3844.0,
+          "A_memory_bytes": 8192.0,
+          "B_memory_bytes": 16.0,
+          "B_nomerge_memory_bytes": 21840.0,
+          "B_nodes": 1.0
+        },
+        "20": {
+          "visited_cells": 4096.0,
+          "visited_area_m2": 400.0,
+          "arena_area_m2": 400.0,
+          "flat_ops_median": 200000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 34888.0,
+          "A_ops_median": 4096.0,
+          "B_ops_median": 0.0,
+          "B_nomerge_ops_median": 0.0,
+          "flat_ops_max": 400000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 34888.0,
+          "A_ops_max": 4096.0,
+          "B_ops_max": 79.0,
+          "B_nomerge_ops_max": 79.0,
+          "flat_memory_bytes": 4800000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 15876.0,
+          "A_memory_bytes": 32768.0,
+          "B_memory_bytes": 16.0,
+          "B_nomerge_memory_bytes": 87376.0,
+          "B_nodes": 1.0
+        },
+        "40": {
+          "visited_cells": 13698.007,
+          "visited_area_m2": 1337.696,
+          "arena_area_m2": 1600.0,
+          "flat_ops_median": 200000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 143560.0,
+          "A_ops_median": 12321.0,
+          "B_ops_median": 129.0,
+          "B_nomerge_ops_median": 129.0,
+          "flat_ops_max": 400000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 143560.0,
+          "A_ops_max": 16384.0,
+          "B_ops_max": 190.0,
+          "B_nomerge_ops_max": 190.0,
+          "flat_memory_bytes": 4800000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 64516.0,
+          "A_memory_bytes": 131072.0,
+          "B_memory_bytes": 109328.0,
+          "B_nomerge_memory_bytes": 324432.0,
+          "B_nodes": 6833.0
+        },
+        "80": {
+          "visited_cells": 14522.9742,
+          "visited_area_m2": 1418.2592,
+          "arena_area_m2": 6400.0,
+          "flat_ops_median": 200000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 582088.0,
+          "A_ops_median": 12321.0,
+          "B_ops_median": 133.0,
+          "B_nomerge_ops_median": 133.0,
+          "flat_ops_max": 400000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 582088.0,
+          "A_ops_max": 18225.0,
+          "B_ops_max": 226.0,
+          "B_nomerge_ops_max": 226.0,
+          "flat_memory_bytes": 4800000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 260100.0,
+          "A_memory_bytes": 524288.0,
+          "B_memory_bytes": 157456.0,
+          "B_nomerge_memory_bytes": 368848.0,
+          "B_nodes": 9841.0
+        },
+        "160": {
+          "visited_cells": 14522.9873,
+          "visited_area_m2": 1418.2605,
+          "arena_area_m2": 25600.0,
+          "flat_ops_median": 200000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 2343880.0,
+          "A_ops_median": 12321.0,
+          "B_ops_median": 137.0,
+          "B_nomerge_ops_median": 137.0,
+          "flat_ops_max": 400000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 2343880.0,
+          "A_ops_max": 18225.0,
+          "B_ops_max": 230.0,
+          "B_nomerge_ops_max": 230.0,
+          "flat_memory_bytes": 4800000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 1044484.0,
+          "A_memory_bytes": 2097152.0,
+          "B_memory_bytes": 157712.0,
+          "B_nomerge_memory_bytes": 369104.0,
+          "B_nodes": 9857.0
+        },
+        "320": {
+          "visited_cells": 14522.9873,
+          "visited_area_m2": 1418.2605,
+          "arena_area_m2": 102400.0,
+          "flat_ops_median": 200000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 9406408.0,
+          "A_ops_median": 12321.0,
+          "B_ops_median": 141.0,
+          "B_nomerge_ops_median": 141.0,
+          "flat_ops_max": 400000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 9406408.0,
+          "A_ops_max": 18225.0,
+          "B_ops_max": 234.0,
+          "B_nomerge_ops_max": 234.0,
+          "flat_memory_bytes": 4800000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 4186116.0,
+          "A_memory_bytes": 8388608.0,
+          "B_memory_bytes": 157968.0,
+          "B_nomerge_memory_bytes": 369360.0,
+          "B_nodes": 9873.0
+        }
+      },
+      "rec8": {
+        "10": {
+          "visited_cells": 1024.0,
+          "visited_area_m2": 100.0,
+          "arena_area_m2": 100.0,
+          "flat_ops_median": 50000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 8200.0,
+          "A_ops_median": 1024.0,
+          "B_ops_median": 0.0,
+          "B_nomerge_ops_median": 0.0,
+          "flat_ops_max": 100000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 8200.0,
+          "A_ops_max": 1024.0,
+          "B_ops_max": 53.0,
+          "B_nomerge_ops_max": 53.0,
+          "flat_memory_bytes": 1200000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 3844.0,
+          "A_memory_bytes": 8192.0,
+          "B_memory_bytes": 16.0,
+          "B_nomerge_memory_bytes": 21840.0,
+          "B_nodes": 1.0
+        },
+        "20": {
+          "visited_cells": 4095.0006,
+          "visited_area_m2": 399.9024,
+          "arena_area_m2": 400.0,
+          "flat_ops_median": 50000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 34888.0,
+          "A_ops_median": 4096.0,
+          "B_ops_median": 13.0,
+          "B_nomerge_ops_median": 13.0,
+          "flat_ops_max": 100000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 34888.0,
+          "A_ops_max": 4096.0,
+          "B_ops_max": 104.0,
+          "B_nomerge_ops_max": 104.0,
+          "flat_memory_bytes": 1200000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 15876.0,
+          "A_memory_bytes": 32768.0,
+          "B_memory_bytes": 400.0,
+          "B_nomerge_memory_bytes": 87376.0,
+          "B_nodes": 25.0
+        },
+        "40": {
+          "visited_cells": 11133.993,
+          "visited_area_m2": 1087.304,
+          "arena_area_m2": 1600.0,
+          "flat_ops_median": 50000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 143560.0,
+          "A_ops_median": 7225.0,
+          "B_ops_median": 104.0,
+          "B_nomerge_ops_median": 104.0,
+          "flat_ops_max": 100000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 143560.0,
+          "A_ops_max": 12321.0,
+          "B_ops_max": 171.0,
+          "B_nomerge_ops_max": 171.0,
+          "flat_memory_bytes": 1200000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 64516.0,
+          "A_memory_bytes": 131072.0,
+          "B_memory_bytes": 178064.0,
+          "B_nomerge_memory_bytes": 309200.0,
+          "B_nodes": 11129.0
+        },
+        "80": {
+          "visited_cells": 11287.0031,
+          "visited_area_m2": 1102.2464,
+          "arena_area_m2": 6400.0,
+          "flat_ops_median": 50000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 582088.0,
+          "A_ops_median": 7225.0,
+          "B_ops_median": 108.0,
+          "B_nomerge_ops_median": 108.0,
+          "flat_ops_max": 100000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 582088.0,
+          "A_ops_max": 12321.0,
+          "B_ops_max": 178.0,
+          "B_nomerge_ops_max": 178.0,
+          "flat_memory_bytes": 1200000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 260100.0,
+          "A_memory_bytes": 524288.0,
+          "B_memory_bytes": 215888.0,
+          "B_nomerge_memory_bytes": 345872.0,
+          "B_nodes": 13493.0
+        },
+        "160": {
+          "visited_cells": 11287.0031,
+          "visited_area_m2": 1102.2464,
+          "arena_area_m2": 25600.0,
+          "flat_ops_median": 50000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 2343880.0,
+          "A_ops_median": 7225.0,
+          "B_ops_median": 112.0,
+          "B_nomerge_ops_median": 112.0,
+          "flat_ops_max": 100000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 2343880.0,
+          "A_ops_max": 12321.0,
+          "B_ops_max": 182.0,
+          "B_nomerge_ops_max": 182.0,
+          "flat_memory_bytes": 1200000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 1044484.0,
+          "A_memory_bytes": 2097152.0,
+          "B_memory_bytes": 216208.0,
+          "B_nomerge_memory_bytes": 346192.0,
+          "B_nodes": 13513.0
+        },
+        "320": {
+          "visited_cells": 11286.9769,
+          "visited_area_m2": 1102.2438,
+          "arena_area_m2": 102400.0,
+          "flat_ops_median": 50000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 9406408.0,
+          "A_ops_median": 7225.0,
+          "B_ops_median": 116.0,
+          "B_nomerge_ops_median": 116.0,
+          "flat_ops_max": 100000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 9406408.0,
+          "A_ops_max": 12321.0,
+          "B_ops_max": 186.0,
+          "B_nomerge_ops_max": 186.0,
+          "flat_memory_bytes": 1200000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 4186116.0,
+          "A_memory_bytes": 8388608.0,
+          "B_memory_bytes": 216400.0,
+          "B_nomerge_memory_bytes": 346384.0,
+          "B_nodes": 13525.0
+        }
+      },
+      "rec25": {
+        "10": {
+          "visited_cells": 1024.0,
+          "visited_area_m2": 100.0,
+          "arena_area_m2": 100.0,
+          "flat_ops_median": 16000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 8200.0,
+          "A_ops_median": 1024.0,
+          "B_ops_median": 0.0,
+          "B_nomerge_ops_median": 0.0,
+          "flat_ops_max": 32000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 8200.0,
+          "A_ops_max": 1024.0,
+          "B_ops_max": 51.0,
+          "B_nomerge_ops_max": 51.0,
+          "flat_memory_bytes": 384000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 3844.0,
+          "A_memory_bytes": 8192.0,
+          "B_memory_bytes": 16.0,
+          "B_nomerge_memory_bytes": 21840.0,
+          "B_nodes": 1.0
+        },
+        "20": {
+          "visited_cells": 4072.0015,
+          "visited_area_m2": 397.6564,
+          "arena_area_m2": 400.0,
+          "flat_ops_median": 16000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 34888.0,
+          "A_ops_median": 4096.0,
+          "B_ops_median": 64.0,
+          "B_nomerge_ops_median": 64.0,
+          "flat_ops_max": 32000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 34888.0,
+          "A_ops_max": 4096.0,
+          "B_ops_max": 95.0,
+          "B_nomerge_ops_max": 95.0,
+          "flat_memory_bytes": 384000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 15876.0,
+          "A_memory_bytes": 32768.0,
+          "B_memory_bytes": 7952.0,
+          "B_nomerge_memory_bytes": 87376.0,
+          "B_nodes": 497.0
+        },
+        "40": {
+          "visited_cells": 9301.0002,
+          "visited_area_m2": 908.3008,
+          "arena_area_m2": 1600.0,
+          "flat_ops_median": 16000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 143560.0,
+          "A_ops_median": 3721.0,
+          "B_ops_median": 80.0,
+          "B_nomerge_ops_median": 80.0,
+          "flat_ops_max": 32000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 143560.0,
+          "A_ops_max": 8649.0,
+          "B_ops_max": 146.0,
+          "B_nomerge_ops_max": 146.0,
+          "flat_memory_bytes": 384000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 64516.0,
+          "A_memory_bytes": 131072.0,
+          "B_memory_bytes": 237200.0,
+          "B_nomerge_memory_bytes": 302992.0,
+          "B_nodes": 14825.0
+        },
+        "80": {
+          "visited_cells": 9420.0136,
+          "visited_area_m2": 919.9232,
+          "arena_area_m2": 6400.0,
+          "flat_ops_median": 16000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 582088.0,
+          "A_ops_median": 3721.0,
+          "B_ops_median": 84.0,
+          "B_nomerge_ops_median": 84.0,
+          "flat_ops_max": 32000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 582088.0,
+          "A_ops_max": 8649.0,
+          "B_ops_max": 150.0,
+          "B_nomerge_ops_max": 150.0,
+          "flat_memory_bytes": 384000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 260100.0,
+          "A_memory_bytes": 524288.0,
+          "B_memory_bytes": 281680.0,
+          "B_nomerge_memory_bytes": 346320.0,
+          "B_nodes": 17605.0
+        },
+        "160": {
+          "visited_cells": 9419.9874,
+          "visited_area_m2": 919.9206,
+          "arena_area_m2": 25600.0,
+          "flat_ops_median": 16000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 2343880.0,
+          "A_ops_median": 3721.0,
+          "B_ops_median": 87.0,
+          "B_nomerge_ops_median": 87.0,
+          "flat_ops_max": 32000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 2343880.0,
+          "A_ops_max": 8649.0,
+          "B_ops_max": 156.0,
+          "B_nomerge_ops_max": 156.0,
+          "flat_memory_bytes": 384000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 1044484.0,
+          "A_memory_bytes": 2097152.0,
+          "B_memory_bytes": 281936.0,
+          "B_nomerge_memory_bytes": 346576.0,
+          "B_nodes": 17621.0
+        },
+        "320": {
+          "visited_cells": 9419.9978,
+          "visited_area_m2": 919.9217,
+          "arena_area_m2": 102400.0,
+          "flat_ops_median": 16000.0,
+          "grid12_ops_median": 1156.0,
+          "grid_eq_ops_median": 9406408.0,
+          "A_ops_median": 3721.0,
+          "B_ops_median": 91.0,
+          "B_nomerge_ops_median": 91.0,
+          "flat_ops_max": 32000.0,
+          "grid12_ops_max": 1156.0,
+          "grid_eq_ops_max": 9406408.0,
+          "A_ops_max": 8649.0,
+          "B_ops_max": 160.0,
+          "B_nomerge_ops_max": 160.0,
+          "flat_memory_bytes": 384000.0,
+          "grid12_memory_bytes": 576.0,
+          "grid_eq_memory_bytes": 4186116.0,
+          "A_memory_bytes": 8388608.0,
+          "B_memory_bytes": 282192.0,
+          "B_nomerge_memory_bytes": 346832.0,
+          "B_nodes": 17637.0
+        }
+      }
+    },
+    "arena_contrast_const_visited": {
+      "rec2": {
+        "visited_cells_rel_spread": 0.0,
+        "flat": {
+          "ops_ratio_320_over_80": 1.0,
+          "ops_log2_slope_vs_side": -0.0,
+          "memory_ratio_320_over_80": 1.0,
+          "memory_log2_slope_vs_side": -0.0
+        },
+        "grid_eq": {
+          "ops_ratio_320_over_80": 16.1598,
+          "ops_log2_slope_vs_side": 2.0072,
+          "memory_ratio_320_over_80": 16.0943,
+          "memory_log2_slope_vs_side": 2.0042
+        },
+        "A": {
+          "ops_ratio_320_over_80": 1.0,
+          "ops_log2_slope_vs_side": -0.0,
+          "memory_ratio_320_over_80": 16.0,
+          "memory_log2_slope_vs_side": 2.0
+        },
+        "B": {
+          "ops_ratio_320_over_80": 1.0602,
+          "ops_log2_slope_vs_side": 0.0421,
+          "memory_ratio_320_over_80": 1.0033,
+          "memory_log2_slope_vs_side": 0.0023
+        }
+      },
+      "rec8": {
+        "visited_cells_rel_spread": 0.0,
+        "flat": {
+          "ops_ratio_320_over_80": 1.0,
+          "ops_log2_slope_vs_side": -0.0,
+          "memory_ratio_320_over_80": 1.0,
+          "memory_log2_slope_vs_side": -0.0
+        },
+        "grid_eq": {
+          "ops_ratio_320_over_80": 16.1598,
+          "ops_log2_slope_vs_side": 2.0072,
+          "memory_ratio_320_over_80": 16.0943,
+          "memory_log2_slope_vs_side": 2.0042
+        },
+        "A": {
+          "ops_ratio_320_over_80": 1.0,
+          "ops_log2_slope_vs_side": -0.0,
+          "memory_ratio_320_over_80": 16.0,
+          "memory_log2_slope_vs_side": 2.0
+        },
+        "B": {
+          "ops_ratio_320_over_80": 1.0741,
+          "ops_log2_slope_vs_side": 0.0515,
+          "memory_ratio_320_over_80": 1.0024,
+          "memory_log2_slope_vs_side": 0.0017
+        }
+      },
+      "rec25": {
+        "visited_cells_rel_spread": 0.0,
+        "flat": {
+          "ops_ratio_320_over_80": 1.0,
+          "ops_log2_slope_vs_side": 0.0,
+          "memory_ratio_320_over_80": 1.0,
+          "memory_log2_slope_vs_side": -0.0
+        },
+        "grid_eq": {
+          "ops_ratio_320_over_80": 16.1598,
+          "ops_log2_slope_vs_side": 2.0072,
+          "memory_ratio_320_over_80": 16.0943,
+          "memory_log2_slope_vs_side": 2.0042
+        },
+        "A": {
+          "ops_ratio_320_over_80": 1.0,
+          "ops_log2_slope_vs_side": 0.0,
+          "memory_ratio_320_over_80": 16.0,
+          "memory_log2_slope_vs_side": 2.0
+        },
+        "B": {
+          "ops_ratio_320_over_80": 1.0833,
+          "ops_log2_slope_vs_side": 0.0577,
+          "memory_ratio_320_over_80": 1.0018,
+          "memory_log2_slope_vs_side": 0.0013
+        }
+      }
+    },
+    "visited_contrast_fixed_arena": {
+      "80": {
+        "rec_period_s": [
+          2,
+          8,
+          25
+        ],
+        "visited_cells": [
+          14522.9742,
+          11287.0031,
+          9420.0136
+        ],
+        "B_ops_median": [
+          133.0,
+          108.0,
+          84.0
+        ],
+        "B_ops_log2_slope_vs_visited_cells": 1.0466,
+        "note": "rec_period changes visited area and point density together (confounded)"
+      },
+      "160": {
+        "rec_period_s": [
+          2,
+          8,
+          25
+        ],
+        "visited_cells": [
+          14522.9873,
+          11287.0031,
+          9419.9874
+        ],
+        "B_ops_median": [
+          137.0,
+          112.0,
+          87.0
+        ],
+        "B_ops_log2_slope_vs_visited_cells": 1.0331,
+        "note": "rec_period changes visited area and point density together (confounded)"
+      },
+      "320": {
+        "rec_period_s": [
+          2,
+          8,
+          25
+        ],
+        "visited_cells": [
+          14522.9873,
+          11286.9769,
+          9419.9978
+        ],
+        "B_ops_median": [
+          141.0,
+          116.0,
+          91.0
+        ],
+        "B_ops_log2_slope_vs_visited_cells": 0.9965,
+        "note": "rec_period changes visited area and point density together (confounded)"
+      }
+    },
+    "saturated_B_rows": [
+      "10 m rec 2",
+      "10 m rec 8",
+      "10 m rec 25",
+      "20 m rec 2"
+    ],
+    "replay_10m": {
+      "clustered_s1001": {
+        "A": {
+          "ops_median": 225.0,
+          "ops_max": 625.0,
+          "cells_touched_pct": 84.4727
+        },
+        "B": {
+          "ops_median": 15.0,
+          "ops_max": 35.0,
+          "cells_touched_pct": 84.4727
+        }
+      },
+      "powerlaw_s1001": {
+        "A": {
+          "ops_median": 169.0,
+          "ops_max": 361.0,
+          "cells_touched_pct": 61.7188
+        },
+        "B": {
+          "ops_median": 15.0,
+          "ops_max": 36.0,
+          "cells_touched_pct": 61.7188
+        }
+      },
+      "random_s1001": {
+        "A": {
+          "ops_median": 121.0,
+          "ops_max": 361.0,
+          "cells_touched_pct": 44.2383
+        },
+        "B": {
+          "ops_median": 16.0,
+          "ops_max": 40.0,
+          "cells_touched_pct": 44.2383
+        }
+      }
+    }
+  },
+  "smk_stage5": {
+    "clustered": {
+      "collected": 123,
+      "n_queries": 175,
+      "nodes_per_query_mean": 14.3
+    },
+    "powerlaw": {
+      "collected": 162,
+      "n_queries": 191,
+      "nodes_per_query_mean": 15.7
+    },
+    "random": {
+      "collected": 165,
+      "n_queries": 195,
+      "nodes_per_query_mean": 15.4
+    }
+  },
+  "s3_in_run": {
+    "random": {
+      "n_runs": 50,
+      "n_first_departure_rows": 1200,
+      "primary": {
+        "n_rows": 11594,
+        "n_rows_by_branch": {
+          "map": 11594
+        },
+        "nodes_visited_median": 16.0,
+        "nodes_visited_mean": 17.2264,
+        "nodes_visited_p95": 29.0,
+        "nodes_visited_max": 44.0,
+        "nodes_total_median": 993.0,
+        "nodes_total_max": 1117.0,
+        "visited_over_total_max": 0.0613,
+        "visited_over_total_median": 0.0164,
+        "share_rows_over_4000": 0.0,
+        "spearman_visited_vs_nodes_total": -0.1372,
+        "spearman_visited_vs_points_inserted": -0.0201,
+        "spearman_visited_vs_dist_m": 0.828,
+        "per_run_spearman_median": -0.1407,
+        "per_run_mean_nodes_visited_median": 17.1409,
+        "terciles_by_nodes_total": {
+          "low": {
+            "nodes_total_median": 941.0,
+            "nodes_visited_median": 18.0,
+            "n": 3524
+          },
+          "mid": {
+            "nodes_total_median": 989.0,
+            "nodes_visited_median": 16.0,
+            "n": 3957
+          },
+          "high": {
+            "nodes_total_median": 1025.0,
+            "nodes_visited_median": 16.0,
+            "n": 4113
+          }
+        },
+        "dist_m_median": 2.558,
+        "dist_m_max": 4.098,
+        "reached_share": 0.0026,
+        "reading": "weak link"
+      },
+      "all_rows": {
+        "n_rows": 12794,
+        "n_rows_by_branch": {
+          "map": 12794
+        },
+        "nodes_visited_median": 16.0,
+        "nodes_visited_mean": 16.8183,
+        "nodes_visited_p95": 29.0,
+        "nodes_visited_max": 44.0,
+        "nodes_total_median": 989.0,
+        "nodes_total_max": 1117.0,
+        "visited_over_total_max": 6.0,
+        "visited_over_total_median": 0.0173,
+        "share_rows_over_4000": 0.0,
+        "spearman_visited_vs_nodes_total": -0.009,
+        "spearman_visited_vs_points_inserted": 0.0771,
+        "spearman_visited_vs_dist_m": 0.8022,
+        "per_run_spearman_median": -0.0124,
+        "per_run_mean_nodes_visited_median": 16.7391,
+        "terciles_by_nodes_total": {
+          "low": {
+            "nodes_total_median": 905.0,
+            "nodes_visited_median": 16.0,
+            "n": 4005
+          },
+          "mid": {
+            "nodes_total_median": 985.0,
+            "nodes_visited_median": 16.0,
+            "n": 4182
+          },
+          "high": {
+            "nodes_total_median": 1025.0,
+            "nodes_visited_median": 16.0,
+            "n": 4607
+          }
+        },
+        "dist_m_median": 2.4655,
+        "dist_m_max": 4.098,
+        "reached_share": 0.0173,
+        "reading": "cost does not track map size at 10 m"
+      }
+    },
+    "powerlaw": {
+      "n_runs": 50,
+      "n_first_departure_rows": 1200,
+      "primary": {
+        "n_rows": 10140,
+        "n_rows_by_branch": {
+          "map": 10140
+        },
+        "nodes_visited_median": 16.0,
+        "nodes_visited_mean": 17.1265,
+        "nodes_visited_p95": 29.0,
+        "nodes_visited_max": 45.0,
+        "nodes_total_median": 1041.0,
+        "nodes_total_max": 1205.0,
+        "visited_over_total_max": 0.0648,
+        "visited_over_total_median": 0.0157,
+        "share_rows_over_4000": 0.0,
+        "spearman_visited_vs_nodes_total": -0.1388,
+        "spearman_visited_vs_points_inserted": -0.0279,
+        "spearman_visited_vs_dist_m": 0.8054,
+        "per_run_spearman_median": -0.1384,
+        "per_run_mean_nodes_visited_median": 17.0167,
+        "terciles_by_nodes_total": {
+          "low": {
+            "nodes_total_median": 957.0,
+            "nodes_visited_median": 17.0,
+            "n": 3214
+          },
+          "mid": {
+            "nodes_total_median": 1041.0,
+            "nodes_visited_median": 16.0,
+            "n": 3501
+          },
+          "high": {
+            "nodes_total_median": 1089.0,
+            "nodes_visited_median": 15.0,
+            "n": 3425
+          }
+        },
+        "dist_m_median": 2.535,
+        "dist_m_max": 4.221,
+        "reached_share": 0.0052,
+        "reading": "weak link"
+      },
+      "all_rows": {
+        "n_rows": 11340,
+        "n_rows_by_branch": {
+          "map": 11340
+        },
+        "nodes_visited_median": 16.0,
+        "nodes_visited_mean": 16.6766,
+        "nodes_visited_p95": 28.0,
+        "nodes_visited_max": 45.0,
+        "nodes_total_median": 1033.0,
+        "nodes_total_max": 1205.0,
+        "visited_over_total_max": 6.0,
+        "visited_over_total_median": 0.0166,
+        "share_rows_over_4000": 0.0,
+        "spearman_visited_vs_nodes_total": 0.0035,
+        "spearman_visited_vs_points_inserted": 0.0831,
+        "spearman_visited_vs_dist_m": 0.7821,
+        "per_run_spearman_median": 0.0142,
+        "per_run_mean_nodes_visited_median": 16.5986,
+        "terciles_by_nodes_total": {
+          "low": {
+            "nodes_total_median": 873.0,
+            "nodes_visited_median": 16.0,
+            "n": 3760
+          },
+          "mid": {
+            "nodes_total_median": 1029.0,
+            "nodes_visited_median": 16.0,
+            "n": 3545
+          },
+          "high": {
+            "nodes_total_median": 1081.0,
+            "nodes_visited_median": 15.0,
+            "n": 4035
+          }
+        },
+        "dist_m_median": 2.423,
+        "dist_m_max": 4.221,
+        "reached_share": 0.0213,
+        "reading": "cost does not track map size at 10 m"
+      }
+    },
+    "clustered": {
+      "n_runs": 50,
+      "n_first_departure_rows": 1200,
+      "primary": {
+        "n_rows": 7374,
+        "n_rows_by_branch": {
+          "map": 7374
+        },
+        "nodes_visited_median": 15.0,
+        "nodes_visited_mean": 15.9001,
+        "nodes_visited_p95": 26.0,
+        "nodes_visited_max": 42.0,
+        "nodes_total_median": 901.0,
+        "nodes_total_max": 1181.0,
+        "visited_over_total_max": 0.0632,
+        "visited_over_total_median": 0.0163,
+        "share_rows_over_4000": 0.0,
+        "spearman_visited_vs_nodes_total": -0.0623,
+        "spearman_visited_vs_points_inserted": -0.1045,
+        "spearman_visited_vs_dist_m": 0.6033,
+        "per_run_spearman_median": -0.0994,
+        "per_run_mean_nodes_visited_median": 15.9588,
+        "terciles_by_nodes_total": {
+          "low": {
+            "nodes_total_median": 793.0,
+            "nodes_visited_median": 15.0,
+            "n": 2455
+          },
+          "mid": {
+            "nodes_total_median": 901.0,
+            "nodes_visited_median": 15.0,
+            "n": 2448
+          },
+          "high": {
+            "nodes_total_median": 1045.0,
+            "nodes_visited_median": 15.0,
+            "n": 2471
+          }
+        },
+        "dist_m_median": 2.372,
+        "dist_m_max": 6.151,
+        "reached_share": 0.0071,
+        "reading": "cost does not track map size at 10 m"
+      },
+      "all_rows": {
+        "n_rows": 8574,
+        "n_rows_by_branch": {
+          "map": 8574
+        },
+        "nodes_visited_median": 15.0,
+        "nodes_visited_mean": 15.4767,
+        "nodes_visited_p95": 26.0,
+        "nodes_visited_max": 42.0,
+        "nodes_total_median": 877.0,
+        "nodes_total_max": 1181.0,
+        "visited_over_total_max": 6.0,
+        "visited_over_total_median": 0.0175,
+        "share_rows_over_4000": 0.0,
+        "spearman_visited_vs_nodes_total": 0.072,
+        "spearman_visited_vs_points_inserted": 0.0324,
+        "spearman_visited_vs_dist_m": 0.6105,
+        "per_run_spearman_median": 0.066,
+        "per_run_mean_nodes_visited_median": 15.505,
+        "terciles_by_nodes_total": {
+          "low": {
+            "nodes_total_median": 681.0,
+            "nodes_visited_median": 14.0,
+            "n": 2803
+          },
+          "mid": {
+            "nodes_total_median": 873.0,
+            "nodes_visited_median": 15.0,
+            "n": 2842
+          },
+          "high": {
+            "nodes_total_median": 1029.0,
+            "nodes_visited_median": 15.0,
+            "n": 2929
+          }
+        },
+        "dist_m_median": 2.1905,
+        "dist_m_max": 6.151,
+        "reached_share": 0.0282,
+        "reading": "cost does not track map size at 10 m"
+      }
+    }
+  }
+}

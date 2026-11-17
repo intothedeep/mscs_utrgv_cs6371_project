@@ -64,7 +64,7 @@ def markdown(text: str) -> str:
             while j < len(lines) and lines[j].startswith("|"):
                 j += 1
             head, *rest = [_cells(ln) for ln in lines[i:j] if not re.fullmatch(r"[|\s:-]+", ln)]
-            out.append(H.table([_inline(h) for h in head], [[_inline(c) for c in r] for r in rest], "",
+            out.append(H.table([CODE.sub(r"\1", h) for h in head], [[_inline(c) for c in r] for r in rest], "",
                                raw_cols=tuple(range(len(head)))))
             i = j - 1
         elif m := re.match(r"(#+) (.*)", line):
@@ -109,6 +109,15 @@ def _verdict_table(set_dir: Path, caption: str) -> str:
                    text_cols=(1, 2, 4, 5), keep_cols=(3,))
 
 
+def _narrow_pass_note(imp: Path) -> str:
+    rows = [r for r in _read_csv(imp) if r[S.C.distribution] == "random"] if imp.is_file() else []
+    if not rows:
+        return _note(f"Skipped: {rel(imp)} is absent or has no random row.")
+    r = rows[0]
+    return _note(f"S3 random is a narrow pass: interval low end {num(r, 'ci_low', '+.2f')} %, "
+                 f"Wilcoxon p {num(r, 'wilcoxon_p', '.2f')} (report-only). Source: {rel(imp)}")
+
+
 def _figures(p: Paths) -> str:
     items = [(p.results / "S3" / name, cap, f"../S3/{name}") for name, cap in S3_FIGURES]
     items.append((p.results / "bench" / "fig_cost_vs_arena.png",
@@ -123,8 +132,11 @@ def _honest_reading(p: Paths) -> str:
     m = GAIN_LINE.search(path.read_text()) if path.is_file() else None
     if m is None:
         return _note(f"Skipped: {rel(path)} is absent or has no gain line.")
+    # The memo says "6.6 items lower". With its paired sd the rough 95 % range includes 0
+    # (project_end_analyst.md 1.4 item 1), so the page says "not better" and points there.
+    quote = m[0].replace("is 6.6 items lower", "is 6.6 items lower. Only 'not better' is supported: the rough 95 % range includes 0 (results/reviews/project_end_analyst.md 1.4)")
     return ("<p><b>In S3 clustered and powerlaw, the gain comes from seeds where CPFA (Central-Place Foraging Algorithm) collapses and our method does not. On seeds with no collapse, our method is not better. The collapse split is post hoc.</b> "
-            f"Memo wording, S3 clustered: {_inline(m[0])} Source: {escape(rel(path))}</p>")
+            f"Memo wording, S3 clustered (last clause reworded after the data-analyst review): {_inline(quote)} Source: {escape(rel(path))}</p>")
 
 
 def render(p: Paths, theme: str) -> str:
@@ -134,6 +146,7 @@ def render(p: Paths, theme: str) -> str:
     body = [
         "<h2>1. Result: S3 verdicts</h2>",
         _verdict_table(p.results / "S3", "Evaluation set S3, 3 distributions, one verdict each (paired by seed)."),
+        _narrow_pass_note(p.results / "S3" / "improvement.csv"),
         "<h2>2. Honest reading</h2>", _honest_reading(p),
         "<h2>3. Figures</h2>", _figures(p),
         "<h2>4. S4 sensitivity</h2>",

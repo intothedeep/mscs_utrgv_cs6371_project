@@ -135,8 +135,9 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td>powerlaw</td><td class="text">167.04</td><td class="text">188.06</td><td class="keep">+12.6 %</td><td class="text">[+2.9, +24.4] %</td><td class="text">improves</td></tr>
 <tr><td>clustered</td><td class="text">124.14</td><td class="text">132.12</td><td class="keep">+6.4 %</td><td class="text">[-3.2, +18.0] %</td><td class="text">not resolved</td></tr>
 </table></div>
+<p class="muted">S3 random is a narrow pass: interval low end +0.19 %, Wilcoxon p 0.10 (report-only). Source: results/real/S3/improvement.csv</p>
 <h2>2. Honest reading</h2>
-<p><b>In S3 clustered and powerlaw, the gain comes from seeds where CPFA (Central-Place Foraging Algorithm) collapses and our method does not. On seeds with no collapse, our method is not better. The collapse split is post hoc.</b> Memo wording, S3 clustered: the whole gain is fewer <code>cpfa</code> collapses (+14.84 of +7.98). On the 38 unflagged seeds <code>qmap</code> is 6.6 items lower. Source: results/real/S3/root_cause.md</p>
+<p><b>In S3 clustered and powerlaw, the gain comes from seeds where CPFA (Central-Place Foraging Algorithm) collapses and our method does not. On seeds with no collapse, our method is not better. The collapse split is post hoc.</b> Memo wording, S3 clustered (last clause reworded after the data-analyst review): the whole gain is fewer <code>cpfa</code> collapses (+14.84 of +7.98). On the 38 unflagged seeds <code>qmap</code> is 6.6 items lower. Only &#x27;not better&#x27; is supported: the rough 95 % range includes 0 (results/reviews/project_end_analyst.md 1.4). Source: results/real/S3/root_cause.md</p>
 <h2>3. Figures</h2>
 <figure><img src="../S3/fig_boxplot_3dist.png" alt="fig_boxplot_3dist.png"><figcaption class="muted">Items collected per distribution, CPFA against our method, with improvement and 95 % interval above each pair. Why: the verdict rule reads this interval. Source: results/real/S3</figcaption></figure>
 <figure><img src="../S3/fig_paired_diff.png" alt="fig_paired_diff.png"><figcaption class="muted">Mean paired difference per distribution. Why: the verdict reads the paired difference. Source: results/real/S3</figcaption></figure>
@@ -165,9 +166,12 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
                                           reserve cells within 1.0 m,
                                           for t_res = 60 s
  &lt;────────────── map target (centre of one 0.3125 m cell)
- drive to target, search, return
+ drive toward target; vendor switch test runs on the way
+   about 97 % switch to search before arrival
+ search, return
    none available ──&gt; fall back to the vendor random wall point</pre>
 <p>Figure 1 shows the two server calls. The robot uploads visited points at the nest. The robot then asks for one target. Why: the baseline sends robots to random wall points, so they search the same ground again.</p>
+<p>With <code>SwitchWithin</code> 1000, the map target gives a direction only. About 97 % of map trips start searching before they arrive (166.24 of 171.48 queries per run end on the way, S3 clustered, means per run). Source: <code>results/real/S3/root_cause_numbers.json</code> <code>trip_table.S3|qmap|clustered</code>.</p>
 <h4>1. The problem</h4>
 <ul>
 <li>A swarm of robots forages around one central nest.</li>
@@ -184,7 +188,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <li>A robot leaves the nest and takes a target.</li>
 <li>The target comes from site fidelity (it returns to its last food site), from a pheromone trail, or from a random wall point.</li>
 <li>The random wall point is used only when the pheromone list is empty.</li>
-<li>An uninformed robot switches to searching after about 1 to 2 m of travel. So a new target alone is never reached.</li>
+<li>An uninformed robot switches to searching after about 1 to 2 m of travel (an estimate, not a measured value: the architect review reads about 0.7 m). So a new target alone is rarely reached.</li>
 <li>Food is sensed only while searching, every 0.5 s, within a radius of 0.13 m.</li>
 <li>Every pickup respawns one resource at a uniform point.</li>
 </ul>
@@ -197,9 +201,10 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td>Reservation</td><td>none</td><td>yes</td></tr>
 <tr><td>Grows with</td><td>nothing, but regions are coarse</td><td>the visited boundary</td></tr>
 </table></div>
-<p>At equal resolution (n = 256) the student grid needs 65,536 counters at an 80 m arena. The professor names this limit.</p>
+<p>At equal resolution (cell side 0.3131 m, 255 per side) the student grid needs 65,025 counters (255²) at an 80 m arena. The professor names this limit. Source: <code>results/real/bench/bench.csv</code>, <code>grid_eq</code> at 80 m (260,100 bytes).</p>
 <h4>3. Our method</h4>
 <p>The method has three parts: the visit map, the reservation, and the availability rule.</p>
+<p>The measured gain path is a fourth effect: <code>q_map</code> makes a robot without site fidelity skip the pheromone branch. In code, <code>SetTargetPheromone()</code> returns early when the map target is taken (<code>CPFA_controller.cpp:584</code>, <code>:850</code>). So the robot does not follow a pheromone trail. The gain sits on seeds where the baseline collapses under pheromone recruitment and <code>qmap</code> does not (<code>results/reviews/project_end_architect.md</code> §3.1). That link is an inference.</p>
 <h5>3.1 Region quadtree visit map</h5>
 <pre style="overflow-x:auto">Figure 2. Region quadtree, 10 m root, minimum leaf 0.3125 m, depth 5
 
@@ -225,7 +230,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <ul>
 <li>The server picks a target cell and reserves every minimum cell within <code>r_res</code> = 1.0 m of it.</li>
 <li>The reservation lasts <code>t_res</code> seconds.</li>
-<li>Why: a reserved disk steers other robots to other targets. This spreads the 24 robots.</li>
+<li>Why: a reserved disk changes the answers of the next robots, so it acts at the query. Robots rarely reach the reserved disk. The disk works as a heading spreader, not as a protected search area.</li>
 </ul>
 <h5>3.3 Availability rule</h5>
 <ul>
@@ -244,8 +249,8 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><th>Setting</th><th>What it does</th><th>Why</th></tr>
 <tr><td><code>q_map</code></td><td>A robot without site fidelity takes the map target with probability <code>q_map</code>, before the pheromone branch. At 0 the map replaces only the random branch</td><td>The random branch may rarely fire while pheromones are active</td></tr>
 <tr><td><code>SwitchWithin</code></td><td>Distance limit for the vendor switch to searching on the out leg. A value of 1000 means &quot;switch anywhere&quot;: the vendor switch test runs on the whole out leg</td><td>The screen winner. A map target gives only a direction, and most map trips switch before arrival</td></tr>
-<tr><td><code>RHalo</code></td><td>Food halo radius. At a pickup, the buffered visit points within <code>RHalo</code> of the pickup are dropped, and the pickup point is not inserted</td><td>Ground near a find is not searched out. Visited ground must not cover a food area</td></tr>
-<tr><td><code>TRes</code></td><td>Reservation time in seconds</td><td>It covers travel plus the first search</td></tr>
+<tr><td><code>RHalo</code></td><td>Food halo radius. At a pickup, the buffered visit points within <code>RHalo</code> of the pickup are dropped, and the pickup point is not inserted</td><td>Ground near a find is not searched out. The halo clears only the robot&#x27;s own buffer since its last upload. Points that other robots uploaded near the find stay in the map</td></tr>
+<tr><td><code>TRes</code></td><td>Reservation time in seconds</td><td>Planned to cover travel plus the first search. Almost no robot arrives, so the time acts on the next robots&#x27; answers</td></tr>
 </table></div>
 <p>The code adds a flag <code>isMapTarget</code>, so the informed walk does not turn on at the target. With <code>InformedSearch</code> = 0 the code runs exactly as the vendor code. An invariance check compares the two builds.</p>
 <h4>4. Frozen values</h4>
@@ -300,7 +305,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <p>The code multiplies the nest radius in the experiment file by 1.82 (<code>sqrt(log2(10))</code>). So two readings of &quot;nest radius 0.25 m&quot; exist.</p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left"></caption>
-<tr><th>Set</th><th>Role</th><th>&lt;code&gt;NestRadius&lt;/code&gt; in the file</th><th>Effective radius</th></tr>
+<tr><th>Set</th><th>Role</th><th>NestRadius in the file</th><th>Effective radius</th></tr>
 <tr><td>S3</td><td>primary</td><td>0.25</td><td>0.456 m</td></tr>
 <tr><td>S4</td><td>sensitivity</td><td>0.137</td><td>about 0.25 m</td></tr>
 </table></div>

@@ -1,0 +1,8 @@
+
+## RQ2 numbers (report-only, saved files)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python results/real/final/rq2_numbers.py
+wrote results/real/final/rq2_numbers.json; selfcheck clear
+S3 random primary: rows 11594, median 16.0, max 44.0, rho -0.1372228262454448, weak link
+S3 powerlaw primary: rows 10140, median 16.0, max 45.0, rho -0.13882259744120576, weak link
+S3 clustered primary: rows 7374, median 15.0, max 42.0, rho -0.06230421606918126, cost does not track map size at 10 m
+exit=0

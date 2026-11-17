@@ -76,10 +76,10 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-17): 4 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2, M4 PASS cycle 2/2). M5 open, cycle 1/2; recovery 0/2. 1 open (M5-05, deferred per D-081), 0 in progress, 86 done (59 archived). G1, G2, G3 met (M5-09, mission block). <!-- see TASKS.md -->
-> Gating fact: final verdicts are recorded in D-073. S3 and S4 ran before the M4 gate (open item N1, read by the M5 gate under L4, with N9 under L2). M5-05 deferred per D-081.
-> Next: architect closes C9, C11, C14, then the M5 gate (reviewer). M5-05 (S5) only per D-081.
-> Detail: [TASKS.md](./TASKS.md). Closed rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md), [_archive/tasks.M3.md](./_archive/tasks.M3.md) <!-- ARCHIVE: history-only -->
+> Current state (2026-11-17): 4 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2, M4 PASS cycle 2/2). M5 open, cycle 1/2; recovery 0/2. Project-end review done: reviewer PASS, 0 blocking, E1 to E17 non-blocking; architect and data-analyst reports filed (D-084, D-085). 1 open (M5-05, deferred per D-081), 0 in progress, 86 done (83 archived). G1, G2, G3 met (M5-09, mission block). <!-- see TASKS.md -->
+> Gating fact: M5 waits only on (1) M5-05, run or recorded as skipped by 2026-11-27 (D-081), and (2) the owner question "Mission line vs measured mechanism" (D-085). Non-blocking open items: TASKS.md "Open items from the project-end review".
+> Next: finish the D-085 fix batch (part done, `STATUS.md` line 147, D-086; open by Grep: E6, `schema.py` comment, `CHANGELOG.md` v6 line, `rq2_query_cost.md` pending cells). Fable picks an S5 candidate or the skip for M5-05. The owner answers the Mission question.
+> Detail: [TASKS.md](./TASKS.md). Closed rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md), [_archive/tasks.M3.md](./_archive/tasks.M3.md), [_archive/tasks.M4-M5.md](./_archive/tasks.M4-M5.md) <!-- ARCHIVE: history-only -->
 
 ## Open items for the architect
 

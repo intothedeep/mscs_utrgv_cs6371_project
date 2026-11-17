@@ -12,6 +12,9 @@
   - "Experiment file" = the ARGoS Extensible Markup Language (XML) configuration file of one run.
   - "Map" = the server's visited-location structure (new).
   - "Map target" = a search location the map gives a robot.
+    - As built at v6 (D-070, D-071): the map target sets a heading, not a destination.
+    - Why: `SwitchWithin` 1000 runs the vendor switch test on the whole out-leg (D-067, D-068).
+    - S3 `map_reached_share` is 0.0026 to 0.0071 per distribution (`results/real/S3/root_cause_numbers.json` `trip_table.S3|qmap|*`).
   - "Available" = a region not visited within `T_stale` seconds and not reserved (§3.1).
 
 ## 0. Mission block
@@ -60,6 +63,7 @@ Figure 1. Where the method acts in one robot trip
 ```
 
 - Caption: Figure 1 shows one trip and the two new server calls (insert at upload, query at target choice). Why: the baseline sends uninformed robots toward a random wall point, so they re-search the same space.
+- As built at v6 (D-070, D-071): step (1) rarely reaches "target". Most map trips switch to search on the way (§3.1 step 5 note).
 - Baseline facts that shape the design:
   1. The random location is a wall point, not a uniform point (BCM §1.3, `ctrl.cpp:578-605`).
   2. The random branch runs only when the pheromone list is empty (BCM §1.3, `ctrl.cpp:526-544`, `ctrl.cpp:778`).
@@ -179,6 +183,12 @@ These parts are the same in A, B and C. Only the map structure differs.
    - A robot with a map target skips the 5 s switch-to-search test. It drives to the target, then searches by `search_mode` (§3.6, D-025).
    - A new flag `isMapTarget` carries this. `isInformed` stays false, so the uninformed walk runs at the target (`ctrl.cpp:362`).
    - Why a new flag: `isInformed` is read in 5 places (`ctrl.cpp:71, 81, 271, 297, 362`) and set in 3 (`ctrl.cpp:530, 535, 542`). Overloading it would also turn on the informed walk.
+   - As built at v6 (D-070, D-071): the frozen arm does not skip the switch test.
+     - `SwitchWithin` 1000 runs the vendor 5 s test on the whole out-leg (D-064, D-067).
+     - A switch clears `isMapTarget` and starts the vendor walk (`CPFA_controller_informed.cpp:128-139`).
+     - S3 clustered per run: `n_queries_mean` 171.48, `n_switch_on_travel_mean` 166.24, `n_map_arrivals_mean` 4.84.
+     - Source: `results/real/S3/root_cause_numbers.json` `trip_table.S3|qmap|clustered`.
+     - So the target acts as a heading. `search_mode` at the target is inert (Table 6, D-068).
 6. Decision order (parameter `q_map`):
    - `q_map` = 0: the map replaces only the random branch (pheromone list empty).
    - `q_map` > 0: a robot without site fidelity takes the map target with probability `q_map`, before the pheromone branch.
@@ -308,7 +318,7 @@ Each tactic is one parameter. Each enters only through the S2 factorial batch on
 
 | ID | Tactic | Default | Why |
 | --- | --- | --- | --- |
-| T1 | Map-target travel without the early switch (§3.1 step 5) | on (part of the method) | Without it the target is not reached (BCM §1.4) |
+| T1 | Map-target travel without the early switch (§3.1 step 5) | on (part of the method). As built at v6 (D-070, D-071): off. `SwitchWithin` 1000 replaced it (D-067) | Without it the target is not reached (BCM §1.4). As built: T1 reached targets but lost, with no sensing on the way (D-054) |
 | T2 | `q_map` > 0: map before pheromone for robots without fidelity | 0 | Fires the map when pheromones are active |
 | T3 | Reservation radius `r_res` and time `t_res` | 1.0 m, 60 s | Spreads 24 robots. The student grid has no reservation [S-IS-2] |
 | T4 | `search_mode` at the map target: `walk`, `spiral`, `hybrid` (form below) | `walk` | Spiral covers the target region without overlap [S-IS-9]. Hybrid leaves the spiral when crowded (D-018, D-025) |
@@ -316,6 +326,8 @@ Each tactic is one parameter. Each enters only through the S2 factorial batch on
 | T6 | Block tour: 2 × 2 minimum cells per trip, fixed order (form below) | off | Not in S2: on the SW base it starts only on arrival, so it is inert (D-068). Was: enters the S2 batch only if its code is ready at the batch cut-off (D-029). No new `visit_map` query: the robot derives the block from the one-cell answer (D-037 draft) |
 
 - `t_res` start value: a 3 m trip at 0.16 m/s takes about 19 s, plus search time. 60 s covers travel and the first search (inference).
+  - As built at v6 (D-070, D-071): almost no robot arrives, so no first search happens at the target.
+  - The reservation acts at the query. It steers the next robots' targets (Table 6 `t_res` row, D-068).
 - `r_halo` = 0.6 m: half the side of a vendor Clustered cluster. 8 items per side × 0.15 m spacing = 1.2 m (`xml10:44-47`, `lf.cpp:370`) (D-024).
 
 #### T4 form: `search_mode` (D-025)
@@ -441,7 +453,7 @@ Figure 5. Code layout, under p2_assigned_informed_search/
 | Upload | `Returning()` nest branch, after `ctrl.cpp:516` | `LoopFunctions->map.InsertBatch(buffer, t)`, then clear | nothing |
 | Choose | `Returning()`, `ctrl.cpp:526-544` | order per `q_map` (§3.1 step 6). The random branch calls `SetMapTarget()` | vendor order |
 | First departure and wall reach | `Departing()`, `ctrl.cpp:290-291` | `SetMapTarget()` instead of `SetRandomSearchLocation()` | vendor |
-| Travel | `Departing()`, `ctrl.cpp:270-289` | skip the switch test while `isMapTarget`. At the target: `SEARCHING`, clear the flag | vendor |
+| Travel | `Departing()`, `ctrl.cpp:270-289` | skip the switch test while `isMapTarget`. At the target: `SEARCHING`, clear the flag. As built at v6 (D-070, D-071): with `SwitchWithin` 1000 the vendor switch test runs on the whole out-leg. A switch clears the flag (D-064, D-067) | vendor |
 | `SetMapTarget()` | new controller method | query and reserve. None found: `SetRandomSearchLocation()` | not called |
 | Upkeep | `PreStep()`, `lf.cpp:169-193` | none (times are compared lazily) | nothing |
 | Reset | `lf.cpp:137-167`, `ctrl.cpp:112-137` | clear map, buffer, flag | vendor |
@@ -682,6 +694,10 @@ p2_assigned_informed_search/
   - `params.cpfa_attributes`: in mock and real manifests. Real: the attributes our build reads (`run_argos.py`). Mock: the same keys per arm (`make_mock_runs.py` `cpfa_attributes`) (N4 fix).
   - `params.mock_generator_seed`: the one mock-only key. It records the mock generator seed.
   - `params.tool_sha` and `params.tools_dirty`: in mock and real manifests (mock values carry the mock mark). Real: 33 of 33 SMK and S0v2 manifests (`results/reviews/M3_gate.md` "Pinning", C6 closed). All 4 keys sit inside the open `params` object, and all top-level keys stay equal in mock and real. So the one mock-only key is the allowed difference of the single contract.
+  - As built at v6 (D-070, D-071): real `params` also carries 4 real-only report counters.
+  - They are `n_travel_pickups`, `n_switch_on_travel`, `n_map_arrivals`, `map_outleg_ticks_sum` (D-056, D-064, D-068).
+  - Example: `runs/S3/20261117-093445_qmap_random_s2001/manifest.json` lines 50-53.
+  - Mock `qmap` manifests carry only `InformedSearch` in `cpfa_attributes`, not the 5 frozen attributes. `params` is open, so the contract holds.
 
 ### 6.5 Per-run summary schema (the single contract)
 
@@ -780,7 +796,7 @@ Table 7. Milestones and exit criteria
 | --- | --- | --- | --- |
 | M1 | MVP1 | `make_mock_runs.py` writes S0, S0det, S1, S2, S3 mock (428 runs, `configs.csv` per set) → `check_runs.py` → `collect_runs.py` → `invariance.py` (S0, determinism) → `analyze.py --headroom` (S1) → `analyze.py --set S3` → `analyze.py --bench` on the saved real `bench.csv` → `report.py`, 7 stages, `index.html` (D-039) | 428 mock runs pass. All MOCK outputs exist. The bench stage runs on real data, labelled REAL. The 3 deliberate breakages (§6.6 item 7) and the isolation probes (§6.4, D-038) fail. Exact list: `TASKS.md` "M1 exit" |
 | M2 | MVP2 | `src/` copy builds → `make_runs.py` writes S0 and S1 → `run_argos.py` (one core, timeout) → check → analyze on real `cpfa` only | Determinism holds. S0: 15 of 15 pairs equal. S1: 90 runs pass the check unchanged. Headroom stage report: branch shares, travel and search split, σ per distribution. `analyze.py` lists the missing `qmap` arm and does not crash |
-| M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build (S0v2). S0 already ran on v3, which holds the M3-05 hooks and T6 (`CHANGELOG.md`). So S0v2 tests every `src/` change after v3. Rule (M3 review N9): S0v2 tests the build in force at the `prereg/S2_tuning.json` commit (the S2 cut-off). Any `src/` change before that commit re-opens S0v2, and S0v2 re-runs on the new build. Cycle 1 tested `code_version` v4, `lib_sha` as in the S0v2 `cpfa` manifests (`runs/S0v2/*/manifest.json`, `results/real/S0v2/invariance.json`). v5 (T7, D-055) changed `src/` after that, so the v4 result no longer covers the build in force. S0v2 re-runs on v5 at the M3 cycle-2 gate (M3-13). No `src/` change after v3 → S0v2 repeats S0 on the same code and is reported as such (M2 review N12, D-044) |
+| M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build (S0v2). S0 already ran on v3, which holds the M3-05 hooks and T6 (`CHANGELOG.md`). So S0v2 tests every `src/` change after v3. Rule (M3 review N9): S0v2 tests the build in force at the `prereg/S2_tuning.json` commit (the S2 cut-off). Any `src/` change before that commit re-opens S0v2, and S0v2 re-runs on the new build. Cycle 1 tested `code_version` v4, `lib_sha` as in the S0v2 `cpfa` manifests (`runs/S0v2/*/manifest.json`, `results/real/S0v2/invariance.json`). v5 (T7, D-055) changed `src/` after that, so the v4 result no longer covers the build in force. S0v2 re-runs on v5 at the M3 cycle-2 gate (M3-13). As built at v6 (D-070, D-071): v6 changed `src/` again. S0v2 re-ran on v6 from clean commit `c2ff72c`, 15 of 15 (`results/real/S0v2/invariance.json`, `STATUS.md` 2026-11-17). No `src/` change after v3 → S0v2 repeats S0 on the same code and is reported as such (M2 review N12, D-044) |
 | M4 | MVP3 | `prereg/S2_tuning.json` committed → one S2 factorial batch → pick → freeze D-row → `prereg/S3_eval.json` committed (D-029) | Tuning table with every config, Δ_d, eligibility and the pick (D-023). Frozen values in `DECISIONS.md`. Pre-registration committed before any S3 run |
 | M5 | MVP3 | S3, then S4, then S5 if time → check → analyze → report | 300 S3 runs complete (G2). `verdict.json` committed. Root-cause memo per non-improving distribution (G3). S4 reported as sensitivity |
 
