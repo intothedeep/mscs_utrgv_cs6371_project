@@ -127,39 +127,42 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 3: A and B equivalence</h1>
 
-<p><b>Good: every synthetic cell reports A and B equal.</b></p>
+<p><b>Good: all 18 synthetic cases and 3 replay cases report A and B equal.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 3 report.</caption>
 <tr><th class="keep">field</th><th class="text">value</th></tr>
-<tr><td class="keep">What</td><td class="text">Check that the grid (A) and the quadtree (B) give the same answers on synthetic input.</td></tr>
+<tr><td class="keep">What</td><td class="text">Check that the grid (A) and the quadtree (B) give the same answers on synthetic and replay input.</td></tr>
 <tr><td class="keep">Why</td><td class="text">M3: a cost comparison is valid only when both structures answer alike (G1 precondition).</td></tr>
-<tr><td class="keep">Input data</td><td class="text">18 synthetic cells in results/real/bench/bench_log.txt (measured), 72000 queries in the equal cells.</td></tr>
+<tr><td class="keep">Input data</td><td class="text">18 synthetic cases and 3 replay cases (counted in results/real/bench/bench.csv), 21 lines in results/real/bench/bench_log.txt (measured), 72402 queries in the equal cases.</td></tr>
 <tr><td class="keep">Output data</td><td class="text">results/real/bench/bench_log.txt.</td></tr>
-<tr><td class="keep">Result</td><td class="text">18 of 18 cells report A and B equal, 72000 queries.</td></tr>
-<tr><td class="keep">Result note</td><td class="text">Good: every synthetic cell reports A and B equal.</td></tr>
+<tr><td class="keep">Result</td><td class="text">21 of 21 lines report A and B equal, 72402 queries (18 synthetic cases and 3 replay cases).</td></tr>
+<tr><td class="keep">Result note</td><td class="text">Good: all 18 synthetic cases and 3 replay cases report A and B equal.</td></tr>
 <tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
-<figure><img src="fig_stage_equivalence.png" alt="A and B equivalence"><figcaption class="muted">Synthetic cells with A and B equal, and the others. Why: any other cell voids the cost comparison. Source: results/real/bench</figcaption></figure>
+<figure><img src="fig_stage_equivalence.png" alt="A and B equivalence"><figcaption class="muted">Cases with A and B equal, and the others. Why: any other case voids the cost comparison. Source: results/real/bench</figcaption></figure>
 <div class="scroll-x"><table>
-<caption class="muted" style="text-align:left">Synthetic cells with A and B equal.</caption>
-<tr><th>arena side (m)</th><th>rec period (s)</th><th>queries</th></tr>
-<tr><td>10</td><td>2</td><td>4000</td></tr>
-<tr><td>10</td><td>8</td><td>4000</td></tr>
-<tr><td>10</td><td>25</td><td>4000</td></tr>
-<tr><td>20</td><td>2</td><td>4000</td></tr>
-<tr><td>20</td><td>8</td><td>4000</td></tr>
-<tr><td>20</td><td>25</td><td>4000</td></tr>
-<tr><td>40</td><td>2</td><td>4000</td></tr>
-<tr><td>40</td><td>8</td><td>4000</td></tr>
-<tr><td>40</td><td>25</td><td>4000</td></tr>
-<tr><td>80</td><td>2</td><td>4000</td></tr>
-<tr><td>80</td><td>8</td><td>4000</td></tr>
-<tr><td>80</td><td>25</td><td>4000</td></tr>
-<tr><td>160</td><td>2</td><td>4000</td></tr>
-<tr><td>160</td><td>8</td><td>4000</td></tr>
-<tr><td>160</td><td>25</td><td>4000</td></tr>
-<tr><td>320</td><td>2</td><td>4000</td></tr>
-<tr><td>320</td><td>8</td><td>4000</td></tr>
-<tr><td>320</td><td>25</td><td>4000</td></tr>
+<caption class="muted" style="text-align:left">Synthetic and replay cases with A and B equal.</caption>
+<tr><th>input</th><th>arena side (m)</th><th>rec period (s)</th><th>queries</th></tr>
+<tr><td>synthetic</td><td>10</td><td>2</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>10</td><td>8</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>10</td><td>25</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>20</td><td>2</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>20</td><td>8</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>20</td><td>25</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>40</td><td>2</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>40</td><td>8</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>40</td><td>25</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>80</td><td>2</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>80</td><td>8</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>80</td><td>25</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>160</td><td>2</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>160</td><td>8</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>160</td><td>25</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>320</td><td>2</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>320</td><td>8</td><td>4000</td></tr>
+<tr><td>synthetic</td><td>320</td><td>25</td><td>4000</td></tr>
+<tr><td>20261116-230216_qmap_clustered_s1001</td><td>10</td><td>2</td><td>133</td></tr>
+<tr><td>20261116-230216_qmap_powerlaw_s1001</td><td>10</td><td>2</td><td>137</td></tr>
+<tr><td>20261116-230216_qmap_random_s1001</td><td>10</td><td>2</td><td>132</td></tr>
 </table></div>
 </div></body></html>

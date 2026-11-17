@@ -147,13 +147,13 @@ Cycle 1/2 gave ISSUE (`results/reviews/M3_gate.md`). Recover approach 0 extends 
 
 Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking C1 to C14. M3 closed 2026-11-17. Each row tags the milestone whose gate checks it. M3-18 is archived (`_archive/tasks.M3.md`). <!-- ARCHIVE: history-only -->
 
-- [ ] M3-16 → M4: M3-13 remainder, S1 check results and the unlogged Gate lines (main session, review C6) (open, M4 review B2: Gate line 1 met at `results/real/T7/run_log.txt:229-233`, 90 runs, 0 failed, 1 WARN, `results/real/T7/check_S1.log`. Gate line 3 has no log line in any M4 log. Remainder runs at M4-16. The library is now v6, so "<v5 library>" reads as the current v6 library)
+- [x] M3-16 → M4: M3-13 remainder, S1 check results and the unlogged Gate lines (main session, review C6) (open, M4 review B2: Gate line 1 met at `results/real/T7/run_log.txt:229-233`, 90 runs, 0 failed, 1 WARN, `results/real/T7/check_S1.log`. Gate line 3 has no log line in any M4 log. Remainder runs at M4-16. The library is now v6, so "<v5 library>" reads as the current v6 library)
   - Gate: `check_runs.py runs/S1 --write-results` exits 0. `runs/S1` then holds 90 `check_result.json` (review probe: 1 WARN).
   - Gate: this runs before any analysis that reads `runs/S1` (D-053 (b)). Until then a real `analyze.py --headroom` refuses (review probe, exit 1).
   - Gate: `find src -newer <v5 library>`, the 3 B2 greps of M3 exit 11, and the `params.tool_sha` scan of every SMK and S0v2 manifest are re-run and logged whole.
   - Gate: log to the M4 gate log, whole output (M1-17).
   - Depends on: none. Done before any S1 re-analysis and before M4-03.
-- [ ] M3-17 → M4: M2-26 comparison with the right key (main session, review C3) (open, M4 review B2: no log line in any M4 file. Runs at M4-16)
+- [x] M3-17 → M4: M2-26 comparison with the right key (main session, review C3) (open, M4 review B2: no log line in any M4 file. Runs at M4-16)
   - Gate, on a scratchpad copy: the comparison of per-distribution `is_complete` and `n_runs` against `results/real/S1/headroom_prereg_rule.json` prints no `None` field.
   - Gate: the log prints the "NOTE run dropped" lines from `headroom.json` `notes`.
   - Gate: logged whole to the M4 gate log.
@@ -236,7 +236,7 @@ Cycle 1/2 gave ISSUE (`results/reviews/M4_gate.md`, B1 to B3, N1 to N11). Recove
   - Static: `analyze.py` enforces the M4-05 fewer-pairs rule. If the pick is N6-a, it pairs only seeds in the criteria range. `verdict.json` records `n_pairs_expected`, `n_pairs`, `missing_cells` (analyst §2.2).
   - Static: `analyze.py` refuses any value other than the implemented one for each key of analyst §2.3 (exit 1).
   - Depends on: M4-05, M2-23.
-- [ ] M4-07 → M4: self-check run and commit (main session) (open, M4 review B2: no saved self-check output, only `STATUS.md:127`. Mock S3 not re-run after the `analyze.py` change, review N10. Runs at M4-16)
+- [x] M4-07 → M4: self-check run and commit (main session) (open, M4 review B2: no saved self-check output, only `STATUS.md:127`. Mock S3 not re-run after the `analyze.py` change, review N10. Runs at M4-16)
   - Gate: `--prereg-selfcheck` exits 0 for each file. Its output is committed with the files. M4 exit 3.
   - Gate: the output files are `results/real/M4/selfcheck_S3.txt` and `selfcheck_S4.txt`. Each first line says "post-hoc, after the S3 and S4 runs" (M4 exit 3b, D-077).
   - Gate: each file holds the whole output of `OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck --criteria prereg/S3_eval.json` (S4: `prereg/S4_eval.json`), then the `--prereg-selfcheck` line of M4-13.
@@ -297,7 +297,7 @@ Review: `results/reviews/M4_gate.md` (cycle 1/2 ISSUE). Handling: D-075. B1: M4 
   - Static N4: `results/real/T7/T7_memo.md` and `results/real/SW/SW_memo.md` each name the `runs.csv` commit their verdict script needs. T7: `runs.csv` of `c2ff72c`, plus the S0v2 v5 folders and `x_invariance_v5.json`. SW: `runs.csv` of `c19a621`. Source: `results/reviews/M4_gate.md` check 5.
   - Static N7: `SW_memo.md` says the 05:07 S0v2 pass in `results/real/SW/run_log.txt` line 1 ran on a dirty tree (`STATUS.md:116`). The log is not edited.
   - Depends on: none.
-- [ ] M4-16 → M4: M4 recover gate run (main session, D-075)
+- [x] M4-16 → M4: M4 recover gate run (main session, D-075)
   - Gate: log everything to `results/real/M4/gate_log.txt`, whole output (M1-17). The header names the clean-tree scope (`src/` and `tools/`, M3 review C8).
   - Gate, in order: M3-16 line 3 (on the current v6 library), M3-17, M4-07, then the M3-19 render.
   - Gate M4-13: `--prereg-selfcheck` exits 0 on `prereg/S3_eval.json` and `prereg/S4_eval.json`. Each of the 5 interval mutants of `results/reviews/M1_gate.md` §3 makes it exit 1 on a scratchpad copy of the S3 file.

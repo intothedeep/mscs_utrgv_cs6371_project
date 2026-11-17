@@ -132,3 +132,4 @@
 2026-11-17 decisions: D-075 to D-080 (M4 cycle-1 handling, exit re-cuts, sha record, wording corrections) (DECISIONS.md)
 2026-11-17 M4-15 reproduction notes in T7_memo.md §7 and SW_memo.md §7, §8; commits c2ff72c and c19a621 checked in git log of runs.csv (data-analyst, main session)
 2026-11-17 M4-13 (prereg-selfcheck, prereg_sha refusal, identical-arms control) and M3-19 (mvp3 wording, synthetic and replay counts, nodes per query) code done (developer)
+2026-11-17 M4-16 gate: S1 90 check results, src not newer than v6 library, stale greps absent, tool_sha SMK 3/3 S0v2 30/30; M2-26 equal, no None; selfcheck and prereg-selfcheck exit 0 on S3 and S4 (post-hoc files); 5 of 5 mutants exit 1; sha mismatch refused, run named; S3 and S4 verdicts and statistics equal on re-run; mock keys equal real; mvp3 re-rendered, 7 pages checked in browser (results/real/M4/gate_log.txt)

@@ -131,9 +131,9 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 6 report.</caption>
 <tr><th class="keep">field</th><th class="text">value</th></tr>
-<tr><td class="keep">What</td><td class="text">Check that the switch-off arm still equals the vendor arm on the M3 build (set S0v2).</td></tr>
+<tr><td class="keep">What</td><td class="text">Check that the switch-off arm still equals the vendor arm on the build named below (set S0v2).</td></tr>
 <tr><td class="keep">Why</td><td class="text">M3 exit 6 (kill R2): the new build must not change the switch-off behavior.</td></tr>
-<tr><td class="keep">Input data</td><td class="text">15 vendor and cpfa pairs of set S0v2 (real runs). Build: code_version v5, lib_sha {&#x27;controller&#x27;: &#x27;a61a5f2cb6f4&#x27;, &#x27;loop&#x27;: &#x27;bb42b670c32c&#x27;, &#x27;map&#x27;: &#x27;2cd9b65ece1f&#x27;}. Check log results/real/mvp3/check_S0v2.log: 2 WARN lines. WARN run=20261117-033652_cpfa_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043) WARN run=20261117-033652_vendor_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)</td></tr>
+<tr><td class="keep">Input data</td><td class="text">15 vendor and cpfa pairs of set S0v2 (real runs). Build: code_version v6, lib_sha {&#x27;controller&#x27;: &#x27;d15064734690&#x27;, &#x27;loop&#x27;: &#x27;2c6ed9daa159&#x27;, &#x27;map&#x27;: &#x27;2cd9b65ece1f&#x27;}. Check log results/real/mvp3/check_S0v2.log: 2 WARN lines. WARN run=20261117-033652_cpfa_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043) WARN run=20261117-033652_vendor_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)</td></tr>
 <tr><td class="keep">Output data</td><td class="text">results/real/S0v2/invariance.json.</td></tr>
 <tr><td class="keep">Result</td><td class="text">15 of 15 pairs equal.</td></tr>
 <tr><td class="keep">Result note</td><td class="text">Good: every pair is equal.</td></tr>

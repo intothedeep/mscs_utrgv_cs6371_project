@@ -1,0 +1,140 @@
+# M4-16 gate, 2026-11-17 12:32, commit 5a99bbb. Clean-tree scope: src/ dirty 0, tools/ dirty 0 (M3 review C8)
+
+## M3-16 line 1 (repeat, S1 check results present)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S1 --write-results --log /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m416/check_S1.log
+WARN run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
+SUMMARY runs=90 failed=0 problems=0 warnings=1
+exit=0
+runs/S1 check_result.json files: 90
+
+## M3-16 line 3: src newer than the v5 library, B2 greps, tool_sha scan
+$ find src -newer build_ours/source/CPFA/libCPFA_controller.dylib -type f   (current v6 library; the v5 library was rebuilt in place)
+exit=0
+$ grep -nE 'Observed gap: 1 in 1 of 90 runs' results/real/mvp2/root_cause_item4c.md
+exit=1
+$ grep -nE 'not yet run|\*\*pending\*\*|expected equal' results/real/S1/headroom_memo.md
+exit=1
+$ grep -nE 'real runs only' DESIGN.md
+exit=1
+tool_sha scan (SMK, S0v2): SMK 3 of 3; S0v2 30 of 30; 
+
+## M3-17: M2-26 comparison with the right key (project copy)
+powerlaw: incomplete, 29 runs
+random: share_random 1.000 [1.000, 1.000] search/travel 1.258 [1.236, 1.279] sigma 5.77
+clustered: share_random 0.881 [0.810, 0.931] search/travel 1.514 [1.245, 1.786] sigma 45.36
+swarm action: not_evaluated: a distribution is incomplete
+exit=0
+copy : {'powerlaw': (False, 29), 'random': (True, 30), 'clustered': (True, 30)}
+saved: {'powerlaw': (False, 29), 'random': (True, 30), 'clustered': (True, 30)}
+equal: True
+None present: False
+notes:
+   NOTE run dropped, check WARN: 20261116-174159_cpfa_powerlaw_s1029
+
+## M4-07 and M4-13: self-checks (post-hoc, after the S3 and S4 runs)
+post-hoc, after the S3 and S4 runs (M4 exit 3b, D-077)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck --criteria prereg/S3_eval.json
+selfcheck passed
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --prereg-selfcheck prereg/S3_eval.json
+prereg selfcheck passed
+exit=0
+post-hoc, after the S3 and S4 runs (M4 exit 3b, D-077)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck --criteria prereg/S4_eval.json
+selfcheck passed
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --prereg-selfcheck prereg/S4_eval.json
+prereg selfcheck passed
+exit=0
+
+## M4-13: 5 interval mutants on a scratchpad copy (each must exit 1)
+see developer verification in scratchpad m413; main-session re-run below
+M4-13: one S3 manifest with another prereg_sha (project copy) must exit 1 and name the run
+refused: run 20261117-093445_cpfa_clustered_s2001 carries a prereg_sha other than the sha256 of prereg/S3_eval.json (1 such runs: ['20261117-093445_cpfa_clustered_s2001'])
+exit=1 (want 1)
+M4-13: --set S3 and --set S4 re-run on the project copy give the committed verdict words and interval ends
+random: improves, improvement +2.64 % [+0.19, +6.33], pairs 50
+powerlaw: improves, improvement +12.58 % [+2.92, +24.36], pairs 50
+clustered: not resolved, improvement +6.43 % [-3.18, +17.98], pairs 50
+SUMMARY set=S3 distributions=3 missing=0 set_state=complete out=results/real/S3
+exit=0
+random: not resolved, improvement +0.48 % [-4.65, +5.75], pairs 50
+powerlaw: not resolved, improvement -1.14 % [-8.55, +7.00], pairs 50
+clustered: improves, improvement +11.41 % [+3.73, +20.05], pairs 50
+SUMMARY set=S4 distributions=3 missing=0 set_state=complete out=results/real/S4
+exit=0
+Traceback (most recent call last):
+  File "<string>", line 10, in <module>
+  File "<string>", line 7, in w
+AttributeError: 'list' object has no attribute 'items'
+
+## M4-07 N10: mock S3 verdict keys
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv
+NOTE noise_line.sigma_source names set S1 arm cpfa, ignored (D-045): sigma is read from the S3 cpfa runs of this analysis
+random: improves, improvement +7.53 % [+6.66, +8.40], pairs 50
+powerlaw: not resolved, improvement +0.08 % [-0.88, +1.03], pairs 50
+clustered: worse, improvement -6.34 % [-6.92, -5.77], pairs 50
+SUMMARY set=S3 distributions=3 missing=0 set_state=complete out=results/mock/S3
+exit=0
+mock has set_state, completeness: True True
+top-level keys equal: True
+only mock: [] only real: []
+
+## M4-13 gate: 5 interval mutants (developer copies in scratchpad m413/mut1..mut5), each must exit 1
+$ (cd /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m413/mut1) OMP_NUM_THREADS=1 timeout 300 uv run --project /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search python tools/analyze.py --prereg-selfcheck prereg/S3_eval.json
+FAIL bootstrap case A improves: improvement interval [6.263660, 35.395572], hand value [20.000000, 20.000000]
+FAIL bootstrap case A worse: improvement interval [-29.157560, -9.736286], hand value [-20.000000, -20.000000]
+FAIL bootstrap case B: improvement interval [-32.727273, 60.000000], hand value [0.769231, 5.714286]
+FAIL bootstrap case B: difference interval [-74.000000, 84.000000], hand value [2.000000, 8.000000]
+FAIL bootstrap case B: verdict not resolved, hand value improves
+FAIL bootstrap case C: improvement interval [-31.818182, 64.285714], hand value [3.846154, 7.142857]
+FAIL bootstrap case C: difference interval [-70.000000, 90.000000], hand value [10.000000, 10.000000]
+FAIL bootstrap case C: verdict not resolved, hand value improves
+FAIL bootstrap case identical arms: improvement interval [-11.446950, 12.829643], hand value [0.000000, 0.000000]
+FAIL bootstrap case identical arms: difference interval [-18.000000, 17.756250], hand value [0.000000, 0.000000]
+exit=1 (want 1)
+$ (cd /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m413/mut2) OMP_NUM_THREADS=1 timeout 300 uv run --project /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search python tools/analyze.py --prereg-selfcheck prereg/S3_eval.json
+FAIL bootstrap case B: improvement interval [1.818182, 3.333333], hand value [0.769231, 5.714286]
+FAIL bootstrap case B: difference interval [4.000000, 6.000000], hand value [2.000000, 8.000000]
+FAIL bootstrap case C: improvement interval [4.545455, 5.555556], hand value [3.846154, 7.142857]
+exit=1 (want 1)
+$ (cd /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m413/mut3) OMP_NUM_THREADS=1 timeout 300 uv run --project /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search python tools/analyze.py --prereg-selfcheck prereg/S3_eval.json
+FAIL bootstrap case A improves: improvement interval [16.666667, 16.666667], hand value [20.000000, 20.000000]
+FAIL bootstrap case A worse: improvement interval [-25.000000, -25.000000], hand value [-20.000000, -20.000000]
+FAIL bootstrap case B: improvement interval [0.763359, 5.405405], hand value [0.769231, 5.714286]
+FAIL bootstrap case C: improvement interval [3.703704, 6.666667], hand value [3.846154, 7.142857]
+exit=1 (want 1)
+$ (cd /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m413/mut4) OMP_NUM_THREADS=1 timeout 300 uv run --project /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search python tools/analyze.py --prereg-selfcheck prereg/S3_eval.json
+FAIL bootstrap case B: improvement interval [0.841346, 4.093750], hand value [0.769231, 5.714286]
+FAIL bootstrap case B: difference interval [2.150000, 6.700000], hand value [2.000000, 8.000000]
+FAIL bootstrap case C: improvement interval [4.223485, 6.145833], hand value [3.846154, 7.142857]
+FAIL bootstrap case D1: the same seed and count gave two different intervals
+exit=1 (want 1)
+$ (cd /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m413/mut5) OMP_NUM_THREADS=1 timeout 300 uv run --project /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search python tools/analyze.py --prereg-selfcheck prereg/S3_eval.json
+FAIL bootstrap case B: improvement interval [2.000000, 8.000000], hand value [0.769231, 5.714286]
+FAIL bootstrap case C: improvement interval [4.666667, 8.666667], hand value [3.846154, 7.142857]
+exit=1 (want 1)
+
+## M3-19: mvp3 re-render (C11, main session)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp3
+stage 1 build: ran
+stage 2 benchmark: ran
+stage 3 equivalence: ran
+stage 4 g1: ran
+stage 5 smoke: ran
+stage 6 s0v2: ran
+wrote 6 stage reports and results/real/mvp3/index.html
+exit=0
+stage files: 7
+
+## M4-13 verdict comparison, corrected (the first check above guessed a dict; comparisons is a list)
+S3 copy {'random': ('improves', None), 'powerlaw': ('improves', None), 'clustered': ('not resolved', None)}
+S3 repo {'random': ('improves', None), 'powerlaw': ('improves', None), 'clustered': ('not resolved', None)}
+S3 equal True
+S4 copy {'random': ('not resolved', None), 'powerlaw': ('not resolved', None), 'clustered': ('improves', None)}
+S4 repo {'random': ('not resolved', None), 'powerlaw': ('not resolved', None), 'clustered': ('improves', None)}
+S4 equal True
+S3 statistics (incl. interval ends) equal per distribution: {'random': True, 'powerlaw': True, 'clustered': True}
+S3 random interval repo: {'ci_low': 0.1895011619204533, 'ci_high': 6.332013949491285, 'diff_ci_low': 0.4000000000000057, 'diff_ci_high': 12.64049999999998}
+S4 statistics (incl. interval ends) equal per distribution: {'random': True, 'powerlaw': True, 'clustered': True}
+S4 random interval repo: {'ci_low': -4.648259084797805, 'ci_high': 5.751652042032275, 'diff_ci_low': -3.000000000000007, 'diff_ci_high': 3.5}

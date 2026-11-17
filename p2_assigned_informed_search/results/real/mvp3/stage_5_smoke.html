@@ -135,16 +135,16 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td class="keep">Why</td><td class="text">M3: a qmap run must produce items and map queries before any S2 run is planned.</td></tr>
 <tr><td class="keep">Input data</td><td class="text">3 SMK run folders checked in results/real/mvp3/check_SMK.log, 3 rows of set SMK in results/real/runs.csv (real runs).</td></tr>
 <tr><td class="keep">Output data</td><td class="text">Log results/real/mvp3/check_SMK.log and the rows of results/real/runs.csv.</td></tr>
-<tr><td class="keep">Result</td><td class="text">3 of 3 runs passed the check, 0 problems. | clustered: collected 123, n_queries 175 | powerlaw: collected 162, n_queries 191 | random: collected 165, n_queries 195</td></tr>
+<tr><td class="keep">Result</td><td class="text">3 of 3 runs passed the check, 0 problems. | clustered: collected 123, n_queries 175, nodes visited per query 14.3 | powerlaw: collected 162, n_queries 191, nodes visited per query 15.7 | random: collected 165, n_queries 195, nodes visited per query 15.4</td></tr>
 <tr><td class="keep">Result note</td><td class="text">Good: every SMK run passes the check and made map queries.</td></tr>
 <tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_smoke.png" alt="SMK smoke check"><figcaption class="muted">Items collected per SMK run. Why: a qmap run that collects nothing would void every later set. Source: results/real</figcaption></figure>
 <div class="scroll-x"><table>
-<caption class="muted" style="text-align:left">Collected items and map query count per run.</caption>
-<tr><th>distribution</th><th>collected</th><th>n_queries</th></tr>
-<tr><td>clustered</td><td>123</td><td>175</td></tr>
-<tr><td>powerlaw</td><td>162</td><td>191</td></tr>
-<tr><td>random</td><td>165</td><td>195</td></tr>
+<caption class="muted" style="text-align:left">Collected items, map query count and mean nodes visited per query, per run.</caption>
+<tr><th>distribution</th><th>collected</th><th>n_queries</th><th>nodes visited per query (mean)</th></tr>
+<tr><td>clustered</td><td>123</td><td>175</td><td>14.3</td></tr>
+<tr><td>powerlaw</td><td>162</td><td>191</td><td>15.7</td></tr>
+<tr><td>random</td><td>165</td><td>195</td><td>15.4</td></tr>
 </table></div>
 </div></body></html>

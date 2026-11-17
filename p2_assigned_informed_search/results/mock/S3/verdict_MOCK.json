@@ -7,7 +7,7 @@
   "criteria_file": "prereg/S3_eval_MOCK.json",
   "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
   "code_file": "tools/analyze.py",
-  "code_sha256": "b381c950bbc16f816564a9375e8333374d1e0390b92bfd7d44f3d54a4acdeecc",
+  "code_sha256": "b07d4a2d2fc4ad49b368a57c4d6178d74415155bfa477ea08742de42d2a6da46",
   "analyze_io_sha256": "3966590c52c40fbee49e8fc4270a0f7ec6192c1fcbd27c0a3e1d6a348762cfe6",
   "analyze_modes_sha256": "b21676d612ece29e60e03cb4edf49c1834287754ed03547ed6aa75f5b799461d",
   "analyze_bench_sha256": "334543b60bcf4b35389f5991edd9d29d40f8a8c99881f95a10bde473a3e6eaca",
@@ -15,7 +15,25 @@
   "analyze_figures_sha256": "691ae77460e702f9d1db7997d95d59ef542b03e7c20c163dd58a5ef45de14732",
   "check_result_sha256": "fc01f4058c16ecb2e4462e0b57c7731457482fdbaa477a33e90bd92caf3e0e63",
   "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
-  "schema_sha256": "a3201ef9bea7543d61742dc0c39d129995260a847a29516710358417b6ead074",
+  "schema_sha256": "e05d4634d1956cf3c4793c988fb78f0ad46eef40c883b72af2c1f7a466ef34f7",
+  "set_state": "complete",
+  "completeness": {
+    "random": {
+      "n_pairs_expected": 50,
+      "n_pairs": 50,
+      "missing_cells": []
+    },
+    "powerlaw": {
+      "n_pairs_expected": 50,
+      "n_pairs": 50,
+      "missing_cells": []
+    },
+    "clustered": {
+      "n_pairs_expected": 50,
+      "n_pairs": 50,
+      "missing_cells": []
+    }
+  },
   "multiplicity_line": "One line next to the table says the 3 verdicts are separate.",
   "comparisons": [
     {
@@ -147,10 +165,12 @@
         "holm_p": 2.238027716247387e-09
       },
       "verdict": "improves",
+      "n_pairs_expected": 50,
+      "missing_cells": [],
       "criteria_file": "prereg/S3_eval_MOCK.json",
       "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
       "code_file": "tools/analyze.py",
-      "code_sha256": "b381c950bbc16f816564a9375e8333374d1e0390b92bfd7d44f3d54a4acdeecc",
+      "code_sha256": "b07d4a2d2fc4ad49b368a57c4d6178d74415155bfa477ea08742de42d2a6da46",
       "analyze_io_sha256": "3966590c52c40fbee49e8fc4270a0f7ec6192c1fcbd27c0a3e1d6a348762cfe6",
       "analyze_modes_sha256": "b21676d612ece29e60e03cb4edf49c1834287754ed03547ed6aa75f5b799461d",
       "analyze_bench_sha256": "334543b60bcf4b35389f5991edd9d29d40f8a8c99881f95a10bde473a3e6eaca",
@@ -158,7 +178,7 @@
       "analyze_figures_sha256": "691ae77460e702f9d1db7997d95d59ef542b03e7c20c163dd58a5ef45de14732",
       "check_result_sha256": "fc01f4058c16ecb2e4462e0b57c7731457482fdbaa477a33e90bd92caf3e0e63",
       "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
-      "schema_sha256": "a3201ef9bea7543d61742dc0c39d129995260a847a29516710358417b6ead074"
+      "schema_sha256": "e05d4634d1956cf3c4793c988fb78f0ad46eef40c883b72af2c1f7a466ef34f7"
     },
     {
       "distribution": "powerlaw",
@@ -289,10 +309,12 @@
         "holm_p": 0.7027646142417445
       },
       "verdict": "not resolved",
+      "n_pairs_expected": 50,
+      "missing_cells": [],
       "criteria_file": "prereg/S3_eval_MOCK.json",
       "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
       "code_file": "tools/analyze.py",
-      "code_sha256": "b381c950bbc16f816564a9375e8333374d1e0390b92bfd7d44f3d54a4acdeecc",
+      "code_sha256": "b07d4a2d2fc4ad49b368a57c4d6178d74415155bfa477ea08742de42d2a6da46",
       "analyze_io_sha256": "3966590c52c40fbee49e8fc4270a0f7ec6192c1fcbd27c0a3e1d6a348762cfe6",
       "analyze_modes_sha256": "b21676d612ece29e60e03cb4edf49c1834287754ed03547ed6aa75f5b799461d",
       "analyze_bench_sha256": "334543b60bcf4b35389f5991edd9d29d40f8a8c99881f95a10bde473a3e6eaca",
@@ -300,7 +322,7 @@
       "analyze_figures_sha256": "691ae77460e702f9d1db7997d95d59ef542b03e7c20c163dd58a5ef45de14732",
       "check_result_sha256": "fc01f4058c16ecb2e4462e0b57c7731457482fdbaa477a33e90bd92caf3e0e63",
       "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
-      "schema_sha256": "a3201ef9bea7543d61742dc0c39d129995260a847a29516710358417b6ead074"
+      "schema_sha256": "e05d4634d1956cf3c4793c988fb78f0ad46eef40c883b72af2c1f7a466ef34f7"
     },
     {
       "distribution": "clustered",
@@ -431,10 +453,12 @@
         "holm_p": 2.238027716247387e-09
       },
       "verdict": "worse",
+      "n_pairs_expected": 50,
+      "missing_cells": [],
       "criteria_file": "prereg/S3_eval_MOCK.json",
       "criteria_sha256": "7b7dc2942c3c81db86542c9033d117358b99516227f80ac36896fe702e1055d3",
       "code_file": "tools/analyze.py",
-      "code_sha256": "b381c950bbc16f816564a9375e8333374d1e0390b92bfd7d44f3d54a4acdeecc",
+      "code_sha256": "b07d4a2d2fc4ad49b368a57c4d6178d74415155bfa477ea08742de42d2a6da46",
       "analyze_io_sha256": "3966590c52c40fbee49e8fc4270a0f7ec6192c1fcbd27c0a3e1d6a348762cfe6",
       "analyze_modes_sha256": "b21676d612ece29e60e03cb4edf49c1834287754ed03547ed6aa75f5b799461d",
       "analyze_bench_sha256": "334543b60bcf4b35389f5991edd9d29d40f8a8c99881f95a10bde473a3e6eaca",
@@ -442,7 +466,7 @@
       "analyze_figures_sha256": "691ae77460e702f9d1db7997d95d59ef542b03e7c20c163dd58a5ef45de14732",
       "check_result_sha256": "fc01f4058c16ecb2e4462e0b57c7731457482fdbaa477a33e90bd92caf3e0e63",
       "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
-      "schema_sha256": "a3201ef9bea7543d61742dc0c39d129995260a847a29516710358417b6ead074"
+      "schema_sha256": "e05d4634d1956cf3c4793c988fb78f0ad46eef40c883b72af2c1f7a466ef34f7"
     }
   ]
 }

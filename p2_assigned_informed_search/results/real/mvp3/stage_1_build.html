@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Stage 1: Build of our code (M3 version)</title>
+<title>Stage 1: Build of our code</title>
 <style>/* html-theme — the one theme for HTML output (rules/answering.md §3).
    Light tokens: ported from the owner's earlier web project's globals.css
    (shadcn neutral, achromatic, radius 0, whole-UI IBM Plex Mono).
@@ -125,13 +125,13 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 .mockbar { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); padding: 8px 12px; }
 </style></head>
 <body><div class="wrap">
-<h1>Stage 1: Build of our code (M3 version)</h1>
+<h1>Stage 1: Build of our code</h1>
 
 <p><b>Good: the build exits 0.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 1 report.</caption>
 <tr><th class="keep">field</th><th class="text">value</th></tr>
-<tr><td class="keep">What</td><td class="text">Build build_ours/ from src/ with the baseline configure command, with the M3 logger and the map query.</td></tr>
+<tr><td class="keep">What</td><td class="text">Build build_ours/ from src/ with the baseline configure command, with the logger and the map query. SMK runs: code_version v4. S0v2 runs: code_version v6.</td></tr>
 <tr><td class="keep">Why</td><td class="text">M3 exit 1: no qmap run can start before the build works.</td></tr>
 <tr><td class="keep">Input data</td><td class="text">The saved gate log, item 1: 1 command(s), 155 log lines (real run, measured).</td></tr>
 <tr><td class="keep">Output data</td><td class="text">results/real/mvp3/gate_log.txt, item 1: 1 command(s).</td></tr>
@@ -139,7 +139,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td class="keep">Result note</td><td class="text">Good: the build exits 0.</td></tr>
 <tr><td class="keep">Status</td><td class="text">ran</td></tr>
 </table></div>
-<figure><img src="fig_stage_build.png" alt="Build of our code (M3 version)"><figcaption class="muted">Exit code of each command in item 1. Why: the gate reads exit codes first. Source: results/real/mvp3</figcaption></figure>
+<figure><img src="fig_stage_build.png" alt="Build of our code"><figcaption class="muted">Exit code of each command in item 1. Why: the gate reads exit codes first. Source: results/real/mvp3</figcaption></figure>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Commands of gate-log item 1 and their exit codes.</caption>
 <tr><th class="text">command</th><th>exit</th></tr>

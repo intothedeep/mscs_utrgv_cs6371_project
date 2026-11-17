@@ -1,0 +1,7 @@
+post-hoc, after the S3 and S4 runs (M4 exit 3b, D-077)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck --criteria prereg/S4_eval.json
+selfcheck passed
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --prereg-selfcheck prereg/S4_eval.json
+prereg selfcheck passed
+exit=0
