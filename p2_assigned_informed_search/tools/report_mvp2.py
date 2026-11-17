@@ -30,6 +30,9 @@ PASS1_RUNS = re.compile(r"^## item 2b.*?^SUMMARY ran=(\d+) failed=(\d+)", re.MUL
 # TASKS.md M2 exit 5: S0det 2 runs. S0 and S1 come from schema.SET_CELLS (cells x 3 distributions).
 S0DET_RUNS = 2
 GATE_ITEM = {"build": 1, "determinism": 2, "s3_guard": 7}
+# D-044, D-045: the original-rule reading governs. headroom.json is the D-043 reading (M2-17 keeps it byte-equal).
+GOVERNING_FILE = "headroom_prereg_rule.json"
+SENSITIVITY_LABEL = "sensitivity (D-043, not governing)"
 
 
 def _expected_rows() -> dict[str, int]:
@@ -147,7 +150,7 @@ def stage_invariance(p: Paths) -> Stage:
         output=f"{rel(path)}.",
         result=[f"{n_pass} of {saved['pairs_total']} pairs equal."],
         note=("Good: every pair is equal." if is_good else "Bad: a pair differs (kill R2: no S3 run)."),
-        table=(["distribution", "pairs", "equal"], rows, "Pairs per distribution."),
+        table=([S.C.distribution, "pairs", "equal"], rows, "Pairs per distribution."),
         figure=(fig.name, f"Equal vendor and cpfa pairs per distribution. Why: switch off must equal the "
                 f"vendor build. Source: {rel(path.parent)}"))
 
@@ -210,7 +213,7 @@ def stage_collect(p: Paths) -> Stage:
                 f"{'equals' if header == S.RUNS_COLUMNS else 'differs from'} schema.RUNS_COLUMNS."],
         note=("Good: the header, the row counts and the mock flag all match." if is_good
               else "Bad: the header, a row count or the mock flag differs."),
-        table=(["set", "rows", "expected"], table_rows, "Rows per set against the M2 exit 5 count."),
+        table=([S.C.set, "rows", "expected"], table_rows, "Rows per set against the M2 exit 5 count."),
         figure=(fig.name, f"Rows per set. Why: a missing run would break the headroom reading. "
                 f"Source: {rel(path.parent)}"))
 
@@ -219,43 +222,67 @@ def _cell(value: dict | None, key: str, spec: str) -> str:
     return format(value[key], spec) if value else "n/a"
 
 
+def _reading_rows(dists: dict) -> list[list[str]]:
+    """One table row per complete distribution of a headroom file."""
+    rows = []
+    for d, r in dists.items():
+        if not r["is_complete"]:
+            continue
+        clustering = r["pickup_clustering"]
+        near = clustering[S.C.pickup_near_share_1m] if clustering["available"] else None
+        rows.append([d, f"{r['share_random_pooled']['value']:.5f}", f"{r['search_travel_ratio']['value']:.3f}",
+                     f"{r['sigma_collected']:.2f}", f"{r['late_phase']['mean_mid_minus_late']:+.2f}",
+                     _cell(near, "mean", ".3f")])
+    return rows
+
+
 def stage_headroom(p: Paths) -> Stage:
     what = "Read the S1 headroom numbers and the report-only diagnostics per distribution."
     why = "M2 exit 6: Table 8 reads these numbers to decide what round 2 builds."
     title = "S1 headroom"
     path = p.results / "S1" / "headroom.json"
-    if not path.is_file():
-        return skipped("headroom", title, what, why, f"{rel(path)} is absent", K)
-    saved = json.loads(path.read_text())
-    dists = saved["distributions"]
-    done = {d: r for d, r in dists.items() if r["is_complete"]}
-    rows = []
-    for d, r in done.items():
-        clustering = r["pickup_clustering"]
-        near = clustering["pickup_near_share_1m"] if clustering["available"] else None
-        rows.append([d, f"{r['share_random_pooled']['value']:.5f}", f"{r['search_travel_ratio']['value']:.3f}",
-                     f"{r['sigma_collected']:.2f}", f"{r['late_phase']['mean_mid_minus_late']:+.2f}",
-                     _cell(near, "mean", ".3f")])
+    rule_path = p.results / "S1" / GOVERNING_FILE
+    absent = [rel(f) for f in (rule_path, path) if not f.is_file()]
+    if absent:
+        return skipped("headroom", title, what, why, f"{', '.join(absent)} is absent", K)
+    gov, sens = json.loads(rule_path.read_text()), json.loads(path.read_text())
+    gov_dists, sens_dists = gov["distributions"], sens["distributions"]
+    done = {d: r for d, r in gov_dists.items() if r["is_complete"]}
+    gaps = [f"{d}: {r['n_runs']} complete runs, {r['why']}" for d, r in gov_dists.items() if not r["is_complete"]]
     fig = p.out / "fig_stage_headroom.png"
     p.out.mkdir(parents=True, exist_ok=True)
     bar_figure(list(done), [round(r["search_travel_ratio"]["value"], 3) for r in done.values()],
-               "Search time / travel time", "Search to travel ratio (primary metric)", fig, False)
-    actions = [f"{d}: {a['action']}" for d, rr in saved["table_8"]["per_distribution"].items()
+               "Search time / travel time", "Search to travel ratio (primary metric, governing reading)",
+               fig, False)
+    gov_swarm, sens_swarm = gov["table_8"]["swarm"], sens["table_8"]["swarm"]
+    actions = [f"{d}: {a['action']}" for d, rr in sens["table_8"]["per_distribution"].items()
                for a in (rr["share_random_row"], rr["search_travel_row"]) if a]
+    header = [S.C.distribution, "random share", "search/travel", "sigma (items)",
+              "mid minus late (items)", "pickup near share 1 m"]
+    sens_sigma = {d: f"{r['sigma_collected']:.2f}" for d, r in sens_dists.items() if r["is_complete"]}
+    sens_rows = _reading_rows(sens_dists)
+    is_good = len(done) == len(gov_dists)
     return Stage(
         "headroom", title, what, why, kind=K,
-        input=f"{sum(r['n_runs'] for r in dists.values())} cpfa runs of set S1 (real runs). "
-              f"Criteria: {saved['criteria_file']}.",
-        output=f"{rel(path)}, with the shas of the criteria file and the analysis modules.",
-        result=[f"{len(done)} of {len(dists)} distributions complete.", *actions,
-                f"Swarm rule: {saved['table_8']['swarm']['rule']}."],
-        note=("Good: all distributions have a reading." if len(done) == len(dists)
-              else "Bad: a distribution has fewer runs than the criteria file needs."),
-        table=(["distribution", "random share", "search/travel", "sigma (items)",
-                "mid minus late (items)", "pickup near share 1 m"], rows,
-               "Readings per distribution. Search/travel is the primary metric. Random share has 5 digits. The last 2 columns are report-only diagnostics."),
-        figure=(fig.name, "Search to travel ratio per distribution, the pre-registered primary metric. "
-                "Why: Table 8 reads it first. The table also gives the random share. "
+        input=f"{sum(r['n_runs'] for r in gov_dists.values())} cpfa runs of set S1 (real runs). "
+              f"Criteria: {gov['criteria_file']}.",
+        output=f"{rel(rule_path)} (governing), {rel(path)} ({SENSITIVITY_LABEL}), "
+               "with the shas of the criteria file and the analysis modules.",
+        result=[f"GOVERNING reading (original check rule, D-044, D-045), {rel(rule_path)}: "
+                f"{len(done)} of {len(gov_dists)} distributions complete.", *gaps,
+                f"Swarm rule: {gov_swarm['rule']} ({gov_swarm['action']}).",
+                f"{SENSITIVITY_LABEL}, {rel(path)}: {sum(r['is_complete'] for r in sens_dists.values())} of "
+                f"{len(sens_dists)} distributions complete, powerlaw sigma {sens_sigma.get('powerlaw', 'n/a')}, "
+                f"swarm rule {sens_swarm['rule']}.", *[f"{SENSITIVITY_LABEL}: {a}" for a in actions]],
+        note=("Good: all distributions have a governing reading." if is_good
+              else f"Bad: {len(gov_dists) - len(done)} distribution(s) incomplete under the governing rule, "
+                   f"swarm rule {gov_swarm['rule']}. The D-043 reading below is a sensitivity, not governing."),
+        table=(header, _reading_rows(gov_dists) + [[f"{SENSITIVITY_LABEL}: {r[0]}", *r[1:]] for r in sens_rows],
+               "Governing readings first (incomplete distributions have none). Then the D-043 reading, "
+               "labelled as a sensitivity. Search/travel is the primary metric. Random share has 5 digits. "
+               "The last 2 columns are report-only diagnostics."),
+        figure=(fig.name, "Search to travel ratio per complete distribution, governing reading, the "
+                "pre-registered primary metric. Why: Table 8 reads it first. "
                 f"Source: {rel(path.parent)}"))
 
 

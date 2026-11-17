@@ -11,11 +11,13 @@ missing run is a failure, never a quiet pass. A run marked failed by run_argos.p
 A pair also fails when both arms used one build (same controller and loop lib_sha, N2): equal rows from
 one build prove nothing. Each pair records collected_vendor, collected_cpfa, first_differing_minute, equal and
 build_differs. The json records the criteria file path and its sha256 (prereg/S0_invariance.json), and the
-distinct prereg_sha values of the manifests (N1). A mock root has no mock criteria file: those fields are null.
+distinct prereg_sha values of the manifests (N1).
+Every run of a pair is compared, with no check-result filter (M3 gate B1). A run whose check_result.json says WARN is listed
+in the output line and in the json (`warn_runs`): the pair stays in the count, the reader sees the WARN. A mock root has no mock criteria file: those fields are null.
 A root is mock or real, never both. --out must sit in results/mock for a mock root and in results/real
 for a real root (run_io.out_kind_refusal, D-038). A mock --out name must end in _MOCK. The json records the sha of this file and of run_io.py.
 Exit 0 only when every expected pair is equal on two builds. A failure names the pair and the first differing
-minute. Standard library, schema.py, run_io.py and analyze_io.py only (no third-party package).
+minute. Standard library, schema.py, run_io.py, check_result.py and analyze_io.py only (no third-party package).
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import check_result
 import run_io
 import schema as S
 from analyze_io import MOCK_SUFFIX
@@ -49,7 +52,7 @@ def first_difference(a: list[int], b: list[int]) -> int | None:
 
 
 def compare_runs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
-    """Result of one pair. Each side: {'collected', 'per_minute', 'failed'}."""
+    """Result of one pair. Each side: a dict of collected, per_minute, failed."""
     for side, run in (("a", a), ("b", b)):
         if run["failed"]:
             return {"equal": False, "reason": f"run {side} is marked failed: {run['failed']}"}
@@ -59,8 +62,8 @@ def compare_runs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     if minute is not None:
         return {"equal": False, "first_differing_minute": minute,
                 "reason": f"per-minute rows differ at minute {minute}"}
-    if a["collected"] != b["collected"]:
-        return {"equal": False, "reason": f"collected {a['collected']} != {b['collected']}"}
+    if a[S.C.collected] != b[S.C.collected]:
+        return {"equal": False, "reason": f"collected {a[S.C.collected]} != {b[S.C.collected]}"}
     return {"equal": True}
 
 
@@ -87,9 +90,16 @@ def load_run(run_dir: Path) -> dict[str, Any]:
     manifest = run_io.read_manifest(run_dir)
     _, rows = run_io.read_csv(run_dir / S.FILE_FORAGE)
     return {"folder": run_dir.name, "manifest": manifest,
-            "collected": manifest[S.K.metrics][S.MT.collected],
+            S.C.collected: manifest[S.K.metrics][S.MT.collected],
             "per_minute": [int(r[1]) for r in rows],
-            "failed": manifest[S.K.params].get(MARK_FAILED)}
+            "failed": manifest[S.K.params].get(MARK_FAILED),
+            "check_verdict": read_verdict(run_dir)}
+
+
+def read_verdict(run_dir: Path) -> str | None:
+    """The saved check verdict of a run (check_runs.py --write-results), or None when the file is absent."""
+    path = run_dir / check_result.FILE_RESULT
+    return json.loads(path.read_text())[check_result.KEY_VERDICT] if path.is_file() else None
 
 
 def determinism_line(path_a: Path, path_b: Path) -> tuple[bool, str]:
@@ -146,13 +156,14 @@ def pair_root(root: Path, out: Path) -> int:
             build_differs = build_of(a) != build_of(b)
         pairs.append({S.K.distribution: distribution, S.K.seed: seed,
                       "run_vendor": a and a["folder"], "run_cpfa": b and b["folder"],
-                      "collected_vendor": a and a["collected"], "collected_cpfa": b and b["collected"],
+                      "collected_vendor": a and a[S.C.collected], "collected_cpfa": b and b[S.C.collected],
                       "first_differing_minute": result.get("first_differing_minute"),
                       "build_differs": build_differs, **result})
         if not result["equal"]:
             lines.append(f"FAIL pair {name}: {result['reason']}")
         elif not build_differs:
             lines.append(f"FAIL pair {name}: both arms used one build {build_of(a)}, equal rows prove nothing")
+    warn_runs = sorted(r["folder"] for r in runs if r["check_verdict"] == check_result.WARN)
     n_equal = sum(p["equal"] for p in pairs)
     n_pass = sum(p["equal"] and p["build_differs"] for p in pairs)
     criteria = None if is_mock else PROJECT / CRITERIA_FILE
@@ -161,13 +172,15 @@ def pair_root(root: Path, out: Path) -> int:
     out.write_text(json.dumps({
         "title": ("MOCK DATA. " if is_mock else "") + "Invariance: switch off equals vendor",
         S.K.mock: int(is_mock), "root": str(root), "pairs_total": len(pairs), "pairs_equal": n_equal,
-        "pairs_pass": n_pass, "criteria_file": None if is_mock else CRITERIA_FILE,
+        "pairs_pass": n_pass, "warn_runs": warn_runs, "criteria_file": None if is_mock else CRITERIA_FILE,
         "criteria_sha256": criteria and sha256_of(criteria),
         "manifest_prereg_sha": sorted({r["manifest"][S.K.prereg_sha] for r in runs}, key=str),
         "code_file": here.name, "invariance_sha256": sha256_of(here),
         "run_io_sha256": sha256_of(here.with_name("run_io.py")), "pairs": pairs}, indent=2) + "\n")
+    lines += [f"WARN run {w}: check verdict WARN, the run is compared as any other" for w in warn_runs]
     print("\n".join(lines + [f"{'PASS' if n_pass == len(pairs) else 'FAIL'} "
-                             f"{n_pass} of {len(pairs)} pairs equal on 2 builds, written to {out}"]))
+                             f"{n_pass} of {len(pairs)} pairs equal on 2 builds, {len(warn_runs)} WARN runs "
+                             f"listed, written to {out}"]))
     return 0 if n_pass == len(pairs) else 1
 
 

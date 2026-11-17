@@ -45,7 +45,8 @@ PREREG_SETS = ("S3",)
 S0DET_CELL, S0DET_RUNS = ("vendor", "random", 3001), 2     # one cell run twice: the determinism pair
 # D-044 (M2 gate B1): the one mock run whose score line exceeds its last per-minute row, so check_runs.py
 # shows its WARN branch (D-043) on mock data. The gap is 1, inside the bound (0 to 3).
-GAP_RUN, FINAL_STEP_GAP = ("S1", "cpfa", "powerlaw", 1029), 1
+# It sits in S2, not in S1 (M3 gate B1): the headroom run reads mock S1 and needs 3 complete distributions.
+GAP_RUN, FINAL_STEP_GAP = ("S2", f"{S.S2_ARM_PREFIX}90", "powerlaw", 1001), 1
 # The two arms of an invariance pair must come from different builds (N2). Mock marks, 12 characters.
 MOCK_BUILD = {"vendor": S.MOCK_MARK + "baseline", "ours": S.MOCK_MARK + "ours"}
 S2_SEED = 1001                                                # first S2 tuning seed (DESIGN 6.1)
@@ -99,6 +100,8 @@ def build_queries(arm: str, n_dep: int, rng: np.random.Generator) -> list[list]:
                     round(float(rng.uniform(1, 30)), 1),
                     *np.round(rng.uniform(-ARENA_HALF_M, ARENA_HALF_M, 2), 2).tolist(),
                     round(float(rng.uniform(0.5, 8)), 2), int(rng.random() < 0.8)]
+            if branch == "fallback_random":   # N14: the logger leaves target, distance and reached empty
+                cost[-4:] = [""] * 4          # when the query has no answer (run_logger.h LogMapQuery)
         else:
             cost = [""] * (len(S.QUERIES_COLUMNS) - len(base))
         rows.append(base + cost)

@@ -16,7 +16,7 @@ MOCK_SUFFIX = "_MOCK"
 # First-party modules that read rows, pick pairs, or hold a decision or its inputs (D-040, B1-a).
 # Every verdict file records the sha of all of them, so a change anywhere on the path shows.
 HASHED_MODULES = ("analyze_io", "analyze_modes", "analyze_bench", "analyze_headroom",
-                  "analyze_figures", "plot_style", "schema")
+                  "analyze_figures", "check_result", "plot_style", "schema")
 # The criteria file reuses the run-column names `set` and `mock` as its own keys (S.C.set).
 CRIT_SET, CRIT_MOCK = S.C.set, S.C.mock
 

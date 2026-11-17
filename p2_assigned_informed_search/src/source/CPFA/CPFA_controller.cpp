@@ -137,6 +137,10 @@ void CPFA_controller::Reset() {
 
 	if(LoopFunctions->InformedSearch) {
 		visitBuffer.clear();
+		if(hasOpenMapQuery) { // the trip ends here without arrival (reached = 0)
+			LoopFunctions->ResolveMapQuery(openMapQueryRow, false);
+			hasOpenMapQuery = false;
+		}
 		isMapTarget = false;
 		isMapFirst = false;
 		hasLastCell = false;

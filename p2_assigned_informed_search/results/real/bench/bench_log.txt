@@ -16,6 +16,3 @@ synthetic arena=160 rec_period=25 queries=4000 A and B equal
 synthetic arena=320 rec_period=2 queries=4000 A and B equal
 synthetic arena=320 rec_period=8 queries=4000 A and B equal
 synthetic arena=320 rec_period=25 queries=4000 A and B equal
-real 95.21
-user 93.65
-sys 0.97

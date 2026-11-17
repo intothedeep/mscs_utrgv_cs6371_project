@@ -52,7 +52,7 @@ def stage_invariance(p: Paths) -> Stage:
         result=[f"{saved['pairs_pass']} of {saved['pairs_total']} pairs equal on 2 builds.", line],
         note=("Good: every pair is equal and the repeated cell matches." if is_good
               else "Bad: a pair differs or the repeated cell does not match."),
-        table=(["distribution", "pairs", "equal"], rows, "Pairs per distribution."),
+        table=([S.C.distribution, "pairs", "equal"], rows, "Pairs per distribution."),
         figure=(fig.name, "Equal vendor and cpfa pairs per distribution. Why: switch off must equal the "
                 f"vendor build. Source: {rel(path.parent)}"))
 
@@ -82,7 +82,7 @@ def stage_headroom(p: Paths) -> Stage:
         result=[f"{len(done)} of {len(dists)} distributions complete.", f"Swarm rule: {swarm['rule']}."],
         note=("Good: all distributions have a reading." if len(done) == len(dists)
               else "Bad: a distribution has fewer runs than the criteria file needs."),
-        table=(["distribution", "random share", "search/travel", "sigma (items)"], rows,
+        table=([S.C.distribution, "random share", "search/travel", "sigma (items)"], rows,
                "Readings per distribution (invented values)."),
         figure=(fig.name, "Pooled random share per distribution. Why: Table 8 reads this share first. "
                 f"Source: {rel(path.parent)}"))

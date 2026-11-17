@@ -1,6 +1,8 @@
 #include "CPFA_controller.h"
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 
 /*****
  * Informed search additions to the controller (DESIGN 3.1, 3.6 and 4.2). Kept in their own file so
@@ -59,6 +61,7 @@ void CPFA_controller::UploadVisits() {
 	for(size_t i = 0; i < visitBuffer.size(); i++) batch.push_back(visitBuffer[i].point);
 	const double now = LoopFunctions->getSimTimeInSeconds();
 	LoopFunctions->Map->InsertBatch(batch, now);
+	LoopFunctions->PointsInserted += batch.size(); // points received, also those the map drops outside its range
 	// points.csv keeps every uploaded visit in upload order, for the benchmark replay. A pickup point
 	// is already in points.csv (logged at the pickup), so it is not written again (D-026, D-030).
 	for(size_t i = 0; i < visitBuffer.size(); i++) {
@@ -78,26 +81,77 @@ void CPFA_controller::SetMapTarget() {
 	const double now = LoopFunctions->getSimTimeInSeconds();
 	InformedSearch::Point target;
 
-	if(LoopFunctions->Map->NearestAvailable(origin, now, &target)) {
+	// Cost of this query: operations (deterministic) and wall time. The query does not change the
+	// map, so reading the counters around it changes no answer.
+	const std::uint64_t opsBefore = LoopFunctions->Map->Operations();
+	const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
+	const bool isAnswered = LoopFunctions->Map->NearestAvailable(origin, now, &target);
+	const std::chrono::steady_clock::time_point ended = std::chrono::steady_clock::now();
+
+	InformedSearch::MapQueryRow row;
+	row.t_s = now;
+	row.robot = controllerID;
+	row.branch = isAnswered ? "map" : "fallback_random";
+	row.nodes_visited = LoopFunctions->Map->Operations() - opsBefore;
+	row.nodes_total = LoopFunctions->Map->NodeCount();
+	row.leaves_total = LoopFunctions->Map->LeafCount();
+	row.points_inserted_total = LoopFunctions->PointsInserted;
+	row.query_us = std::chrono::duration<double, std::micro>(ended - started).count();
+	row.has_target = isAnswered;
+	row.target_x = isAnswered ? target.x : 0.0;
+	row.target_y = isAnswered ? target.y : 0.0;
+	row.dist_m = isAnswered ? std::sqrt((target.x - origin.x) * (target.x - origin.x) +
+	                                    (target.y - origin.y) * (target.y - origin.y)) : 0.0;
+
+	if(isAnswered) {
 		LoopFunctions->Map->Reserve(target, LoopFunctions->IsParams.r_res, now + LoopFunctions->IsParams.t_res);
 		SetIsHeadingToNest(true); // same as a wall point: turn off error for this
 		SetTarget(argos::CVector2(target.x, target.y));
 		isMapTarget = true;
-		LoopFunctions->LogDecision(controllerID, "map");
+		openMapQueryRow = LoopFunctions->LogMapQuery(row); // stays open until the trip ends (reached)
+		hasOpenMapQuery = true;
 	}
 	else {
 		isMapTarget = false;
-		LoopFunctions->LogDecision(controllerID, "fallback_random");
+		LoopFunctions->LogMapQuery(row);
 		SetRandomSearchLocation();
 	}
 }
 
 // Travel: no switch-to-search test while heading for a map target. At the target, search.
 void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget) {
+	if(LoopFunctions->IsParams.sense_on_travel == 1 && SenseFoodOnTravel()) return; // T7 (D-055)
 	if(distanceToTarget < TargetDistanceTolerance) {
 		isMapTarget = false;
+		if(hasOpenMapQuery) {
+			LoopFunctions->ResolveMapQuery(openMapQueryRow, true);
+			hasOpenMapQuery = false;
+		}
 		StartUninformedSearch();
 	}
+}
+
+// T7 sense_on_travel (D-055): the vendor food check of Searching(), run on the half-second tick of a
+// map trip. A find takes the vendor pickup path (SetHoldingFood -> SURVEYING -> RETURNING, site fidelity
+// and pheromone as for a search find). The map target is dropped and its queries.csv row ends with
+// reached = 0 (the robot did not arrive). No RNG draw here: SetHoldingFood draws only on a find, as in Searching().
+bool CPFA_controller::SenseFoodOnTravel() {
+	const size_t tripStart = startTime;
+	const size_t now = SimulationTick();
+	SetHoldingFood();
+	if(!IsHoldingFood()) return false;
+	// SetHoldingFood books the elapsed time as searching. This trip was travel: move it back.
+	searchingTime -= now - tripStart;
+	travelingTime += now - tripStart;
+	LoopFunctions->LogPickup(controllerID, GetPosition().GetX(), GetPosition().GetY());
+	RecordVisit(true);
+	isMapTarget = false;
+	if(hasOpenMapQuery) {
+		LoopFunctions->ResolveMapQuery(openMapQueryRow, false);
+		hasOpenMapQuery = false;
+	}
+	LoopFunctions->NumTravelPickups++;
+	return true;
 }
 
 // Same state change as the vendor switch-to-search block in Departing(). isInformed stays false,

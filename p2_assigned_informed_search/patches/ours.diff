@@ -32,14 +32,18 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
                        CPFA_controller
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp src/source/CPFA/CPFA_controller.cpp
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_controller.cpp	2026-11-16 14:22:05
-@@ -134,6 +134,15 @@
++++ src/source/CPFA/CPFA_controller.cpp	2026-11-16 22:57:28
+@@ -134,6 +134,19 @@
  	isHoldingFood = false;
  	isUsingSiteFidelity = false;
  	isGivingUpSearch = false;
 +
 +	if(LoopFunctions->InformedSearch) {
 +		visitBuffer.clear();
++		if(hasOpenMapQuery) { // the trip ends here without arrival (reached = 0)
++			LoopFunctions->ResolveMapQuery(openMapQueryRow, false);
++			hasOpenMapQuery = false;
++		}
 +		isMapTarget = false;
 +		isMapFirst = false;
 +		hasLastCell = false;
@@ -49,7 +53,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  }
  
  bool CPFA_controller::IsHoldingFood() {
-@@ -268,6 +277,12 @@
+@@ -268,6 +281,12 @@
  
      	/* When not informed, continue to travel until randomly switching to the searching state. */
  	    if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
@@ -62,7 +66,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  		       if(isInformed == false){
  		           if(SimulationTick()%(5*SimulationTicksPerSecond())==0 && randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching){
                   //LOG<<"Switch to search..."<<endl;
-@@ -288,6 +303,11 @@
+@@ -288,6 +307,11 @@
                   SetTarget(turn_vector + GetPosition());
               }
               else if(distanceToTarget < TargetDistanceTolerance){
@@ -74,7 +78,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
                   SetRandomSearchLocation();
               }
           }
-@@ -320,7 +340,20 @@
+@@ -320,7 +344,20 @@
  	// "scan" for food only every half of a second
  	if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
  		SetHoldingFood();
@@ -95,7 +99,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  	// When not carrying food, calculate movement.
  	if(IsHoldingFood() == false) {
  		   argos::CVector2 distance = GetPosition() - GetTarget();
-@@ -330,6 +363,8 @@
+@@ -330,6 +367,8 @@
       // new search location calculation is different based on whether
       // we are currently using informed or uninformed search.
       if(distance.SquareLength() < TargetDistanceTolerance) {
@@ -104,7 +108,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
           // randomly give up searching
           if(SimulationTick()% (5*SimulationTicksPerSecond())==0 && random < LoopFunctions->ProbabilityOfReturningToNest) {
               
-@@ -338,6 +373,7 @@
+@@ -338,6 +377,7 @@
               SetIsHeadingToNest(true);
               SetTarget(LoopFunctions->NestPosition);
               isGivingUpSearch = true;
@@ -112,7 +116,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  	     LoopFunctions->FidelityList.erase(controllerID);
               isUsingSiteFidelity = false; 
               updateFidelity = false; 
-@@ -358,6 +394,14 @@
+@@ -358,6 +398,14 @@
           argos::Real USCV = LoopFunctions->UninformedSearchVariation.GetValue();
           argos::Real rand = RNG->Gaussian(USCV);
  
@@ -127,7 +131,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
           // uninformed search
           if(isInformed == false) {
            argos::CRadians rotation(rand);
-@@ -516,14 +560,29 @@
+@@ -516,14 +564,29 @@
            TrailToShare.clear();  
  	    }
  
@@ -157,7 +161,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  		    //log_output_stream << "Using site fidelity" << endl;
  		        SetIsHeadingToNest(false);
  		        SetTarget(SiteFidelityPosition);
-@@ -531,6 +590,7 @@
+@@ -531,6 +594,7 @@
  	    }
        // use pheromone waypoints
        else if(SetTargetPheromone()) {
@@ -165,7 +169,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
            //log_output_stream << "Using site pheremone" << endl;
            isInformed = true;
            isUsingSiteFidelity = false;
-@@ -538,6 +598,15 @@
+@@ -538,6 +602,15 @@
         // use random search
        else {
             //log_output_stream << "Using random search" << endl;
@@ -181,7 +185,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
              SetRandomSearchLocation();
              isInformed = false;
              isUsingSiteFidelity = false;
-@@ -774,6 +843,7 @@
+@@ -774,6 +847,7 @@
  bool CPFA_controller::SetTargetPheromone() {
  	argos::Real maxStrength = 0.0, randomWeight = 0.0;
  	bool isPheromoneSet = false;
@@ -191,7 +195,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  	/* update the pheromone list and remove inactive pheromones */
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h src/source/CPFA/CPFA_controller.h
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_controller.h	2026-11-16 14:21:58
++++ src/source/CPFA/CPFA_controller.h	2026-11-16 23:28:04
 @@ -6,6 +6,9 @@
  #include <source/CPFA/CPFA_loop_functions.h>
  /* Definition of the LEDs actuator */
@@ -202,7 +206,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  
  using namespace std;
  using namespace argos;
-@@ -98,7 +101,49 @@
+@@ -98,7 +101,52 @@
  		argos::Real GetPoissonCDF(argos::Real k, argos::Real lambda);
  
  		void UpdateTargetRayList();
@@ -211,6 +215,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		/* informed search (DESIGN 4.2). Every member below is touched only when LoopFunctions->InformedSearch. */
 +		static const size_t VisitBufferCapacity = 100; // [TASK] example
 +		bool isMapTarget = false;   // DEPARTING toward a map target: skip the switch-to-search test
++		bool hasOpenMapQuery = false; // a map answer was logged and its trip has not ended (queries.csv reached)
++		size_t openMapQueryRow = 0;   // row of that answer in the run logger
 +		bool isMapFirst = false;    // this nest decision took the map before the pheromone branch
 +		bool hasLastCell = false;
 +		size_t lastCellRow = 0;
@@ -242,6 +248,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		void UploadVisits();
 +		void SetMapTarget();
 +		void TravelToMapTarget(argos::Real distanceToTarget);
++		bool SenseFoodOnTravel();
 +		void StartUninformedSearch();
 +		void StartSpiral();
 +		bool SetSpiralTarget();
@@ -255,11 +262,13 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  		string results_path;
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp src/source/CPFA/CPFA_controller_informed.cpp
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp	1969-12-31 18:00:00
-+++ src/source/CPFA/CPFA_controller_informed.cpp	2026-11-16 14:22:22
-@@ -0,0 +1,244 @@
++++ src/source/CPFA/CPFA_controller_informed.cpp	2026-11-16 23:28:04
+@@ -0,0 +1,298 @@
 +#include "CPFA_controller.h"
 +
 +#include <algorithm>
++#include <chrono>
++#include <cmath>
 +
 +/*****
 + * Informed search additions to the controller (DESIGN 3.1, 3.6 and 4.2). Kept in their own file so
@@ -318,6 +327,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +	for(size_t i = 0; i < visitBuffer.size(); i++) batch.push_back(visitBuffer[i].point);
 +	const double now = LoopFunctions->getSimTimeInSeconds();
 +	LoopFunctions->Map->InsertBatch(batch, now);
++	LoopFunctions->PointsInserted += batch.size(); // points received, also those the map drops outside its range
 +	// points.csv keeps every uploaded visit in upload order, for the benchmark replay. A pickup point
 +	// is already in points.csv (logged at the pickup), so it is not written again (D-026, D-030).
 +	for(size_t i = 0; i < visitBuffer.size(); i++) {
@@ -337,26 +347,77 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +	const double now = LoopFunctions->getSimTimeInSeconds();
 +	InformedSearch::Point target;
 +
-+	if(LoopFunctions->Map->NearestAvailable(origin, now, &target)) {
++	// Cost of this query: operations (deterministic) and wall time. The query does not change the
++	// map, so reading the counters around it changes no answer.
++	const std::uint64_t opsBefore = LoopFunctions->Map->Operations();
++	const std::chrono::steady_clock::time_point started = std::chrono::steady_clock::now();
++	const bool isAnswered = LoopFunctions->Map->NearestAvailable(origin, now, &target);
++	const std::chrono::steady_clock::time_point ended = std::chrono::steady_clock::now();
++
++	InformedSearch::MapQueryRow row;
++	row.t_s = now;
++	row.robot = controllerID;
++	row.branch = isAnswered ? "map" : "fallback_random";
++	row.nodes_visited = LoopFunctions->Map->Operations() - opsBefore;
++	row.nodes_total = LoopFunctions->Map->NodeCount();
++	row.leaves_total = LoopFunctions->Map->LeafCount();
++	row.points_inserted_total = LoopFunctions->PointsInserted;
++	row.query_us = std::chrono::duration<double, std::micro>(ended - started).count();
++	row.has_target = isAnswered;
++	row.target_x = isAnswered ? target.x : 0.0;
++	row.target_y = isAnswered ? target.y : 0.0;
++	row.dist_m = isAnswered ? std::sqrt((target.x - origin.x) * (target.x - origin.x) +
++	                                    (target.y - origin.y) * (target.y - origin.y)) : 0.0;
++
++	if(isAnswered) {
 +		LoopFunctions->Map->Reserve(target, LoopFunctions->IsParams.r_res, now + LoopFunctions->IsParams.t_res);
 +		SetIsHeadingToNest(true); // same as a wall point: turn off error for this
 +		SetTarget(argos::CVector2(target.x, target.y));
 +		isMapTarget = true;
-+		LoopFunctions->LogDecision(controllerID, "map");
++		openMapQueryRow = LoopFunctions->LogMapQuery(row); // stays open until the trip ends (reached)
++		hasOpenMapQuery = true;
 +	}
 +	else {
 +		isMapTarget = false;
-+		LoopFunctions->LogDecision(controllerID, "fallback_random");
++		LoopFunctions->LogMapQuery(row);
 +		SetRandomSearchLocation();
 +	}
 +}
 +
 +// Travel: no switch-to-search test while heading for a map target. At the target, search.
 +void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget) {
++	if(LoopFunctions->IsParams.sense_on_travel == 1 && SenseFoodOnTravel()) return; // T7 (D-055)
 +	if(distanceToTarget < TargetDistanceTolerance) {
 +		isMapTarget = false;
++		if(hasOpenMapQuery) {
++			LoopFunctions->ResolveMapQuery(openMapQueryRow, true);
++			hasOpenMapQuery = false;
++		}
 +		StartUninformedSearch();
 +	}
++}
++
++// T7 sense_on_travel (D-055): the vendor food check of Searching(), run on the half-second tick of a
++// map trip. A find takes the vendor pickup path (SetHoldingFood -> SURVEYING -> RETURNING, site fidelity
++// and pheromone as for a search find). The map target is dropped and its queries.csv row ends with
++// reached = 0 (the robot did not arrive). No RNG draw here: SetHoldingFood draws only on a find, as in Searching().
++bool CPFA_controller::SenseFoodOnTravel() {
++	const size_t tripStart = startTime;
++	const size_t now = SimulationTick();
++	SetHoldingFood();
++	if(!IsHoldingFood()) return false;
++	// SetHoldingFood books the elapsed time as searching. This trip was travel: move it back.
++	searchingTime -= now - tripStart;
++	travelingTime += now - tripStart;
++	LoopFunctions->LogPickup(controllerID, GetPosition().GetX(), GetPosition().GetY());
++	RecordVisit(true);
++	isMapTarget = false;
++	if(hasOpenMapQuery) {
++		LoopFunctions->ResolveMapQuery(openMapQueryRow, false);
++		hasOpenMapQuery = false;
++	}
++	LoopFunctions->NumTravelPickups++;
++	return true;
 +}
 +
 +// Same state change as the vendor switch-to-search block in Departing(). isInformed stays false,
@@ -503,14 +564,14 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +}
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp src/source/CPFA/CPFA_loop_functions.cpp
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_loop_functions.cpp	2026-11-16 14:22:22
++++ src/source/CPFA/CPFA_loop_functions.cpp	2026-11-16 23:28:04
 @@ -1,5 +1,10 @@
  #include "CPFA_loop_functions.h"
 +#include <cstdio>
 +#include <source/InformedSearch/sha256.h>
  
 +// Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-+static const char* const CODE_VERSION = "v3";
++static const char* const CODE_VERSION = "v5";
 +
  CPFA_loop_functions::CPFA_loop_functions() :
  	RNG(argos::CRandom::CreateRNG("argos")),
@@ -539,7 +600,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  }
  
  
-@@ -151,7 +164,18 @@
+@@ -151,7 +164,19 @@
  	PheromoneList.clear();
  	FidelityList.clear();
      TargetRayList.clear();
@@ -552,6 +613,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    NumSpiralStart = 0;
 +    NumBlockTour = 0;
 +    NumBlockCellsReached = 0;
++    NumTravelPickups = 0;
 +    if(InformedSearch) {
 +        Map->Clear();
 +    }
@@ -559,7 +621,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
      SetFoodDistribution();
      
      argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
-@@ -227,6 +251,7 @@
+@@ -227,6 +252,7 @@
  void CPFA_loop_functions::PostExperiment() {
  	  
       printf("%f, %f, %lu\n", score, getSimTimeInSeconds(), RandomSeed);
@@ -567,7 +629,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
         
                    
      if (PrintFinalScore == 1) {
-@@ -631,3 +656,86 @@
+@@ -631,3 +657,98 @@
  }
  
  REGISTER_LOOP_FUNCTIONS(CPFA_loop_functions, "CPFA_loop_functions")
@@ -628,13 +690,24 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +	Logger.LogQuery(getSimTimeInSeconds(), robot, branch);
 +}
 +
++// A map query row (branch map or fallback_random). The time is the decision time. An answered row stays
++// open until ResolveMapQuery. Reads state only.
++size_t CPFA_loop_functions::LogMapQuery(InformedSearch::MapQueryRow row) {
++	row.t_s = getSimTimeInSeconds();
++	return Logger.LogMapQuery(row);
++}
++
++void CPFA_loop_functions::ResolveMapQuery(size_t row, bool isReached) {
++	Logger.SetReached(row, isReached);
++}
++
 +// Every pickup position, in every arm that runs our build (D-026, D-030). Reads state only.
 +void CPFA_loop_functions::LogPickup(const std::string& robot, double x, double y) {
 +	Logger.LogPoint(getSimTimeInSeconds(), robot, x, y, "pickup");
 +}
 +
 +// One line at run end (DESIGN 5.1, TASKS M2-03). Key=value pairs, one space apart, parsed by run_argos.py:
-+//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n>
++//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n>
 +// Ticks are swarm totals of travelingTime and searchingTime. The other readings of schema v2 are computed
 +// in Python from the saved files (D-030), so this line carries no more.
 +void CPFA_loop_functions::PrintMetricsTag() {
@@ -648,15 +721,16 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		searchTicks += c2.GetSearchingTime();
 +	}
 +
-+	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu\n",
++	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu n_travel_pickups=%zu\n",
 +	       InformedSearch::kMetricsTag, CODE_VERSION, NumDepartures, travelTicks, searchTicks, LayoutSha.c_str(),
 +	       NumCrowdSwitch, NumHaloDropped, NumGiveUp, NumSpiralStart,
-+	       NumBlockTour, NumBlockCellsReached);
++	       NumBlockTour, NumBlockCellsReached, NumTravelPickups);
++	Logger.CloseOpenRows(); // a trip still on its way at run end did not reach its answer
 +	Logger.Flush();
 +}
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h src/source/CPFA/CPFA_loop_functions.h
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_loop_functions.h	2026-11-16 14:22:22
++++ src/source/CPFA/CPFA_loop_functions.h	2026-11-16 23:28:04
 @@ -6,6 +6,11 @@
  #include <argos3/core/simulator/entity/floor_entity.h>
  #include <source/CPFA/CPFA_controller.h>
@@ -669,7 +743,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  
  using namespace argos;
  using namespace std;
-@@ -131,6 +136,28 @@
+@@ -131,6 +136,32 @@
        
                  vector<size_t>		ForageList;
  		argos::CVector2 NestPosition;
@@ -687,12 +761,16 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		size_t NumGiveUp = 0;                 // search give-ups, swarm total, both switch states (D-035)
 +		size_t NumSpiralStart = 0;            // spiral starts (D-035)
 +		size_t NumBlockTour = 0;              // block tours started (D-037)
++		size_t PointsInserted = 0;            // points uploaded to the map so far (queries.csv points_inserted_total)
++		size_t NumTravelPickups = 0;          // pickups made on a map trip, T7 (D-055)
 +		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included (D-037)
 +		std::string LayoutSha;                // sha256[:12] of the initial FoodList
 +
 +		void SetUpInformedSearch();
 +		void PrintMetricsTag();
 +		void LogDecision(const std::string& robot, const std::string& branch);
++		size_t LogMapQuery(InformedSearch::MapQueryRow row);
++		void ResolveMapQuery(size_t row, bool isReached);
 +		void LogPickup(const std::string& robot, double x, double y);
 +		bool DrawQMap();
  	private:
@@ -1171,8 +1249,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +}
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h src/source/InformedSearch/informed_params.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/informed_params.h	2026-11-16 14:21:51
-@@ -0,0 +1,80 @@
++++ src/source/InformedSearch/informed_params.h	2026-11-16 23:28:04
+@@ -0,0 +1,83 @@
 +#ifndef IS_INFORMED_PARAMS_H
 +#define IS_INFORMED_PARAMS_H
 +
@@ -1207,6 +1285,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    double crowd_window = 1.0;  // CrowdWindow: seconds that merge collision flags into one event, fixed
 +    int crowd_events = 2;       // CrowdEvents: c_crowd, events that end a hybrid spiral, fixed
 +    int block_tour = 0;         // BlockTour: T6, 0 = off, 1 = tour the 2 x 2 block (D-037)
++    int sense_on_travel = 0;    // SenseOnTravel: T7, 0 = off, 1 = sense food every 0.5 s on a map trip (D-055)
 +    double dist_cap = 0.0;      // DistCap (m): 0 = none. Not built: a non-zero value throws
 +
 +    void Read(argos::TConfigurationNode& node) {
@@ -1237,6 +1316,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +        if (block_tour == 1 && r_res < cell_size * 1.4142135623730951) {
 +            THROW_ARGOSEXCEPTION("BlockTour 1 needs RRes >= MapCellSize * sqrt(2), got " << r_res);
 +        }
++        ReadParam(node, "SenseOnTravel", sense_on_travel);
++        if (sense_on_travel != 0 && sense_on_travel != 1) THROW_ARGOSEXCEPTION("SenseOnTravel must be 0 or 1, got " << sense_on_travel);
 +        ReadParam(node, "DistCap", dist_cap);
 +        if (dist_cap != 0.0) THROW_ARGOSEXCEPTION("DistCap is not built (behaviour not in DESIGN 4.2), use 0");
 +    }
@@ -1255,8 +1336,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +#endif
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h src/source/InformedSearch/run_logger.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/run_logger.h	2026-11-16 12:13:28
-@@ -0,0 +1,57 @@
++++ src/source/InformedSearch/run_logger.h	2026-11-16 22:57:16
+@@ -0,0 +1,134 @@
 +#ifndef IS_RUN_LOGGER_H
 +#define IS_RUN_LOGGER_H
 +
@@ -1267,12 +1348,29 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +
 +#include <fstream>
 +#include <iomanip>
++#include <sstream>
++#include <cstdint>
 +#include <string>
++#include <vector>
 +
 +namespace InformedSearch {
 +
 +// Prefix of the one stdout line printed at run end (schema.METRICS_TAG).
 +constexpr const char* kMetricsTag = "IS_METRICS";
++
++// Fields of one map query row (DESIGN 5.1). nodes_visited is the operation count of the query.
++struct MapQueryRow {
++    double t_s;
++    std::string robot;
++    const char* branch;
++    std::uint64_t nodes_visited;
++    size_t nodes_total;
++    size_t leaves_total;
++    size_t points_inserted_total;
++    double query_us;
++    bool has_target;
++    double target_x, target_y, dist_m;
++};
 +
 +class RunLogger {
 +public:
@@ -1286,12 +1384,47 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +        Flush();
 +    }
 +
-+    // One row per decision. Cost and target columns stay empty here (they are filled by the
-+    // map query path, M3-06).
++    // One row per decision. Cost and target columns stay empty here: fidelity, pheromone and random rows
++    // run no map query. Rows reach the file in call order (see Drain).
 +    void LogQuery(double t_s, const std::string& robot, const std::string& branch) {
-+        queries_ << std::fixed << std::setprecision(3) << t_s << ',' << robot << ',' << branch
-+                 << ",,,,,,,,,\n"; // 9 empty columns after branch
-+        queries_.flush();
++        std::ostringstream row;
++        row << std::fixed << std::setprecision(3) << t_s << ',' << robot << ',' << branch
++            << ",,,,,,,,,"; // 9 empty columns after branch
++        Append(row.str(), false);
++    }
++
++    // One row for a map query (branch map or fallback_random): cost columns filled (M3-06). A row with
++    // an answer stays open until SetReached gives its last column, because `reached` is known only at
++    // trip end. A row with no answer is complete, its target and reached columns empty.
++    // Returns the row number for SetReached.
++    size_t LogMapQuery(const MapQueryRow& q) {
++        std::ostringstream row;
++        row << std::fixed << std::setprecision(3) << q.t_s << ',' << q.robot << ',' << q.branch << ','
++            << static_cast<unsigned long long>(q.nodes_visited) << ','
++            << static_cast<unsigned long long>(q.nodes_total) << ','
++            << static_cast<unsigned long long>(q.leaves_total) << ','
++            << static_cast<unsigned long long>(q.points_inserted_total) << ',' << q.query_us;
++        if (q.has_target) row << ',' << q.target_x << ',' << q.target_y << ',' << q.dist_m << ',';
++        else row << ",,,,";
++        return Append(row.str(), q.has_target);
++    }
++
++    // Trip end of an open row: 1 if the robot reached the answer, else 0.
++    void SetReached(size_t row, bool is_reached) {
++        rows_[row].text += is_reached ? '1' : '0';
++        rows_[row].is_open = false;
++        Drain();
++    }
++
++    // Run end: a trip still open never reached its answer.
++    void CloseOpenRows() {
++        for (size_t i = written_; i < rows_.size(); ++i) {
++            if (rows_[i].is_open) {
++                rows_[i].text += '0';
++                rows_[i].is_open = false;
++            }
++        }
++        Drain();
 +    }
 +
 +    // One row per point. kind is "pickup" (logged at the pickup, every arm that runs our build)
@@ -1302,11 +1435,36 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    }
 +
 +    void Flush() {
++        Drain();
 +        queries_.flush();
 +        points_.flush();
 +    }
 +
 +private:
++    struct Row {
++        std::string text;
++        bool is_open; // true until the reached column is added
++    };
++
++    // Rows keep call order: an open row holds back the rows after it, so the file stays in decision
++    // order and collect_runs.py can read the last value of a column.
++    size_t Append(const std::string& text, bool is_open) {
++        const Row row = {text, is_open};
++        rows_.push_back(row);
++        Drain();
++        return rows_.size() - 1;
++    }
++
++    void Drain() {
++        while (written_ < rows_.size() && !rows_[written_].is_open) {
++            queries_ << rows_[written_].text << '\n';
++            ++written_;
++        }
++        queries_.flush();
++    }
++
++    std::vector<Row> rows_;
++    size_t written_ = 0;
 +    std::ofstream queries_;
 +    std::ofstream points_;
 +};
@@ -1804,8 +1962,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +} // namespace InformedSearch
 diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h src/source/InformedSearch/visit_map.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/visit_map.h	2026-11-12 19:46:43
-@@ -0,0 +1,198 @@
++++ src/source/InformedSearch/visit_map.h	2026-11-16 22:57:16
+@@ -0,0 +1,202 @@
 +#ifndef VISIT_MAP_H
 +#define VISIT_MAP_H
 +
@@ -1915,6 +2073,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    virtual void Clear() = 0;
 +
 +    virtual std::size_t NodeCount() const = 0;        // allocated cells or live nodes
++    // Leaves for queries.csv leaves_total (DESIGN 5.1). A grid has no inner node, so the default holds.
++    virtual std::size_t LeafCount() const { return NodeCount(); }
 +    virtual std::size_t MemoryBytes() const = 0;      // bytes of map storage
 +    virtual std::size_t TouchedCellCount() const = 0; // minimum cells with a recorded visit
 +    // Cumulative work units since Clear(): one per cell or node examined, one per point inserted.
@@ -1967,6 +2127,8 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    void Clear() override;
 +
 +    std::size_t NodeCount() const override { return nodes_.size() - 4 * free_blocks_.size(); }
++    // Every inner node has 4 children, so inner = (nodes - 1) / 4 and leaves = nodes - inner.
++    std::size_t LeafCount() const override { return NodeCount() - (NodeCount() - 1) / 4; }
 +    std::size_t MemoryBytes() const override { return NodeCount() * sizeof(Node); }
 +    std::size_t TouchedCellCount() const override { return touched_; }
 +    std::uint64_t Operations() const override { return operations_; }

@@ -50,7 +50,9 @@ Hand arithmetic note:
 - It writes `results/real/S1/headroom_memo_derived.json`. That file wins on any difference.
 - Script covers: Table 1 gate values, branch totals, `n_departures` sums, Table 2, Table 3, regime counts in §2 and §5.
 - Not covered: pheromone row times (§3.4). Those come from grep of `runs/S1/*/queries.csv`.
-- Status: the script is written and **not yet run**.
+- Status: run once by the main session, 2026-11-16. Output: `results/real/S1/headroom_memo_derived.json`.
+- Record: `STATUS.md` 2026-11-16 check line ("JSON equals memo Tables 2 and 3").
+- The M2-17 gate log (`results/real/mvp2/gate_log.txt`) does not run this script.
 
 ## 2. Question 1: the Table 8 action that fired
 
@@ -61,6 +63,9 @@ Read every value from `results/real/S1/headroom.json`. No number is retyped here
 | `share_random` | `table_8.per_distribution.<d>.share_random_row.action`, d = random, powerlaw, clustered | the "≥ 20 %" row on all three |
 | `search_s / travel_s` | `table_8.per_distribution.<d>.search_travel_row` | `null` on all three |
 | Swarm rule | `table_8.swarm.rule` and `table_8.swarm.action` | `no_listed_action` |
+
+- Powerlaw cells of this table: sensitivity (D-043), not governing (D-045).
+- Governing reading: [`headroom_prereg_rule.json`](./headroom_prereg_rule.json). Powerlaw incomplete, swarm `not_evaluated` (§7.3).
 
 Reading:
 
@@ -241,7 +246,7 @@ Random (σ 5.766, mean 210.2):
 - detectable(10) = 1.2522 · 5.766 = 7.22
 - detectable(50) = 0.56 · 5.766 = 3.23
 
-Powerlaw (σ 46.42, mean 187.1):
+Powerlaw (σ 46.42, mean 187.1). Sensitivity (D-043), not governing (D-045). Governing: [`headroom_prereg_rule.json`](./headroom_prereg_rule.json), no powerlaw σ:
 
 - δ = 0.8944 · 46.42 = 41.52
 - detectable(10) = 1.2522 · 46.42 = 58.13
@@ -258,7 +263,7 @@ Clustered (σ 45.36, mean 106.7):
 | Distribution | δ_d (items) | δ_d / mean | detectable(10) | / mean | detectable(50) | / mean |
 | --- | --- | --- | --- | --- | --- | --- |
 | random | 5.16 | 2.5 % | 7.22 | 3.4 % | 3.23 | 1.5 % |
-| powerlaw | 41.52 | 22.2 % | 58.13 | 31.1 % | 26.00 | 13.9 % |
+| powerlaw: sensitivity (D-043), not governing (D-045) | 41.52 | 22.2 % | 58.13 | 31.1 % | 26.00 | 13.9 % |
 | clustered | 40.57 | 38.0 % | 56.80 | 53.2 % | 25.40 | 23.8 % |
 
 Table 3. D-023 allowance and detectable sizes (hand arithmetic). Why: relative to the mean, clustered is 15 times looser.
@@ -348,7 +353,9 @@ All values: `distributions.<d>.pickup_clustering`, `distributions.<d>.late_phase
 
 **Under the original check rule, the Table 8 reading differs. Powerlaw is incomplete, so no Table 8 action is evaluated.**
 
-Status: derived from the code. The recompute run is **pending** (§7.6). The run output wins on any difference.
+Status: the M2-17 gate ran the §7.6 recompute (`results/real/mvp2/gate_log.txt`, item 6, "pre-registered-rule reading").
+Its output equals `results/real/S1/headroom_prereg_rule.json` (log line "prereg-rule output equals ...: yes").
+The run output wins over this section on any difference.
 
 ### 7.1 Why
 
@@ -379,8 +386,8 @@ Figure 2. Path of an incomplete distribution through `--headroom`. Why: one miss
 
 | Key | D-043 reading (`headroom.json`) | Original-rule reading (`headroom_prereg_rule.json`) |
 | --- | --- | --- |
-| random: share_random, search/travel, σ | present | expected equal |
-| clustered: share_random, search/travel, σ | present | expected equal |
+| random: share_random, search/travel, σ | present | equal. M2-17, `results/real/mvp2/gate_log.txt` item 6 |
+| clustered: share_random, search/travel, σ | present | equal. M2-17, `results/real/mvp2/gate_log.txt` item 6 |
 | powerlaw: share_random, search/travel, σ | present | none (`is_complete` false) |
 | `table_8.per_distribution` | "≥ 20 %" share row on all three, search/travel row `null` | absent |
 | `table_8.swarm.rule` | `no_listed_action` | `not_evaluated` |

@@ -32,6 +32,7 @@ struct InformedParams {
     double crowd_window = 1.0;  // CrowdWindow: seconds that merge collision flags into one event, fixed
     int crowd_events = 2;       // CrowdEvents: c_crowd, events that end a hybrid spiral, fixed
     int block_tour = 0;         // BlockTour: T6, 0 = off, 1 = tour the 2 x 2 block (D-037)
+    int sense_on_travel = 0;    // SenseOnTravel: T7, 0 = off, 1 = sense food every 0.5 s on a map trip (D-055)
     double dist_cap = 0.0;      // DistCap (m): 0 = none. Not built: a non-zero value throws
 
     void Read(argos::TConfigurationNode& node) {
@@ -62,6 +63,8 @@ struct InformedParams {
         if (block_tour == 1 && r_res < cell_size * 1.4142135623730951) {
             THROW_ARGOSEXCEPTION("BlockTour 1 needs RRes >= MapCellSize * sqrt(2), got " << r_res);
         }
+        ReadParam(node, "SenseOnTravel", sense_on_travel);
+        if (sense_on_travel != 0 && sense_on_travel != 1) THROW_ARGOSEXCEPTION("SenseOnTravel must be 0 or 1, got " << sense_on_travel);
         ReadParam(node, "DistCap", dist_cap);
         if (dist_cap != 0.0) THROW_ARGOSEXCEPTION("DistCap is not built (behaviour not in DESIGN 4.2), use 0");
     }

@@ -105,6 +105,8 @@ class CPFA_controller : public BaseController {
 		/* informed search (DESIGN 4.2). Every member below is touched only when LoopFunctions->InformedSearch. */
 		static const size_t VisitBufferCapacity = 100; // [TASK] example
 		bool isMapTarget = false;   // DEPARTING toward a map target: skip the switch-to-search test
+		bool hasOpenMapQuery = false; // a map answer was logged and its trip has not ended (queries.csv reached)
+		size_t openMapQueryRow = 0;   // row of that answer in the run logger
 		bool isMapFirst = false;    // this nest decision took the map before the pheromone branch
 		bool hasLastCell = false;
 		size_t lastCellRow = 0;
@@ -136,6 +138,7 @@ class CPFA_controller : public BaseController {
 		void UploadVisits();
 		void SetMapTarget();
 		void TravelToMapTarget(argos::Real distanceToTarget);
+		bool SenseFoodOnTravel();
 		void StartUninformedSearch();
 		void StartSpiral();
 		bool SetSpiralTarget();

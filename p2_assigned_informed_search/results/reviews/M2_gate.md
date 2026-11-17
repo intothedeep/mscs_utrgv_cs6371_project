@@ -229,3 +229,214 @@ No build, no `argos3`, no edit to a repo file except this one.
 | N10 | hierarchy | `product-manager`, owner-level |
 | N13 | reasoning | `data-analyst` |
 | N12 | note | `system-architect` |
+
+## Cycle 2 (2026-11-16)
+
+**Verdict: PASS.** B1 is closed. M2 exits 0 to 11 pass on the saved outputs. 0 blocking findings. 11 non-blocking findings (C1 to C11).
+
+- Counters: cycle 2/2. Recovery 0/2. Reviewed state: commit `8b6e46c`, clean tree.
+- Verdict standard, set before the checks and the same as cycle 1. Blocking: B1 open, an exit item that fails on saved outputs, an L or H check that fails, or the D-043 reading used as governing.
+- No number in a saved output is wrong. C1 is the finding closest to the line. It is explained in C1.
+
+### C2.1 Result table
+
+| Item | Result | Note |
+| --- | --- | --- |
+| B1 mock gap | CLOSED | 1 mock gap run, WARN shown in the check and on the page. Gap 4 and gap −1 FAIL. DESIGN §6.6 item 2 states the rule |
+| M2 exit 0 (pre-registrations) | PASS | both files have 1 commit (`b919da6`). sha `daea89f1c084…` and `eda225f0a4a2…` |
+| M2 exit 1 (build) | PASS | gate log exit 0. Not rebuilt here. The 5 library shas still equal the manifest `lib_sha` after the relink |
+| M2 exit 2 (determinism) | PASS | re-run on the scratchpad copy, exit 0 |
+| M2 exit 3 (S0, 15 of 15) | PASS | re-run byte-equal. 15 of 15 on 2 builds. Output clause met (N1) |
+| M2 exit 4 (S1 check) | PASS | 90 runs, 0 failed, 1 WARN. `check_runs.py` and `schema.py` have no diff from `caad2a3` to `8b6e46c` |
+| M2 exit 5 (122 rows) | PASS | re-run byte-equal to the repo file and to the `caad2a3` file |
+| M2 exit 6 (headroom) | PASS | re-run byte-equal to the repo file and to the `caad2a3` file |
+| M2 exit 7 (S3 guard) | PASS | exit 1, 0 `verdict*` files under `results/real/` |
+| M2 exit 8 (stage reports) | PASS | regenerated on the scratchpad copy. 8 mvp2 pages byte-equal. 8 pages rendered and read. C1 |
+| M2 exit 10 (mock gap) | PASS | own probes below |
+| M2 exit 11 (different builds) | PASS | own probes below, real and mock |
+| Prereg-rule reading (D-044, D-045) | PASS | script and tool re-run. 3 files byte-equal to the saved files |
+| L1 schema is the single contract | PASS | top-level manifest keys equal. `schema.py` unchanged. `params` differences: mock has `tool_sha`, `tools_dirty` and `mock_generator_seed`, the 122 real manifests predate the first 2. C6, C10 |
+| L2 no pipeline before mocks | PASS | WARN and FAIL branches of the D-043 rule now run on mock data. 2 real-only branches were added this round, both judged non-blocking below. C6, C7 |
+| L3 mock isolation | PASS | no `*MOCK*` file under `results/real/`. Mock `invariance_MOCK.json` records no criteria file. Mock outputs to a real path are refused (mvp1 gate log b4, b5) |
+| L4 previous phase closed | PASS | M1 chain re-run on the new mock, exits 1 to 11, all as expected (`results/mock/mvp1/gate_log.txt`) |
+| H1 trace | PASS | counters within bounds. New rows tag `→ M2`. C5 |
+| H2 decisions logged | PASS | D-044 and D-045 name a mission-block line, the rejected options and a saved file |
+
+### C2.2 What was done
+
+1. Read the role file, the cycle-1 review, D-043 to D-050, the M2 exit list, rows M2-15 to M2-19, both gate logs, the memo §0 and §7, the root-cause memo and the prereg-rule file.
+2. Copied `tools/`, `prereg/`, `runs/`, `mock/runs/` and `results/` to the scratchpad. Moved the copied outputs aside, then re-ran each tool there.
+3. Compared each fresh output with the repo file by `cmp`. Compared `runs.csv` and `headroom.json` with `git show caad2a3`.
+4. Scanned all 122 real and 428 mock manifests with an own script: keys, gaps, `lib_sha`, `params.tool_sha`.
+5. Ran own breakage probes on scratchpad copies: mock gap 0, 3, 4, −1, and the same-build probe on real S0 and on mock S0.
+6. Regenerated the mock (428 runs) and both reports on the scratchpad copy. Compared with the committed files.
+7. Rendered 9 pages with the `rules/answering.md` §3 Chrome command and read each screenshot at full size.
+
+No build, no `argos3`, no edit to a repo file except this one.
+
+### C2.3 B1 evidence
+
+| Probe (scratchpad copy of mock `cpfa_powerlaw_s1029`, score 295) | Gap | Result |
+| --- | --- | --- |
+| last per-minute row 295 | 0 | no WARN, no score FAIL |
+| last per-minute row 294 (as generated) | 1 | WARN |
+| last per-minute row 292 | 3 | WARN |
+| last per-minute row 291 | 4 | FAIL, "last per-minute row 291 != score line 295" |
+| last per-minute row 296 | −1 | FAIL, "last per-minute row 296 != score line 295" |
+
+- Mock scan: 1 of 428 runs has a gap (S1 powerlaw 1029, gap 1). It is not in mock S0 or S0det.
+- The generator makes it (`make_mock_runs.py` `GAP_RUN`). A fresh generation is byte-equal to `mock/runs/` (`diff -rq`, no line).
+- `check_runs.py mock/runs`: 428 runs, 0 failed, 1 WARN, exit 0.
+- mvp1 stage 2 page: the WARN line is in the Result row, the Result note and the table. The MOCK banner is shown. No overflow.
+- `DESIGN.md:707` states the rule: 0, or 1 to 3 as a WARN, any other gap a FAIL.
+
+### C2.4 Cycle-1 findings, one by one
+
+| Finding | State | Evidence |
+| --- | --- | --- |
+| N1 output clause | fixed | `invariance.json` has the 6 per-pair fields, `criteria_file` and `criteria_sha256` `eda225f0a4a2…` (equals `shasum`) |
+| N2 different builds | fixed | probe below. FAIL names the pair |
+| N3 recorder pin | fixed in code, not yet exercised | `run_argos.py` writes `params.tool_sha` and `params.tools_dirty`. 0 of 122 real manifests carry them. C6 |
+| N4 manifest details | fixed | colour codes stripped in code. Mock manifests now carry `params.cpfa_attributes` too. DESIGN §6.4 still calls it real-only (C10) |
+| N5 gap count, bound | partly | S0 and S0det checks are in the gate log. The exit-4 diff is logged whole. Memo §7.4 gives 5 of 122. C3 |
+| N6 stage 4 WARN | fixed | stage 4 shows the WARN in 3 places |
+| N7 stage pages | fixed | stage 7 axis "Exit code, or file count". Stage 2 names `x_gate_log_pass1.txt` item 2b. Stage 6 draws `search_travel_ratio`. Stages 1, 2, 7 give input counts |
+| N8 `CHANGELOG.md` | fixed | run columns and the invariance line updated. C9 |
+| N9 `PLAN.md` stub | recurs | C5 |
+| N10 Constraint against D-043 | handled, owner report open | section C2.5. Open items at `TASKS.md:329-330` |
+| N11 vendor attributes | closed | gate log M2-18 line. `DESIGN.md:825` closed as "not tested" |
+| N12 S0v2 build | closed | `DESIGN.md:753` names what S0v2 tests. C9 |
+| N13 tool ignores the checker | analysed, no row | memo §7.7. C4 |
+
+Same-build probe (one `cpfa` manifest given the vendor `lib_sha`, scratchpad copies):
+
+| Root | Result |
+| --- | --- |
+| real `runs/S0` | FAIL "both arms used one build ('e15edb31ac69', '58f299b54133')", 14 of 15, exit 1 |
+| mock `mock/runs/S0` | FAIL "both arms used one build ('MOCKbaseline', 'MOCKbaseline')", 14 of 15, exit 1 |
+
+### C2.5 N10: did D-044 and D-045 handle the conflict honestly?
+
+Yes, in the decisions and in the saved readings.
+
+| Question | Answer | Evidence |
+| --- | --- | --- |
+| Criteria file unchanged? | yes | `prereg/S1_headroom.json` has 1 commit. Its sha equals `criteria_sha256` in both headroom files |
+| Does the original rule govern? | yes | D-044 says so. D-045 picks `not_evaluated` for powerlaw and rejects the D-043 σ (option C) |
+| Is the consequence reported? | yes | `headroom_prereg_rule.json`, `root_cause_powerlaw_incomplete.md`, memo §0 line 3 and §7, `STATUS.md` line 82 |
+| Does the reading reproduce? | yes | own re-run byte-equal. Powerlaw 29 runs, incomplete. Swarm `not_evaluated`. No contrast. Noise line for random and clustered only |
+| Do random and clustered change? | no | their blocks in the 2 files are equal (own script) |
+| Is the gap count right? | yes | own scan: 5 of 122, each gap 1. Equals `prereg_rule_inputs.json` |
+| Does S0 need the same treatment? | no | `prereg/S0_invariance.json` does not name `check_runs.py` |
+
+- No rule reads the D-043 powerlaw σ as governing. `S2_design_update.md` uses 46.42 in a formula (line 234) under its own label "preview or sensitivity, never an input to a rule" (line 13).
+- One code path can still read it later (C11). It cannot run in M2: exit 7 refuses S3 on real rows.
+- The owner-level part stays open and is recorded (`TASKS.md:329-330`). It goes to the owner in the next summary.
+
+### C2.6 Non-blocking findings
+
+#### C1. The mvp2 stage 6 page and the index show the D-043 reading with no label (implementation → `developer`)
+
+- Stage 6 says "3 of 3 distributions complete", "Swarm rule: no_listed_action" and powerlaw σ 46.42. The index says "Good: all distributions have a reading".
+- D-045 says the powerlaw reading is `not_evaluated`, and the D-043 powerlaw σ "appears only as a labelled sensitivity". The page has no label and no link to `headroom_prereg_rule.json`.
+- The page was written after D-045.
+- Why not blocking, on the standard above ("used as governing"):
+  - M2-17 requires `headroom.json` to stay byte-equal, and M2-16 names that file "the D-043 reading". So the D-045 label cannot sit in that file. Stage 6 only prints that file, and every printed value equals it.
+  - The governing reading is decided (D-045) and saved (`headroom_prereg_rule.json`). No rule, criteria file or D-row takes its input from the page.
+  - Cycle 1 classed the same defect type as non-blocking: N6, a stage page that hid a caveat in its good-or-bad field.
+  - So the page shows the D-043 reading. It does not use it as governing. The defect is a missing label.
+- Needed before the M3 gate: stage 6 shows both readings and names the governing one. One task row.
+
+#### C2. The memo still says "pending" (reasoning → `data-analyst`)
+
+- `headroom_memo.md:53` "not yet run". Line 351 "The recompute run is pending". Lines 382 and 383 "expected equal".
+- The gate ran both scripts. The results are equal (this review).
+- §2 and §4 still carry the D-043 powerlaw rows. Only §7.5 says they have no basis.
+
+#### C3. M2-16 is ticked with its N5 line unmet (docs → `product-manager`)
+
+- AC: `root_cause_item4c.md` gives the count over all 122 runs and a label for the bound 3.
+- The file has no diff since `caad2a3`. It still says "1 in 1 of 90 runs" and "with margin".
+- The count is in memo §7.4 and in `CHANGELOG.md`. The row needs "AC PARTIALLY MET" and a sibling row (`rules/docs.md` §7).
+
+#### C4. N13 has no task row (docs → `product-manager`)
+
+- Memo §7.7 proposes the fix. D-044 says N13 is fixed before the M3 runs.
+- `TASKS.md` holds no row and no open item for it. A code change there needs a D-row first (M2-16 AC).
+
+#### C5. `PLAN.md` stub and M2 line are stale (docs → `product-manager`)
+
+- Stub (line 74): "26 open (M2 5 …)", "Next: M2-15 …". `TASKS.md` ticks M2-15 to M2-19. The stub is the truth (`rules/docs.md` §1).
+- M2 line (line 22) shows `cycle 1/2`. This review is cycle 2.
+
+#### C6. No real manifest carries the recorder pin yet (note → `developer`, M3 gate)
+
+- 122 of 122 real manifests have no `params.tool_sha`. They predate it, as DESIGN §6.4 says.
+- The new writer path (`plan.json`, `tool_sha`, `prereg_sha`) has not written a real manifest. Every gate call printed `ran=0`.
+- `check_runs.py` does not ask for the key. Mock manifests carry the mark `MOCK`, not 12 hex.
+- First real evidence is the M3 smoke run. The M3 gate checks the key there.
+
+- L2 call on the 2 real-only branches of this round:
+
+| Branch | Ran on real | Ran on mock | Call |
+| --- | --- | --- | --- |
+| `invariance.py` criteria stamp (`None if is_mock`) | yes, gate item 3 | null by design, no mock S0 criteria file exists | non-blocking. Both outputs carry the same keys (own compare). No consumer branches on the value |
+| `make_runs.py` `plan.json` → `run_argos.py` `tool_sha`, `prereg_sha` | no, `ran=0` in every gate call | mock manifests carry the same keys with the mark `MOCK` | non-blocking. The keys sit in the open `params` object. `check_runs.py`, `collect_runs.py` and `analyze*.py` do not read them (grep) |
+
+#### C7. The same-build refusal has no breakage in the M1 chain (ladder note → `system-architect`)
+
+- The M1 gate shows the pass branch on mock (15 of 15 on 2 builds). The refusal ran on a real copy only.
+- Own probe on a mock copy refuses in the same way (table in C2.4). So mock and real behave the same.
+- One breakage line in the M1 chain closes it.
+
+#### C8. A failed probe output sits under `results/real/S0/` (gate log → main session)
+
+- `x_samebuild_probe.json` holds a 14 of 15 FAIL made from an edited copy. The gate wrote it with `--out` inside the repo.
+- Probe outputs belong in the scratchpad.
+
+#### C9. Small stale text (docs → `product-manager`)
+
+- `CHANGELOG.md`: "Output clause not yet met (N1, row M2-15)" and "contract question: M2-19". Both are now closed.
+- `TASKS.md` M3 exit 6 still says "on the new build". `DESIGN.md:753` names the build change. M2-19 asked for it in the exit line.
+
+#### C10. `DESIGN.md:652` is stale (contract text → `system-architect`)
+
+- It says `params.cpfa_attributes` is "real runs only". Own scan: all 428 mock manifests now carry it (`make_mock_runs.py` `cpfa_attributes`, N4 fix).
+- The real-only key set is empty today. The mock-only keys are `mock_generator_seed`, and `tool_sha` and `tools_dirty` until a new real run exists.
+
+#### C11. The S3 noise line can still read the S1 rows (reasoning → `data-analyst`, before `prereg/S3_eval.json`)
+
+- `analyze.py:151-163` (`sigma_line`) takes σ from the set named in the criteria file `noise_line.sigma_source`. It counts rows with `complete` = 1 only.
+- `prereg/S3_eval_MOCK.json:67` names set S1. A real file with the same line gives the D-043 powerlaw σ (30 runs).
+- D-045 says the S3 line uses the S3 `cpfa` arm's own σ. No task row carries that criteria line. It is the same root as N13 (C4).
+- Out of M2 scope. It must be closed before the S3 pre-registration.
+
+### C2.7 Pages rendered
+
+| Page | Read | Note |
+| --- | --- | --- |
+| mvp2 `index.html` | yes | 7 of 7 stages ran. Stage 4 note names the WARN. C1 on the stage 6 note |
+| `stage_1_build.html` | yes | 1 command, 154 log lines, exit 0 |
+| `stage_2_determinism.html` | yes | names `x_gate_log_pass1.txt` item 2b. Long command wraps |
+| `stage_3_invariance.html` | yes | 15 of 15. It does not show "on 2 builds" |
+| `stage_4_check.html` | yes | 90 of 90, 1 WARN line shown |
+| `stage_5_collect.html` | yes | 2, 30, 90 against the expected counts |
+| `stage_6_headroom.html` | yes | values equal `headroom.json`. C1 |
+| `stage_7_s3_guard.html` | yes | exit 1, 0 verdict files. Axis label fits |
+| mvp1 `stage_2_check_MOCK.html` | yes | MOCK banner, 428 of 428, 1 WARN line shown |
+
+- All 9 at 1040 px: no horizontal scroll, no overlap.
+
+### C2.8 Routing
+
+| Finding | Class | To |
+| --- | --- | --- |
+| C1 | implementation | `developer`, row by `product-manager` |
+| C2 | reasoning | `data-analyst` |
+| C3, C4, C5, C9 | docs | `product-manager` |
+| C6 | note for the M3 gate | `developer` |
+| C10 | contract text | `system-architect` |
+| C11 | reasoning | `data-analyst` |
+| C7 | ladder note | `system-architect` |
+| C8 | gate log | main session |
+| N10 owner report | hierarchy | owner, in the next summary |

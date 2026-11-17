@@ -84,14 +84,18 @@ def expected_runs(sets: set[str]) -> dict[tuple[str, str], int]:
 
 
 def bar_figure(labels: list[str], values: list[float], ylabel: str, title: str, path: Path,
-               is_mock: bool) -> None:
+               is_mock: bool, log: bool = False) -> None:
     """Horizontal bars: a long label such as `S2 qmap-s2c90` reads whole and never meets its neighbor."""
     fig, ax = plt.subplots(figsize=(7, max(2.4, 0.38 * len(labels) + 1.4)), layout="constrained")
     bars = ax.barh(labels, values, color=SERIES_COLOR, edgecolor="black", linewidth=0.4)
     for b, v in zip(bars, values):
         ax.text(v, b.get_y() + b.get_height() / 2, f" {v:g}", ha="left", va="center", fontsize=8)
     ax.invert_yaxis()   # first label on top, the order of the table
-    ax.set_xlim(0, max(values + [1]) * 1.18)
+    if log:   # bars that differ by orders of magnitude stay visible (M3 gate N6)
+        ax.set_xscale("log")
+        ax.set_xlim(min(v for v in values if v > 0) * 0.5, max(values + [1]) * 3)
+    else:
+        ax.set_xlim(0, max(values + [1]) * 1.18)
     ax.set_xlabel(ylabel)
     ax.set_title(title_of(title, is_mock))
     fig.savefig(path)

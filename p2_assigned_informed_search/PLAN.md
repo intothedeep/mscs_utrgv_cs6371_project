@@ -19,8 +19,8 @@
 - Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
 - M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". Closed 2026-11-16: approach 1 cycle 1 PASS (results/reviews/M1_gate.md). Approach 0 stopped by K1 (D-042). cycle 1/2; recovery 1/2
-- M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". cycle 1/2 ISSUE; recover approach 0 (D-044). cycle 1/2; recovery 0/2
-- M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2; recovery 0/2
+- M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". Cycle 1 ISSUE, recover approach 0 (D-044). Closed 2026-11-16: cycle 2/2 PASS (results/reviews/M2_gate.md). cycle 2/2; recovery 0/2
+- M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2 ISSUE; recover approach 0 (D-053). cycle 1/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
 - M4 → S1 → G2: S2 tuning (1,750 runs, or 1,820 with T6, D-046), freeze, S3 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit". cycle 1/2; recovery 0/2
   - Kill R10: M3 not done by 2026-11-22 → S2 skipped, start values frozen, D-row.
@@ -40,6 +40,7 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 - No `*.test.*` files. Behavior is checked by self-check modes and deliberate breakage at the gate. Breakage copies go to the session scratchpad, never into the repo.
 - Every measured set has its pre-registration file committed and a D-row written before its first run.
 - Every gate run writes its stage reports (fields: `.claude/CLAUDE.md` "System build phasing").
+- Every gate runs `check_runs.py <root> --write-results` before any analysis of that set (D-053 (b)).
 
 ## Fixed paths (all tasks use these)
 
@@ -71,9 +72,10 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-16): 1 of 5 milestones closed (M1 PASS, approach 1 cycle 1). G1 benchmark pass. M2 review cycle 1/2 ISSUE (B1), recover approach 0 (D-044). 26 open (M2 5, M3 3 incl. M2-14, M4 9, M5 9), 1 in progress (M3-06), 37 done. Next: M2-15 (developer), M2-16 (data-analyst), M2-19 (architect), then M2-17 gate re-run cycle 2 with the M2-18 record, then M3 gate. <!-- see TASKS.md -->
-> Gating fact: M3 runs wait for M2-17 and the M2 review PASS (D-044). Pure code may continue meanwhile (DESIGN §7).
-> Detail: [TASKS.md](./TASKS.md)
+> Current state (2026-11-16): 2 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2). M3 cycle 1/2 ISSUE (B1 mock chain, B2 open doc rows), recover approach 0 (D-053). 26 open (M3-tagged 8: M2-21, M2-24, M2-25, M2-26, M3-09, M3-13 to M3-15; M4 9; M5 9), 1 in progress (M3-12), 49 done (39 archived). <!-- see TASKS.md -->
+> Gating fact: M3-13 (gate re-run, cycle 2) waits for M3-12, M3-14, M3-15, M2-21, M2-24, M2-25 and the N10 commit. Then reviewer `cycle 2/2; recovery 0/2`; a second ISSUE fires K1. M4-03 waits for M3 gate PASS.
+> Next: data-analyst M2-21 and M2-24, system-architect M2-25 and M3-14, pm M3-15, in parallel with M3-12.
+> Detail: [TASKS.md](./TASKS.md). Closed M1 and M2 rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md) <!-- ARCHIVE: history-only -->
 
 ## Open items for the architect
 

@@ -21,4 +21,7 @@
 ## Fix (D-043)
 
 - `check_runs.py` accepts 0 ≤ score − last per-minute row ≤ 3, as a WARN line naming the run and the gap. Anything else stays FAIL.
-- The bound 3 is the deliveries possible in one step at the nest, with margin. Observed gap: 1 in 1 of 90 runs.
+- The bound 3: chosen with margin, no derivation. No saved file counts the deliveries possible in one step.
+- Gap count over all real runs (S1, S0, S0det): 5 of 122, each gap 1.
+- Source: `results/real/S1/prereg_rule_inputs.json` keys `gaps.n_gap_runs`, `gaps.n_runs_scanned`, `gaps.gap_runs[].gap`.
+- The 5 runs are 2 distinct simulations: S1 powerlaw s1029, and random s3001 (S0 and S0det). Table: `results/real/S1/headroom_memo.md` §7.4.

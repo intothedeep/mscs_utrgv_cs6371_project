@@ -1,12 +1,14 @@
 """Validate a runs root against schema.py (DESIGN 6.6 items 1 to 6).
 
-Usage: check_runs.py <root> [--log FILE]
+Usage: check_runs.py <root> [--log FILE] [--write-results]
+--write-results puts check_result.json in each run folder (check_result.py). Without it no run folder changes.
 Root: `runs`, `mock/runs`, or one set folder. Exit 0 when every run passes, 1 otherwise.
 Each failure line names run, file and column or key. The checker holds no column name.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -14,6 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import check_result
 import run_io
 import schema as S
 
@@ -359,6 +362,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("root", type=Path)
     ap.add_argument("--log", type=Path, help="also write the printed lines to this file")
+    ap.add_argument("--write-results", action="store_true", help="write check_result.json in each run folder")
     args = ap.parse_args(argv)
     if not args.root.is_dir():
         print(f"FAIL root {args.root} is not a folder")
@@ -372,6 +376,11 @@ def main(argv: list[str]) -> int:
     n_warn = sum(line.startswith("WARN ") for line in notes)
     lines.append(f"SUMMARY runs={n_runs} failed={failed} problems={len(problems)} warnings={n_warn}")
     print("\n".join(lines))
+    if args.write_results:
+        failed = {p[0] for p in problems}
+        warned = {m[1] for ln in notes if (m := re.match(r"WARN run=(\S+) ", ln))}
+        check_result.write_results(run_io.find_run_dirs(args.root), failed, warned,
+                                   hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
     if args.log:
         args.log.parent.mkdir(parents=True, exist_ok=True)
         args.log.write_text("\n".join(lines) + "\n")

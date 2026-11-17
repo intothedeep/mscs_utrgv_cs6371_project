@@ -14,6 +14,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
 
 from plot_style import ARM_COLOR, title_of
+import schema as S
 
 if TYPE_CHECKING:
     from analyze import Comparison
@@ -142,7 +143,7 @@ BENCH_STYLE = {
 def cost_vs_arena(rows: list[dict[str, Any]], judged: dict[str, Any], limit: float, path: Path) -> None:
     """Median operations and memory per arena side, log scale. `judged` holds input, rec, arena."""
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.6), layout="constrained")
-    for ax, (column, ylabel) in zip(axes, (("ops_per_query_median", "Median operations per query"),
+    for ax, (column, ylabel) in zip(axes, ((S.C.ops_per_query_median, "Median operations per query"),
                                             ("memory_bytes", "Memory (bytes)"))):
         for name, (label, color, style, marker) in BENCH_STYLE.items():
             pts = sorted((r["arena_m"], r[column]) for r in rows if r["structure"] == name
@@ -150,7 +151,7 @@ def cost_vs_arena(rows: list[dict[str, Any]], judged: dict[str, Any], limit: flo
             ax.plot(*zip(*pts), color=color, linestyle=style, marker=marker, markersize=4, label=label,
                     clip_on=False)
         ax.axvline(judged["arena"], color="black", linestyle="-.", linewidth=0.8)
-        if column == "ops_per_query_median":
+        if column == S.C.ops_per_query_median:
             ax.axhline(limit, color="#d55e00", linestyle="--", linewidth=1)
         ax.set_xscale("log", base=2)
         ax.set_yscale("symlog", linthresh=1)   # log above 1, and a median of 0 stays on the axis

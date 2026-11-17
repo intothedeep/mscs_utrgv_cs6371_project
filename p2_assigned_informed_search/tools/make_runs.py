@@ -189,6 +189,9 @@ def merge_configs(old: list[dict[str, str]], new: list[dict[str, str]]) -> list[
 def criteria_stamp(set_name: str, prereg_dir: Path = PREREG_DIR) -> dict[str, str | None]:
     """{prereg_file, prereg_sha (full sha256), prereg_reason}. The sha is null with a reason when no file governs."""
     name = CRITERIA_OF_SET.get(set_name)
+    if set_name == "SMK":   # M3 gate N2: say why the sha is null instead of "not mapped"
+        return {"prereg_file": None, "prereg_sha": None,
+                "prereg_reason": "no criteria file for SMK (smoke, no verdict)"}
     if name is None:
         return {"prereg_file": None, "prereg_sha": None,
                 "prereg_reason": f"no criteria file is mapped to set {set_name}"}

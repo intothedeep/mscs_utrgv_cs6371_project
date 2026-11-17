@@ -475,8 +475,8 @@ Figure 5. Code layout, under p2_assigned_informed_search/
 | `target_x`, `target_y`, `dist_m` | answer and its distance from the robot |
 | `reached` | 1 if the robot reached the target, 0 if not, set at trip end |
 
-- Primary cost measure: `nodes_visited` (deterministic). `query_us` is secondary (machine noise).
-- In the baseline arm, the cost columns stay empty. The branch rows give the headroom counts.
+- Primary cost measure: `nodes_visited` (deterministic). `query_us` is secondary (machine noise). In the baseline arm, the cost columns stay empty. The branch rows give the headroom counts.
+- Row shape, one for mock and real (M3 review N14). `map`: cost columns, target, `dist_m` and `reached` filled (`reached` 0 also when a T7 travel pickup ends the trip, D-055). `fallback_random` (no answer): cost columns filled, `target_x`, `target_y`, `dist_m`, `reached` empty. The real logger writes this (`run_logger.h:56-69`). The mock generator follows it (`make_mock_runs.py:103-104`, M3-12), so the real side does not change. No schema change: the columns already allow empty. `targets_reached_share` counts non-empty `reached` only (`collect_runs.py` `column`), so it is a share of answered map trips.
 
 Mechanism readings added by schema v2 (D-026). Each lands in `runs.csv` (§6.5). No tool reads run folders for a report number (D-013).
 
@@ -547,7 +547,7 @@ G1 lines (draft, pre-registered in `prereg/G1_bench.json` before the first bench
      - `not resolved`: otherwise.
   6. Reported beside the verdict, never part of it: Wilcoxon signed-rank (two-sided) p, Holm-adjusted p over the 3 distributions, medians.
   7. Multiplicity: 3 distributions give 3 separate verdicts. The report says so in one line next to the table.
-  8. Noise line: from S1, the standard deviation σ of `collected` per distribution.
+  8. Noise line: the standard deviation σ of `collected` per distribution, from the S3 `cpfa` arm itself (D-045). S1 values appear only as a labelled preview.
      - Detectable paired difference at 50 seeds ≈ 2.8 · σ_diff / √50 (80 % power, α = 0.05).
      - σ_diff is unknown before S3. √2 · σ is the conservative stand-in.
      - The report prints this detectable size beside each result.
@@ -649,9 +649,9 @@ p2_assigned_informed_search/
   - No top-level manifest key and no `runs.csv` column is added. So it is not a schema change and nothing goes back to M1.
   - The 122 manifests written before M2-15 carry no recorder pin. They stay unedited. Their recorder is identified by `git_commit` only.
 - Allowed manifest differences between kinds (M2 review N4, D-044):
-  - `params.cpfa_attributes`: real runs only. It records the attributes our build reads.
-  - `params.mock_generator_seed`: mock runs only. It records the mock generator seed.
-  - Both sit inside the open `params` object. All top-level keys stay equal in mock and real. They are allowed differences of the single contract.
+  - `params.cpfa_attributes`: in mock and real manifests. Real: the attributes our build reads (`run_argos.py`). Mock: the same keys per arm (`make_mock_runs.py` `cpfa_attributes`) (N4 fix).
+  - `params.mock_generator_seed`: the one mock-only key. It records the mock generator seed.
+  - `params.tool_sha` and `params.tools_dirty`: in mock and real manifests (mock values carry the mock mark). Real: 33 of 33 SMK and S0v2 manifests (`results/reviews/M3_gate.md` "Pinning", C6 closed). All 4 keys sit inside the open `params` object, and all top-level keys stay equal in mock and real. So the one mock-only key is the allowed difference of the single contract.
 
 ### 6.5 Per-run summary schema (the single contract)
 
@@ -704,7 +704,7 @@ p2_assigned_informed_search/
 ### 6.6 Checks (`tools/check_runs.py`)
 
 1. Every run directory has the 6 files. Columns match `tools/schema.py`.
-2. `manifest.metrics.collected` equals the parsed score line. The score minus the last per-minute row is 0, or 1 to 3 as a WARN (a delivery in the final step, vendor `PreStep` logs minute 12 first). Any other gap is a FAIL (D-043, D-044).
+2. `manifest.metrics.collected` equals the parsed score line. The score minus the last per-minute row is 0, or 1 to 3 as a WARN (a delivery in the final step, vendor `PreStep` logs minute 12 first). Any other gap is a FAIL (D-043, D-044). Check result path (D-051, D-052, D-053, M3 review B1): `check_runs.py --write-results` writes `check_result.json` per run. (a) The one mock gap run sits in mock S2 (`qmap-s2c90`), which no mock-chain analysis reads, so mock S0, S0det and S1 carry no gap and M1 exit 10 reads 3 complete distributions. (b) Every gate runs `check_runs.py --write-results` on each set, mock or real, before any analysis reads that set. (c) The pass filter applies to statistical readings only (headroom, S2, S3, S4). `invariance.py` compares every run of a pair with no filter and lists WARN runs in `warn_runs`, because a final-step WARN appears in both arms of a pair.
 3. One root holds only `mock` = 1 or only `mock` = 0. A mix stops the check.
 4. Set completeness: each (set, arm, distribution, seed) cell exists once. A missing cell is listed. A duplicate keeps the latest complete run.
 5. `layout_sha` is equal across arms for each (distribution, seed) in S3 and S4.
@@ -750,7 +750,7 @@ Table 7. Milestones and exit criteria
 | --- | --- | --- | --- |
 | M1 | MVP1 | `make_mock_runs.py` writes S0, S0det, S1, S2, S3 mock (428 runs, `configs.csv` per set) → `check_runs.py` → `collect_runs.py` → `invariance.py` (S0, determinism) → `analyze.py --headroom` (S1) → `analyze.py --set S3` → `analyze.py --bench` on the saved real `bench.csv` → `report.py`, 7 stages, `index.html` (D-039) | 428 mock runs pass. All MOCK outputs exist. The bench stage runs on real data, labelled REAL. The 3 deliberate breakages (§6.6 item 7) and the isolation probes (§6.4, D-038) fail. Exact list: `TASKS.md` "M1 exit" |
 | M2 | MVP2 | `src/` copy builds → `make_runs.py` writes S0 and S1 → `run_argos.py` (one core, timeout) → check → analyze on real `cpfa` only | Determinism holds. S0: 15 of 15 pairs equal. S1: 90 runs pass the check unchanged. Headroom stage report: branch shares, travel and search split, σ per distribution. `analyze.py` lists the missing `qmap` arm and does not crash |
-| M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build (S0v2). S0 already ran on v3, which holds the M3-05 hooks and T6 (`CHANGELOG.md`). So S0v2 tests every `src/` change after v3, i.e. the build at the `prereg/S2_tuning.json` cut-off. No `src/` change after v3 → S0v2 repeats S0 on the same code and is reported as such (M2 review N12, D-044) |
+| M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build (S0v2). S0 already ran on v3, which holds the M3-05 hooks and T6 (`CHANGELOG.md`). So S0v2 tests every `src/` change after v3. Rule (M3 review N9): S0v2 tests the build in force at the `prereg/S2_tuning.json` commit (the S2 cut-off). Any `src/` change before that commit re-opens S0v2, and S0v2 re-runs on the new build. Cycle 1 tested `code_version` v4, `lib_sha` as in the S0v2 `cpfa` manifests (`runs/S0v2/*/manifest.json`, `results/real/S0v2/invariance.json`). v5 (T7, D-055) changed `src/` after that, so the v4 result no longer covers the build in force. S0v2 re-runs on v5 at the M3 cycle-2 gate (M3-13). No `src/` change after v3 → S0v2 repeats S0 on the same code and is reported as such (M2 review N12, D-044) |
 | M4 | MVP3 | `prereg/S2_tuning.json` committed → one S2 factorial batch → pick → freeze D-row → `prereg/S3_eval.json` committed (D-029) | Tuning table with every config, Δ_d, eligibility and the pick (D-023). Frozen values in `DECISIONS.md`. Pre-registration committed before any S3 run |
 | M5 | MVP3 | S3, then S4, then S5 if time → check → analyze → report | 300 S3 runs complete (G2). `verdict.json` committed. Root-cause memo per non-improving distribution (G3). S4 reported as sensitivity |
 

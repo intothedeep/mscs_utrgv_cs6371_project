@@ -74,8 +74,8 @@ def distribution_readings(runs: list[dict[str, str]], crit: dict) -> dict[str, A
     drop = _late_drop(runs)
     return {
         "n_runs": len(runs),
-        "share_random_pooled": {**share, "line": th["share_random"],
-                                "crossed_lines": _crossed(share, [th["share_random"]])},
+        "share_random_pooled": {**share, "line": th[S.C.share_random],
+                                "crossed_lines": _crossed(share, [th[S.C.share_random]])},
         "search_travel_ratio": {**ratio, "lines": [th["search_travel_low"], th["search_travel_high"]],
                                 "crossed_lines": _crossed(ratio, [th["search_travel_low"],
                                                                   th["search_travel_high"]])},

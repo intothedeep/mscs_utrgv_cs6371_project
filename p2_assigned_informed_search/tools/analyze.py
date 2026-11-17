@@ -148,13 +148,17 @@ def missing_cells(cells: dict, crit: dict) -> list[str]:
             for s in seeds if (a, d, s) not in cells]
 
 
-def sigma_line(rows: list[dict[str, str]], crit: dict, distribution: str, n_pairs: int,
+def sigma_line(cells: dict, crit: dict, distribution: str, n_pairs: int,
                mean_control: float) -> dict[str, float | None]:
-    """sigma of the S1 control arm, and the detectable paired difference (6.2 item 8)."""
-    src, noise = crit["noise_line"]["sigma_source"], crit["noise_line"]
-    values = [float(r[src["column"]]) for r in rows
-              if r[S.C.set] == src[CRIT_SET] and r[S.C.arm] == src[S.C.arm]
-              and r[S.C.distribution] == distribution and r[S.C.complete] == "1"]
+    """sigma of the control arm of THIS set, and the detectable paired difference (6.2 item 8).
+
+    D-045: the S3 line reads the S3 control arm's own sigma, never S1 rows. The criteria file's
+    sigma_source names the column only. Kept cells are used, so a superseded duplicate is not counted.
+    The output key keeps the name sigma_s1 (a misnomer since D-045)."""
+    noise = crit["noise_line"]
+    column = noise["sigma_source"]["column"]
+    values = [float(r[column]) for (a, d, _), r in cells.items()
+              if a == crit["primary_contrast"]["control_arm"] and d == distribution]
     if len(values) < 2:
         return {"sigma_s1": None, "detectable_diff": None, "detectable_pct": None}
     sigma = float(np.std(values, ddof=1))
@@ -164,7 +168,16 @@ def sigma_line(rows: list[dict[str, str]], crit: dict, distribution: str, n_pair
             "detectable_pct": 100.0 * detectable / mean_control}
 
 
-def compare(rows: list[dict[str, str]], cells: dict, crit: dict, distribution: str
+def sigma_source_note(crit: dict) -> list[str]:
+    """A NOTE when the criteria file names another set or arm than the one analysed (D-045)."""
+    src, control = crit["noise_line"]["sigma_source"], crit["primary_contrast"]["control_arm"]
+    if src[CRIT_SET] == crit[CRIT_SET] and src[S.C.arm] == control:
+        return []
+    return [f"NOTE noise_line.sigma_source names set {src[CRIT_SET]} arm {src[S.C.arm]}, ignored (D-045): "
+            f"sigma is read from the {crit[CRIT_SET]} {control} runs of this analysis"]
+
+
+def compare(cells: dict, crit: dict, distribution: str
             ) -> Comparison | None:
     con, rule = crit["primary_contrast"], crit["decision_rule"]
     metric = crit["primary_metric"]["column"]
@@ -184,7 +197,7 @@ def compare(rows: list[dict[str, str]], cells: dict, crit: dict, distribution: s
         "improvement_pct": improvement(control, treatment), "ci_low": lo, "ci_high": hi,
         "diff_mean": float((treatment - control).mean()), "diff_ci_low": d_lo, "diff_ci_high": d_hi,
         "wilcoxon_z": z, "wilcoxon_p": p,
-        **sigma_line(rows, crit, distribution, len(seeds), float(control.mean())),
+        **sigma_line(cells, crit, distribution, len(seeds), float(control.mean())),
     }
     return Comparison(distribution, seeds, control, treatment, stats,
                       decide(lo, hi, crit["verdict"]))
@@ -232,7 +245,7 @@ def table8_actions(readings: dict[str, dict], crit: dict) -> dict[str, Any]:
     per: dict[str, Any] = {}
     for d, r in readings.items():
         share, ratio = r["share_random_pooled"]["value"], r["search_travel_ratio"]["value"]
-        per[d] = {"share_random_row": rows[0 if share >= th["share_random"] else 1],
+        per[d] = {"share_random_row": rows[0 if share >= th[S.C.share_random] else 1],
                   "search_travel_row": (rows[2] if ratio >= th["search_travel_high"] else
                                         rows[3] if ratio < th["search_travel_low"] else None)}
     ratios = [r["search_travel_ratio"]["value"] for r in readings.values()]
@@ -292,9 +305,10 @@ def run_analysis(args: argparse.Namespace) -> int:
         print(f"refused: {refusal}")
         return 1
     cells, lines = pick_cells(rows, crit, args.set)
+    lines += sigma_source_note(crit)
     lines += missing_cells(cells, crit)
     results = [c for d in crit["primary_contrast"]["distributions"]
-               if (c := compare(rows, cells, crit, d)) is not None]
+               if (c := compare(cells, crit, d)) is not None]
     if not results:
         print("\n".join(lines + ["refused: no distribution has 2 pairs"]))
         return 1

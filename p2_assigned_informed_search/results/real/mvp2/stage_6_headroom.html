@@ -126,24 +126,26 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 6: S1 headroom</h1>
 
-<p><b>Good: all distributions have a reading.</b></p>
+<p><b>Bad: 1 distribution(s) incomplete under the governing rule, swarm rule not_evaluated. The D-043 reading below is a sensitivity, not governing.</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 6 report.</caption>
 <tr><th class="text">field</th><th class="text">value</th></tr>
 <tr><td class="text">What</td><td class="text">Read the S1 headroom numbers and the report-only diagnostics per distribution.</td></tr>
 <tr><td class="text">Why</td><td class="text">M2 exit 6: Table 8 reads these numbers to decide what round 2 builds.</td></tr>
-<tr><td class="text">Input data</td><td class="text">90 cpfa runs of set S1 (real runs). Criteria: prereg/S1_headroom.json.</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/S1/headroom.json, with the shas of the criteria file and the analysis modules.</td></tr>
-<tr><td class="text">Result</td><td class="text">3 of 3 distributions complete. | random: keep the round-2 list (§6.3) | powerlaw: keep the round-2 list (§6.3) | clustered: keep the round-2 list (§6.3) | Swarm rule: no_listed_action.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: all distributions have a reading.</td></tr>
+<tr><td class="text">Input data</td><td class="text">89 cpfa runs of set S1 (real runs). Criteria: prereg/S1_headroom.json.</td></tr>
+<tr><td class="text">Output data</td><td class="text">results/real/S1/headroom_prereg_rule.json (governing), results/real/S1/headroom.json (sensitivity (D-043, not governing)), with the shas of the criteria file and the analysis modules.</td></tr>
+<tr><td class="text">Result</td><td class="text">GOVERNING reading (original check rule, D-044, D-045), results/real/S1/headroom_prereg_rule.json: 2 of 3 distributions complete. | powerlaw: 29 complete runs, fewer than 30 complete runs: no reading (failure_condition) | Swarm rule: not_evaluated (a distribution is incomplete). | sensitivity (D-043, not governing), results/real/S1/headroom.json: 3 of 3 distributions complete, powerlaw sigma 46.42, swarm rule no_listed_action. | sensitivity (D-043, not governing): random: keep the round-2 list (§6.3) | sensitivity (D-043, not governing): powerlaw: keep the round-2 list (§6.3) | sensitivity (D-043, not governing): clustered: keep the round-2 list (§6.3)</td></tr>
+<tr><td class="text">Result note</td><td class="text">Bad: 1 distribution(s) incomplete under the governing rule, swarm rule not_evaluated. The D-043 reading below is a sensitivity, not governing.</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
-<figure><img src="fig_stage_headroom.png" alt="S1 headroom"><figcaption class="muted">Search to travel ratio per distribution, the pre-registered primary metric. Why: Table 8 reads it first. The table also gives the random share. Source: results/real/S1</figcaption></figure>
+<figure><img src="fig_stage_headroom.png" alt="S1 headroom"><figcaption class="muted">Search to travel ratio per complete distribution, governing reading, the pre-registered primary metric. Why: Table 8 reads it first. Source: results/real/S1</figcaption></figure>
 <div class="scroll-x"><table>
-<caption class="muted" style="text-align:left">Readings per distribution. Search/travel is the primary metric. Random share has 5 digits. The last 2 columns are report-only diagnostics.</caption>
-<tr><th>distribution</th><th>random share</th><th>search/travel</th><th>sigma (items)</th><th>mid minus late (items)</th><th>pickup near share 1 m</th></tr>
-<tr><td>random</td><td>0.99986</td><td>1.258</td><td>5.77</td><td>+1.43</td><td>0.876</td></tr>
-<tr><td>powerlaw</td><td>0.97375</td><td>1.289</td><td>46.42</td><td>+4.50</td><td>0.832</td></tr>
-<tr><td>clustered</td><td>0.88077</td><td>1.514</td><td>45.36</td><td>-3.57</td><td>0.754</td></tr>
+<caption class="muted" style="text-align:left">Governing readings first (incomplete distributions have none). Then the D-043 reading, labelled as a sensitivity. Search/travel is the primary metric. Random share has 5 digits. The last 2 columns are report-only diagnostics.</caption>
+<tr><th class="text">distribution</th><th>random share</th><th>search/travel</th><th>sigma (items)</th><th>mid minus late (items)</th><th>pickup near share 1 m</th></tr>
+<tr><td class="text">random</td><td>0.99986</td><td>1.258</td><td>5.77</td><td>+1.43</td><td>0.876</td></tr>
+<tr><td class="text">clustered</td><td>0.88077</td><td>1.514</td><td>45.36</td><td>-3.57</td><td>0.754</td></tr>
+<tr><td class="text">sensitivity (D-043, not governing): random</td><td>0.99986</td><td>1.258</td><td>5.77</td><td>+1.43</td><td>0.876</td></tr>
+<tr><td class="text">sensitivity (D-043, not governing): powerlaw</td><td>0.97375</td><td>1.289</td><td>46.42</td><td>+4.50</td><td>0.832</td></tr>
+<tr><td class="text">sensitivity (D-043, not governing): clustered</td><td>0.88077</td><td>1.514</td><td>45.36</td><td>-3.57</td><td>0.754</td></tr>
 </table></div>
 </div></body></html>

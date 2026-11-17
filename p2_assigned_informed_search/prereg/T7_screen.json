@@ -1,0 +1,229 @@
+{
+  "title": "T7 sense_on_travel screen: recover step 1 (qmap-t7 vs qmap-ref, cpfa control)",
+  "schema_version": 1,
+  "mock": false,
+  "task": "Recover step 1 of M4, approach 0 (D-055)",
+  "serves": "Mission (score), M4 -> S1 -> G2. Decides whether sense_on_travel = 1 is fixed in every S2 qmap config",
+  "source": "DECISIONS.md D-011, D-022, D-045, D-046, D-047, D-052, D-054, D-055, D-056. src/source/InformedSearch/informed_params.h. runs/SMK manifests and configs.csv. DESIGN.md 6.1, 6.2 item 8, 6.3 Table 6 and items 3 and 4, 6.5, 6.6. results/reviews/SMK_diagnosis.md 3.1 to 3.4, 5.3, 5.4. results/real/S1/headroom_prereg_rule.json. prereg/S1_headroom.json",
+  "runs_csv_schema_version": 2,
+  "written": "2026-11-16, before any T7 screen run",
+  "check_warn_counts_as_pass": true,
+  "check_warn_note": "D-052: criteria files from S2 onward state the key and set it true, since D-043 is known before they are written",
+
+  "note": "This is a screen on tuning seeds (D-022). No improvement is claimed from it. Only S3 on seeds 2001 to 2050 can show an improvement (DESIGN.md 6.2). Post hoc on the SMK smoke, labelled so (D-054, D-055)",
+
+  "set": "SMK",
+  "arms": {
+    "planning": "tools/make_runs.py plans all 3 arms together in each call, so every arm gets the same cells (D-022): --set SMK --arm cpfa,qmap-ref,qmap-t7, one call per seed block (random 1001-1010, powerlaw and clustered 1001-1030), --arm-params qmap-t7=<file holding exactly {\"SenseOnTravel\": 1}>. param_set xml10, template src/experiments/Random_CPFA_r24_tag256_10by10.xml, nest_radius_xml 0.25. qmap-ref gets no arm-params file, as the SMK qmap arm got none",
+    "source_of_attribute_set": "copied from params.cpfa_attributes of the 3 D-054 pinned SMK manifests (runs/SMK/20261116-230216_qmap_{random,powerlaw,clustered}_s1001/manifest.json), equal in all 3. runs/SMK/configs.csv row: qmap, walk, 0, 0, 60, 0",
+    "xml10_rates_all_arms": {
+      "PrintFinalScore": "1",
+      "ProbabilityOfReturningToNest": "0.0147598869881",
+      "ProbabilityOfSwitchingToSearching": "0.723128706375",
+      "RateOfInformedSearchDecay": "0.205799848158",
+      "RateOfLayingPheromone": "14.7027566005",
+      "RateOfPheromoneDecay": "0.0245057227138",
+      "RateOfSiteFidelity": "14.1514206414",
+      "UninformedSearchVariation": "2.81939731297"
+    },
+    "table_6_start_values_from_build_defaults": {
+      "how": "SMK wrote no Table 6 attribute. The build reads each one with GetNodeAttributeOrDefault, so the defaults of src/source/InformedSearch/informed_params.h lines 22 to 36 apply. They equal DESIGN.md Table 6 start values",
+      "MapCellSize": 0.3125,
+      "RecPeriod": 2.0,
+      "TStale": "absent, read as 0 = never stale (infinite)",
+      "RRes": 1.0,
+      "TRes": 60.0,
+      "QMap": 0.0,
+      "MapGrid": 0,
+      "RHalo": 0.0,
+      "SearchMode": "walk",
+      "SpiralGap": 0.18,
+      "CrowdWindow": 1.0,
+      "CrowdEvents": 2,
+      "BlockTour": 0,
+      "DistCap": 0.0,
+      "SenseOnTravel": "0 (default)"
+    },
+    "qmap-ref": {
+      "what": "InformedSearch = 1 at the DESIGN.md Table 6 start values, T7 off. The SMK qmap arm on the v5 build",
+      "cpfa_attributes_exact": "xml10_rates_all_arms plus InformedSearch \"1\". No other key. Identical to the SMK manifests",
+      "SenseOnTravel": "absent, default 0",
+      "why_not_named_qmap": "a qmap rerun on seed 1001 would replace the D-054 pinned SMK row through keep_latest (SMK_diagnosis.md 5.3)"
+    },
+    "qmap-t7": {
+      "what": "the qmap-ref values with SenseOnTravel = 1. On the map out-leg the robot scans for food every 0.5 s (D-055)",
+      "cpfa_attributes_exact": "xml10_rates_all_arms plus InformedSearch \"1\" plus SenseOnTravel \"1\". No other key",
+      "SenseOnTravel": 1
+    },
+    "attribute_check": "before any reading, the analysis script compares params.cpfa_attributes of every screen manifest with cpfa_attributes_exact of its arm (cpfa: xml10_rates_all_arms plus InformedSearch \"0\"). Any extra, missing or different key gives no_verdict (attribute_mismatch). Why: a main-session smoke with bare defaults gave a random baseline that differs from SMK (coordinator note, 2026-11-16)",
+    "cpfa": {
+      "what": "InformedSearch = 0 (switch off), the vendor baseline",
+      "why": "The collapse guard (D-047 b) and delta_d (D-047 a) are defined on a cpfa control. D-045 computes delta_d from the control of the set itself, not from S1"
+    },
+    "arm_name_check": "qmap-ref and qmap-t7 pass tools/check_runs.py through ABLATION_ARM_PREFIX qmap- (schema.py line 34, check_runs.py line 111). Extra SMK cells are allowed. cell_problems lists only missing cells (check_runs.py line 226)",
+    "fixed_values_record": "SenseOnTravel is a fixed attribute recorded in manifest params.cpfa_attributes. It is not a CONFIG_COLUMNS factor, so no schema change (SMK_diagnosis.md 5.3)"
+  },
+
+  "code": {
+    "code_version": "v5",
+    "rule": "every screen run has manifest code_version v5, one shared code_commit, and git_dirty = 0",
+    "v5_meaning": "v4 plus T7 sense_on_travel, attribute SenseOnTravel, default 0 keeps v4 behaviour (D-055). The CHANGELOG.md v5 row is written with the build",
+    "precondition": "S0v2 (30 runs) passes prereg/S0_invariance.json on the same v5 commit before this screen is read (D-055, SMK_diagnosis.md 5.3)"
+  },
+
+  "seeds": {
+    "random": {"first": 1001, "last": 1010, "N": 10},
+    "powerlaw": {"first": 1001, "last": 1030, "N": 30},
+    "clustered": {"first": 1001, "last": 1030, "N": 30},
+    "why": "D-046 seed allocation, the same N_d as S2. Tuning seeds only. Seeds 2001 to 2050 are never read here (D-022, DESIGN.md 6.1)"
+  },
+
+  "n_runs": 210,
+  "n_runs_arithmetic": [
+    "seeds per arm = 10 (random) + 30 (powerlaw) + 30 (clustered) = 70",
+    "arms = 3 (qmap-ref, qmap-t7, cpfa)",
+    "screen runs = 3 x 70 = 210",
+    "wall time at about 6 s per run = 210 x 6 s = 1,260 s, about 21 min, one core, sequential (D-002)",
+    "separate precondition, not counted in n_runs: S0v2 on v5 = 30 runs, about 3 min"
+  ],
+
+  "input": {
+    "rows": "results/real/runs.csv, set = SMK, arm in {qmap-ref, qmap-t7, cpfa}, seed inside the seeds block of its distribution",
+    "pass_filter": "only runs whose check_result.json passes (D-051, D-052, D-053 b). WARN counts as pass (check_warn_counts_as_pass)",
+    "excluded": "the 3 D-054 pinned runs 20261116-230216_qmap_{random,powerlaw,clustered}_s1001 (arm qmap). The arm filter drops them"
+  },
+
+  "primary_metric": {
+    "name": "collected",
+    "column": "runs.csv collected",
+    "meaning": "score at 720 s (DESIGN.md 6.2 item 1)",
+    "pairing": "by seed within a distribution. All 3 arms share the layout per (distribution, seed)"
+  },
+
+  "statistics": {
+    "delta": "Delta_d(A - B) = mean over the N_d seeds of (collected_A(d, s) - collected_B(d, s)), in items. A paired mean",
+    "sigma_cpfa_d": "sample standard deviation, ddof = 1, of cpfa collected over the N_d screen seeds of distribution d",
+    "detectable_10": {
+      "formula": "2.8 * sqrt(2) * sigma_cpfa_random / sqrt(10)",
+      "N": 10,
+      "sigma_source": "this screen's own cpfa arm, random, seeds 1001 to 1010, ddof = 1",
+      "why_own_sigma": "D-045 gives each later set its own control sigma (S2 delta_d from the S2 control, S3 detectable size from the S3 cpfa arm). DESIGN.md 6.2 item 8 keeps S1 values as a labelled preview only. No line grants S1 sigma to a new set",
+      "why_it_is_stable": "D-046 requires cpfa to equal S1 collected per (distribution, seed) where S1 has a valid run. So the line is fixed by seeds 1001 to 1010 of the baseline. It does not depend on the T7 arms",
+      "meaning": "paired difference detectable at 10 seeds, 80 % power, alpha 0.05 (DESIGN.md 6.2 item 8 form at N = 10). sqrt(2) * sigma stands in for sigma_diff",
+      "preview_label": "Preview only, never the line: S1 random sigma_collected (results/real/S1/headroom_prereg_rule.json distributions.random.sigma_collected, 30 seeds) gives 7.22 (SMK_diagnosis.md 5.3). The report prints the preview beside the line, labelled preview"
+    },
+    "delta_d": {
+      "formula": "2 * sigma_cpfa_d * sqrt(2 / N_d)",
+      "N_d": {"powerlaw": 30, "clustered": 30},
+      "name": "delta_d_T7",
+      "source": "D-047 (a) form, sigma from this screen's cpfa arm (D-045)"
+    }
+  },
+
+  "pass_rule": {
+    "C1_random": {
+      "contrast": "Delta_random(qmap-t7 - qmap-ref)",
+      "passes_when": "Delta_random >= detectable_10",
+      "why_vs_ref": "isolates T7: the same config with T7 off (D-055)"
+    },
+    "C2_no_harm": {
+      "applies_to": ["powerlaw", "clustered"],
+      "contrast": "Delta_d(qmap-t7 - cpfa)",
+      "passes_when": "Delta_d >= -delta_d_T7 for both distributions",
+      "why_vs_cpfa": "the same form as the S2 no-harm guard (DESIGN.md 6.3 item 4, D-047), which compares a config with the cpfa control"
+    },
+    "C3_collapse_guard": {
+      "applies_to": ["powerlaw", "clustered"],
+      "form": "D-047 (b) and (c), DESIGN.md 6.3 item 4 (b), arm qmap-t7 against the cpfa control",
+      "X_d": "0.6 * mean collected of the cpfa runs of d with share_pheromone = 0",
+      "collapse_flag": "per run: collected < X_d",
+      "b": "seeds where cpfa is not flagged and qmap-t7 is flagged",
+      "c": "seeds where cpfa is flagged and qmap-t7 is not flagged",
+      "test": "exact one-sided sign test: p = P(X >= b | n = b + c, p = 0.5) = sum over k = b to n of comb(n, k) / 2^n, with math.comb (D-011)",
+      "fails_when": "p < 0.05",
+      "n_zero": "b + c = 0 gives p = 1. The guard passes",
+      "X_d_undefined": "no cpfa run of d has share_pheromone = 0: X_d is undefined. The guard cannot be read, so the screen state is no_verdict (below), not PASS"
+    },
+    "verdict": "PASS = C1 and C2 and C3 all pass. FAIL = any of C1, C2, C3 fails",
+    "what_decides": "the point value of each paired mean Delta decides, as D-055 and DESIGN.md 6.3 item 4 are written. The bootstrap interval is printed beside it. A Delta whose interval crosses its line gets near_line = true. The flag is reported, not decisive"
+  },
+
+  "interval_settings": {
+    "interval": "percentile_bootstrap",
+    "interval_level": 0.95,
+    "n_resamples": 10000,
+    "resample_unit": "seed_index within a distribution, paired across the arms of a contrast",
+    "bootstrap_seed": 20261117,
+    "rng": "numpy.random.default_rng",
+    "library": "numpy only (D-011)",
+    "order": "one generator, created once with bootstrap_seed. Contrasts are drawn in this order, a fresh index matrix each: C1 random, C2 powerlaw, C2 clustered, then report_only.contrasts in listed order. The analysis script fixes this order in code"
+  },
+
+  "fail_meaning": {
+    "action": "sense_on_travel stays 0. Recover step 2 opens: DistCap 1.5 m (D-055 forward reference, logged as the next free D-row per D-056, SMK_diagnosis.md 5.5), under its own criteria file written before its runs",
+    "memo": "a root-cause memo names the failed check (C1, C2 or C3) and the distribution (repo-root CLAUDE.md, 2026-11-11)"
+  },
+  "pass_meaning": "sense_on_travel = 1 is fixed in every S2 qmap config (batch size unchanged). prereg/idea_block_tour.json and prereg/idea_search_mode.json are re-issued to name it (D-055). If Delta_random(qmap-t7 - cpfa) < -delta_random later in S2, step 2 is considered on top (SMK_diagnosis.md Figure 3). That reading is not part of this verdict",
+
+  "no_verdict_states": {
+    "rule": "checked before C1 to C3. Any of these gives state no_verdict. No PASS or FAIL is written. Step 2 does not open. A root-cause memo is written, and the fix reruns the affected runs under this same file only if no screen number was read, else a new file",
+    "s0v2_not_passed": "S0v2 on the v5 commit did not pass prereg/S0_invariance.json",
+    "control_mismatch": "a cpfa screen run differs in collected from the S1 run of the same (distribution, seed) where S1 has a valid run. Stop as R2 (D-046)",
+    "build_mismatch": "screen runs span more than one code_commit, or any has git_dirty = 1, or any manifest code_version is not v5",
+    "missing_cell": "any (arm, distribution, seed) cell of the 210 is missing or fails the check after tools/check_runs.py. No imputation, no dropped seed. Missing cells are listed",
+    "switch_not_reached": "qmap-t7 and qmap-ref give identical collected in all 70 (distribution, seed) pairs. The attribute may not reach the controller",
+    "attribute_mismatch": "see arms.attribute_check",
+    "smk_reproduction": "qmap-ref seed 1001 differs in collected from the D-054 pinned SMK qmap run of the same distribution (3 pairs). Why: T7 off on v5 keeps v4 behaviour and adds no random draw (D-055), and the attribute set is the SMK one. A difference means the build or the plan is not the SMK reference",
+    "X_d_undefined": "see C3_collapse_guard"
+  },
+
+  "report_only": {
+    "status": "printed with the interval_settings bootstrap where a paired mean is given. No threshold, no verdict, no action",
+    "contrasts": [
+      "Delta_d(qmap-t7 - qmap-ref) for powerlaw and clustered (the SMK_diagnosis.md 5.4 C2 form, see known_mismatch)",
+      "Delta_d(qmap-t7 - cpfa) for random",
+      "Delta_d(qmap-ref - cpfa) for all 3 distributions"
+    ],
+    "n_travel_pickups": "per arm and distribution: mean, min, max per run. Out-leg finds under T7. Expected 0 in qmap-ref and cpfa",
+    "travel_search": [
+      "search_s / travel_s per arm and distribution, ratio of sums",
+      "travel_s / collected and search_s / collected per arm and distribution, ratio of sums (SMK_diagnosis.md 4 and 5.4)"
+    ],
+    "collapse_count": "number of flagged runs (collected < X_d) per arm, powerlaw and clustered, with b and c of C3",
+    "n_giveup": "mean per run per arm and distribution",
+    "targets_reached_share": "printed per arm. Under T7 an out-leg find resolves the query row as reached = 0, so the qmap-t7 value is not comparable with qmap-ref or SMK (SMK_diagnosis.md 5.4). R4 does not read it"
+  },
+
+  "needs_fields": [
+    {
+      "field": "n_travel_pickups",
+      "in_runs_csv": false,
+      "where": "the IS_METRICS line and manifest params only (D-056). No runs.csv column, no schema change",
+      "source": "manifest.json params.n_travel_pickups of each screen run, read by the analysis script (D-056). The stdout.log IS_METRICS value must equal it. A difference is listed",
+      "fallback": "if the manifest key is absent: the stdout.log IS_METRICS value. If both are absent: queries.csv proxy, rows with reached = 0 that are not the robot's last row (SMK_diagnosis.md 5.4 Report only), printed with the label proxy",
+      "d013_note": "D-013 says every report number comes from runs.csv. D-056 makes this report-only item an exception. No verdict reads it",
+      "blocking": false
+    }
+  ],
+
+  "known_mismatch": [
+    "SMK_diagnosis.md uses draft D-numbers one lower than DECISIONS.md. Logged: D-054 SMK reading, D-055 T7 step 1. D-056 is the n_travel_pickups row. D-055 forward-refers to DistCap 1.5 m as D-056 and q_rand 0.5 as D-057. D-056 says these mean the next free rows if steps 2 or 3 open",
+    "SMK_diagnosis.md 5.3 names the criteria file prereg/SMK_screen.json and the T7 arm qmap-tv. D-055 names prereg/T7_screen.json. The dispatch names the arm qmap-t7. This file follows D-055 and the dispatch",
+    "D-055 says about 140 runs (2 arms x 70). This file adds the cpfa control on the same seeds, so 210 runs. Why: D-047 defines delta_d and the collapse guard on a cpfa control, and D-045 takes sigma from the set's own control",
+    "SMK_diagnosis.md 5.4 C2 compares powerlaw and clustered with qmap-ref. D-055 does not name the reference. This file compares with cpfa, the D-047 guard form, and prints Delta(qmap-t7 - qmap-ref) as report-only. The cpfa form is stricter where qmap-ref already loses to cpfa (SMK seed 1001 powerlaw: SMK_diagnosis.md Table 1)",
+    "SMK_diagnosis.md 5.3 takes detectable(10) from S1 sigma_r. This file takes it from the screen's own cpfa sigma (D-045, DESIGN.md 6.2 item 8). S1 sigma gives the labelled preview only"
+  ],
+
+  "output": {
+    "folder": "results/real/SMK/T7_screen/",
+    "files": [
+      "verdict.json: state (PASS, FAIL or no_verdict), C1 to C3 values, lines, intervals, near_line flags, b, c, p, X_d, this file's sha256, the analysis script sha256 (rules/measurement.md 4.1)",
+      "contrasts.csv: one row per contrast and distribution, primary and report-only",
+      "the analysis script, saved beside its output (SMK_diagnosis.md 5.3)"
+    ],
+    "who": "data-analyst. Saved outputs only, OMP_NUM_THREADS=1 timeout 300 uv run python"
+  },
+
+  "seed_rules": "Seeds 1001 to 1030 only. Seeds 2001 to 2050 are never read for this screen (D-022)",
+  "change_rule": "Nothing here changes after the first T7 screen run. A needed change makes a new file and a new run set"
+}

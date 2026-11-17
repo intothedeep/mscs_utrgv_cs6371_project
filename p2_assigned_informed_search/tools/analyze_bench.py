@@ -10,14 +10,15 @@ import csv
 import re
 from pathlib import Path
 from typing import Any
+import schema as S
 
 __all__ = ["BENCH_COLUMNS", "read_bench", "check_rule_texts", "cells_touched_limit",
            "judged_values", "reports"]
 
 BENCH_COLUMNS = (
     "structure", "arena_m", "input", "rec_period_s", "region_side_m", "insert_ops_total",
-    "ops_per_query_median", "ops_per_query_p95", "ops_per_query_max", "memory_bytes",
-    "us_per_query_median", "cells_touched_pct",
+    S.C.ops_per_query_median, "ops_per_query_p95", S.C.ops_per_query_max, "memory_bytes",
+    S.C.us_per_query_median, "cells_touched_pct",
 )
 TEXT_COLUMNS = ("structure", "input")
 ALL_CELLS_PCT = 100.0     # a structure that touched every cell answers from an empty map (D-036)
@@ -83,7 +84,7 @@ def judged_values(rows: list[dict[str, Any]], crit: dict) -> dict[str, Any]:
     if arena not in [float(a) for a in scope["arena_side_m_judged"]]:
         raise ValueError(f"primary arena {arena} is not in arena_side_m_judged")
     names = scope["structure_names"]
-    op = "ops_per_query_median"
+    op = S.C.ops_per_query_median
     at = {s: _lookup(rows, s, arena, crit) for s in (crit["primary_metric"]["structure"], "flat", "grid_eq")}
     line3 = []
     for a in scope["line_3_candidate_arenas_m"]:
@@ -99,13 +100,13 @@ def reports(rows: list[dict[str, Any]], crit: dict) -> dict[str, Any]:
     """Report-only parts: all arenas, degenerate rows, the rec_period axis and replay rows."""
     judged = {float(a) for a in crit["judged_scope"]["arena_side_m_judged"]}
     base, scope = _base_rec(crit), crit["primary_metric"]["input"]
-    keep = ("structure", "arena_m", "input", "rec_period_s", "ops_per_query_median",
-            "ops_per_query_p95", "ops_per_query_max", "memory_bytes", "us_per_query_median",
+    keep = ("structure", "arena_m", "input", "rec_period_s", S.C.ops_per_query_median,
+            "ops_per_query_p95", S.C.ops_per_query_max, "memory_bytes", S.C.us_per_query_median,
             "cells_touched_pct")
     table = [{**{k: r[k] for k in keep}, "judged": r["arena_m"] in judged and r["input"] == scope
               and r["rec_period_s"] == base} for r in rows]
     degenerate = [{"structure": r["structure"], "arena_m": r["arena_m"], "input": r["input"],
-                   "rec_period_s": r["rec_period_s"], "ops_per_query_median": r["ops_per_query_median"],
+                   "rec_period_s": r["rec_period_s"], S.C.ops_per_query_median: r[S.C.ops_per_query_median],
                    "note": "all cells visited (D-036): the row is degenerate, not a measurement of search cost"}
                   for r in rows if r["structure"] == "B" and r["cells_touched_pct"] >= ALL_CELLS_PCT]
     axis = [float(v) for v in crit["reported_not_decisive"]["rec_period_axis"]["values_s"]]
@@ -114,7 +115,7 @@ def reports(rows: list[dict[str, Any]], crit: dict) -> dict[str, Any]:
     b = _lookup(rows, "B", float(crit["primary_metric"]["arena_side_m"]), crit)
     return {
         "b_median_over_flat_median_at_judged_arena":
-            b["ops_per_query_median"] / flat["ops_per_query_median"],
+            b[S.C.ops_per_query_median] / flat[S.C.ops_per_query_median],
         "table": table, "degenerate_b_rows": degenerate,
         "rec_period_axis": {"judged": False, "values_in_criteria": axis,
                             "values_in_bench_csv": present,

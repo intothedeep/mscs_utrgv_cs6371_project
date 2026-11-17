@@ -150,12 +150,16 @@ class CPFA_loop_functions : public argos::CLoopFunctions
 		size_t NumGiveUp = 0;                 // search give-ups, swarm total, both switch states (D-035)
 		size_t NumSpiralStart = 0;            // spiral starts (D-035)
 		size_t NumBlockTour = 0;              // block tours started (D-037)
+		size_t PointsInserted = 0;            // points uploaded to the map so far (queries.csv points_inserted_total)
+		size_t NumTravelPickups = 0;          // pickups made on a map trip, T7 (D-055)
 		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included (D-037)
 		std::string LayoutSha;                // sha256[:12] of the initial FoodList
 
 		void SetUpInformedSearch();
 		void PrintMetricsTag();
 		void LogDecision(const std::string& robot, const std::string& branch);
+		size_t LogMapQuery(InformedSearch::MapQueryRow row);
+		void ResolveMapQuery(size_t row, bool isReached);
 		void LogPickup(const std::string& robot, double x, double y);
 		bool DrawQMap();
 	private:

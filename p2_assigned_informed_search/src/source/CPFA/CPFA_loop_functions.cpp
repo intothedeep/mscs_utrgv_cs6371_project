@@ -3,7 +3,7 @@
 #include <source/InformedSearch/sha256.h>
 
 // Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-static const char* const CODE_VERSION = "v3";
+static const char* const CODE_VERSION = "v5";
 
 CPFA_loop_functions::CPFA_loop_functions() :
 	RNG(argos::CRandom::CreateRNG("argos")),
@@ -172,6 +172,7 @@ void CPFA_loop_functions::Reset() {
     NumSpiralStart = 0;
     NumBlockTour = 0;
     NumBlockCellsReached = 0;
+    NumTravelPickups = 0;
     if(InformedSearch) {
         Map->Clear();
     }
@@ -713,13 +714,24 @@ void CPFA_loop_functions::LogDecision(const std::string& robot, const std::strin
 	Logger.LogQuery(getSimTimeInSeconds(), robot, branch);
 }
 
+// A map query row (branch map or fallback_random). The time is the decision time. An answered row stays
+// open until ResolveMapQuery. Reads state only.
+size_t CPFA_loop_functions::LogMapQuery(InformedSearch::MapQueryRow row) {
+	row.t_s = getSimTimeInSeconds();
+	return Logger.LogMapQuery(row);
+}
+
+void CPFA_loop_functions::ResolveMapQuery(size_t row, bool isReached) {
+	Logger.SetReached(row, isReached);
+}
+
 // Every pickup position, in every arm that runs our build (D-026, D-030). Reads state only.
 void CPFA_loop_functions::LogPickup(const std::string& robot, double x, double y) {
 	Logger.LogPoint(getSimTimeInSeconds(), robot, x, y, "pickup");
 }
 
 // One line at run end (DESIGN 5.1, TASKS M2-03). Key=value pairs, one space apart, parsed by run_argos.py:
-//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n>
+//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n>
 // Ticks are swarm totals of travelingTime and searchingTime. The other readings of schema v2 are computed
 // in Python from the saved files (D-030), so this line carries no more.
 void CPFA_loop_functions::PrintMetricsTag() {
@@ -733,9 +745,10 @@ void CPFA_loop_functions::PrintMetricsTag() {
 		searchTicks += c2.GetSearchingTime();
 	}
 
-	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu\n",
+	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu n_travel_pickups=%zu\n",
 	       InformedSearch::kMetricsTag, CODE_VERSION, NumDepartures, travelTicks, searchTicks, LayoutSha.c_str(),
 	       NumCrowdSwitch, NumHaloDropped, NumGiveUp, NumSpiralStart,
-	       NumBlockTour, NumBlockCellsReached);
+	       NumBlockTour, NumBlockCellsReached, NumTravelPickups);
+	Logger.CloseOpenRows(); // a trip still on its way at run end did not reach its answer
 	Logger.Flush();
 }

@@ -14,6 +14,7 @@ from typing import Any, Callable
 import analyze_bench
 import analyze_figures
 import analyze_headroom
+import check_result
 from analyze_io import (CRIT_MOCK, CRIT_SET, MOCK_SUFFIX, load_rows, pick_cells, provenance, rel,
                         sha256_of)
 import run_io
@@ -22,6 +23,8 @@ import schema as S
 __all__ = ["run_bench", "run_headroom"]
 
 CODE = Path(__file__).resolve().with_name("analyze.py")
+# Optional criteria key: true if a run with check verdict WARN counts as passing. Absent means false (D-044).
+CHECK_WARN_KEY = "check_warn_counts_as_pass"
 FIGURE_NAME, VERDICT_NAME = "fig_cost_vs_arena.png", "G1_verdict.json"
 
 
@@ -78,7 +81,17 @@ def run_headroom(args: argparse.Namespace, table8_actions: Callable[[dict, dict]
     if refusal:
         print(f"refused: {refusal}")
         return 1
+    # N13: only runs whose check result passes are counted. A WARN passes only if the criteria file
+    # says so. The criteria file is silent today, so the original rule holds: a WARN does not pass (D-044).
+    runs_root = run_io.PROJECT / (f"{S.KIND_MOCK}/runs" if is_mock else "runs")
+    try:
+        rows, check_notes, check_summary = check_result.usable_rows(
+            rows, set_name, runs_root, bool(crit.get(CHECK_WARN_KEY, False)))
+    except (ValueError, OSError) as err:
+        print(f"refused: {err}")
+        return 1
     cells, lines = pick_cells(rows, crit, set_name)
+    lines = check_notes + lines
     seeds = range(crit["seeds"]["first"], crit["seeds"]["last"] + 1)
     runs_by = {d: [cells[(arm, d, s)] for s in seeds if (arm, d, s) in cells] for d in crit["distributions"]}
     done = {d: r for d, r in runs_by.items() if len(r) == len(seeds)}
@@ -97,7 +110,7 @@ def run_headroom(args: argparse.Namespace, table8_actions: Callable[[dict, dict]
                {"swarm": {"rule": "not_evaluated", "action": "a distribution is incomplete"}})
     payload = {"title": ("MOCK DATA. " if is_mock else "") + crit["title"], CRIT_MOCK: int(is_mock),
                CRIT_SET: set_name, "runs_csv": rel(args.runs_csv), "runs_csv_sha256": sha256_of(args.runs_csv),
-               **provenance(args.criteria, CODE), "notes": lines, "distributions": dists,
+               **provenance(args.criteria, CODE), "check_results": check_summary, "notes": lines, "distributions": dists,
                "late_phase_contrasts": contrasts, "table_8": actions,
                "noise_line_for_S3": {d: r["sigma_collected"] for d, r in dists.items() if r["is_complete"]}}
     out.mkdir(parents=True, exist_ok=True)

@@ -107,6 +107,8 @@ public:
     virtual void Clear() = 0;
 
     virtual std::size_t NodeCount() const = 0;        // allocated cells or live nodes
+    // Leaves for queries.csv leaves_total (DESIGN 5.1). A grid has no inner node, so the default holds.
+    virtual std::size_t LeafCount() const { return NodeCount(); }
     virtual std::size_t MemoryBytes() const = 0;      // bytes of map storage
     virtual std::size_t TouchedCellCount() const = 0; // minimum cells with a recorded visit
     // Cumulative work units since Clear(): one per cell or node examined, one per point inserted.
@@ -159,6 +161,8 @@ public:
     void Clear() override;
 
     std::size_t NodeCount() const override { return nodes_.size() - 4 * free_blocks_.size(); }
+    // Every inner node has 4 children, so inner = (nodes - 1) / 4 and leaves = nodes - inner.
+    std::size_t LeafCount() const override { return NodeCount() - (NodeCount() - 1) / 4; }
     std::size_t MemoryBytes() const override { return NodeCount() * sizeof(Node); }
     std::size_t TouchedCellCount() const override { return touched_; }
     std::uint64_t Operations() const override { return operations_; }
