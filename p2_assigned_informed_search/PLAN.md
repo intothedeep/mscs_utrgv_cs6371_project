@@ -22,7 +22,7 @@
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". Cycle 1 ISSUE, recover approach 0 (D-044). Closed 2026-11-16: cycle 2/2 PASS (results/reviews/M2_gate.md). cycle 2/2; recovery 0/2
 - M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". Cycle 1 ISSUE, recover approach 0 (D-053). Closed 2026-11-17: cycle 2/2 PASS (results/reviews/M3_gate.md). cycle 2/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
-- M4 → S1 → G2: S2 tuning (~~1,750 runs, or 1,820 with T6, D-046~~ one batch of 630 runs, D-070), freeze, S3 and S4 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit" (re-cut D-076, D-077). Cycle 1 ISSUE (results/reviews/M4_gate.md), recover approach 0 continues (D-075). recovery stays 0: a gate ISSUE opens no new approach (skills/recover step 3). cycle 1/2; recovery 0/2
+- M4 → S1 → G2: S2 tuning (~~1,750 runs, or 1,820 with T6, D-046~~ one batch of 630 runs, D-070), freeze, S3 and S4 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit" (re-cut D-076, D-077). Cycle 1 ISSUE, recover approach 0 continues (D-075). recovery stays 0: a gate ISSUE opens no new approach (skills/recover step 3). Closed 2026-11-17: cycle 2/2 PASS (results/reviews/M4_gate.md "Cycle 2"). cycle 2/2; recovery 0/2
   - Kill R10: M3 not done by 2026-11-22 → S2 skipped, start values frozen, D-row.
 - M5 → S1 → G2, G3, RQ1, RQ3: S3 (300), S4 (300), S5 if time, verdict, report, by 2026-11-27. Exit: TASKS.md "M5 exit". cycle 1/2; recovery 0/2
   - Kill R7: S4 median run > 60 s → S4 reduced to 20 seeds, D-row.
@@ -73,9 +73,9 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-17): 3 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2). M4 cycle 1/2 ISSUE (`results/reviews/M4_gate.md`), recovery 0/2. 14 open (M4-tagged 8: M3-16, M3-17, M3-19, M4-07, M4-13 to M4-16; M5 6), 0 in progress, 73 done (59 archived). <!-- see TASKS.md -->
-> Gating fact: final verdicts are recorded in D-073 (S3 and S4 ran before the M4 gate, open item N1). The M4 cycle 2 review needs the M4-14 D-rows, M4-13, M4-15, M3-19, then the M4-16 gate run. No new ARGoS run.
-> Next: Fable logs D-075 to D-080 (M4-14). Developer M4-13 and M3-19, data-analyst M4-15. Then M4-16 and reviewer cycle 2/2. M5-03 memos continue in parallel.
+> Current state (2026-11-17): 4 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2, M4 PASS cycle 2/2). M5 open, cycle 1/2; recovery 0/2. 5 open (all M5: M5-03, M5-05, M5-07, M5-08, M5-09), 0 in progress, 82 done (59 archived). <!-- see TASKS.md -->
+> Gating fact: final verdicts are recorded in D-073. S3 and S4 ran before the M4 gate (open item N1, read by the M5 gate under L4, with N9 under L2). M5-05 deferred per D-081.
+> Next: Fable logs D-082 (M4 review C2-N3) and the C2-N4 evidence row. M5-03 memos, then M5-07, M5-08, M5-09. Architect closes C9, C11, C14 before the M5 gate.
 > Detail: [TASKS.md](./TASKS.md). Closed rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md), [_archive/tasks.M3.md](./_archive/tasks.M3.md) <!-- ARCHIVE: history-only -->
 
 ## Open items for the architect

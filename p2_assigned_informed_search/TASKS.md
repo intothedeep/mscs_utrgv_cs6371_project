@@ -93,7 +93,7 @@ Cycle 1/2 gave ISSUE (`results/reviews/M2_gate.md`). Recover approach 0 extends 
 - C6 (open item, M3 gate): no real manifest carries `params.tool_sha` yet. M3-08 checks it on the SMK and S0v2 manifests (Gate line there). Reviewer found 33 of 33 (`results/reviews/M3_gate.md` "Pinning"). The logged scan is M3-13 (N1).
 - C7 (open item, system-architect): the same-build refusal has no breakage line in the M1 chain. The next M1 chain re-run adds one mock same-build breakage line (`results/reviews/M2_gate.md` C2.4 probe).
 - C8 (open item, main session): `results/real/S0/x_samebuild_probe.json` is a probe output inside the repo. It already carries `x_`. The owner removes it. Later probes write `--out` to the scratchpad.
-- C11 (open item, system-architect): `DESIGN.md:550` §6.2 item 8 still takes the noise line "from S1". D-045 says the S3 `cpfa` arm's own σ. The architect updates item 8 before M4-05.
+- C11 (open item, system-architect): `DESIGN.md:550` §6.2 item 8 still takes the noise line "from S1". D-045 says the S3 `cpfa` arm's own σ. The architect updates item 8 before M4-05. That point passed unchecked: now before the M5 gate (M4 review C2-N9).
 - C9: fixed at M2 close. `CHANGELOG.md` lines 13 and 25 and M3 exit 6 updated (2026-11-16).
 - C5: fixed at M2 close. `PLAN.md` M2 line and stub updated (2026-11-16).
 - N10 owner report (M2 cycle 1 open items below) goes to the owner in the next summary (review C2.8).
@@ -147,18 +147,18 @@ Cycle 1/2 gave ISSUE (`results/reviews/M3_gate.md`). Recover approach 0 extends 
 
 Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking C1 to C14. M3 closed 2026-11-17. Each row tags the milestone whose gate checks it. M3-18 is archived (`_archive/tasks.M3.md`). <!-- ARCHIVE: history-only -->
 
-- [x] M3-16 → M4: M3-13 remainder, S1 check results and the unlogged Gate lines (main session, review C6) (open, M4 review B2: Gate line 1 met at `results/real/T7/run_log.txt:229-233`, 90 runs, 0 failed, 1 WARN, `results/real/T7/check_S1.log`. Gate line 3 has no log line in any M4 log. Remainder runs at M4-16. The library is now v6, so "<v5 library>" reads as the current v6 library)
+- [x] M3-16 → M4: M3-13 remainder, S1 check results and the unlogged Gate lines (main session, review C6) (closed at M4-16: `results/real/M4/gate_log.txt`, M4 review C2.3. Gate line 1 also at `results/real/T7/run_log.txt:229-233`, `results/real/T7/check_S1.log`. "<v5 library>" read as the current v6 library)
   - Gate: `check_runs.py runs/S1 --write-results` exits 0. `runs/S1` then holds 90 `check_result.json` (review probe: 1 WARN).
   - Gate: this runs before any analysis that reads `runs/S1` (D-053 (b)). Until then a real `analyze.py --headroom` refuses (review probe, exit 1).
   - Gate: `find src -newer <v5 library>`, the 3 B2 greps of M3 exit 11, and the `params.tool_sha` scan of every SMK and S0v2 manifest are re-run and logged whole.
   - Gate: log to the M4 gate log, whole output (M1-17).
   - Depends on: none. Done before any S1 re-analysis and before M4-03.
-- [x] M3-17 → M4: M2-26 comparison with the right key (main session, review C3) (open, M4 review B2: no log line in any M4 file. Runs at M4-16)
+- [x] M3-17 → M4: M2-26 comparison with the right key (main session, review C3) (closed at M4-16: `results/real/M4/gate_log.txt`, M4 review C2.3)
   - Gate, on a scratchpad copy: the comparison of per-distribution `is_complete` and `n_runs` against `results/real/S1/headroom_prereg_rule.json` prints no `None` field.
   - Gate: the log prints the "NOTE run dropped" lines from `headroom.json` `notes`.
   - Gate: logged whole to the M4 gate log.
   - Depends on: M3-16.
-- [x] M3-19 → M4: mvp3 report wording and columns (developer, review C7) (open, M4 review B2: not dispatched. `tools/report_mvp3.py:177` still says "M3 build". Stage 3 counts synthetic cases only, `:76`, `:94`. Gate line runs at M4-16)
+- [x] M3-19 → M4: mvp3 report wording and columns (developer, review C7) (closed at M4-16: 6-stage re-run in `results/real/M4/gate_log.txt:118-126`. Static lines checked in M4 review C2.6. The browser render is not logged, C2-N5)
   - Static: stage 3 page and the index name 18 synthetic cases and 3 replay cases, read from `results/real/bench/bench.csv`. No count is typed in code.
   - Static: stage 5 shows a per-query cost column (`nodes_visited`) beside `n_queries`.
   - Static: `grep -n 'M3 build' tools/report_mvp3.py` exits 1. Stage 1 and stage 6 name the build by `code_version` read from the manifests.
@@ -172,18 +172,18 @@ Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking 
 - C4: fixed at M3 close. `CHANGELOG.md` v5 row and invariance evidence row (2026-11-17).
 - C5: fixed at M3 close. `PLAN.md` M3 line and stub. v5 row M3-18 (2026-11-17).
 - C8 (open item, main session): "clean tree" means `src/` and `tools/` clean (`git_stamp` reads `git status -- src`). The next gate log header says so, beside the dirty-file count.
-- C9 (open item, system-architect): `tools/schema.py` changed after M3-12 (D-057, sha `cbc4b3dc7a95` to `a3201ef9bea7`). Column lists have no diff. The SMK manifests pin the old sha. The architect states in `DESIGN.md` §6 that a `SET_CELLS`-only change keeps old manifests valid, before M4-05.
+- C9 (open item, system-architect): `tools/schema.py` changed after M3-12 (D-057, sha `cbc4b3dc7a95` to `a3201ef9bea7`). Column lists have no diff. The SMK manifests pin the old sha. The architect states in `DESIGN.md` §6 that a `SET_CELLS`-only change keeps old manifests valid, before M4-05. That point passed unchecked: now before the M5 gate (M4 review C2-N9).
 - C11 (open item, main session): a developer re-ran `report.py` after the cycle-2 gate run. At every later gate the main session runs and renders every report page. M3-19 carries the Gate line.
 - C12 (folded into M4 review N1 and N9): set T7 has no mock set (D-057 (c)). The T7 screen started before M3 closed. The M4 gate checks it under L2 and L4.
-- C13 (open item, system-architect): M3 exit 6 names the build at the `prereg/S2_tuning.json` commit. That file does not exist yet. S0v2 15 of 15 holds for the v5 `lib_sha` only. A `src/` change before the M4-08 commit re-runs S0v2 (`DESIGN.md:753` trigger). The main session logs `find src -newer <v5 library>` before the M4-08 commit.
-- C14 (open item, system-architect): real S0v2 `cpfa` manifests carry `params.n_travel_pickups` (D-056) and 8 more `params.cpfa_attributes` keys than mock S0. `DESIGN.md:651-653` names one allowed difference. The architect updates that bullet or the mock, before M4-05. Top-level keys are equal.
+- C13 (closed at the M4 review, cycle 1 "Carried M3 items": S0v2 re-ran on v6 at `c2ff72c`, no `src/` diff to `4415d22`): M3 exit 6 names the build at the `prereg/S2_tuning.json` commit. That file does not exist yet. S0v2 15 of 15 holds for the v5 `lib_sha` only. A `src/` change before the M4-08 commit re-runs S0v2 (`DESIGN.md:753` trigger). The main session logs `find src -newer <v5 library>` before the M4-08 commit.
+- C14 (open item, system-architect): real S0v2 `cpfa` manifests carry `params.n_travel_pickups` (D-056) and 8 more `params.cpfa_attributes` keys than mock S0. `DESIGN.md:651-653` names one allowed difference. The architect updates that bullet or the mock, before M4-05. That point passed unchecked: now before the M5 gate (M4 review C2-N9). Top-level keys are equal.
 - T7 prereg path (closed by D-060, found at M3 close): `prereg/T7_screen.json` has `set` T7 (D-057), but `input.rows` says `set = SMK` and `output.folder` is `results/real/SMK/T7_screen/`. The file cannot change after the first run (`change_rule`). M4-11 handles the reading.
 
 ## M4: tuning, freeze, pre-registration (by 2026-11-23)
 
 ### M4 exit (runnable, runner: main session)
 
-Cycle 1/2 gave ISSUE (`results/reviews/M4_gate.md`, B1 to B3, N1 to N11). Recover approach 0 continues. D-067 "approach 0 closes" meant the T7 and SW recover loop ended in a PASS. It opened no new approach. A gate ISSUE opens none either (`skills/recover` step 3), so recovery stays 0/2. Items 1 and 3 are re-cut to the files that exist (D-076, D-077). No check is removed. Items 5 to 8 are added (D-075). Row D-IDs D-075 to D-080 are pm drafts until Fable logs them (M4-14).
+Cycle 1/2 gave ISSUE (`results/reviews/M4_gate.md`, B1 to B3, N1 to N11). Recover approach 0 continues. D-067 "approach 0 closes" meant the T7 and SW recover loop ended in a PASS. It opened no new approach. A gate ISSUE opens none either (`skills/recover` step 3), so recovery stays 0/2. Items 1 and 3 are re-cut to the files that exist (D-076, D-077). No check is removed. Items 5 to 8 are added (D-075). D-075 to D-080 are logged (M4-14). M4 closed 2026-11-17: cycle 2/2 PASS (`results/reviews/M4_gate.md` "Cycle 2").
 
 1. ~~`results/real/S2/tuning_table.csv` holds every round and candidate (270 runs, or the R10 path).~~ Replaced by 1a to 1c (D-076). Design changes behind it: D-029 (one batch), D-068, D-070 (9 configs).
    - 1a. S2 ran as one factorial batch: 9 configs (8 `qmap` + `cpfa`), 630 runs, check 0 failed (`results/real/S2/run_log.txt`, `check_S2.log`).
@@ -199,7 +199,7 @@ Cycle 1/2 gave ISSUE (`results/reviews/M4_gate.md`, B1 to B3, N1 to N11). Recove
 5. The D-rows of M4-14 exist in `DECISIONS.md`, with D-074 (B3).
 6. Every row tagged `→ M4` is `[x]` with its evidence path. An unmet AC line is its own row (`rules/docs.md` §7).
 7. M4-16 gate run logged whole to `results/real/M4/gate_log.txt` (M1-17 form).
-8. Gate review: reviewer, `cycle 2/2; recovery 0/2`. A second ISSUE fires K1 (`skills/recover`).
+8. Gate review: reviewer, `cycle 2/2; recovery 0/2`. A second ISSUE fires K1 (`skills/recover`). Done: PASS (`results/reviews/M4_gate.md` C2.1).
 - Kill R10: M3 not done by 2026-11-22 → S2 skipped, start values frozen, D-row. Not fired: M3 closed 2026-11-17.
 - ~~These rows are re-cut after the M2 headroom memo (M2-11).~~ Re-cut by D-029, D-068, D-070 (S2 design) and D-076, D-077 (exit text).
 
@@ -236,7 +236,7 @@ Cycle 1/2 gave ISSUE (`results/reviews/M4_gate.md`, B1 to B3, N1 to N11). Recove
   - Static: `analyze.py` enforces the M4-05 fewer-pairs rule. If the pick is N6-a, it pairs only seeds in the criteria range. `verdict.json` records `n_pairs_expected`, `n_pairs`, `missing_cells` (analyst §2.2).
   - Static: `analyze.py` refuses any value other than the implemented one for each key of analyst §2.3 (exit 1).
   - Depends on: M4-05, M2-23.
-- [x] M4-07 → M4: self-check run and commit (main session) (open, M4 review B2: no saved self-check output, only `STATUS.md:127`. Mock S3 not re-run after the `analyze.py` change, review N10. Runs at M4-16)
+- [x] M4-07 → M4: self-check run and commit (main session) (closed at M4-16: `results/real/M4/gate_log.txt`, `results/real/M4/selfcheck_S3.txt`, `selfcheck_S4.txt`, M4 review C2.3. N10 closed, C2.7)
   - Gate: `--prereg-selfcheck` exits 0 for each file. Its output is committed with the files. M4 exit 3.
   - Gate: the output files are `results/real/M4/selfcheck_S3.txt` and `selfcheck_S4.txt`. Each first line says "post-hoc, after the S3 and S4 runs" (M4 exit 3b, D-077).
   - Gate: each file holds the whole output of `OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck --criteria prereg/S3_eval.json` (S4: `prereg/S4_eval.json`), then the `--prereg-selfcheck` line of M4-13.
@@ -308,18 +308,33 @@ Review: `results/reviews/M4_gate.md` (cycle 1/2 ISSUE). Handling: D-075. B1: M4 
 
 ### Open items from the M4 cycle 1 review (non-blocking)
 
-- N1 (open item, system-architect): S3 and S4 are M5 work (M5-01, M5-02, M5-04). They ran before the M4 gate. M3 item C12 was the same pattern.
+- N1 (open item, system-architect, M5 gate): S3 and S4 are M5 work (M5-01, M5-02, M5-04). They ran before the M4 gate. M3 item C12 was the same pattern.
   - Consequence: M5-01 and M5-02 are ticked while their dependency M4-09 was open.
   - Consequence: S3 and S4 rest on an M4 exit that had not closed. If the M4 cycle 2 review changes anything upstream of the freeze, the S3 and S4 verdicts lose their basis. A re-run then needs fresh seeds and a new criteria file (`rules/measurement.md` §1).
+    - Did not fire (M4 review C2.7): `prereg/`, `src/` and the S2, T7 and SW verdict files have no diff since `f5af006`. 600 manifests pass the sha check.
   - Consequence: the M5 gate reads L4 on this. The M5 project-end review gets the same note.
 - N2, N3: M4-13 `CHANGELOG.md` line. N3 (`tools_dirty` 1 on S4) reads no criteria line.
 - N4, N7: M4-15.
 - N5 (accepted): the S2, SW and T7 verdict scripts entered git with their outputs, after the runs. Each verdict file names its script and hash, so the link holds.
 - N6 (accepted, data-analyst): `S3_eval.json` `binding_order` step 4 and the `sigma_s1` key name stay as written. `known_mismatch` records it.
-- N8 (open item, Fable logs D-079): D-063 says the re-plan after the T7 data is "as the skill requires". `skills/recover` steps 2 and 5 plan candidates before the run and have no re-plan line. pm draft: the phrase is withdrawn. The re-plan stands as a Fable choice: the dropped clause named the next candidate only, no threshold changed, and D-063 precedes the SW criteria commit `c2ff72c`. Supersedes D-063 (wording only).
-- N9 (open item, system-architect): sets T7 and SW have no mock set (D-057 (c)). `s2_verdict.py` and `eval_precheck.py` never ran on mock data. All are real-data stages with no back end. The M5 gate reads this under L2.
-- N10: M4-07 Gate line N10, run at M4-16.
-- N11 (open item, Fable logs D-080): D-062 rejects "T7 with a fix in the batch". D-065 adds `qmap-t7b` to the batch. Its Supersedes cell says none. pm draft: D-065 supersedes D-062 in part (that rejection). `qmap-t7b` ran under its own pre-registration (`prereg/step2_screen.json`) and failed (D-067), so no claim rests on it.
+- N8 (closed by D-079): D-063 "as the skill requires" withdrawn. The re-plan stands as a Fable choice.
+- N9 (open item, system-architect, M5 gate): sets T7 and SW have no mock set (D-057 (c)). `s2_verdict.py` and `eval_precheck.py` never ran on mock data. All are real-data stages with no back end. The M5 gate reads this under L2.
+- N10 (closed at M4-16): mock verdict re-written, keys equal the real file (M4 review C2.7).
+- N11 (closed by D-080): D-065 supersedes D-062 in part. `qmap-t7b` failed under its own pre-registration (D-067), so no claim rests on it.
+
+### Open items from the M4 cycle 2 review (non-blocking)
+
+Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 2026-11-17. Carried to the M5 gate: N1 (L4) and N9 (L2) above.
+
+- C2-N1: fixed at M4 close. M3-16, M3-17, M3-19 and M4-07 notes name `results/real/M4/gate_log.txt`.
+- C2-N2: fixed at M4 close. `PLAN.md` M4 line and stub, "M4 exit" preamble, N8 and N11 lines.
+- C2-N3 (open item, Fable logs D-082): D-074 names 1 of the 3 T7 edits of B3 and no commit id. It does not say the edit came after the scratchpad smoke. pm draft D-082 completes D-074. D-074 is not struck.
+- C2-N4 (open item, Fable logs a D-row): exit 3b counts the M4-07 post-hoc output as substitute evidence. D-077 lists the `STATUS.md` line and the commit order, not that output. A row adds `results/real/M4/selfcheck_S3.txt` and `selfcheck_S4.txt` to the D-077 evidence.
+- C2-N5 (open item, main session): the mvp3 browser render is not in the gate log. The shots sit in the scratchpad only. At the M5 gate the render result goes into the gate log.
+- C2-N6 (open item, main session): `m413/base` holds S3 and S4 analysis outputs from 12:29, before the gate. No record says who ran it. The main session states it in the next `STATUS.md` line.
+- C2-N7 (open item, data-analyst, before M5-07): a mutant with `pct = [5, 95]` (level 0.90) passes `--selfcheck` and `--prereg-selfcheck`. No effect on the S3 and S4 verdicts: the 3 interval functions are unchanged. data-analyst writes the self-check case that pins level 0.95. A developer row follows.
+- C2-N8 (open item, developer): mvp3 stage 6 (`tools/report_mvp3.py`) prints `lib_sha` as a raw Python dict. Stage 1 does not say which build the saved M3 build log is.
+- C2-N9: open items C9, C11, C13 and C14 re-dated in place ("Open items from the M3 cycle 2 review", "M2 cycle 2"). C13 is done (M4 review cycle 1 "Carried M3 items"). C9, C11 and C14: system-architect, before the M5 gate.
 
 ## M5: evaluation, verdict, report (by 2026-11-27)
 
@@ -348,11 +363,11 @@ Review: `results/reviews/M4_gate.md` (cycle 1/2 ISSUE). Handling: D-075. B1: M4 
 - [x] M5-04 → M5: S4 runs and analysis (main session) (300 runs, 0 failed, verdict D-073: `results/real/S3/run_log.txt` "S4 precheck and verdict", `results/real/S4/check_S4.log`, `verdict.json`, `improvement.csv`. Ran before the M4 gate, M4 review N1)
   - Gate: 300 runs, or 120 under R7. Check, collect, analyze. M5 exit 4.
   - Depends on: M5-02.
-- [ ] M5-05 → M5 → RQ3: S5 ablation, only if time remains (main session)
+- [ ] M5-05 → M5 → RQ3: S5 ablation, only if time remains (main session) (deferred per D-081: after M5-08, only if the file and its D-row are committed by 2026-11-27, else skipped with that reason)
   - Static (M4-05 remainder, D-077): `prereg/S5_ablation.json` is committed and its D-row exists before any S5 run. No S5 run starts without both.
   - Gate: runs per `S5_ablation.json`, then analyze. Skipped → recorded with the reason.
   - Depends on: M5-04.
-- [ ] M5-06 → M5: method section prose (sonnet-writer)
+- [x] M5-06 → M5: method section prose (sonnet-writer)
   - Static: `results/real/final/method.md` from DESIGN §1, §3.3, §4. No number that is not read from a saved output path.
   - Depends on: M3 gate PASS.
 - [ ] M5-07 → M5: `report.py --phase final` (developer, U13)

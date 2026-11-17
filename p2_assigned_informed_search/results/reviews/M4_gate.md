@@ -221,3 +221,153 @@ Re-runs on the scratchpad copy. The repo stayed untouched.
 - `copy/`: copy of `tools/`, `prereg/`, `runs/`, `x_runs_archive/`, `results/real/` for the 5 re-runs and the 2 self-checks.
 - Form of every run: `OMP_NUM_THREADS=1 timeout 300 uv run python ...`, saved data only.
 - `git status` after the probes: no tracked file changed.
+
+## Cycle 2 (2026-11-17)
+
+- Reviewer gate, `cycle 2/2; recovery 0/2` (D-075). State reviewed: git `e5234e1`, clean tree.
+- Target: B1 to B3, "M4 exit" items 1 to 8, `results/real/M4/gate_log.txt`, the `tools/analyze.py` diff, the mvp3 pages, the open N items.
+- Method: saved outputs only. No build and no ARGoS run. Python ran on a scratchpad copy.
+
+### C2.1 Verdict: PASS
+
+B1, B2 and B3 are closed. Every "M4 exit" item holds. No blocking finding.
+Non-blocking findings: 9 (C2-N1 to C2-N9). Carried open: N1 and N9 of cycle 1.
+
+Why the stale texts of C2-N1 and C2-N2 do not block, against the B2 standard of cycle 1:
+
+| Point | Cycle 1 (B2) | Cycle 2 |
+| --- | --- | --- |
+| Work behind the rows | 5 Gate lines had never run | every Gate and Static line has a log line or a file (C2.3) |
+| Unmet AC line with no row (`rules/docs.md` §7) | 2 lines of M4-06 | none found. Each remainder is a row (M4-13) or a D-row (D-076, D-077) |
+| Counter value | two values, no rule cited | one value. D-075 cites `skills/recover` step 3 |
+| What is left | open rows and missing work | 4 stale words "open" and one stale stub, both state text |
+
+- The stub and the M4 line change again in the edit that closes M4. The product-manager fixes C2-N1 and C2-N2 in that same edit.
+
+### C2.2 Blocking items of cycle 1
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| B1 | CLOSED | D-076 re-cuts exit item 1. D-077 re-cuts item 3 and states the S5 status (3d). `TASKS.md` "M4 exit" holds 1a to 1c and 3a to 3d. `PLAN.md:64` strikes `tuning_table.csv` and `pick.json`. `PLAN.md:68` names `S4_eval.json` and limits `S5_ablation.json` |
+| B2 | CLOSED, with C2-N1 and C2-N2 | Recovery stated once as 0/2 (D-075, `PLAN.md:25`, "M4 exit" preamble). All 19 rows tagged `→ M4` are `[x]`. M4-02 is struck as superseded (D-076). M4-01, M4-05, M4-06 and M4-09 carry `AC PARTIALLY MET` with a named remainder. M4-06 remainder is M4-13, and it ran |
+| B3 | CLOSED, with C2-N3 | D-074 corrects the phrase to "before any run of the set" for D-057, D-060 and D-070. It logs the `smk_reproduction` move to report-only. It cites this file's B3 table for the commits |
+
+### C2.3 "M4 exit" items
+
+| Item | Result | Evidence |
+| --- | --- | --- |
+| 1a to 1c | PASS | Cycle 1 checks 1, 5 and 6. `results/real/S2`, `T7`, `SW` have no diff since `f5af006` except the 2 memos |
+| 2 | PASS | D-071, cycle 1 check 3 |
+| 3a | PASS | `4415d22`, cycle 1 "Order" |
+| 3b | PASS by D-077 | D-077 exists. M4-07 is `[x]`. `selfcheck_S3.txt` and `selfcheck_S4.txt` each start with "post-hoc, after the S3 and S4 runs". See C2-N4 |
+| 3c | PASS | Reviewer re-run: `analyze.py --set S3` and `--set S4` pass the new sha check on 300 + 300 manifests |
+| 3d | PASS | No `prereg/S5_ablation.json`. No S5 run folder. M5-05 is open |
+| 4 | done | Cycle 1 above |
+| 5 | PASS | D-074 to D-080 are in `DECISIONS.md`. File time 12:28, before the gate run (12:32) |
+| 6 | PASS, with C2-N1 | 19 of 19 rows `[x]`. Each AC line read against the log: table below |
+| 7 | PASS | `results/real/M4/gate_log.txt`, 140 lines, commands with exit codes |
+| 8 | this review | PASS |
+
+AC lines of the rows closed at M4-16, read against `gate_log.txt`:
+
+| Row | Line | Result |
+| --- | --- | --- |
+| M3-16 | S1 check, 90 result files | exit 0, 90 files, 1 WARN. `runs/S1` holds 90 `check_result.json` and `configs.csv` |
+| M3-16 | `find src -newer`, 3 greps, `tool_sha` scan | no newer file. 3 greps exit 1, as the M2-21, M2-24 and M2-25 lines want. SMK 3 of 3, S0v2 30 of 30 |
+| M3-17 | comparison prints no `None`, NOTE lines printed | "equal: True", "None present: False", 1 NOTE line |
+| M4-07 | both self-checks, 2 files | exit 0 on both files, both commands |
+| M4-07 | M1 exit 4 on the mock criteria | exit 0, 3 verdicts. Mock keys equal the real keys (reviewer diff: equal) |
+| M4-13 | `--prereg-selfcheck`, range refusal | exit 0 on both files. Reviewer probe: level 0.5 exits 1 |
+| M4-13 | 5 mutants exit 1 | 5 of 5. Each mutant folder differs from the tree in 1 or 2 lines of `bootstrap_interval` |
+| M4-13 | sha refusal | exit 1, run named |
+| M4-13 | verdict re-run equal | words and interval ends equal in 6 of 6 cells |
+| M4-14 | 6 D-rows, D-078 shas | present. The 2 shas equal `shasum` of the criteria files |
+| M4-15 | N4 and N7 notes | `T7_memo.md:125-127`, `SW_memo.md:101`, `:108-111` |
+| M3-19 | page text and columns | C2.6 |
+
+### C2.4 Gate log holds real outputs
+
+- File times agree with the log header: commit `5a99bbb` 12:31:56, `runs/S1` results 12:32:03, self-check files 12:32:16, pages 12:32:21, log 12:32:44, commit `e5234e1` 12:33:08.
+- Reviewer re-runs on `m4review2/copy` (tools, `prereg/`, `runs/S3`, `runs/S4`, `results/real`):
+
+| Log line | Reviewer result |
+| --- | --- |
+| `--prereg-selfcheck` on S3 and S4 | "prereg selfcheck passed", exit 0, both |
+| `--set S3`, `--set S4` | the same 6 printed lines as the log, exit 0 |
+| verdict files | `improvement.csv`, `analyze_log.txt` and `fig_boxplot_3dist.png` byte-equal to the repo. `verdict.json` differs in `code_sha256` only |
+| sha refusal | another run (`20261117-093445_cpfa_random_s2037`) given another sha: exit 1, run named |
+
+- The log keeps one failed comparison (a traceback) and its corrected re-run at the end. Nothing is hidden.
+
+### C2.5 `tools/analyze.py` since `f5af006`
+
+- `git diff --numstat`: 27 added, 0 deleted.
+- Added: `prereg_sha_mismatch`, the refusal block for real sets, the `--prereg-selfcheck` option.
+- `decide`, `improvement` and `bootstrap_interval`: one sha256 of the 3 function texts at `1baad3b`, `f5af006` and `e5234e1`.
+- `tools/analyze_selfcheck.py`: `selfcheck` has no diff. `prereg_selfcheck` is new and adds the identical-arms case.
+- `CHANGELOG.md:23-24` records both tool changes and the `code_sha256` consequence.
+
+### C2.6 mvp3 pages against M3-19
+
+| Static item | Result | Evidence |
+| --- | --- | --- |
+| Stage 3 and the index name 18 synthetic and 3 replay cases, read from `bench.csv` | PASS | Both pages say so. Reviewer count from `bench.csv`: 18 and 3. `report_mvp3.py:87-94` counts, no typed number |
+| Stage 5 shows a per-query cost column | PASS | Column "nodes visited per query (mean)" beside `n_queries` |
+| `grep -n 'M3 build' tools/report_mvp3.py` exits 1 | PASS | exit 1 |
+| Stage 1 and stage 6 name the build by `code_version` | PASS, with C2-N8 | Stage 1: "SMK runs: code_version v4. S0v2 runs: code_version v6". Stage 6: "code_version v6" |
+| Re-render at the gate | PASS, with C2-N5 | 6 stages ran, page files 12:32 |
+
+- Reviewer render (Chrome, 1040 px): index, stage 1, stage 3, stage 5. No horizontal scroll and no overlap.
+
+### C2.7 N items of cycle 1
+
+| ID | State | Record |
+| --- | --- | --- |
+| N1 | open, recorded | `TASKS.md` "Open items from the M4 cycle 1 review": 3 consequences. `PLAN.md:77` names it as the gating fact |
+| N2, N3 | closed | `CHANGELOG.md:23` |
+| N4, N7 | closed | M4-15 memos |
+| N5, N6 | accepted | open-items list, with the reason |
+| N8 | closed | D-079 |
+| N9 | open, recorded | open-items list. The M5 gate reads it under L2 |
+| N10 | closed | mock verdict re-written, keys equal |
+| N11 | closed | D-080 |
+
+N1 in this cycle:
+
+- The record says S3 and S4 ran before the M4 gate, and M5-01 and M5-02 were ticked while M4-09 was open.
+- Its second consequence did not fire. `prereg/`, `src/` and the S2, T7 and SW verdict files have no diff since `f5af006`.
+- `runs/` is not in git. The reviewer re-run stands in: 600 manifests pass the sha check and both verdicts reproduce.
+- So the freeze and the criteria that S3 and S4 rest on are unchanged by this recover.
+- N1 stays an L4 finding. The M5 gate and the project-end review read it.
+
+### C2.8 Non-blocking findings
+
+| ID | Finding | Class | Route |
+| --- | --- | --- | --- |
+| C2-N1 | M3-16, M3-17, M3-19 and M4-07 are `[x]`, and their notes still say "open ... Runs at M4-16". No note names `results/real/M4/gate_log.txt` | hierarchy (H1) | product-manager |
+| C2-N2 | `PLAN.md:76-78` stub says "14 open (M4-tagged 8)" and "Next: Fable logs D-075". `TASKS.md` has 6 open rows, all M5. `PLAN.md:25` says `cycle 1/2`. The "M4 exit" preamble and the N8 and N11 lines still say "pm drafts". The 2 last commits ticked rows without the stub (`rules/docs.md` §1) | hierarchy (H1) | product-manager |
+| C2-N3 | D-074 names 1 of the 3 T7 edits of B3 and no commit id. It does not say the edit came after the scratchpad smoke. The B3 table it cites holds all of it | hierarchy (H2) | product-manager |
+| C2-N4 | Exit 3b lists the M4-07 post-hoc output as substitute evidence. D-077 lists the `STATUS.md` line and the commit order, not that output. D-077 was logged before M4-16 | hierarchy (H2) | product-manager |
+| C2-N5 | The browser render of mvp3 is not in the gate log. `STATUS.md` says 7 pages checked. The shots are in the scratchpad only (`m416/shots`). The first mutant header points to the developer scratchpad | implementation | main session |
+| C2-N6 | M4-13 says developers never run. `m413/base` holds S3 and S4 analysis outputs from 12:29, before the gate. The log calls `m413` "developer verification". No record says who ran it. Saved data, scratchpad copy | implementation | main session |
+| C2-N7 | A mutant with `pct = [5, 95]` (level 0.90) passes `--selfcheck` and `--prereg-selfcheck`, exit 0 on the S3 file. The M1 cycle 2 note C2.5 asked for a case that pins 0.95. No effect on the S3 and S4 verdicts: the 3 functions are unchanged, and cycle 1 recomputed the intervals with a second script | reasoning | data-analyst |
+| C2-N8 | Stage 6 prints `lib_sha` as a raw Python dict. The page had it before this render. Stage 1 names v4 and v6 from the manifests beside the saved M3 build log, and does not say which build that log is | implementation | developer |
+| C2-N9 | Open items C9, C11, C13 and C14 still read "before M4-05" or "before the M4-08 commit". Both passed. Cycle 1 found C13 done. C9 and C14 were not checked in either cycle | hierarchy (H1) | system-architect |
+
+### C2.9 Ladder and hierarchy
+
+| Check | Result | Note |
+| --- | --- | --- |
+| L1 schema | PASS | N10 closed. Mock and real verdict files have equal top-level keys |
+| L2 no pipeline before mocks | PASS, N9 open | unchanged from cycle 1 |
+| L3 mock isolated | PASS | The mock re-run wrote under `results/mock/S3` only. The sha check skips mock sets by the mock mark |
+| L4 previous exit closed | ISSUE, non-blocking (N1) | recorded with consequences |
+| H1 trace | PASS, with C2-N1, C2-N2, C2-N9 | 19 of 19 rows tag `→ M4`. `cycle 2/2` and `recovery 0/2` do not pass their limits |
+| H2 decisions logged | PASS, with C2-N3, C2-N4 | D-074 to D-080. Each Why names a mission-block line or Constraints |
+
+### C2.10 Probe record (scratchpad, repo untouched)
+
+- Folder: `/private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m4review2/`.
+- `copy/`: the re-runs of C2.4 and the sha refusal. `mut90/`: the level 0.90 mutant. `S3_badlevel.json`: the range probe. `shots/`: 5 page renders.
+- Form of every run: `OMP_NUM_THREADS=1 timeout 300 uv run --project <repo> python ...`, saved data only.
+- `git status` after the probes: this file only.

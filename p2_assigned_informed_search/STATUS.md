@@ -133,3 +133,6 @@
 2026-11-17 M4-15 reproduction notes in T7_memo.md §7 and SW_memo.md §7, §8; commits c2ff72c and c19a621 checked in git log of runs.csv (data-analyst, main session)
 2026-11-17 M4-13 (prereg-selfcheck, prereg_sha refusal, identical-arms control) and M3-19 (mvp3 wording, synthetic and replay counts, nodes per query) code done (developer)
 2026-11-17 M4-16 gate: S1 90 check results, src not newer than v6 library, stale greps absent, tool_sha SMK 3/3 S0v2 30/30; M2-26 equal, no None; selfcheck and prereg-selfcheck exit 0 on S3 and S4 (post-hoc files); 5 of 5 mutants exit 1; sha mismatch refused, run named; S3 and S4 verdicts and statistics equal on re-run; mock keys equal real; mvp3 re-rendered, 7 pages checked in browser (results/real/M4/gate_log.txt)
+2026-11-17 M4 review cycle 2/2: PASS, recovery 0/2; 9 non-blocking (C2-N1..N9), N1 and N9 carried to M5 gate (results/reviews/M4_gate.md Cycle 2)
+2026-11-17 M5-06 method.md written (sonnet-writer); 1.82 and 2,900 s traced to DESIGN.md:82, :172, 2,900 s marked inference (main session) (results/real/final/method.md)
+2026-11-17 M4 closed: PASS cycle 2/2, recovery 0/2; 4 of 5 milestones closed; C2-N1..N9 carried; D-081 (S5 deferred), D-082 (completes D-074), D-083 (selfcheck evidence) (PLAN.md, TASKS.md)
