@@ -2,7 +2,21 @@
 
 - Author role: data-analyst. Date: 2026-11-17. Post hoc. No verdict is changed or reread (D-073).
 - Cells: S3 clustered `not resolved` +6.43 % [−3.18, +17.98]. S4 random `not resolved` +0.48 %. S4 powerlaw `not resolved` −1.14 %.
-- Required by the repo-root `CLAUDE.md` (2026-11-11) and G3. `verdict_plan.md` §6 names one file per distribution. This one file holds all three cells.
+- Required by the repo-root `CLAUDE.md` (2026-11-11) and G3. `verdict_plan.md` §6 names one file per distribution. This file is the index and the shared method (M5-03).
+
+## Index (2026-11-17)
+
+| Cell | Verdict | Root-cause file |
+| --- | --- | --- |
+| S3 clustered | `not resolved` | [`results/real/S3/root_cause_clustered.md`](root_cause_clustered.md) |
+| S4 random | `not resolved` | [`results/real/S4/root_cause_random.md`](../S4/root_cause_random.md) |
+| S4 powerlaw | `not resolved` | [`results/real/S4/root_cause_powerlaw.md`](../S4/root_cause_powerlaw.md) |
+
+- `root_cause_numbers.json` now exists (`run_log.txt` lines 663-666, all self-checks clear). The three files read it. They add branch shares and the `queries.csv` `reached` rate.
+- Cells below still marked "pending" are filled in those files. On any difference, the JSON and those files win.
+- Corrected from the JSON: S3 powerlaw "neither flagged" is 34 seeds, mean −2.15 (was 32, −2.28). S2 clustered unflagged mean is −7.29.
+- Reconciled with the JSON: S3 clustered, S3 powerlaw, S4 random and S4 powerlaw blocks, and Table 10. S4 clustered (Table 9) checked 2026-11-17: all cells match. X rounds to 60.78 (was 60.79, Tables 1 and 9).
+- S4 word change note for random and powerlaw: [`results/real/S4/sensitivity_note.md`](../S4/sensitivity_note.md).
 - Hand arithmetic: no shell was used. Hand sums come from `results/real/runs.csv` rows (sets S2, S3, S4), read by Grep.
 - Script: `results/real/S3/root_cause_numbers.py` writes `root_cause_numbers.json`. That file wins on any difference.
 - A cell marked "pending" names the JSON key that fills it. No headline below rests on a pending cell.
@@ -21,7 +35,7 @@
 
 **S4 clustered still improves, because a collapse gap survives there (8 `cpfa`-only vs 2 `qmap`-only flagged seeds).**
 
-**Tuning vs evaluation, powerlaw: healthy seeds agree (−2.83 vs −2.28 items). The swing is the count of `cpfa`-only collapses: 1 of 30 vs 12 of 50.**
+**Tuning vs evaluation, powerlaw: healthy seeds agree (−2.83 vs −2.15 items). The swing is the count of `cpfa`-only collapses: 1 of 30 vs 12 of 50.**
 
 ```
 Figure 1. Where the S3 clustered mean difference (+7.98 items, 50 seeds) comes from
@@ -63,7 +77,7 @@ Collapse line (post hoc):
 | --- | --- | --- | --- |
 | S3 clustered | 37 | 142.4 | 85.46 |
 | S3 powerlaw | 35 | 201.2 | 120.74 |
-| S4 clustered | 36 | 101.3 | 60.79 |
+| S4 clustered | 36 | 101.3 | 60.78 |
 | S4 powerlaw | 40 | 72.9 | 43.74 |
 | S2 powerlaw, clustered (saved) | 25, 15 | | 122.95, 86.04 |
 
@@ -163,7 +177,7 @@ Source: `improvement.csv` means (both sets), `runs.csv` hand sums. Script keys: 
 
 | Set, distribution | `cpfa` flagged | `qmap` flagged | only `cpfa` | only `qmap` | both | neither (mean diff) | `diff_mean` | mean shift / median shift |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S3 powerlaw | 14 | 4 | 12 (+25.12) | 2 (−4.58) | 2 (+1.94) | 32 (−2.28, contribution −1.46) | +21.02 | +21.0 / +5 |
+| S3 powerlaw | 14 | 4 | 12 (+25.12) | 2 (−4.58) | 2 (+1.94) | 34 (−2.15, contribution −1.46) | +21.02 | +21.0 / +5 |
 | S4 powerlaw | 0 | 0 | 0 | 0 | 0 | 50 (−0.82) | −0.82 | −0.8 / −0.5 |
 | S3 random | | | | | | | +5.46 | +5.5 / +1 |
 | S4 random | | | | | | | +0.30 | +0.3 / +0.5 |
@@ -179,7 +193,7 @@ How to read Tables 6 and 7:
 - Powerlaw S3: the +21.02 is a tail. +25.12 comes from 12 `cpfa`-only collapses. The median moves only 5.
 - Powerlaw S4: healthy `cpfa` runs fall from 201 to 73 items. Pheromone runs stay near 67.
 - So a pheromone run costs `cpfa` only 5.5 items in S4. No run falls below X (43.74). The regime `qmap` avoided in S3 no longer hurts.
-- Healthy-seed effect is near zero in both sets (−2.28 vs −0.82). Powerlaw lost nothing the method controls.
+- Healthy-seed effect is near zero in both sets (−2.15 vs −0.82). Powerlaw lost nothing the method controls.
 - Line sensitivity: under the S2 lines (86.04, 122.95) the S3 flag counts stay the same (hand check). The S2 lines would flag nearly every S4 run, so S4 uses its own line.
 - Random S4: the pre-registered metric is percent. S3 +2.64 % lies inside the S4 interval [−4.65, +5.75] %.
 - Random S3: one pair, s2014, gives +141. Its `cpfa` run followed pheromone (`share_pheromone` 0.43, 67 items). It adds +2.82 of the +5.46.
@@ -218,7 +232,7 @@ Source: `runs.csv` rows `*_random_s2001` of sets S3 and S4, hand arithmetic. See
 
 ### 3.3 Why clustered still improves in S4
 
-| Seed group, S4 clustered (X = 60.79) | n | mean `qmap` − `cpfa` | contribution |
+| Seed group, S4 clustered (X = 60.78) | n | mean `qmap` − `cpfa` | contribution |
 | --- | --- | --- | --- |
 | only `cpfa` flagged | 8 | +46.6 | +7.46 |
 | only `qmap` flagged (s2024, s2050) | 2 | −29.5 | −1.18 |
@@ -248,7 +262,7 @@ Source: `runs.csv` set S4 clustered, hand sums. Script key: `collapse.S4|cluster
 | treatment flagged, S2 → S3 | 0 of 10 → | 5 of 30 → 4 of 50 | 5 of 30 → 2 of 50 |
 | only `cpfa` / only treatment flagged, S2 | | 1 / 3 | 11 / 4 |
 | only `cpfa` / only treatment flagged, S3 | | 12 / 2 | 10 / 1 |
-| mean diff on unflagged seeds, S2 → S3 | | −2.83 → −2.28 | pending → −6.61 |
+| mean diff on unflagged seeds, S2 → S3 | | −2.83 → −2.15 | −7.29 → −6.61 |
 
 Table 10. Tuning effect against evaluation effect, in items. Why: percent moves with the `cpfa` collapse share, items do not.
 
@@ -256,9 +270,9 @@ Source: S2: `S2_verdict.json` `configs.qmap-s2c07.E1`, `E2` (b, c), `report_only
 
 How to read it:
 
-- Powerlaw healthy seeds agree: −2.83 on S2, −2.28 on S3. The method effect off the collapse regime did not change.
+- Powerlaw healthy seeds agree: −2.83 on S2, −2.15 on S3. The method effect off the collapse regime did not change.
 - The whole swing is the discordant collapse count. S2 had 1 `cpfa`-only and 3 treatment-only seeds. S3 had 12 and 2.
-- The `cpfa` collapse rate rose from 10 % (3 of 30) to 28 % (14 of 50). Fisher p for that change: `fisher_p_cpfa_flag_rate_S2_vs_S3` (pending).
+- The `cpfa` collapse rate rose from 10 % (3 of 30) to 28 % (14 of 50). Fisher p for that change: 0.089 (`fisher_p_cpfa_flag_rate_S2_vs_S3`).
 - One discordant seed moves the S2 mean by about 100 / 30 ≈ 3.4 items. Four seeds set the S2 sign.
 - The gap is about 2.1 standard errors. With 3 distributions compared, that is weak evidence of a real change.
 - So the tuning seeds could not predict powerlaw: S2 held too few collapse events (inference from counts).

@@ -357,7 +357,7 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
 - [x] M5-02 → M5 → G3, RQ1: S3 analysis and verdict commit (main session) (before the M4 gate, M4 review N1)
   - Gate: `analyze.py --set S3` writes `verdict.json`, `improvement.csv`, figures. M5 exit 2.
   - Depends on: M5-01.
-- [ ] M5-03 → M5 → G3: root-cause memos (data-analyst)
+- [x] M5-03 → M5 → G3: root-cause memos (data-analyst)
   - Static: one `root_cause_<distribution>.md` per non-improving distribution, citing `queries.csv` branch and `reached` evidence by path. M5 exit 3.
   - Depends on: M5-02.
 - [x] M5-04 → M5: S4 runs and analysis (main session) (300 runs, 0 failed, verdict D-073: `results/real/S3/run_log.txt` "S4 precheck and verdict", `results/real/S4/check_S4.log`, `verdict.json`, `improvement.csv`. Ran before the M4 gate, M4 review N1)
@@ -370,10 +370,10 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
 - [x] M5-06 → M5: method section prose (sonnet-writer)
   - Static: `results/real/final/method.md` from DESIGN §1, §3.3, §4. No number that is not read from a saved output path.
   - Depends on: M3 gate PASS.
-- [ ] M5-07 → M5: `report.py --phase final` (developer, U13)
+- [x] M5-07 → M5: `report.py --phase final` (developer, U13)
   - Static: one page with the box plot, paired difference, cost-vs-arena chart, branch shares, `method.md`, memo links and the S4 table.
   - Depends on: M5-03, M5-06.
-- [ ] M5-08 → M5: final report build and render check (main session)
+- [x] M5-08 → M5: final report build and render check (main session)
   - Gate: M5 exit 5. Chrome render per `rules/answering.md` §3: no horizontal scroll, no overlap.
   - Depends on: M5-07.
 - [ ] M5-09 → M5 → G1, G2, G3: goal check and RQ evidence (product-manager)

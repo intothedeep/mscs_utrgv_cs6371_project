@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Final report: assigned informed search</title>
+<style>/* html-theme — the one theme for HTML output (rules/answering.md §3).
+   Light tokens: ported from the owner's earlier web project's globals.css
+   (shadcn neutral, achromatic, radius 0, whole-UI IBM Plex Mono).
+   Dark tokens: added 2026-10-02 in the same achromatic family; the source had no dark theme. */
+
+:root {
+    --radius: 0;
+
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.55 0 0);
+    --rule: oklch(0.9 0 0);          /* hairlines and chart grid; the source --border is too strong for grids */
+    --ring: oklch(0.45 0 0);
+
+    /* signal colours carry meaning, not decoration */
+    --signal-instruction: #d40000;   /* an instruction / something the reader must act on */
+    --signal-plan: #0432ff;          /* a plan / a pre-registered line */
+    --signal-flag-fill: #fff3a0;     /* a highlighted cell or row */
+    --signal-flag-line: #e6d24a;
+    --signal-dead-fill: #e4e4e2;     /* retired, skipped, out of scope */
+    --signal-dead-ink: oklch(0.53 0.01 260);
+
+    /* Plex Mono has no Hangul; Korean falls through to Plex Sans KR */
+    --font: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --background: oklch(0.145 0 0);
+        --foreground: oklch(0.985 0 0);
+        --card: oklch(0.185 0 0);
+        --card-foreground: oklch(0.985 0 0);
+        --primary: oklch(0.922 0 0);
+        --primary-foreground: oklch(0.205 0 0);
+        --secondary: oklch(0.269 0 0);
+        --muted: oklch(0.269 0 0);
+        --muted-foreground: oklch(0.708 0 0);
+        --destructive: oklch(0.704 0.191 22.216);
+        --border: oklch(0.5 0 0);
+        --rule: oklch(0.3 0 0);
+        --ring: oklch(0.6 0 0);
+        --signal-instruction: #ff5a52;
+        --signal-plan: #6f8cff;
+        --signal-flag-fill: #4a4312;
+        --signal-flag-line: #c9b53a;
+        --signal-dead-fill: #2b2b2a;
+        --signal-dead-ink: oklch(0.68 0.01 260);
+    }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.185 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(0.5 0 0);
+    --rule: oklch(0.3 0 0);
+    --ring: oklch(0.6 0 0);
+    --signal-instruction: #ff5a52;
+    --signal-plan: #6f8cff;
+    --signal-flag-fill: #4a4312;
+    --signal-flag-line: #c9b53a;
+    --signal-dead-fill: #2b2b2a;
+    --signal-dead-ink: oklch(0.68 0.01 260);
+}
+
+* { box-sizing: border-box; border-radius: var(--radius); }
+body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 14px;
+    line-height: 1.6;
+    padding-inline: 16px;
+    padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1 { font-size: 24px; line-height: 1.3; font-weight: 700; margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; font-weight: 500; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.muted { color: var(--muted-foreground); }
+.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.panel { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); padding: 16px; }
+.scroll-x { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th { font-weight: 500; color: var(--muted-foreground); }
+th:first-child, td:first-child { text-align: left; }
+.flag { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); }
+.instruction { color: var(--signal-instruction); }
+.plan { color: var(--signal-plan); }
+.dead { background: var(--signal-dead-fill); color: var(--signal-dead-ink); }
+button { font: inherit; padding: 4px 12px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+
+.wrap p, .wrap li { max-width: 100ch; }
+td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td.keep, th.keep { white-space: nowrap; overflow-wrap: normal; }
+td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
+.mockbar { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); padding: 8px 12px; }
+</style></head>
+<body><div class="wrap">
+<h1>Final report: assigned informed search</h1>
+
+<h2>1. Result: S3 verdicts</h2>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left">Evaluation set S3, 3 distributions, one verdict each (paired by seed). Source: results/real/S3/verdict.json, results/real/S3/improvement.csv.</caption>
+<tr><th>distribution</th><th class="text">CPFA (Central-Place Foraging Algorithm) mean</th><th class="text">our method mean</th><th class="keep">improvement</th><th class="text">95 % interval</th><th class="text">verdict</th></tr>
+<tr><td>random</td><td class="text">206.88</td><td class="text">212.34</td><td class="keep">+2.6 %</td><td class="text">[+0.2, +6.3] %</td><td class="text">improves</td></tr>
+<tr><td>powerlaw</td><td class="text">167.04</td><td class="text">188.06</td><td class="keep">+12.6 %</td><td class="text">[+2.9, +24.4] %</td><td class="text">improves</td></tr>
+<tr><td>clustered</td><td class="text">124.14</td><td class="text">132.12</td><td class="keep">+6.4 %</td><td class="text">[-3.2, +18.0] %</td><td class="text">not resolved</td></tr>
+</table></div>
+<h2>2. Honest reading</h2>
+<p><b>In S3 clustered and powerlaw, the gain comes from seeds where CPFA (Central-Place Foraging Algorithm) collapses and our method does not. On seeds with no collapse, our method is not better. The collapse split is post hoc.</b> Memo wording, S3 clustered: the whole gain is fewer <code>cpfa</code> collapses (+14.84 of +7.98). On the 38 unflagged seeds <code>qmap</code> is 6.6 items lower. Source: results/real/S3/root_cause.md</p>
+<h2>3. Figures</h2>
+<figure><img src="../S3/fig_boxplot_3dist.png" alt="fig_boxplot_3dist.png"><figcaption class="muted">Items collected per distribution, CPFA against our method, with improvement and 95 % interval above each pair. Why: the verdict rule reads this interval. Source: results/real/S3</figcaption></figure>
+<figure><img src="../S3/fig_paired_diff.png" alt="fig_paired_diff.png"><figcaption class="muted">Mean paired difference per distribution. Why: the verdict reads the paired difference. Source: results/real/S3</figcaption></figure>
+<figure><img src="../S3/fig_branch_shares.png" alt="fig_branch_shares.png"><figcaption class="muted">Share of nest departures per search branch. Why: it shows which branch gives the gain. Source: results/real/S3</figcaption></figure>
+<figure><img src="../bench/fig_cost_vs_arena.png" alt="fig_cost_vs_arena.png"><figcaption class="muted">Query cost against arena side. Why: goal G1 asks that the server cost stays small as arenas grow. Source: results/real/bench</figcaption></figure>
+<h2>4. S4 sensitivity</h2>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left">Sensitivity set S4, same 3 distributions. Reported as sensitivity, not as the verdict. Source: results/real/S4/verdict.json, results/real/S4/improvement.csv.</caption>
+<tr><th>distribution</th><th class="text">CPFA (Central-Place Foraging Algorithm) mean</th><th class="text">our method mean</th><th class="keep">improvement</th><th class="text">95 % interval</th><th class="text">verdict</th></tr>
+<tr><td>random</td><td class="text">62.50</td><td class="text">62.80</td><td class="keep">+0.5 %</td><td class="text">[-4.6, +5.8] %</td><td class="text">not resolved</td></tr>
+<tr><td>powerlaw</td><td class="text">71.80</td><td class="text">70.98</td><td class="keep">-1.1 %</td><td class="text">[-8.5, +7.0] %</td><td class="text">not resolved</td></tr>
+<tr><td>clustered</td><td class="text">91.00</td><td class="text">101.38</td><td class="keep">+11.4 %</td><td class="text">[+3.7, +20.0] %</td><td class="text">improves</td></tr>
+</table></div>
+<p><a href="../S4/sensitivity_note.md">S4 sensitivity note</a></p>
+<h2>5. Method</h2>
+<h3>Method</h3>
+<pre style="overflow-x:auto">Figure 1. Server and robot query flow, one trip
+
+ robot (at nest)                          server (visit map)
+ ───────────────                          ──────────────────
+ upload buffer of visited points ───────&gt; insert points (quadtree, O(depth))
+                                          |
+ ask: &quot;nearest available region?&quot; ──────&gt; best-first search, skip nodes
+   (robot position, time now)               where a_min &gt; now
+                                          |
+                                          reserve cells within 1.0 m,
+                                          for t_res = 60 s
+ &lt;────────────── map target (centre of one 0.3125 m cell)
+ drive to target, search, return
+   none available ──&gt; fall back to the vendor random wall point</pre>
+<p>Figure 1 shows the two server calls. The robot uploads visited points at the nest. The robot then asks for one target. Why: the baseline sends robots to random wall points, so they search the same ground again.</p>
+<h4>1. The problem</h4>
+<ul>
+<li>A swarm of robots forages around one central nest.</li>
+<li>Each robot walks, finds food, and returns the food to the nest.</li>
+<li>In the baseline, a robot without information picks a random wall point as its next target.</li>
+<li>A robot does not know which ground other robots already searched.</li>
+<li>So robots search the same space again, and the swarm collects less food in a fixed time.</li>
+<li>The professor also asks that the method stays cheap when the swarm and the arena grow.</li>
+</ul>
+<p>Mission: find ground no robot has searched, so the swarm collects more in 12 minutes. Keep server cost small as swarms and arenas grow.</p>
+<h4>2. The baseline and the student grid</h4>
+<p>Baseline: the Central-Place Foraging Algorithm (CPFA), the professor&#x27;s code at commit <code>9480f2e</code>, unchanged.</p>
+<ul>
+<li>A robot leaves the nest and takes a target.</li>
+<li>The target comes from site fidelity (it returns to its last food site), from a pheromone trail, or from a random wall point.</li>
+<li>The random wall point is used only when the pheromone list is empty.</li>
+<li>An uninformed robot switches to searching after about 1 to 2 m of travel. So a new target alone is never reached.</li>
+<li>Food is sensed only while searching, every 0.5 s, within a radius of 0.13 m.</li>
+<li>Every pickup respawns one resource at a uniform point.</li>
+</ul>
+<p>The student grid is the Grid-Based Complete Foraging Algorithm (GCFA) visitation grid.</p>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left"></caption>
+<tr><th>Item</th><th>Student grid</th><th>Our method</th></tr>
+<tr><td>Cells</td><td>n = 12 per side, 144 counters</td><td>region quadtree, cells down to 0.3125 m</td></tr>
+<tr><td>Region side at 80 m arena</td><td>6.7 m</td><td>0.3125 m to 80 m, adaptive</td></tr>
+<tr><td>Reservation</td><td>none</td><td>yes</td></tr>
+<tr><td>Grows with</td><td>nothing, but regions are coarse</td><td>the visited boundary</td></tr>
+</table></div>
+<p>At equal resolution (n = 256) the student grid needs 65,536 counters at an 80 m arena. The professor names this limit.</p>
+<h4>3. Our method</h4>
+<p>The method has three parts: the visit map, the reservation, and the availability rule.</p>
+<h5>3.1 Region quadtree visit map</h5>
+<pre style="overflow-x:auto">Figure 2. Region quadtree, 10 m root, minimum leaf 0.3125 m, depth 5
+
+ root 10 m [a_min = -inf]
+  ├─ NW 5 m  leaf, never visited            &lt;- one node for 25 m²
+  ├─ NE 5 m  [a_min = -inf]
+  │    ├─ 2.5 m leaf, never visited
+  │    ├─ 2.5 m leaf, fully visited, merged  &lt;- one node again
+  │    └─ ... down to 0.3125 m leaves
+  ├─ SW 5 m  leaf, never visited
+  └─ SE 5 m  [a_min = 412] ...
+
+ node = { first_child, t_last, t_res_until, a_min }   16 bytes
+ a_min = smallest avail_at in the subtree</pre>
+<p>Figure 2 shows that never visited and fully visited space stay as large nodes. Only the visited boundary splits down to sensing size. Why: cell size follows the robots&#x27; paths, so memory does not grow with arena area.</p>
+<ul>
+<li>Each cell keeps two times: <code>t_last</code> (last visit) and <code>t_res_until</code> (end of reservation).</li>
+<li>Insert descends from the root to the minimum leaf and costs O(depth). Depth is 5 at 10 m and 8 at 80 m.</li>
+<li>The robot logs a point every <code>rec_period</code> = 2 s while searching. The buffer holds at most 100 points.</li>
+<li>Four sibling leaves that are all unavailable for good merge into their parent.</li>
+</ul>
+<h5>3.2 Reservation</h5>
+<ul>
+<li>The server picks a target cell and reserves every minimum cell within <code>r_res</code> = 1.0 m of it.</li>
+<li>The reservation lasts <code>t_res</code> seconds.</li>
+<li>Why: a reserved disk steers other robots to other targets. This spreads the 24 robots.</li>
+</ul>
+<h5>3.3 Availability rule</h5>
+<ul>
+<li>Availability key: <code>avail_at = max(t_last + T_stale, t_res_until)</code>.</li>
+<li>A region is available when <code>avail_at &lt;= now</code>.</li>
+<li><code>T_stale</code> is infinity. A visited cell never becomes available again inside one run.</li>
+<li>Why: a visited cell refills about once per 2,900 s (an inference, DESIGN.md §3.1), which is longer than a 720 s run.</li>
+<li>The query returns the available minimum cell with the smallest Euclidean distance to the robot.</li>
+<li>Ties go to the lowest row index, then the lowest column index.</li>
+<li>Cells inside the nest exclusion disk, or outside the forage range, are never answers.</li>
+<li>No available cell: the robot uses the vendor random wall point, and the server logs it.</li>
+</ul>
+<h5>3.4 What the four tuned settings do</h5>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left"></caption>
+<tr><th>Setting</th><th>What it does</th><th>Why</th></tr>
+<tr><td><code>q_map</code></td><td>A robot without site fidelity takes the map target with probability <code>q_map</code>, before the pheromone branch. At 0 the map replaces only the random branch</td><td>The random branch may rarely fire while pheromones are active</td></tr>
+<tr><td><code>SwitchWithin</code></td><td>Distance limit for the vendor switch to searching on the out leg. A value of 1000 means &quot;switch anywhere&quot;: the vendor switch test runs on the whole out leg</td><td>The screen winner. A map target gives only a direction, and most map trips switch before arrival</td></tr>
+<tr><td><code>RHalo</code></td><td>Food halo radius. At a pickup, the buffered visit points within <code>RHalo</code> of the pickup are dropped, and the pickup point is not inserted</td><td>Ground near a find is not searched out. Visited ground must not cover a food area</td></tr>
+<tr><td><code>TRes</code></td><td>Reservation time in seconds</td><td>It covers travel plus the first search</td></tr>
+</table></div>
+<p>The code adds a flag <code>isMapTarget</code>, so the informed walk does not turn on at the target. With <code>InformedSearch</code> = 0 the code runs exactly as the vendor code. An invariance check compares the two builds.</p>
+<h4>4. Frozen values</h4>
+<p>The S2 tuning batch picked configuration <code>qmap-s2c07</code> (decision D-071). Its attributes are frozen for S3 and S4.</p>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left"></caption>
+<tr><th>Attribute</th><th>Frozen value</th></tr>
+<tr><td><code>InformedSearch</code></td><td>1</td></tr>
+<tr><td><code>SwitchWithin</code></td><td>1000</td></tr>
+<tr><td><code>RHalo</code></td><td>0.6 (m)</td></tr>
+<tr><td><code>QMap</code></td><td>0.5</td></tr>
+<tr><td><code>TRes</code></td><td>60 (s)</td></tr>
+<tr><td>Code version</td><td>v6</td></tr>
+</table></div>
+<ul>
+<li>Defaults not written: <code>SenseOnTravel</code> 0, <code>SearchMode</code> walk, <code>BlockTour</code> 0, <code>ArriveRadius</code> 0.</li>
+<li>Fixed in the code: minimum cell <code>s_min</code> = 0.3125 m, <code>rec_period</code> = 2 s, <code>T_stale</code> = infinity, <code>r_res</code> = 1.0 m.</li>
+<li>Source files: <code>prereg/frozen_qmap.json</code>, <code>prereg/params_qmap_frozen.json</code>.</li>
+<li>Tuning seeds carry no claim (D-022). The claim comes from S3 on seeds 2001 to 2050.</li>
+</ul>
+<h4>5. Evaluation protocol</h4>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left"></caption>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Arena</td><td>10 × 10 m</td></tr>
+<tr><td>Robots</td><td>24</td></tr>
+<tr><td>Run length</td><td>12 min (720 s)</td></tr>
+<tr><td>Resources</td><td>256, with respawn on pickup</td></tr>
+<tr><td>Distributions</td><td>random, powerlaw, clustered</td></tr>
+<tr><td>Arms</td><td><code>cpfa</code> (control, <code>InformedSearch</code> 0) and <code>qmap</code> (frozen)</td></tr>
+<tr><td>Seeds</td><td>2001 to 2050, the same seeds in both arms</td></tr>
+<tr><td>Pairs</td><td>50 paired seeds per distribution</td></tr>
+<tr><td>Runs</td><td>3 × 50 × 2 = 300 per set</td></tr>
+<tr><td>Metric</td><td><code>collected</code> at 720 s</td></tr>
+</table></div>
+<ul>
+<li>Both arms run our build v6. The <code>cpfa</code> arm stands for the vendor baseline after the invariance checks passed.</li>
+<li>Improvement: <code>100 * (mean_qmap - mean_cpfa) / mean_cpfa</code>, in percent, per distribution over the paired seeds.</li>
+<li>Interval: 95 % percentile bootstrap, resampling the seed index, 10,000 resamples. One index matrix serves both arms.</li>
+<li>Bootstrap seed: 20261120 for S3 and 20261121 for S4.</li>
+<li>Decision rule, one rule only:</li>
+<ul>
+<li><code>improves</code>: the interval low end is above 0.</li>
+<li><code>worse</code>: the interval high end is below 0.</li>
+<li><code>not resolved</code>: otherwise.</li>
+</ul>
+<li>A distribution with fewer than 50 passing pairs gets the word <code>incomplete</code>.</li>
+<li>Each distribution has its own interval. There is no adjustment across distributions.</li>
+<li>The decision rule is fixed before any S3 run (decision D-072, <code>prereg/S3_eval.json</code>, <code>prereg/S4_eval.json</code>).</li>
+</ul>
+<h5>5.1 S4 sensitivity nest</h5>
+<p>The code multiplies the nest radius in the experiment file by 1.82 (<code>sqrt(log2(10))</code>). So two readings of &quot;nest radius 0.25 m&quot; exist.</p>
+<div class="scroll-x"><table>
+<caption class="muted" style="text-align:left"></caption>
+<tr><th>Set</th><th>Role</th><th>&lt;code&gt;NestRadius&lt;/code&gt; in the file</th><th>Effective radius</th></tr>
+<tr><td>S3</td><td>primary</td><td>0.25</td><td>0.456 m</td></tr>
+<tr><td>S4</td><td>sensitivity</td><td>0.137</td><td>about 0.25 m</td></tr>
+</table></div>
+<ul>
+<li>S4 uses the literal 0.25 m geometry. It runs the same 300 runs on the same seeds.</li>
+<li>The nest radius also sets the food exclusion zone. So S4 layouts differ from S3 layouts for the same seed.</li>
+<li>S4 numbers are compared within S4 only.</li>
+<li>S4 is reported beside S3. It never replaces an S3 verdict.</li>
+</ul>
+<h2>6. Root-cause memos</h2>
+<ul><li><a href="../S3/root_cause.md">S3/root_cause.md</a></li><li><a href="../S3/root_cause_clustered.md">S3/root_cause_clustered.md</a></li><li><a href="../S4/root_cause_random.md">S4/root_cause_random.md</a></li><li><a href="../S4/root_cause_powerlaw.md">S4/root_cause_powerlaw.md</a></li></ul>
+</div></body></html>

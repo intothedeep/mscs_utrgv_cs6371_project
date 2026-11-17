@@ -136,3 +136,6 @@
 2026-11-17 M4 review cycle 2/2: PASS, recovery 0/2; 9 non-blocking (C2-N1..N9), N1 and N9 carried to M5 gate (results/reviews/M4_gate.md Cycle 2)
 2026-11-17 M5-06 method.md written (sonnet-writer); 1.82 and 2,900 s traced to DESIGN.md:82, :172, 2,900 s marked inference (main session) (results/real/final/method.md)
 2026-11-17 M4 closed: PASS cycle 2/2, recovery 0/2; 4 of 5 milestones closed; C2-N1..N9 carried; D-081 (S5 deferred), D-082 (completes D-074), D-083 (selfcheck evidence) (PLAN.md, TASKS.md)
+2026-11-17 M5-03 root-cause memos: S3/root_cause_clustered.md, S4/root_cause_random.md, S4/root_cause_powerlaw.md, root_cause.md as index; map reached rate 0.26 to 1.10 % in every cell (not a cause); S4 sensitivity_note.md requested (Fable, verdict_plan §6) (data-analyst)
+2026-11-17 S4 sensitivity_note.md written (S4 removes the cpfa collapses that carried the S3 gain); Table 9 matches root_cause_numbers.json, one rounding fixed (data-analyst) (results/real/S4/sensitivity_note.md)
+2026-11-17 M5-07 report_final.py (developer); M5-08 final page rendered, Chrome 1040 px, no horizontal scroll, no overlap; honest-reading line scoped to S3 clustered and powerlaw, wording from root_cause.md (main session) (results/real/final/index.html)

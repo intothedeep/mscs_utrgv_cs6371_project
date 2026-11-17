@@ -7,7 +7,7 @@
 
 ## 0. Result
 
-**The +7.98-item gain is real on 10 seeds and absent on the other 40. The interval cannot resolve it.**
+**The +7.98-item gain comes from 10 seeds (+14.84). The other 40 seeds net a loss (−6.86). The interval cannot resolve it.**
 
 - Verdict: `not resolved`, +6.43 % [−3.18, +17.98], 50 pairs (`results/real/S3/improvement.csv` row `clustered`). [E]
 - Observed paired difference 7.98 items. Pre-registered detectable size 19.97 items (same row). [E]

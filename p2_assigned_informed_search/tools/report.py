@@ -1,6 +1,7 @@
 """One report per stage and one index page, from saved outputs only (rules/answering.md 3).
 
-Usage: report.py --phase mvp1 | mvp2 | mvp3
+Usage: report.py --phase mvp1 | mvp2 | mvp3 | final
+Phase final writes one page, results/real/final/index.html (report_final.py).
 Reads: manifests under mock/runs, results/mock/runs.csv, results/mock/mvp1/check.log
 (check_runs.py --log), results/mock/S0, S1, S3 (invariance, headroom, analyze outputs) and the saved
 REAL benchmark outputs under results/real/bench.
@@ -23,6 +24,7 @@ from html import escape
 import analyze
 import report_html as H
 import report_mvp2 as M2
+import report_final
 import report_mvp3 as M3
 import report_stages
 import run_io
@@ -30,7 +32,7 @@ import schema as S
 from report_common import (EVAL_SET, MOCK_SUFFIX, THEME, Paths, Stage, bar_figure, expected_runs, num,
                            rel, skipped)
 
-PHASE_KIND = {"mvp1": S.KIND_MOCK, "mvp2": S.KIND_REAL, "mvp3": S.KIND_REAL}
+PHASE_KIND = {"mvp1": S.KIND_MOCK, "mvp2": S.KIND_REAL, "mvp3": S.KIND_REAL, "final": S.KIND_REAL}
 PHASE_TITLE = {"mvp1": "Minimum viable product 1 (MVP1)", "mvp2": "Minimum viable product 2 (MVP2)",
                "mvp3": "Minimum viable product 3 (MVP3)"}
 SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)(?: warnings=(\d+))?")
@@ -234,6 +236,10 @@ def main(argv: list[str]) -> int:
         return 1
     theme = THEME.read_text()
     p.out.mkdir(parents=True, exist_ok=True)
+    if args.phase == "final":
+        (p.out / "index.html").write_text(report_final.render(p, theme))
+        print(f"wrote {rel(p.out / 'index.html')}")
+        return 0
     done: list[tuple[Stage, str]] = []
     for n, reader in enumerate(STAGES[args.phase], 1):
         stage = reader(p)
