@@ -117,7 +117,8 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 
 .wrap p, .wrap li { max-width: 100ch; }
-td.text, th.text { white-space: normal; text-align: left; }
+td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 .mockbar { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); padding: 8px 12px; }
@@ -129,7 +130,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <caption class="muted" style="text-align:left">Stage reports of phase mvp1.</caption>
 <tr><th>stage</th><th>report</th><th>data kind</th><th>status</th><th class="text">result note</th></tr>
 <tr><td>1</td><td><a href="stage_1_mock_runs_MOCK.html">Mock runs</a></td><td>MOCK</td><td>ran</td><td class="text">Good: every set and arm has the run count that the mock generator fixes.</td></tr>
-<tr><td>2</td><td><a href="stage_2_check_MOCK.html">Run check</a></td><td>MOCK</td><td>ran</td><td class="text">Good: no run breaks the schema.</td></tr>
+<tr><td>2</td><td><a href="stage_2_check_MOCK.html">Run check</a></td><td>MOCK</td><td>ran</td><td class="text">Good: no run breaks the schema. 1 WARN line(s) stay: a delivery in the final step, inside the bound (D-043).</td></tr>
 <tr><td>3</td><td><a href="stage_3_collect_MOCK.html">Collect runs.csv</a></td><td>MOCK</td><td>ran</td><td class="text">Good: the header matches the schema and every cell count matches.</td></tr>
 <tr><td>4</td><td><a href="stage_4_invariance_MOCK.html">Invariance and determinism</a></td><td>MOCK</td><td>ran</td><td class="text">Good: every pair is equal and the repeated cell matches.</td></tr>
 <tr><td>5</td><td><a href="stage_5_headroom_MOCK.html">S1 headroom</a></td><td>MOCK</td><td>ran</td><td class="text">Good: all distributions have a reading.</td></tr>

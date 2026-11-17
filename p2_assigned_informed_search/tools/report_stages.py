@@ -43,13 +43,13 @@ def stage_invariance(p: Paths) -> Stage:
     bar_figure(list(by_dist), [sum(x["equal"] for x in v) for v in by_dist.values()],
                "Equal pairs", "Vendor and cpfa pairs that are equal", fig, p.is_mock)
     line = _determinism(p)
-    is_good = saved["pairs_equal"] == saved["pairs_total"] and line.startswith("PASS")
+    is_good = saved["pairs_pass"] == saved["pairs_total"] and line.startswith("PASS")
     return Stage(
         "invariance", "Invariance and determinism", what, why,
         input=f"{saved['pairs_total']} vendor and cpfa pairs of mock set {INVARIANCE_SET}, and the 2 runs of "
               f"{DETERMINISM_SET} (generated, mock).",
         output=f"{rel(path)}, with the sha of invariance.py and run_io.py.",
-        result=[f"{saved['pairs_equal']} of {saved['pairs_total']} pairs equal.", line],
+        result=[f"{saved['pairs_pass']} of {saved['pairs_total']} pairs equal on 2 builds.", line],
         note=("Good: every pair is equal and the repeated cell matches." if is_good
               else "Bad: a pair differs or the repeated cell does not match."),
         table=(["distribution", "pairs", "equal"], rows, "Pairs per distribution."),

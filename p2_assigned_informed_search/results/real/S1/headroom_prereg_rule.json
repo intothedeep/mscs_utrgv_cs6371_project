@@ -1,0 +1,137 @@
+{
+  "title": "S1 headroom and baseline noise criteria (cpfa arm only)",
+  "mock": 0,
+  "set": "S1",
+  "runs_csv": "results/real/S1/runs_prereg_rule.csv",
+  "runs_csv_sha256": "2871a1bcc276e6579361943eb9ef679031d24bfb483a7a6e559e52cee9d2cf4c",
+  "criteria_file": "prereg/S1_headroom.json",
+  "criteria_sha256": "daea89f1c084203bdaddf79835add4b9579779a6921106239cba23b323d85f2f",
+  "code_file": "tools/analyze.py",
+  "code_sha256": "add556d2cba07f374d267bc10af6bb64ad1e45e34493566b641c7106ef6bbe7c",
+  "analyze_io_sha256": "b839f8f0dcefea359da08228ecad767373ac842f33dee96661fe4ec3bcb23707",
+  "analyze_modes_sha256": "d34e77525a90fb42f419ec2c224d224057e33f072c36e755570efde5c376cde0",
+  "analyze_bench_sha256": "6c0f2bf96b5c3e2228cfd97a483b3d8b85a3def0dea03809b55b10c66b0cbe5b",
+  "analyze_headroom_sha256": "06dcaeb88a83e61373001a15581ba4fb18df37906afd31703349bea9d90cb27b",
+  "analyze_figures_sha256": "15f4f3331db026fbc9e1d4aa7f3a3a947365792dd19f3f779ee5753935eaad32",
+  "plot_style_sha256": "c44c8f328319ecdd40b41a425192ef6711f5f7194338167c6b5c9f57daa24914",
+  "schema_sha256": "cbc4b3dc7a95379cf7c69ec88e75199da298ce9c922f664fb79a4db28d7f59b3",
+  "notes": [],
+  "distributions": {
+    "powerlaw": {
+      "n_runs": 29,
+      "is_complete": false,
+      "why": "fewer than 30 complete runs: no reading (failure_condition)"
+    },
+    "random": {
+      "is_complete": true,
+      "n_runs": 30,
+      "share_random_pooled": {
+        "value": 0.9998550514567313,
+        "ci_low": 0.999562937062936,
+        "ci_high": 0.9999999999999991,
+        "line": 0.2,
+        "crossed_lines": []
+      },
+      "search_travel_ratio": {
+        "value": 1.2582554772589227,
+        "ci_low": 1.236220947443704,
+        "ci_high": 1.2794097916500735,
+        "lines": [
+          1.0,
+          2.0
+        ],
+        "crossed_lines": []
+      },
+      "sigma_collected": 5.766032122420201,
+      "is_zero_spread": false,
+      "late_phase": {
+        "mean_mid_minus_late": 1.4333333333333333
+      },
+      "turnover": {
+        "mean": 0.8209635416666666,
+        "min": 0.78125,
+        "max": 0.8515625,
+        "denominator": 256.0,
+        "reference_marks": [
+          0.6,
+          0.8,
+          0.9
+        ]
+      },
+      "pickup_clustering": {
+        "available": true,
+        "pickup_near_share_1m": {
+          "mean": 0.8762523400989619,
+          "min": 0.85,
+          "max": 0.9078947368421053
+        },
+        "pickup_near_prev_same_robot_share_1m": {
+          "mean": 0.061159256716052726,
+          "min": 0.03070175438596491,
+          "max": 0.09615384615384616
+        }
+      }
+    },
+    "clustered": {
+      "is_complete": true,
+      "n_runs": 30,
+      "share_random_pooled": {
+        "value": 0.88077224106444,
+        "ci_low": 0.8103154788104281,
+        "ci_high": 0.9314992671590332,
+        "line": 0.2,
+        "crossed_lines": []
+      },
+      "search_travel_ratio": {
+        "value": 1.5141772332498304,
+        "ci_low": 1.2445760201859515,
+        "ci_high": 1.7857461061857018,
+        "lines": [
+          1.0,
+          2.0
+        ],
+        "crossed_lines": []
+      },
+      "sigma_collected": 45.36073799801033,
+      "is_zero_spread": false,
+      "late_phase": {
+        "mean_mid_minus_late": -3.566666666666667
+      },
+      "turnover": {
+        "mean": 0.416796875,
+        "min": 0.15234375,
+        "max": 0.6640625,
+        "denominator": 256.0,
+        "reference_marks": [
+          0.6,
+          0.8,
+          0.9
+        ]
+      },
+      "pickup_clustering": {
+        "available": true,
+        "pickup_near_share_1m": {
+          "mean": 0.7537048018051433,
+          "min": 0.6166666666666667,
+          "max": 0.8471337579617835
+        },
+        "pickup_near_prev_same_robot_share_1m": {
+          "mean": 0.07668394526697435,
+          "min": 0.030303030303030304,
+          "max": 0.18867924528301888
+        }
+      }
+    }
+  },
+  "late_phase_contrasts": [],
+  "table_8": {
+    "swarm": {
+      "rule": "not_evaluated",
+      "action": "a distribution is incomplete"
+    }
+  },
+  "noise_line_for_S3": {
+    "random": 5.766032122420201,
+    "clustered": 45.36073799801033
+  }
+}

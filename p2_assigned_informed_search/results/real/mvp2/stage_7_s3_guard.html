@@ -132,13 +132,13 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><th class="text">field</th><th class="text">value</th></tr>
 <tr><td class="text">What</td><td class="text">Run the S3 analysis with mock criteria on real rows. It must refuse and write no verdict.</td></tr>
 <tr><td class="text">Why</td><td class="text">M2 exit 7 (D-041): no S3 verdict may exist before S3 data exists.</td></tr>
-<tr><td class="text">Input data</td><td class="text">The saved gate log, item 7 (real run, measured).</td></tr>
+<tr><td class="text">Input data</td><td class="text">The saved gate log, item 7: 122 real runs.csv rows with the mock S3 criteria file, 1 command(s) (real run, measured).</td></tr>
 <tr><td class="text">Output data</td><td class="text">results/real/mvp2/gate_log.txt, item 7.</td></tr>
 <tr><td class="text">Result</td><td class="text">Exit 1 (refused). 0 verdict files.</td></tr>
 <tr><td class="text">Result note</td><td class="text">Good: the analysis refused and no verdict file exists.</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
-<figure><img src="fig_stage_s3_guard.png" alt="S3 guard"><figcaption class="muted">Exit codes of item 7, last bar the verdict file count. Why: both must show a refusal. Source: results/real/mvp2</figcaption></figure>
+<figure><img src="fig_stage_s3_guard.png" alt="S3 guard"><figcaption class="muted">Exit codes of item 7 and, in the last bar, the verdict file count. Why: both must show a refusal. Source: results/real/mvp2</figcaption></figure>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Exit code of the S3 call and the verdict file count.</caption>
 <tr><th class="text">check</th><th>value</th></tr>

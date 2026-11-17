@@ -1,5 +1,6 @@
-# M2 gate (M2-10), pass 2, 2026-11-16 17:52, git 5d42dd1
-# pass 1 log: results/real/mvp2/x_gate_log_pass1.txt (make_runs.py planning, 122 runs, item 4c FAIL then D-043)
+# M2 gate re-run, cycle 2/2 (M2-17, D-044), 2026-11-16 18:22, git caad2a3, dirty 45
+# renames: results/real/mvp2/gate_log.txt -> x_gate_log_cycle1.txt, results/real/S0/invariance.json -> x_invariance_v1.json; mock renames are in results/mock/mvp1/gate_log.txt
+# runs/ (122 real runs) were made in cycle 1 (x_gate_log_pass1.txt); run_argos.py skips completed runs
 
 ## item 1 (expected exit 0)
 $ cd build_ours && cmake ../src -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release && make -j1
@@ -18,7 +19,7 @@ to suppress it.
 -- Found Qt6Widgets: version 6.11.2
 -- Found Qt6Gui: version 6.11.2
 -- Found Qt6OpenGLWidgets: version 6.11.2
--- Configuring done (0.6s)
+-- Configuring done (1.1s)
 -- Generating done (0.1s)
 -- Build files have been written to: /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours
 /opt/homebrew/bin/cmake -S/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src -B/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours --check-build-system CMakeFiles/Makefile.cmake 0
@@ -39,8 +40,9 @@ cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_
 /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/BaseController.dir/build.make source/Base/CMakeFiles/BaseController.dir/build
 [  5%] Linking CXX shared library libBaseController.dylib
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/BaseController.dir/link.txt --verbose=1
+ld: warning: ignoring duplicate libraries: '-largos3core_simulator', '-largos3plugin_simulator_footbot', '-largos3plugin_simulator_genericrobot'
 ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libBaseController.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libBaseController.dylib CMakeFiles/BaseController.dir/BaseController_autogen/mocs_compilation.cpp.o CMakeFiles/BaseController.dir/BaseController.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libBaseController.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libBaseController.dylib CMakeFiles/BaseController.dir/BaseController_autogen/mocs_compilation.cpp.o CMakeFiles/BaseController.dir/BaseController.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
 [ 13%] Built target BaseController
 /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/depend
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Pheromone_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" Pheromone_autogen_timestamp_deps
@@ -58,7 +60,7 @@ cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_
 [ 18%] Linking CXX shared library libPheromone.dylib
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/Pheromone.dir/link.txt --verbose=1
 ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libPheromone.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libPheromone.dylib CMakeFiles/Pheromone.dir/Pheromone_autogen/mocs_compilation.cpp.o CMakeFiles/Pheromone.dir/Pheromone.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libPheromone.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libPheromone.dylib CMakeFiles/Pheromone.dir/Pheromone_autogen/mocs_compilation.cpp.o CMakeFiles/Pheromone.dir/Pheromone.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
 [ 26%] Built target Pheromone
 /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/build.make source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/depend
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/CMakeFiles/Nest_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" Nest_autogen_timestamp_deps
@@ -76,7 +78,7 @@ cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_
 [ 31%] Linking CXX shared library libNest.dylib
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/Nest.dir/link.txt --verbose=1
 ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libNest.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libNest.dylib CMakeFiles/Nest.dir/Nest_autogen/mocs_compilation.cpp.o CMakeFiles/Nest.dir/Nest.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libNest.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/Base/libNest.dylib CMakeFiles/Nest.dir/Nest_autogen/mocs_compilation.cpp.o CMakeFiles/Nest.dir/Nest.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
 [ 39%] Built target Nest
 /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/build.make source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/depend
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/InformedSearchMap_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" InformedSearchMap_autogen_timestamp_deps
@@ -94,7 +96,7 @@ cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_
 [ 44%] Linking CXX shared library libInformedSearchMap.dylib
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/InformedSearchMap.dir/link.txt --verbose=1
 ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libInformedSearchMap.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/libInformedSearchMap.dylib CMakeFiles/InformedSearchMap.dir/InformedSearchMap_autogen/mocs_compilation.cpp.o CMakeFiles/InformedSearchMap.dir/visit_map.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libInformedSearchMap.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/libInformedSearchMap.dylib CMakeFiles/InformedSearchMap.dir/InformedSearchMap_autogen/mocs_compilation.cpp.o CMakeFiles/InformedSearchMap.dir/visit_map.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers
 [ 52%] Built target InformedSearchMap
 /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/build.make source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/depend
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/InformedSearch/CMakeFiles/bench_visit_map_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" bench_visit_map_autogen_timestamp_deps
@@ -130,7 +132,7 @@ cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_
 [ 71%] Linking CXX shared library libCPFA_controller.dylib
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/CPFA_controller.dir/link.txt --verbose=1
 ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libCPFA_controller.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/libCPFA_controller.dylib CMakeFiles/CPFA_controller.dir/CPFA_controller_autogen/mocs_compilation.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_controller.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_controller_informed.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_loop_functions.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib ../Base/libBaseController.dylib ../Base/libPheromone.dylib ../Base/libNest.dylib ../InformedSearch/libInformedSearchMap.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libCPFA_controller.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/libCPFA_controller.dylib CMakeFiles/CPFA_controller.dir/CPFA_controller_autogen/mocs_compilation.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_controller.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_controller_informed.cpp.o CMakeFiles/CPFA_controller.dir/CPFA_loop_functions.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib ../Base/libBaseController.dylib ../Base/libPheromone.dylib ../Base/libNest.dylib ../InformedSearch/libInformedSearchMap.dylib -largos3core_simulator -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
 [ 84%] Built target CPFA_controller
 /Applications/Xcode.app/Contents/Developer/usr/bin/make  -f source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/build.make source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/depend
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours && /opt/homebrew/bin/cmake -E cmake_depends "Unix Makefiles" /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/CMakeFiles/CPFA_loop_functions_autogen_timestamp_deps.dir/DependInfo.cmake "--color=" CPFA_loop_functions_autogen_timestamp_deps
@@ -149,7 +151,7 @@ cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_
 cd /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA && /opt/homebrew/bin/cmake -E cmake_link_script CMakeFiles/CPFA_loop_functions.dir/link.txt --verbose=1
 ld: warning: ignoring duplicate libraries: '-largos3core_simulator', '-largos3plugin_simulator_footbot', '-largos3plugin_simulator_genericrobot'
 ld: warning: search path '/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build' not found
-/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libCPFA_loop_functions.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/libCPFA_loop_functions.dylib CMakeFiles/CPFA_loop_functions.dir/CPFA_loop_functions_autogen/mocs_compilation.cpp.o CMakeFiles/CPFA_loop_functions.dir/CPFA_loop_functions.cpp.o CMakeFiles/CPFA_loop_functions.dir/CPFA_qt_user_functions.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib libCPFA_controller.dylib -largos3core_simulator -largos3plugin_simulator_entities -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot -largos3plugin_simulator_qtopengl -framework OpenGL -framework GLUT -framework Cocoa ../Base/libBaseController.dylib -largos3core_simulator ../Base/libPheromone.dylib ../Base/libNest.dylib ../InformedSearch/libInformedSearchMap.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
+/usr/bin/c++ -O3 -DNDEBUG -arch arm64 -dynamiclib -Wl,-headerpad_max_install_names -o libCPFA_loop_functions.dylib -install_name /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/source/CPFA/libCPFA_loop_functions.dylib CMakeFiles/CPFA_loop_functions.dir/CPFA_loop_functions_autogen/mocs_compilation.cpp.o CMakeFiles/CPFA_loop_functions.dir/CPFA_loop_functions.cpp.o CMakeFiles/CPFA_loop_functions.dir/CPFA_qt_user_functions.cpp.o -F/opt/homebrew/Cellar/qt/6.11.2/lib   -L/usr/local/lib/argos3  -L/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build  -Wl,-rpath,/usr/local/lib/argos3 -Wl,-rpath,/Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/src/build -Wl,-rpath,/opt/homebrew/Cellar/qt/6.11.2/lib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib libCPFA_controller.dylib -largos3core_simulator -largos3plugin_simulator_entities -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot -largos3plugin_simulator_qtopengl -framework OpenGL -framework GLUT -framework Cocoa ../Base/libBaseController.dylib -largos3core_simulator ../Base/libPheromone.dylib ../Base/libNest.dylib ../InformedSearch/libInformedSearchMap.dylib /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGLWidgets.framework/Versions/A/QtOpenGLWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtWidgets.framework/Versions/A/QtWidgets /opt/homebrew/Cellar/qt/6.11.2/lib/QtOpenGL.framework/Versions/A/QtOpenGL /opt/homebrew/Cellar/qt/6.11.2/lib/QtGui.framework/Versions/A/QtGui -framework AppKit -framework OpenGL -framework ImageIO -framework Metal /opt/homebrew/Cellar/qt/6.11.2/lib/QtCore.framework/Versions/A/QtCore -framework IOKit -framework DiskArbitration -framework UniformTypeIdentifiers -largos3plugin_simulator_footbot -largos3plugin_simulator_genericrobot /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libdl.tbd /Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/libpthread.tbd /opt/homebrew/lib/libfreeimage.dylib /opt/homebrew/lib/libfreeimageplus.dylib -framework OpenGL -framework GLUT -framework Cocoa /opt/homebrew/lib/liblua5.5.dylib
 [100%] Built target CPFA_loop_functions
 /opt/homebrew/bin/cmake -E cmake_progress_start /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/build_ours/CMakeFiles 0
 exit=0
@@ -157,6 +159,12 @@ exit=0
 ## item 2 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/run_argos.py runs/S0det
 SUMMARY ran=0 failed=0
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S0det --log /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/check_S0det.log
+WARN run=20261116-173926_vendor_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)
+WARN run=20261116-173927_vendor_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)
+NOTE run=20261116-173926_vendor_random_s3001: duplicate of 20261116-173927_vendor_random_s3001, not used for the cell checks
+SUMMARY runs=2 failed=0 problems=0 warnings=2
 exit=0
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py --determinism runs/S0det/20261116-173926_vendor_random_s3001 runs/S0det/20261116-173927_vendor_random_s3001
 PASS determinism 20261116-173926_vendor_random_s3001 vs 20261116-173927_vendor_random_s3001
@@ -166,9 +174,15 @@ exit=0
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/run_argos.py runs/S0
 SUMMARY ran=0 failed=0
 exit=0
-$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py runs/S0 --out results/real/S0/invariance.json
-PASS 15 of 15 pairs equal, written to results/real/S0/invariance.json
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S0 --log /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/check_S0.log
+WARN run=20261116-173936_cpfa_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)
+WARN run=20261116-173936_vendor_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)
+SUMMARY runs=30 failed=0 problems=0 warnings=2
 exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py runs/S0 --out results/real/S0/invariance.json
+PASS 15 of 15 pairs equal on 2 builds, written to results/real/S0/invariance.json
+exit=0
+item 3 invariance.json keys: ['code_file', 'criteria_file', 'criteria_sha256', 'invariance_sha256', 'manifest_prereg_sha', 'mock', 'pairs', 'pairs_equal', 'pairs_pass', 'pairs_total', 'root', 'run_io_sha256', 'title']
 
 ## item 4 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/run_argos.py runs/S1
@@ -178,12 +192,150 @@ $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S1 --log 
 WARN run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
 SUMMARY runs=90 failed=0 problems=0 warnings=1
 exit=0
+item 4 evidence: git diff 5d42dd1 HEAD -- tools/check_runs.py tools/schema.py (whole, below)
+diff --git a/p2_assigned_informed_search/tools/check_runs.py b/p2_assigned_informed_search/tools/check_runs.py
+index eb30309..db49aa5 100644
+--- a/p2_assigned_informed_search/tools/check_runs.py
++++ b/p2_assigned_informed_search/tools/check_runs.py
+@@ -24,6 +24,9 @@ Problem = tuple[str, str, str, str]    # (run, file, column, message)
+ HEX12 = re.compile(r"^[0-9a-f]{12}$")
+ SIM_TIME_TOL_S = 1e-6
+ BLOCK_CELLS_PER_TOUR = 4   # the 2 x 2 block of T6 (DESIGN 3.6 Figure 4c)
++# D-043: the vendor PreStep samples minute 12 before the last step, so the score line may
++# exceed the last per-minute row by up to this many items. Inside [0, bound] it is a WARN.
++FINAL_STEP_GAP_MAX = 3
+ 
+ 
+ def is_int(v: Any) -> bool:
+@@ -144,19 +147,28 @@ def manifest_issues(m: Any, folder: str, parent_set: str | None) -> list[Issue]:
+     return out
+ 
+ 
+-def score_issues(stdout: str, m: dict, forage_last: int | None) -> list[Issue]:
+-    """DESIGN 6.6 item 2: metrics.collected = score line = last per-minute row."""
++def score_issues(stdout: str, m: dict, forage_last: int | None) -> tuple[list[Issue], list[str]]:
++    """DESIGN 6.6 item 2: metrics.collected = score line = last per-minute row.
++
++    Returns (issues, warnings). A gap of 0 to FINAL_STEP_GAP_MAX is a warning (D-043).
++    """
+     met = m[S.K.metrics]
+     score = S.parse_score(stdout)
+     if score is None:
+-        return [("", "no line matches the score pattern")]
++        return [("", "no line matches the score pattern")], []
+     collected, sim_time, seed = score
+     out: list[Issue] = []
++    warns: list[str] = []
+     if met[S.MT.collected] != collected:
+         out.append((f"{S.K.metrics}.{S.MT.collected}",
+                     f"is {met[S.MT.collected]!r} but the score line says {collected}"))
+     if forage_last is not None and forage_last != collected:
+-        out.append((S.F.collected, f"last per-minute row {forage_last} != score line {collected}"))
++        gap = collected - forage_last
++        if 0 <= gap <= FINAL_STEP_GAP_MAX:
++            warns.append(f"score line {collected} exceeds last per-minute row {forage_last}, "
++                         f"gap {gap} (final-step delivery, D-043)")
++        else:
++            out.append((S.F.collected, f"last per-minute row {forage_last} != score line {collected}"))
+     if not (is_number(met[S.MT.sim_time_s])
+             and abs(met[S.MT.sim_time_s] - sim_time) <= SIM_TIME_TOL_S):
+         out.append((f"{S.K.metrics}.{S.MT.sim_time_s}",
+@@ -166,7 +178,7 @@ def score_issues(stdout: str, m: dict, forage_last: int | None) -> list[Issue]:
+     if met[S.MT.complete] != int(sim_time >= S.SIM_SECONDS):
+         out.append((f"{S.K.metrics}.{S.MT.complete}",
+                     f"is {met[S.MT.complete]!r} but sim time is {sim_time} of {S.SIM_SECONDS} s"))
+-    return out
++    return out, warns
+ 
+ 
+ def forage_issues(header: list[str], rows: list[list[str]]) -> tuple[list[Issue], int | None]:
+@@ -266,8 +278,8 @@ def pairing_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
+ 
+ # ---- I/O edge --------------------------------------------------------------------
+ 
+-def check_run(run_dir: Path) -> tuple[list[Problem], dict | None]:
+-    run, problems = run_dir.name, []
++def check_run(run_dir: Path) -> tuple[list[Problem], dict | None, list[str]]:
++    run, problems, warnings = run_dir.name, [], []
+ 
+     def add(file: str, issues: list[Issue]) -> None:
+         problems.extend((run, file, col, msg) for col, msg in issues)
+@@ -275,31 +287,33 @@ def check_run(run_dir: Path) -> tuple[list[Problem], dict | None]:
+     absent = [f for f in S.RUN_FILES if not (run_dir / f).is_file()]
+     add("-", [("", f"{f} is missing") for f in absent])
+     if S.FILE_MANIFEST in absent:
+-        return problems, None
++        return problems, None, warnings
+     try:
+         m = run_io.read_manifest(run_dir)
+     except json.JSONDecodeError as err:
+         add(S.FILE_MANIFEST, [("", f"invalid JSON: {err}")])
+-        return problems, None
++        return problems, None, warnings
+     parent = run_dir.parent.name
+     bad = manifest_issues(m, run, parent if parent in S.SETS else None)
+     add(S.FILE_MANIFEST, bad)
+     if bad:
+-        return problems, None
++        return problems, None, warnings
+     arm = m[S.K.arm]
+     forage_last = None
+     if S.FILE_FORAGE not in absent:
+         bad, forage_last = forage_issues(*run_io.read_csv(run_dir / S.FILE_FORAGE))
+         add(S.FILE_FORAGE, bad)
+     if S.FILE_STDOUT not in absent:
+-        add(S.FILE_STDOUT, score_issues((run_dir / S.FILE_STDOUT).read_text(), m, forage_last))
++        bad, warns = score_issues((run_dir / S.FILE_STDOUT).read_text(), m, forage_last)
++        add(S.FILE_STDOUT, bad)
++        warnings += [f"WARN run={run} file={S.FILE_STDOUT}: {w}" for w in warns]
+     if S.FILE_QUERIES not in absent:
+         add(S.FILE_QUERIES, rows_issues(S.FILE_QUERIES, *run_io.read_csv(run_dir / S.FILE_QUERIES),
+                                         S.QUERIES_COLUMNS, S.QUERIES_TYPES, S.QUERIES_REQUIRED, arm))
+     if S.FILE_POINTS not in absent:
+         add(S.FILE_POINTS, rows_issues(S.FILE_POINTS, *run_io.read_csv(run_dir / S.FILE_POINTS),
+                                        S.POINTS_COLUMNS, S.POINTS_TYPES, S.POINTS_COLUMNS, arm))
+-    return problems, m
++    return problems, m, warnings
+ 
+ 
+ def mixed_root_problem(root: Path, manifests: dict[str, dict]) -> Problem | None:
+@@ -329,14 +343,16 @@ def check_root(root: Path) -> tuple[list[Problem], list[str], int]:
+     if mixed:
+         return [mixed], [], len(run_dirs)
+     problems: list[Problem] = []
++    warnings: list[str] = []
+     manifests: dict[str, tuple[str, dict]] = {}
+     for run_dir in run_dirs:
+-        bad, manifest = check_run(run_dir)
++        bad, manifest, warns = check_run(run_dir)
+         problems += bad
++        warnings += warns
+         if manifest is not None:
+             manifests[run_dir.name] = (str(run_dir), manifest)
+     kept, notes = keep_latest(manifests)
+-    return problems + cell_problems(kept) + pairing_problems(kept), notes, len(run_dirs)
++    return problems + cell_problems(kept) + pairing_problems(kept), warnings + notes, len(run_dirs)
+ 
+ 
+ def main(argv: list[str]) -> int:
+@@ -353,7 +369,8 @@ def main(argv: list[str]) -> int:
+     if n_runs == 0:
+         lines.append(f"FAIL root {args.root} holds no run folder")
+     failed = len({p[0] for p in problems})
+-    lines.append(f"SUMMARY runs={n_runs} failed={failed} problems={len(problems)}")
++    n_warn = sum(line.startswith("WARN ") for line in notes)
++    lines.append(f"SUMMARY runs={n_runs} failed={failed} problems={len(problems)} warnings={n_warn}")
+     print("\n".join(lines))
+     if args.log:
+         args.log.parent.mkdir(parents=True, exist_ok=True)
+item 4 evidence: uncommitted changes in the same files (whole, below)
 
 ## item 5 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/collect_runs.py runs --out results/real/runs.csv
 wrote 122 rows to results/real/runs.csv
 exit=0
-item 5 rows=122
+item 5 rows=122; byte-equal to the cycle-1 runs.csv: yes
+item 5 diff against cycle 1 (whole, empty when equal):
 
 ## item 6 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom.json results/real/runs.csv
@@ -194,12 +346,112 @@ drop(powerlaw) - drop(random): +3.07 [-1.50, +8.27], no late slowdown specific t
 drop(clustered) - drop(random): -5.00 [-8.27, -1.33], interval below 0 (opposite sign, no word in the criteria file)
 swarm action: no_listed_action: otherwise (some value in 1.0 to < 2.0 and none < 1.0). Table 8 has no row for this band. None is added
 exit=0
+item 6 headroom.json byte-equal to cycle 1: yes
+item 6 diff against cycle 1 (whole, empty when equal):
+item 6 pre-registered-rule reading (D-044, D-045):
+$ OMP_NUM_THREADS=1 timeout 300 uv run python results/real/S1/prereg_rule_inputs.py
+{
+  "dropped_run": "20261116-174159_cpfa_powerlaw_s1029",
+  "filtered_csv": "results/real/S1/runs_prereg_rule.csv",
+  "gaps": {
+    "n_runs_scanned": 122,
+    "n_gap_runs": 5,
+    "gap_runs": [
+      {
+        "run": "runs/S0/20261116-173936_cpfa_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S0/20261116-173936_vendor_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S0det/20261116-173926_vendor_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S0det/20261116-173927_vendor_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S1/20261116-174159_cpfa_powerlaw_s1029",
+        "score_line": 199,
+        "last_per_minute_row": 198,
+        "gap": 1
+      }
+    ],
+    "runs_without_score_line": []
+  },
+  "powerlaw_29_sensitivity": {
+    "status": "sensitivity only, not a pre-registered reading",
+    "n_runs": 29,
+    "share_random_pooled": 0.9727800829875503,
+    "search_travel_ratio": 1.285955520045274,
+    "sigma_collected": 47.18663812705871
+  }
+}
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom.json results/real/S1/runs_prereg_rule.csv
+powerlaw: incomplete, 29 runs
+random: share_random 1.000 [1.000, 1.000] search/travel 1.258 [1.236, 1.279] sigma 5.77
+clustered: share_random 0.881 [0.810, 0.931] search/travel 1.514 [1.245, 1.786] sigma 45.36
+swarm action: not_evaluated: a distribution is incomplete
+exit=0
+item 6 prereg-rule output equals results/real/S1/headroom_prereg_rule.json: yes
 
 ## item 7 (expected exit 1)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv
 refused: runs.csv mock=0 but the criteria file mock=True
 exit=1
 item 7 count: verdict_files=0
+
+## item 10 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py mock/runs --log /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/check_mock.log
+WARN run=MOCK_20261112-000000_cpfa_powerlaw_s1029 file=stdout.log: score line 295 exceeds last per-minute row 294, gap 1 (final-step delivery, D-043)
+NOTE run=MOCK_20261112-000100_vendor_random_s3001: duplicate of MOCK_20261112-000101_vendor_random_s3001, not used for the cell checks
+SUMMARY runs=428 failed=0 problems=0 warnings=1
+exit=0
+item 10 WARN lines in the mock check:
+WARN run=MOCK_20261112-000000_cpfa_powerlaw_s1029 file=stdout.log: score line 295 exceeds last per-minute row 294, gap 1 (final-step delivery, D-043)
+item 10 breakage gap 4: score 295, last per-minute row 294 -> 291
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/gap4
+FAIL run=MOCK_20261112-000000_cpfa_powerlaw_s1029 file=stdout.log column=collected: last per-minute row 291 != score line 295
+FAIL run=set S1 file=- column=arm=cpfa distribution=random: 30 of 30 cells missing, seeds [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030]
+FAIL run=set S1 file=- column=arm=cpfa distribution=powerlaw: 29 of 30 cells missing, seeds [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1030]
+FAIL run=set S1 file=- column=arm=cpfa distribution=clustered: 30 of 30 cells missing, seeds [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030]
+SUMMARY runs=1 failed=2 problems=4 warnings=0
+exit=1
+item 10 breakage gap -1: score 295, last per-minute row 294 -> 296
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/gap-1
+FAIL run=MOCK_20261112-000000_cpfa_powerlaw_s1029 file=stdout.log column=collected: last per-minute row 296 != score line 295
+FAIL run=set S1 file=- column=arm=cpfa distribution=random: 30 of 30 cells missing, seeds [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030]
+FAIL run=set S1 file=- column=arm=cpfa distribution=powerlaw: 29 of 30 cells missing, seeds [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1030]
+FAIL run=set S1 file=- column=arm=cpfa distribution=clustered: 30 of 30 cells missing, seeds [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1016, 1017, 1018, 1019, 1020, 1021, 1022, 1023, 1024, 1025, 1026, 1027, 1028, 1029, 1030]
+SUMMARY runs=1 failed=2 problems=4 warnings=0
+exit=1
+item 10 DESIGN §6.6 item 2:
+707:2. `manifest.metrics.collected` equals the parsed score line. The score minus the last per-minute row is 0, or 1 to 3 as a WARN (a delivery in the final step, vendor `PreStep` logs minute 12 first). Any other gap is a FAIL (D-043, D-044).
+
+## item 11 (expected exit 0)
+item 11 breakage: 20261116-173936_cpfa_random_s3001 manifest given the vendor lib_sha; expected exit nonzero, pair named
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/samebuild/S0 --out results/real/S0/x_samebuild_probe.json
+FAIL pair distribution=random seed=3001: both arms used one build ('e15edb31ac69', '58f299b54133'), equal rows prove nothing
+FAIL 14 of 15 pairs equal on 2 builds, written to results/real/S0/x_samebuild_probe.json
+exit=1
+item 11 probe file written: yes
+item 11 mock S0 still 15 of 15: see results/mock/mvp1/gate_log.txt item 4
+
+## M2-18 record
+vendor attributes: not tested. The vendor arm ran without our attributes (M2-04 static AC). Evidence: vendor run.argos files carry no added attribute (results/reviews/M2_gate.md §5).
+vendor run.argos with an InformedSearch attribute: 0 files
 
 ## item 8 (expected exit 0)
 $ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp2
@@ -212,6 +464,7 @@ stage 6 headroom: ran
 stage 7 s3_guard: ran
 wrote 7 stage reports and results/real/mvp2/index.html
 exit=0
+item 8 files: check_S1.log fig_stage_build.png fig_stage_check.png fig_stage_collect.png fig_stage_determinism.png fig_stage_headroom.png fig_stage_invariance.png fig_stage_s3_guard.png gate_log.txt index.html root_cause_item4c.md stage_1_build.html stage_2_determinism.html stage_3_invariance.html stage_4_check.html stage_5_collect.html stage_6_headroom.html stage_7_s3_guard.html x_gate_log_cycle1.txt x_gate_log_pass1.txt 
 
 ## render (main session)
-All 8 mvp2 pages rendered with the rules/answering.md §3 command and read (contact sheet plus full-size stage 6 and stage 7 crops). After the report_html.py wrap fix, stage 7 shows the full command wrapped with exit 1 and verdict files 0; no horizontal overflow.
+results/real/mvp2 index and stages 1 to 7 rendered (answering.md §3) and read (contact sheet plus full-size stage 4 and stage 7): stage 4 shows the WARN, stage 7 wraps the command, no overflow, 7 of 7 stages ran.

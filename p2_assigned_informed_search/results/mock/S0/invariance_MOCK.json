@@ -4,8 +4,14 @@
   "root": "mock/runs/S0",
   "pairs_total": 15,
   "pairs_equal": 15,
+  "pairs_pass": 15,
+  "criteria_file": null,
+  "criteria_sha256": null,
+  "manifest_prereg_sha": [
+    null
+  ],
   "code_file": "invariance.py",
-  "invariance_sha256": "482a37270e532b5887fed21c3ea9fafeb9bc2e60e3bf1895b14b3b0c13e5d6dd",
+  "invariance_sha256": "19e359f550abd0ec3acbe6ddc60148769e92161cf014ecd6c5275891d6eebcfa",
   "run_io_sha256": "9e19cdda15943fed2e3916e765088dd67dd2678a45d7a8907c3e628f0a400552",
   "pairs": [
     {
@@ -13,6 +19,10 @@
       "seed": 3001,
       "run_vendor": "MOCK_20261112-000000_vendor_random_s3001",
       "run_cpfa": "MOCK_20261112-000000_cpfa_random_s3001",
+      "collected_vendor": 234,
+      "collected_cpfa": 234,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -20,6 +30,10 @@
       "seed": 3002,
       "run_vendor": "MOCK_20261112-000000_vendor_random_s3002",
       "run_cpfa": "MOCK_20261112-000000_cpfa_random_s3002",
+      "collected_vendor": 218,
+      "collected_cpfa": 218,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -27,6 +41,10 @@
       "seed": 3003,
       "run_vendor": "MOCK_20261112-000000_vendor_random_s3003",
       "run_cpfa": "MOCK_20261112-000000_cpfa_random_s3003",
+      "collected_vendor": 227,
+      "collected_cpfa": 227,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -34,6 +52,10 @@
       "seed": 3004,
       "run_vendor": "MOCK_20261112-000000_vendor_random_s3004",
       "run_cpfa": "MOCK_20261112-000000_cpfa_random_s3004",
+      "collected_vendor": 247,
+      "collected_cpfa": 247,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -41,6 +63,10 @@
       "seed": 3005,
       "run_vendor": "MOCK_20261112-000000_vendor_random_s3005",
       "run_cpfa": "MOCK_20261112-000000_cpfa_random_s3005",
+      "collected_vendor": 231,
+      "collected_cpfa": 231,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -48,6 +74,10 @@
       "seed": 3001,
       "run_vendor": "MOCK_20261112-000000_vendor_powerlaw_s3001",
       "run_cpfa": "MOCK_20261112-000000_cpfa_powerlaw_s3001",
+      "collected_vendor": 306,
+      "collected_cpfa": 306,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -55,6 +85,10 @@
       "seed": 3002,
       "run_vendor": "MOCK_20261112-000000_vendor_powerlaw_s3002",
       "run_cpfa": "MOCK_20261112-000000_cpfa_powerlaw_s3002",
+      "collected_vendor": 275,
+      "collected_cpfa": 275,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -62,6 +96,10 @@
       "seed": 3003,
       "run_vendor": "MOCK_20261112-000000_vendor_powerlaw_s3003",
       "run_cpfa": "MOCK_20261112-000000_cpfa_powerlaw_s3003",
+      "collected_vendor": 304,
+      "collected_cpfa": 304,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -69,6 +107,10 @@
       "seed": 3004,
       "run_vendor": "MOCK_20261112-000000_vendor_powerlaw_s3004",
       "run_cpfa": "MOCK_20261112-000000_cpfa_powerlaw_s3004",
+      "collected_vendor": 315,
+      "collected_cpfa": 315,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -76,6 +118,10 @@
       "seed": 3005,
       "run_vendor": "MOCK_20261112-000000_vendor_powerlaw_s3005",
       "run_cpfa": "MOCK_20261112-000000_cpfa_powerlaw_s3005",
+      "collected_vendor": 284,
+      "collected_cpfa": 284,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -83,6 +129,10 @@
       "seed": 3001,
       "run_vendor": "MOCK_20261112-000000_vendor_clustered_s3001",
       "run_cpfa": "MOCK_20261112-000000_cpfa_clustered_s3001",
+      "collected_vendor": 353,
+      "collected_cpfa": 353,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -90,6 +140,10 @@
       "seed": 3002,
       "run_vendor": "MOCK_20261112-000000_vendor_clustered_s3002",
       "run_cpfa": "MOCK_20261112-000000_cpfa_clustered_s3002",
+      "collected_vendor": 374,
+      "collected_cpfa": 374,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -97,6 +151,10 @@
       "seed": 3003,
       "run_vendor": "MOCK_20261112-000000_vendor_clustered_s3003",
       "run_cpfa": "MOCK_20261112-000000_cpfa_clustered_s3003",
+      "collected_vendor": 367,
+      "collected_cpfa": 367,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -104,6 +162,10 @@
       "seed": 3004,
       "run_vendor": "MOCK_20261112-000000_vendor_clustered_s3004",
       "run_cpfa": "MOCK_20261112-000000_cpfa_clustered_s3004",
+      "collected_vendor": 352,
+      "collected_cpfa": 352,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     },
     {
@@ -111,6 +173,10 @@
       "seed": 3005,
       "run_vendor": "MOCK_20261112-000000_vendor_clustered_s3005",
       "run_cpfa": "MOCK_20261112-000000_cpfa_clustered_s3005",
+      "collected_vendor": 361,
+      "collected_cpfa": 361,
+      "first_differing_minute": null,
+      "build_differs": true,
       "equal": true
     }
   ]

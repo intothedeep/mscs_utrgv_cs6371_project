@@ -8,9 +8,13 @@ Usage:
 <root> pairs each vendor run with the cpfa run of the same (distribution, seed) and compares the
 same values. The expected pairs come from schema.SET_CELLS for the set in the manifests, so a
 missing run is a failure, never a quiet pass. A run marked failed by run_argos.py is a mismatch.
+A pair also fails when both arms used one build (same controller and loop lib_sha, N2): equal rows from
+one build prove nothing. Each pair records collected_vendor, collected_cpfa, first_differing_minute, equal and
+build_differs. The json records the criteria file path and its sha256 (prereg/S0_invariance.json), and the
+distinct prereg_sha values of the manifests (N1). A mock root has no mock criteria file: those fields are null.
 A root is mock or real, never both. --out must sit in results/mock for a mock root and in results/real
 for a real root (run_io.out_kind_refusal, D-038). A mock --out name must end in _MOCK. The json records the sha of this file and of run_io.py.
-Exit 0 only when every expected pair is equal. A failure names the pair and the first differing
+Exit 0 only when every expected pair is equal on two builds. A failure names the pair and the first differing
 minute. Standard library, schema.py, run_io.py and analyze_io.py only (no third-party package).
 """
 from __future__ import annotations
@@ -29,6 +33,7 @@ from analyze_io import MOCK_SUFFIX
 __all__ = ["compare_runs", "determinism_line"]
 
 PROJECT = Path(__file__).resolve().parent.parent
+CRITERIA_FILE = "prereg/S0_invariance.json"   # the pre-registered S0 criteria (S0v2 reuses it)
 MARK_FAILED = "failed"        # run_argos.py writes params.failed for a failed run
 VENDOR, CPFA = S.ARMS[0], S.ARMS[1]
 
@@ -57,6 +62,12 @@ def compare_runs(a: dict[str, Any], b: dict[str, Any]) -> dict[str, Any]:
     if a["collected"] != b["collected"]:
         return {"equal": False, "reason": f"collected {a['collected']} != {b['collected']}"}
     return {"equal": True}
+
+
+def build_of(run: dict[str, Any]) -> tuple[Any, Any]:
+    """The (controller, loop) lib_sha of a run: what identifies the build it ran."""
+    lib = run["manifest"][S.K.lib_sha]
+    return lib[S.L.controller], lib[S.L.loop]
 
 
 def expected_pairs(manifests: list[dict]) -> list[tuple[str, int]]:
@@ -129,23 +140,35 @@ def pair_root(root: Path, out: Path) -> int:
         name = f"{S.K.distribution}={distribution} {S.K.seed}={seed}"
         if a is None or b is None:
             result = {"equal": False, "reason": f"missing run: {VENDOR} {a is not None}, {CPFA} {b is not None}"}
+            build_differs = None
         else:
             result = compare_runs(a, b)
+            build_differs = build_of(a) != build_of(b)
         pairs.append({S.K.distribution: distribution, S.K.seed: seed,
-                      "run_vendor": a and a["folder"], "run_cpfa": b and b["folder"], **result})
+                      "run_vendor": a and a["folder"], "run_cpfa": b and b["folder"],
+                      "collected_vendor": a and a["collected"], "collected_cpfa": b and b["collected"],
+                      "first_differing_minute": result.get("first_differing_minute"),
+                      "build_differs": build_differs, **result})
         if not result["equal"]:
             lines.append(f"FAIL pair {name}: {result['reason']}")
+        elif not build_differs:
+            lines.append(f"FAIL pair {name}: both arms used one build {build_of(a)}, equal rows prove nothing")
     n_equal = sum(p["equal"] for p in pairs)
+    n_pass = sum(p["equal"] and p["build_differs"] for p in pairs)
+    criteria = None if is_mock else PROJECT / CRITERIA_FILE
     out.parent.mkdir(parents=True, exist_ok=True)
     here = Path(__file__).resolve()
     out.write_text(json.dumps({
         "title": ("MOCK DATA. " if is_mock else "") + "Invariance: switch off equals vendor",
         S.K.mock: int(is_mock), "root": str(root), "pairs_total": len(pairs), "pairs_equal": n_equal,
+        "pairs_pass": n_pass, "criteria_file": None if is_mock else CRITERIA_FILE,
+        "criteria_sha256": criteria and sha256_of(criteria),
+        "manifest_prereg_sha": sorted({r["manifest"][S.K.prereg_sha] for r in runs}, key=str),
         "code_file": here.name, "invariance_sha256": sha256_of(here),
         "run_io_sha256": sha256_of(here.with_name("run_io.py")), "pairs": pairs}, indent=2) + "\n")
-    print("\n".join(lines + [f"{'PASS' if n_equal == len(pairs) else 'FAIL'} "
-                             f"{n_equal} of {len(pairs)} pairs equal, written to {out}"]))
-    return 0 if n_equal == len(pairs) else 1
+    print("\n".join(lines + [f"{'PASS' if n_pass == len(pairs) else 'FAIL'} "
+                             f"{n_pass} of {len(pairs)} pairs equal on 2 builds, written to {out}"]))
+    return 0 if n_pass == len(pairs) else 1
 
 
 def main(argv: list[str]) -> int:

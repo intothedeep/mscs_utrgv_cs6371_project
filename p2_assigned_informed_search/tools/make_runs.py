@@ -15,12 +15,16 @@ One call plans a whole batch: every listed arm gets the same (distribution, seed
 shared control arm (`cpfa`) pairs with every idea arm by seed (D-022).
 An arm-params file is a JSON object {attribute: value}. Each pair goes verbatim onto the <CPFA>
 node of that arm's run.argos. The switch is set by the arm name, never by the file.
+Each run folder also gets plan.json: the sha256 of the criteria file that governs the set (S0, S0det,
+S0v2: prereg/S0_invariance.json, S1: S1_headroom.json, S2: S2_tuning.json, else null with a reason) and the
+sha of this file. run_argos.py copies both into the manifest.
 Why this tool does not write manifest.json: run_argos.py is its only writer (M2-05).
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import itertools
 import json
 import re
@@ -31,8 +35,8 @@ from pathlib import Path
 
 import schema as S
 
-__all__ = ["PROJECT", "PARAM_SET", "build_argos", "parse_seeds", "plan_cells", "load_arm_params",
-           "expand_grid"]
+__all__ = ["PROJECT", "PARAM_SET", "PLAN_FILE", "TOOL_SHA_KEY", "TOOLS_DIRTY_KEY", "build_argos",
+           "parse_seeds", "plan_cells", "load_arm_params", "expand_grid", "criteria_stamp"]
 
 PROJECT = Path(__file__).resolve().parent.parent
 TEMPLATE = PROJECT / "src" / "experiments" / "Random_CPFA_r24_tag256_10by10.xml"
@@ -54,6 +58,15 @@ CONFIG_ATTRIBUTES = {"SearchMode": "search_mode", "RHalo": "r_halo", "QMap": "q_
                      "TRes": "t_res", "BlockTour": "block_tour"}
 CONFIG_START = {"search_mode": "walk", "r_halo": "0", "q_map": "0", "t_res": "60", "block_tour": "0"}
 GRID_SET = "S2"                         # a factorial grid is the S2 batch (D-029)
+# M2 recover (D-044, N1 and N3). plan.json sits in each planned run folder: run_argos.py is the only
+# manifest writer, so this tool hands it the criteria sha and its own sha through this file.
+# The two manifest keys below live in `params`, which the schema leaves open (check_runs.py).
+PLAN_FILE = "plan.json"
+TOOL_SHA_KEY, TOOLS_DIRTY_KEY = "tool_sha", "tools_dirty"
+PREREG_DIR = PROJECT / "prereg"
+# Criteria file that governs each set (S0v2 reuses the S0 file, its `applies_to_sets`).
+CRITERIA_OF_SET = {"S0": "S0_invariance.json", "S0det": "S0_invariance.json",
+                   "S0v2": "S0_invariance.json", "S1": "S1_headroom.json", "S2": "S2_tuning.json"}
 ARM_NAME = re.compile(rf"^{re.escape(S.ABLATION_ARM_PREFIX)}[a-z0-9-]+$")
 
 
@@ -173,6 +186,20 @@ def merge_configs(old: list[dict[str, str]], new: list[dict[str, str]]) -> list[
     return list(merged.values())
 
 
+def criteria_stamp(set_name: str, prereg_dir: Path = PREREG_DIR) -> dict[str, str | None]:
+    """{prereg_file, prereg_sha (full sha256), prereg_reason}. The sha is null with a reason when no file governs."""
+    name = CRITERIA_OF_SET.get(set_name)
+    if name is None:
+        return {"prereg_file": None, "prereg_sha": None,
+                "prereg_reason": f"no criteria file is mapped to set {set_name}"}
+    path = prereg_dir / name
+    if not path.is_file():
+        return {"prereg_file": f"prereg/{name}", "prereg_sha": None,
+                "prereg_reason": f"prereg/{name} does not exist yet"}
+    return {"prereg_file": f"prereg/{name}", "prereg_sha": hashlib.sha256(path.read_bytes()).hexdigest(),
+            "prereg_reason": None}
+
+
 def build_argos(template: str, arm: str, distribution: str, seed: int, set_name: str,
                 extra: dict[str, str]) -> str:
     """The run.argos text. Library paths are absolute (the run folder is the working directory)."""
@@ -268,9 +295,12 @@ def main(argv: list[str]) -> int:
         print(f"refused: {err}")
         return 1
     template = TEMPLATE.read_text()
+    plan = {**criteria_stamp(args.set_name),
+            "make_runs_sha": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]}
     for arm, distribution, seed in cells:
         run_dir = folder / fresh_runid(folder, arm, distribution, seed)
         run_dir.mkdir(parents=True)
+        (run_dir / PLAN_FILE).write_text(json.dumps(plan, indent=2) + "\n")
         (run_dir / S.FILE_ARGOS).write_text(build_argos(template, arm, distribution, seed,
                                                         args.set_name, arm_params.get(arm, {})))
     write_configs(folder, arms, arm_params)

@@ -1,0 +1,48 @@
+{
+  "dropped_run": "20261116-174159_cpfa_powerlaw_s1029",
+  "filtered_csv": "results/real/S1/runs_prereg_rule.csv",
+  "gaps": {
+    "n_runs_scanned": 122,
+    "n_gap_runs": 5,
+    "gap_runs": [
+      {
+        "run": "runs/S0/20261116-173936_cpfa_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S0/20261116-173936_vendor_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S0det/20261116-173926_vendor_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S0det/20261116-173927_vendor_random_s3001",
+        "score_line": 216,
+        "last_per_minute_row": 215,
+        "gap": 1
+      },
+      {
+        "run": "runs/S1/20261116-174159_cpfa_powerlaw_s1029",
+        "score_line": 199,
+        "last_per_minute_row": 198,
+        "gap": 1
+      }
+    ],
+    "runs_without_score_line": []
+  },
+  "powerlaw_29_sensitivity": {
+    "status": "sensitivity only, not a pre-registered reading",
+    "n_runs": 29,
+    "share_random_pooled": 0.9727800829875503,
+    "search_travel_ratio": 1.285955520045274,
+    "sigma_collected": 47.18663812705871
+  }
+}

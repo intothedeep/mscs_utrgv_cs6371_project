@@ -126,7 +126,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <body><div class="wrap">
 <h1>Stage 4: S1 run check</h1>
 
-<p><b>Good: no run breaks the schema.</b></p>
+<p><b>Good: no run breaks the schema. 1 WARN line(s) stay: a delivery in the final step, inside the bound (D-043).</b></p>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">Stage 4 report.</caption>
 <tr><th class="text">field</th><th class="text">value</th></tr>
@@ -134,14 +134,14 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td class="text">Why</td><td class="text">M2 exit 4: the headroom reading trusts only checked runs.</td></tr>
 <tr><td class="text">Input data</td><td class="text">90 run folders of set S1 (real runs).</td></tr>
 <tr><td class="text">Output data</td><td class="text">Log results/real/mvp2/check_S1.log.</td></tr>
-<tr><td class="text">Result</td><td class="text">90 of 90 runs passed, 0 problems.</td></tr>
-<tr><td class="text">Result note</td><td class="text">Good: no run breaks the schema.</td></tr>
+<tr><td class="text">Result</td><td class="text">90 of 90 runs passed, 0 problems, 1 warnings. | run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)</td></tr>
+<tr><td class="text">Result note</td><td class="text">Good: no run breaks the schema. 1 WARN line(s) stay: a delivery in the final step, inside the bound (D-043).</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="fig_stage_check.png" alt="S1 run check"><figcaption class="muted">Runs that passed and failed the check. Why: the analysis trusts only checked runs. Source: results/real/mvp2</figcaption></figure>
 <div class="scroll-x"><table>
-<caption class="muted" style="text-align:left">Failure lines (first 5).</caption>
+<caption class="muted" style="text-align:left">FAIL lines (first 5), then every WARN line.</caption>
 <tr><th class="text">log line</th></tr>
-<tr><td class="text">no FAIL line</td></tr>
+<tr><td class="text">WARN run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)</td></tr>
 </table></div>
 </div></body></html>

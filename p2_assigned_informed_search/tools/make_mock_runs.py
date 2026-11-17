@@ -43,12 +43,18 @@ MOCK_SETS = ("S0", "S0det", "S1", "S2", "S3")
 PREREG_SETS = ("S3",)
 # S0det and S2 are absent from schema.SET_CELLS (they have no fixed cell list), so the cells sit here.
 S0DET_CELL, S0DET_RUNS = ("vendor", "random", 3001), 2     # one cell run twice: the determinism pair
+# D-044 (M2 gate B1): the one mock run whose score line exceeds its last per-minute row, so check_runs.py
+# shows its WARN branch (D-043) on mock data. The gap is 1, inside the bound (0 to 3).
+GAP_RUN, FINAL_STEP_GAP = ("S1", "cpfa", "powerlaw", 1029), 1
+# The two arms of an invariance pair must come from different builds (N2). Mock marks, 12 characters.
+MOCK_BUILD = {"vendor": S.MOCK_MARK + "baseline", "ours": S.MOCK_MARK + "ours"}
 S2_SEED = 1001                                                # first S2 tuning seed (DESIGN 6.1)
 # Arm numbers 90 and 91 lie outside Table 6b on purpose. Values are the XML attributes of run.argos.
 S2_ARM_PARAMS = {
     f"{S.S2_ARM_PREFIX}90": {"SearchMode": "walk", "RHalo": "0", "QMap": "0.5", "TRes": "60", "BlockTour": "1"},
     f"{S.S2_ARM_PREFIX}91": {"SearchMode": "hybrid", "RHalo": "0.6", "QMap": "0.5", "TRes": "60", "BlockTour": "0"},
 }
+TOOL_NAMES = ("run_argos", "make_runs", "schema")   # keys of params.tool_sha (N3)
 BLOCK_ARM, HYBRID_ARM = list(S2_ARM_PARAMS)
 
 
@@ -62,6 +68,13 @@ def mock_cells(set_name: str) -> list[tuple[str, str, int]]:
         return [(a, d, S2_SEED) for a in S2_ARM_PARAMS for d in S.DISTRIBUTIONS]
     arms, seeds = S.SET_CELLS[set_name]
     return [(a, d, s) for a in arms for d in S.DISTRIBUTIONS for s in seeds]
+
+
+def cpfa_attributes(arm: str) -> dict[str, str]:
+    """The <CPFA> attributes of the run.argos a real run of this arm would carry. The vendor has none."""
+    if arm == S.ARMS[0]:
+        return {}
+    return {make_runs.SWITCH: "1" if make_runs.is_informed(arm) else "0", **S2_ARM_PARAMS.get(arm, {})}
 
 
 def stream_arm(arm: str) -> str:
@@ -128,6 +141,9 @@ def build_run(set_name: str, arm: str, distribution: str, seed: int, stamp: str 
     rng = np.random.default_rng(key)
     collected = max(0, round(arm_mean + seed_effect + rng.normal(0, NOISE_SD)))
     per_minute = np.cumsum(rng.multinomial(collected, np.full(12, 1 / 12))).tolist()
+    if (set_name, arm, distribution, seed) == GAP_RUN:
+        collected += FINAL_STEP_GAP   # a delivery in the final step: the score line is ahead of minute 12
+    build = MOCK_BUILD["vendor" if is_vendor else "ours"]
     n_dep = 2 * collected + int(rng.integers(0, 100))
     queries = build_queries(base, n_dep, rng)
     new_rng = np.random.default_rng([*key, 2])                      # schema v2 values
@@ -147,7 +163,7 @@ def build_run(set_name: str, arm: str, distribution: str, seed: int, stamp: str 
         S.K.schema_version: S.SCHEMA_VERSION, S.K.mock: 1, S.K.set: set_name, S.K.arm: arm,
         S.K.distribution: distribution, S.K.seed: seed,
         S.K.git_commit: S.MOCK_MARK, S.K.git_dirty: 0,
-        S.K.lib_sha: {S.L.controller: S.MOCK_MARK, S.L.loop: S.MOCK_MARK, S.L.map: ours(S.MOCK_MARK)},
+        S.K.lib_sha: {S.L.controller: build, S.L.loop: build, S.L.map: ours(build)},
         S.K.xml_sha: S.MOCK_MARK, S.K.prereg_sha: S.MOCK_MARK if set_name in PREREG_SETS else None,
         S.K.nest_radius_xml: 0.25, S.K.nest_radius_eff: 0.456, S.K.respawn: 1,
         S.K.param_set: "xml10", S.K.layout_sha: ours(layout_sha(distribution, seed)),
@@ -156,7 +172,9 @@ def build_run(set_name: str, arm: str, distribution: str, seed: int, stamp: str 
         S.K.params: {S.PA.random_seed: seed, S.PA.max_sim_time_s: S.SIM_SECONDS,
                      S.PA.food_distribution: S.DISTRIBUTION_CODES[distribution],
                      "mock_generator_seed": GEN_SEED,
-                     **({"cpfa_attributes": S2_ARM_PARAMS[arm]} if arm in S2_ARM_PARAMS else {})},
+                     "cpfa_attributes": cpfa_attributes(arm),   # as a real manifest (N4)
+                     make_runs.TOOL_SHA_KEY: {k: S.MOCK_MARK for k in TOOL_NAMES},
+                     make_runs.TOOLS_DIRTY_KEY: 0},
         S.K.env: {S.E.machine: S.MOCK_MARK, S.E.argos: S.MOCK_MARK, S.E.threads: 0},
         S.K.metrics: {
             S.MT.collected: collected, S.MT.sim_time_s: float(S.SIM_SECONDS), S.MT.complete: 1,

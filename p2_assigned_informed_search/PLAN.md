@@ -19,10 +19,10 @@
 - Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
 - M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". Closed 2026-11-16: approach 1 cycle 1 PASS (results/reviews/M1_gate.md). Approach 0 stopped by K1 (D-042). cycle 1/2; recovery 1/2
-- M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". cycle 1/2; recovery 0/2
+- M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". cycle 1/2 ISSUE; recover approach 0 (D-044). cycle 1/2; recovery 0/2
 - M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
-- M4 → S1 → G2: S2 tuning (270 runs), freeze, S3 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit". cycle 1/2; recovery 0/2
+- M4 → S1 → G2: S2 tuning (1,750 runs, or 1,820 with T6, D-046), freeze, S3 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit". cycle 1/2; recovery 0/2
   - Kill R10: M3 not done by 2026-11-22 → S2 skipped, start values frozen, D-row.
 - M5 → S1 → G2, G3, RQ1, RQ3: S3 (300), S4 (300), S5 if time, verdict, report, by 2026-11-27. Exit: TASKS.md "M5 exit". cycle 1/2; recovery 0/2
   - Kill R7: S4 median run > 60 s → S4 reduced to 20 seeds, D-row.
@@ -71,8 +71,8 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-16): 1 of 5 milestones closed (M1 PASS, approach 1 cycle 1). G1 benchmark pass. 24 open (M1-17 carried to M2, M2 3, M3 2, M4 9, M5 9), 32 done. Next: M2-12 cleanup, then M2 gate (S0det 2, S0 30, S1 90 real runs), then M3 gate and the S2 factorial batch. <!-- see TASKS.md -->
-> Gating fact: M1 opens first. M3-01 to M3-03 (pure code) may start during M1 and M2 (DESIGN §7).
+> Current state (2026-11-16): 1 of 5 milestones closed (M1 PASS, approach 1 cycle 1). G1 benchmark pass. M2 review cycle 1/2 ISSUE (B1), recover approach 0 (D-044). 26 open (M2 5, M3 3 incl. M2-14, M4 9, M5 9), 1 in progress (M3-06), 37 done. Next: M2-15 (developer), M2-16 (data-analyst), M2-19 (architect), then M2-17 gate re-run cycle 2 with the M2-18 record, then M3 gate. <!-- see TASKS.md -->
+> Gating fact: M3 runs wait for M2-17 and the M2 review PASS (D-044). Pure code may continue meanwhile (DESIGN §7).
 > Detail: [TASKS.md](./TASKS.md)
 
 ## Open items for the architect

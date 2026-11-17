@@ -117,7 +117,8 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 
 .wrap p, .wrap li { max-width: 100ch; }
-td.text, th.text { white-space: normal; text-align: left; }
+td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 .mockbar { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); padding: 8px 12px; }
@@ -138,8 +139,8 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
 <figure><img src="../S3/fig_boxplot_3dist_MOCK.png" alt="Analysis"><figcaption class="muted">Items collected per distribution, qmap against cpfa, with improvement and 95 % interval above each pair. Why: the verdict rule reads exactly this interval. Source: results/mock/S3</figcaption></figure>
-<figure><img src="../S3/fig_paired_diff_MOCK.png" alt="Analysis"><figcaption class="muted">Mean paired difference per distribution. Why: the verdict reads the paired difference.</figcaption></figure>
-<figure><img src="../S3/fig_branch_shares_MOCK.png" alt="Analysis"><figcaption class="muted">Share of nest departures per search branch. Why: it shows which branch gives the gain.</figcaption></figure>
+<figure><img src="../S3/fig_paired_diff_MOCK.png" alt="Analysis"><figcaption class="muted">Mean paired difference per distribution. Why: the verdict reads the paired difference. Source: results/mock/S3</figcaption></figure>
+<figure><img src="../S3/fig_branch_shares_MOCK.png" alt="Analysis"><figcaption class="muted">Share of nest departures per search branch. Why: it shows which branch gives the gain. Source: results/mock/S3</figcaption></figure>
 <div class="scroll-x"><table>
 <caption class="muted" style="text-align:left">The 3 verdicts are separate, one per distribution. Wilcoxon p, Holm p and detectable size never enter the verdict.</caption>
 <tr><th>distribution</th><th>pairs</th><th>improvement</th><th>95 % interval</th><th>verdict</th><th>Wilcoxon p</th><th>Holm p</th><th>detectable (items)</th></tr>

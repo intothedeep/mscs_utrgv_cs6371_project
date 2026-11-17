@@ -31,7 +31,7 @@ from report_common import (EVAL_SET, MOCK_SUFFIX, THEME, Paths, Stage, bar_figur
 
 PHASE_KIND = {"mvp1": S.KIND_MOCK, "mvp2": S.KIND_REAL}
 PHASE_TITLE = {"mvp1": "Minimum viable product 1 (MVP1)", "mvp2": "Minimum viable product 2 (MVP2)"}
-SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)")
+SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)(?: warnings=(\d+))?")
 MISSING = re.compile(r"SUMMARY .*missing=(\d+)")
 
 
@@ -75,7 +75,9 @@ def stage_check(p: Paths) -> Stage:
     m = SUMMARY.search(log.read_text())
     if m is None:
         return skipped("check", "Run check", what, why, f"{rel(log)} has no SUMMARY line")
-    runs, failed, problems = map(int, m.groups())
+    runs, failed, problems = map(int, m.groups()[:3])
+    warns = [ln for ln in lines if ln.startswith("WARN")]
+    n_warn = int(m.group(4)) if m.group(4) is not None else len(warns)
     fig = p.out / f"fig_stage_check{p.suffix}.png"
     p.out.mkdir(parents=True, exist_ok=True)
     bar_figure(["passed", "failed"], [runs - failed, failed], "Runs", "Run check result", fig, p.is_mock)
@@ -83,11 +85,14 @@ def stage_check(p: Paths) -> Stage:
     return Stage(
         "check", "Run check", what, why,
         input=f"{runs} run folders (generated, mock).", output=f"Log {rel(log)}.",
-        result=[f"{runs - failed} of {runs} runs passed, {problems} problems."],
-        note=("Good: no run breaks the schema." if problems == 0
-              else f"Bad: {failed} runs fail. First lines are in the table."),
-        table=(["log line"], [[ln] for ln in (fails or ["no FAIL line"])],
-               "Failure lines of the check (first 5)."),
+        result=[f"{runs - failed} of {runs} runs passed, {problems} problems, {n_warn} warnings.",
+                *[ln.removeprefix("WARN ") for ln in warns]],
+        note=(("Good: no run breaks the schema." if problems == 0
+               else f"Bad: {failed} runs fail. First lines are in the table.")
+              + (f" {n_warn} WARN line(s) stay: a delivery in the final step, inside the bound (D-043)."
+                 if warns else "")),
+        table=(["log line"], [[ln] for ln in (fails + warns or ["no FAIL or WARN line"])],
+               "FAIL lines (first 5), then every WARN line."),
         figure=(fig.name, f"Runs that passed and failed the check. Why: the analysis trusts "
                 f"only checked runs. Source: {rel(log.parent)}"))
 

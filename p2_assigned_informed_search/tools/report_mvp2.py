@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+from typing import Callable
 
 import analyze
 import schema as S
@@ -23,7 +24,9 @@ K = S.KIND_REAL
 ITEM_HEADER = re.compile(r"^## item (\d+) \(expected exit (\d+)\)", re.MULTILINE)
 EXIT_LINE = re.compile(r"^exit=(-?\d+)\s*$", re.MULTILINE)
 VERDICT_COUNT = re.compile(r"^item 7 count: verdict_files=(\d+)\s*$", re.MULTILINE)
-SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)")
+SUMMARY = re.compile(r"SUMMARY runs=(\d+) failed=(\d+) problems=(\d+)(?: warnings=(\d+))?")
+PASS1_LOG = "x_gate_log_pass1.txt"   # the first gate pass: item 2b holds the S0det runs themselves (N7)
+PASS1_RUNS = re.compile(r"^## item 2b.*?^SUMMARY ran=(\d+) failed=(\d+)", re.MULTILINE | re.DOTALL)
 # TASKS.md M2 exit 5: S0det 2 runs. S0 and S1 come from schema.SET_CELLS (cells x 3 distributions).
 S0DET_RUNS = 2
 GATE_ITEM = {"build": 1, "determinism": 2, "s3_guard": 7}
@@ -62,20 +65,41 @@ def _exit_figure(p: Paths, key: str, title: str, codes: list[int]) -> str:
     return fig.name
 
 
+def _log_counts(p: Paths, body: str, codes: list[int]) -> str:
+    return f"{len(codes)} command(s), {len(body.splitlines())} log lines"
+
+
+def _determinism_counts(p: Paths, body: str, codes: list[int]) -> str:
+    """The 2 runs were made in pass 1 (item 2b). Item 2 of the pass-2 log only compares them (N7)."""
+    pass1 = p.out / PASS1_LOG
+    made = PASS1_RUNS.search(pass1.read_text()) if pass1.is_file() else None
+    if made is None:
+        return _log_counts(p, body, codes)
+    return (f"{made[1]} S0det runs made in {PASS1_LOG} item 2b (ran={made[1]} failed={made[2]}), "
+            f"compared by {len(codes)} command(s) here")
+
+
+def _guard_counts(p: Paths, body: str, codes: list[int]) -> str:
+    rows = p.results / "runs.csv"
+    n_rows = len(analyze.read_runs(rows)) if rows.is_file() else None
+    return (f"{n_rows if n_rows is not None else 'an unread number of'} real runs.csv rows with the mock "
+            f"S3 criteria file, {len(codes)} command(s)")
+
+
 def _gate_stage(p: Paths, key: str, title: str, what: str, why: str, item: int, good: str, bad: str,
-                last_only: bool = False) -> Stage:
+                last_only: bool = False, counts: Callable[[Paths, str, list[int]], str] = _log_counts) -> Stage:
     """Stage that shows the exit codes of one gate-log item. `last_only` judges the last command alone."""
     got = _gate_item(p, item)
     if isinstance(got, str):
         return skipped(key, title, what, why, got, K)
-    _, expected, codes, cmds = got
+    body, expected, codes, cmds = got
     judged = codes[-1:] if last_only else codes
     is_good = all(c == expected for c in judged)
     rows = [[c, str(n)] for c, n in zip(cmds or ["(no command line)"] * len(codes), codes)]
     fig = _exit_figure(p, key, title, codes)
     return Stage(
         key, title, what, why, kind=K,
-        input=f"The saved gate log, item {item} (real run, measured).",
+        input=f"The saved gate log, item {item}: {counts(p, body, codes)} (real run, measured).",
         output=f"{rel(p.out / 'gate_log.txt')}, item {item}: {len(codes)} command(s).",
         result=[f"Exit codes {codes}. Expected {expected}."],
         note=good if is_good else bad,
@@ -98,7 +122,7 @@ def stage_determinism(p: Paths) -> Stage:
         "Run one vendor cell twice and compare the two runs.",
         "M2 exit 2 (kill R1): a paired design needs a run that repeats exactly.", GATE_ITEM["determinism"],
         "Good: the 2 runs match (exit 0).", "Bad: the 2 runs differ or a command failed (kill R1).",
-        last_only=True)
+        last_only=True, counts=_determinism_counts)
 
 
 def stage_invariance(p: Paths) -> Stage:
@@ -115,12 +139,13 @@ def stage_invariance(p: Paths) -> Stage:
     p.out.mkdir(parents=True, exist_ok=True)
     bar_figure(list(by_dist), [sum(x["equal"] for x in v) for v in by_dist.values()],
                "Equal pairs", "Vendor and cpfa pairs that are equal", fig, False)
-    is_good = saved["pairs_equal"] == saved["pairs_total"]
+    n_pass = saved.get("pairs_pass", saved["pairs_equal"])   # a file from before D-044 has no build check
+    is_good = n_pass == saved["pairs_total"]
     return Stage(
         "invariance", title, what, why, kind=K,
         input=f"{saved['pairs_total']} vendor and cpfa pairs of set S0 (real runs).",
         output=f"{rel(path)}.",
-        result=[f"{saved['pairs_equal']} of {saved['pairs_total']} pairs equal."],
+        result=[f"{n_pass} of {saved['pairs_total']} pairs equal."],
         note=("Good: every pair is equal." if is_good else "Bad: a pair differs (kill R2: no S3 run)."),
         table=(["distribution", "pairs", "equal"], rows, "Pairs per distribution."),
         figure=(fig.name, f"Equal vendor and cpfa pairs per distribution. Why: switch off must equal the "
@@ -138,7 +163,8 @@ def stage_check(p: Paths) -> Stage:
     m = SUMMARY.search(text)
     if m is None:
         return skipped("check", title, what, why, f"{rel(log)} has no SUMMARY line", K)
-    runs, failed, problems = map(int, m.groups())
+    runs, failed, problems = map(int, m.groups()[:3])
+    warns = [ln for ln in text.splitlines() if ln.startswith("WARN")]
     fig = p.out / "fig_stage_check.png"
     p.out.mkdir(parents=True, exist_ok=True)
     bar_figure(["passed", "failed"], [runs - failed, failed], "Runs", "S1 run check result", fig, False)
@@ -146,9 +172,13 @@ def stage_check(p: Paths) -> Stage:
     return Stage(
         "check", title, what, why, kind=K,
         input=f"{runs} run folders of set S1 (real runs).", output=f"Log {rel(log)}.",
-        result=[f"{runs - failed} of {runs} runs passed, {problems} problems."],
-        note="Good: no run breaks the schema." if problems == 0 else f"Bad: {failed} runs fail.",
-        table=(["log line"], [[ln] for ln in (fails or ["no FAIL line"])], "Failure lines (first 5)."),
+        result=[f"{runs - failed} of {runs} runs passed, {problems} problems, {len(warns)} warnings.",
+                *[ln.removeprefix("WARN ") for ln in warns]],
+        note=(("Good: no run breaks the schema." if problems == 0 else f"Bad: {failed} runs fail.")
+              + (f" {len(warns)} WARN line(s) stay: a delivery in the final step, inside the bound (D-043)."
+                 if warns else "")),
+        table=(["log line"], [[ln] for ln in (fails + warns or ["no FAIL or WARN line"])],
+               "FAIL lines (first 5), then every WARN line."),
         figure=(fig.name, f"Runs that passed and failed the check. Why: the analysis trusts only checked "
                 f"runs. Source: {rel(log.parent)}"))
 
@@ -203,13 +233,13 @@ def stage_headroom(p: Paths) -> Stage:
     for d, r in done.items():
         clustering = r["pickup_clustering"]
         near = clustering["pickup_near_share_1m"] if clustering["available"] else None
-        rows.append([d, f"{r['share_random_pooled']['value']:.3f}", f"{r['search_travel_ratio']['value']:.3f}",
+        rows.append([d, f"{r['share_random_pooled']['value']:.5f}", f"{r['search_travel_ratio']['value']:.3f}",
                      f"{r['sigma_collected']:.2f}", f"{r['late_phase']['mean_mid_minus_late']:+.2f}",
                      _cell(near, "mean", ".3f")])
     fig = p.out / "fig_stage_headroom.png"
     p.out.mkdir(parents=True, exist_ok=True)
-    bar_figure(list(done), [round(r["share_random_pooled"]["value"], 3) for r in done.values()],
-               "Share of random departures", "Pooled random share per distribution", fig, False)
+    bar_figure(list(done), [round(r["search_travel_ratio"]["value"], 3) for r in done.values()],
+               "Search time / travel time", "Search to travel ratio (primary metric)", fig, False)
     actions = [f"{d}: {a['action']}" for d, rr in saved["table_8"]["per_distribution"].items()
                for a in (rr["share_random_row"], rr["search_travel_row"]) if a]
     return Stage(
@@ -223,8 +253,9 @@ def stage_headroom(p: Paths) -> Stage:
               else "Bad: a distribution has fewer runs than the criteria file needs."),
         table=(["distribution", "random share", "search/travel", "sigma (items)",
                 "mid minus late (items)", "pickup near share 1 m"], rows,
-               "Readings per distribution. The last 2 columns are report-only diagnostics."),
-        figure=(fig.name, "Pooled random share per distribution. Why: Table 8 reads this share first. "
+               "Readings per distribution. Search/travel is the primary metric. Random share has 5 digits. The last 2 columns are report-only diagnostics."),
+        figure=(fig.name, "Search to travel ratio per distribution, the pre-registered primary metric. "
+                "Why: Table 8 reads it first. The table also gives the random share. "
                 f"Source: {rel(path.parent)}"))
 
 
@@ -242,16 +273,19 @@ def stage_s3_guard(p: Paths) -> Stage:
                        f"item 7 of {rel(p.out / 'gate_log.txt')} has no 'item 7 count: verdict_files=<n>' line", K)
     n_verdict = int(count[1])
     refused = codes[-1] != 0
-    fig = _exit_figure(p, "s3_guard", title, codes + [n_verdict])
+    fig = p.out / "fig_stage_s3_guard.png"
+    p.out.mkdir(parents=True, exist_ok=True)
+    bar_figure([*(f"exit of command {i}" for i in range(1, len(codes) + 1)), "verdict files (count)"],
+               [float(c) for c in codes] + [float(n_verdict)], "Exit code, or file count", title, fig, False)
     rows = [[c, str(n)] for c, n in zip(cmds or ["(no command line)"] * len(codes), codes)]
     rows.append(["verdict*.json files under results/real/", str(n_verdict)])
     return Stage(
         "s3_guard", title, what, why, kind=K,
-        input="The saved gate log, item 7 (real run, measured).",
+        input=f"The saved gate log, item 7: {_guard_counts(p, text, codes)} (real run, measured).",
         output=f"{rel(p.out / 'gate_log.txt')}, item 7.",
         result=[f"Exit {codes[-1]} ({'refused' if refused else 'accepted'}). {n_verdict} verdict files."],
         note=("Good: the analysis refused and no verdict file exists." if refused and n_verdict == 0
               else "Bad: the analysis exited 0 or a verdict file exists."),
         table=(["check", "value"], rows, "Exit code of the S3 call and the verdict file count."),
-        figure=(fig, "Exit codes of item 7, last bar the verdict file count. Why: both must show a refusal. "
+        figure=(fig.name, "Exit codes of item 7 and, in the last bar, the verdict file count. Why: both must show a refusal. "
                 f"Source: {rel(p.out)}"))

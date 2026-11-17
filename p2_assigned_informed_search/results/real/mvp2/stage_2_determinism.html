@@ -132,9 +132,9 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><th class="text">field</th><th class="text">value</th></tr>
 <tr><td class="text">What</td><td class="text">Run one vendor cell twice and compare the two runs.</td></tr>
 <tr><td class="text">Why</td><td class="text">M2 exit 2 (kill R1): a paired design needs a run that repeats exactly.</td></tr>
-<tr><td class="text">Input data</td><td class="text">The saved gate log, item 2 (real run, measured).</td></tr>
-<tr><td class="text">Output data</td><td class="text">results/real/mvp2/gate_log.txt, item 2: 2 command(s).</td></tr>
-<tr><td class="text">Result</td><td class="text">Exit codes [0, 0]. Expected 0.</td></tr>
+<tr><td class="text">Input data</td><td class="text">The saved gate log, item 2: 2 S0det runs made in x_gate_log_pass1.txt item 2b (ran=2 failed=0), compared by 3 command(s) here (real run, measured).</td></tr>
+<tr><td class="text">Output data</td><td class="text">results/real/mvp2/gate_log.txt, item 2: 3 command(s).</td></tr>
+<tr><td class="text">Result</td><td class="text">Exit codes [0, 0, 0]. Expected 0.</td></tr>
 <tr><td class="text">Result note</td><td class="text">Good: the 2 runs match (exit 0).</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
@@ -143,6 +143,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <caption class="muted" style="text-align:left">Commands of gate-log item 2 and their exit codes.</caption>
 <tr><th class="text">command</th><th>exit</th></tr>
 <tr><td class="text">OMP_NUM_THREADS=1 timeout 300 uv run python tools/run_argos.py runs/S0det</td><td>0</td></tr>
+<tr><td class="text">OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S0det --log /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m2c2/m2brk/check_S0det.log</td><td>0</td></tr>
 <tr><td class="text">OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py --determinism runs/S0det/20261116-173926_vendor_random_s3001 runs/S0det/20261116-173927_vendor_random_s3001</td><td>0</td></tr>
 </table></div>
 </div></body></html>

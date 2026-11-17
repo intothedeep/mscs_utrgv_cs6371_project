@@ -178,6 +178,8 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
 
 ### M2 exit (runnable, runner: main session)
 
+Cycle 1/2 gave ISSUE (`results/reviews/M2_gate.md`). Recover approach 0 extends this exit with items 10 and 11 (D-044). No old item is removed or loosened.
+
 0. Precondition: `prereg/S0_invariance.json` and `prereg/S1_headroom.json` are committed and their D-row exists (M2-08).
 1. `build_ours/` builds from `src/` with the same configure command used for `build_baseline/`, with no error.
 2. Determinism: `make_runs.py --set S0det --arm vendor --dist random --seeds 3001 --repeat 2`, then `run_argos.py runs/S0det`. Then `invariance.py --determinism` on the 2 runs exits 0.
@@ -188,6 +190,11 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
 7. `analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/runs.csv` exits nonzero (mock criteria on real rows, D-038), and no `verdict*.json` appears under `results/real/` (D-041).
 8. `report.py --phase mvp2` writes the stage reports and `results/real/mvp2/index.html`.
 9. Gate review: reviewer, `cycle 1/2; recovery 0/2`.
+10. B1 mock gap (D-043 rule on mock data, D-044). After `make_mock_runs.py` re-writes `mock/runs/`:
+    - `check_runs.py mock/runs` exits 0 and prints at least 1 `WARN` line for a score minus last per-minute gap of 1 to 3.
+    - On a scratchpad copy of that mock run, a gap of 4 makes `check_runs.py` exit nonzero and name the score. A gap of −1 does the same.
+    - `DESIGN.md` §6.6 item 2 states the D-043 rule (bound 3, WARN, else FAIL).
+11. N2 different builds. `invariance.py runs/S0` refuses a pair whose 2 arms carry the same `lib_sha`. Breakage on a scratchpad copy: one `cpfa` manifest given the vendor `lib_sha` makes it exit nonzero and name the pair. Mock S0 still reports 15 of 15 (M1 exit 8).
 - Kill R1: exit 2 fails → stop, root-cause memo, no paired design until fixed.
 - Kill R2: exit 3 has any mismatch → no S3 run until fixed.
 - A schema change needed by real code sends that slice back to M1 (bump `schema_version`, regenerate the mock).
@@ -261,13 +268,66 @@ Plan: `results/reviews/M1_recover_architect.md` §6. Cases and AC lines: `result
   - Static: the `tools/run_argos.py` literals (`"n_departures"`, `"layout_sha"`, `"n_crowd_switch"`, `"n_halo_dropped"`, `"n_giveup"`, `"n_spiral_start"`, `"nest_radius_xml"`, `"nest_radius_eff"`, `"wall_s"`) come from `schema.py` names.
   - Static: the M1-02 grep passes: each name of `RUNS_COLUMNS` as a quoted literal in `tools/*.py` matches only `schema.py`.
   - Depends on: M1-13 (same file, T6 edit).
-- [x] M2-10 → M2: M2 gate run (main session)
+- [x] M2-10 → M2: M2 gate run (main session) (AC PARTIALLY MET: second Gate line has no record, N11; see M2-18)
   - Gate: M2 exit 0 to 8 in order. S0 is 30 runs. S0det is 2 runs. S1 is 90 runs. Log to `results/real/mvp2/gate_log.txt`.
   - Gate: records whether the vendor build accepts our attributes (DESIGN §10).
   - Depends on: M2-01 to M2-09, M2-12, M1 gate PASS.
-- [ ] M2-11 → M2 → RQ1: headroom memo (data-analyst)
+- [x] M2-11 → M2 → RQ1: headroom memo (data-analyst)
   - Static: `results/real/S1/headroom_memo.md` names the Table 8 action that fired, with paths to `headroom.json`. No retyped number.
   - Depends on: M2-10.
+
+### Tactic: recover approach 0, one fix round then one gate run (kill: K1, a second gate ISSUE)
+
+Review: `results/reviews/M2_gate.md` (cycle 1/2 ISSUE, B1 and N1 to N13). Handling: D-044. No architect plan file exists for this round. D-044 and the review "To close" text are the plan.
+
+- [x] M2-15 → M2: one developer round: B1 mock gap, N1, N2, N3, N4, N6, N7 (developer)
+  - Static B1: `make_mock_runs.py` writes at least 1 mock run whose score line minus last `forage_per_minute.csv` row is 1 to 3, and all other mock runs keep gap 0. The generator makes it. No `mock/runs` file is edited by hand. Run count stays 428 (M1 exit 1).
+  - Static B1: the gap run is not in mock S0 or S0det, so M1 exits 8 and 9 still compare equal runs.
+  - Static N1: `invariance.py` root mode writes per pair the `prereg/S0_invariance.json` `output.per_pair_fields`: `distribution`, `seed`, `collected_vendor`, `collected_cpfa`, `first_differing_minute`, `equal`. It also writes the criteria file path and its sha256 (`rules/measurement.md` §4.1).
+  - Static N1: the mock twin `invariance_MOCK.json` keeps the same keys. `prereg/` holds no `S0_invariance_MOCK.json` (checked 2026-11-16). The developer names the criteria path the mock output records, in the report.
+  - Static N2: `invariance.py` root mode refuses a pair whose vendor and `cpfa` manifests carry the same `lib_sha` (controller or loop). The same check runs on mock and real. Mock S0 pairs carry arm-distinct marked `lib_sha` values (`MOCK_MARK` based, set in `make_mock_runs.py`), so M1 exit 8 still gives 15 of 15. `check_runs.py` skips `lib_sha` for mock runs (`check_runs.py:139`), so it needs no edit.
+  - Static N3: new manifests pin the recorder: `params.tool_sha` (`run_argos`, `make_runs`, `schema`, 12 hex each) and `params.tools_dirty` (`tools/run_argos.py:12`). Mock manifests carry the same keys (`make_mock_runs.py` `TOOL_NAMES`). The 122 saved manifests are not edited. Whether these keys change the contract is M2-19 (architect).
+  - Static N4: `run_argos.py` strips terminal colour codes before it writes `env.argos`. The 122 saved manifests are not edited. The real-only key `params.cpfa_attributes` is listed in the report for the architect.
+  - Static B1 and N6: the mvp1 check stage page (`report.py --phase mvp1`) shows the `WARN` line count of the mock `check_runs.py` output in its "what was bad or good" field. The mvp2 stage 4 page does the same for `check_S1.log`.
+  - Static N7: stage 7 figure axis matches what it draws. Stage 2 names `x_gate_log_pass1.txt` item 2b as the source of the 2 runs. Stage 6 figure shows `search_travel_ratio` (the pre-registered primary metric), and prints `share_random` with 4 decimals. Stages 1, 2 and 7 give input counts.
+  - Static: `schema.py` and `check_runs.py` have no diff. If a fix needs either, the developer stops and hands it back (M2 exit 4). `results/real/` outputs are not edited (M2-17 re-runs them).
+  - Static: developers never run. Every run check is a Gate line in M2-17.
+  - Depends on: D-044.
+- [x] M2-16 → M2 → RQ1: N10 sensitivity, N13, N5 memo fix (data-analyst)
+  - Static N10: `results/real/S1/headroom_prereg_rule.json` (D-045 evidence) names the script that wrote it and gives the S1 Table 8 readings under the original rule: runs with score minus last per-minute row ≠ 0 do not pass `check_runs.py` (the rule at S1 run time). Beside it, the D-043 reading from `headroom.json`.
+  - Static N10: it states per distribution whether the `failure_condition.incomplete` clause of `prereg/S1_headroom.json` fires under the original rule, and whether any Table 8 action differs. If any differs, the original-rule reading governs (D-044). Numbers come from saved files only (`runs.csv`, manifests, `forage_per_minute.csv`).
+  - Static N10: `git diff prereg/S1_headroom.json results/real/S1/headroom.json` is empty.
+  - Static N13: a section "N13" in `results/real/S1/headroom_memo.md` lists the options (the tool consults `check_runs.py`, or the clause rests on the gate order) with a pick. No `analyze*.py` edit in this row. A code change needs a D-row first, then its own row.
+  - Static N5: `results/real/mvp2/root_cause_item4c.md` gives the gap count over all 122 runs (S1, S0, S0det) from saved outputs, and the derivation or the label "chosen with margin, no derivation" for the bound 3.
+  - Depends on: D-044.
+- [x] M2-17 → M2: M2 gate re-run, cycle 2 (main session)
+  - Gate, first: renames, no `rm`. `mock/runs/` → `mock/x_runs_v4/`. `results/mock/` → `results/x_mock_v4/`. `results/real/S0/invariance.json` → `x_invariance_v1.json`. `results/real/mvp2/gate_log.txt` → `x_gate_log_cycle1.txt`.
+  - Gate: M1 exits 1 to 10 re-run in order on the new mock and pass, logged whole to `results/mock/mvp1/gate_log.txt` (M1 exit 12 path). M1 exit 2 shows the gap run as `WARN`. The mvp1 check stage page shows it, rendered and read.
+  - Gate: M2 exit 10 (mock gap WARN, gap 4 and gap −1 breakage on scratchpad copies) and M2 exit 11 (same-build breakage).
+  - Gate: M2 exit 3 re-run. `invariance.json` meets the `prereg/S0_invariance.json` `output` clause (N1): per-pair fields, criteria path and sha256. 15 of 15.
+  - Gate: `check_runs.py runs/S0` and `runs/S0det` run and logged (N5). The exit-4 evidence line is `git diff 5d42dd1 HEAD -- tools/check_runs.py tools/schema.py`, logged whole.
+  - Gate: `runs.csv` and `S1/headroom.json` re-run byte-equal, unless a D-row changes their code first.
+  - Gate: the script named in `results/real/S1/headroom_prereg_rule.json` re-run. Its output equals the saved file (`cmp`).
+  - Gate: `report.py --phase mvp2` re-written. Pages rendered and read. M2-18 record in the gate log.
+  - Gate: log to `results/real/mvp2/gate_log.txt`, whole output (M1-17). A failed item gets a root-cause memo.
+  - Then reviewer, `cycle 2/2; recovery 0/2`. A second ISSUE fires K1 (`skills/recover`).
+  - Depends on: M2-15, M2-16. M2-18 is written in this gate log.
+- [x] M2-18 → M2: record of the M2-10 second Gate line, vendor attributes (main session, N11)
+  - Gate: the M2-17 gate log has one line: "vendor attributes: not tested. The vendor arm ran without our attributes (M2-04 static AC). Evidence: vendor `run.argos` files carry no added attribute (`results/reviews/M2_gate.md` §5)."
+  - Static: `DESIGN.md` §10 line 800 open item is closed by system-architect with the same words, or stays open with a pointer to this record (M2-19).
+  - Depends on: none.
+- [x] M2-19 → M2: architect notes from the M2 review: N3 pin key, N4 manifest key difference, N12, DESIGN §10 vendor attributes (system-architect)
+  - Static N3: `DESIGN.md` states how the recorder `tools/run_argos.py` is pinned in a manifest. If that needs a new key, the DESIGN text marks it as a schema change that goes back to M1 (M2 exit last bullet).
+  - Static N4: `DESIGN.md` §6 says whether `params.cpfa_attributes` (real only) and `params.mock_generator_seed` (mock only) are allowed differences of the single contract.
+  - Static N12: M3 exit 6 (S0v2) names the build change it tests, since S0 already ran on v3 with the M3 hooks.
+  - Static N11: `DESIGN.md` §10 line 800 is closed as "not tested, vendor arm runs without the attributes" or points to M2-18.
+  - Static: these are DESIGN text edits only. A schema change is not made in this row.
+  - Depends on: none. Done before the M3 runs (D-044).
+
+### Open items from the M2 cycle 1 review (non-blocking)
+
+- N10 (open item, owner-level, handled by D-044): D-043 changed what "passes check_runs.py" means after the S1 run. Handling: M2-16 reports the reading under the original rule beside the D-043 reading. The original rule governs if they differ. `prereg/S1_headroom.json` is not edited. D-045 records the consequence (powerlaw `not_evaluated`, `results/real/S1/headroom_prereg_rule.json`). Not resolved at owner level. It is reported to the owner in the next summary (`results/reviews/M2_gate.md` N10).
+- N10 (open item, owner report): D-043 cites the owner's delegation as repo-root `CLAUDE.md` 2026-11-12. The `DECISIONS.md` header dates that rule 2026-11-12. The repo-root line is dated 2026-11-10, under the `01_pheromone` lines. Reported to the owner in the next summary.
 
 ## M3: MVP3 map and benchmark (by 2026-11-21)
 

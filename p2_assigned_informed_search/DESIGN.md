@@ -142,7 +142,7 @@ Our method adds new parameters (Table 6). The baseline has no such knobs.
 | F4-c | Equal budget: same tuner, same candidate count, same tuning seeds, applied to the baseline's 7 parameters | Required whenever F4-b is used |
 
 - **Recommendation: F4-a.**
-- Tuning budget, pre-registered: one factorial batch, 24 configs plus a `cpfa` control (T6 adds 1), 10 tuning seeds, 3 distributions. 750 to 780 runs, about 75 to 78 min (§6.3, D-029).
+- Tuning budget, pre-registered: one factorial batch, 24 configs plus a `cpfa` control (T6 adds 1), tuning seeds random 10, powerlaw 30, clustered 30, 3 distributions. 1,750 to 1,820 runs, about 175 to 182 min (§6.3, D-029, D-046).
 - One parameter set for all 3 distributions. The metric is the sum of mean collected over the 3 distributions, under a per-distribution no-harm guard (D-023).
 - Why one set: the baseline uses one set for all 3 (F3-a). Per-distribution tuning would give our arm knowledge the baseline lacks.
 - If F4-b is ever opened, the headline stays "vs the shipped baseline" [TASK: "original CPFA"]. The equal-budget comparison is reported beside it. This is fixed now, before any run.
@@ -523,7 +523,7 @@ G1 lines (draft, pre-registered in `prereg/G1_bench.json` before the first bench
 | --- | --- | --- | --- | --- | --- |
 | S0 invariance | vendor, `cpfa` (switch off) | 3 | 3001 to 3005 | 30, plus 2 determinism | §4.3 |
 | S1 headroom and noise | `cpfa` | 3 | 1001 to 1030 | 90 | branch shares, travel and search split, baseline noise |
-| S2 tuning, one factorial batch (D-029) | `cpfa` control, 24 `qmap` configs, T6 if ready | 3 | 1001 to 1010 | 750, or 780 with T6 | §6.3 |
+| S2 tuning, one factorial batch (D-029) | `cpfa` control, 24 `qmap` configs, T6 if ready | 3 | random 1001 to 1010, powerlaw and clustered 1001 to 1030 (D-046) | 1,750, or 1,820 with T6 (D-046) | §6.3 |
 | S3 evaluation, F1-a (primary) | `cpfa`, `qmap` frozen | 3 | 2001 to 2050 | 300 | G2, G3 |
 | S4 sensitivity, F1-b | `cpfa`, `qmap` frozen | 3 | 2001 to 2050 | 300 | nest radius reading |
 | S5 ablation (RQ3) | `qmap` minus one tactic | 3 | 2001 to 2050 | ≤ 300 | which part gives the effect |
@@ -572,29 +572,43 @@ Table 6. Method parameters (start value first, all inference)
 | `block_tour` (T6) | off | on, one extra config, only if ready (D-029) | GCFA Algorithm 1 |
 | `dist_cap` | none | fixed. 3 m if R4 or Table 8 fires (D-029) | far targets cost a fixed-time count |
 
-Table 6b. S2 batch (D-029)
+Table 6b. S2 batch (D-029, D-046)
 
-| Part | Factors and levels | Configs | Runs (× 10 seeds × 3 distributions) |
+| Part | Factors and levels | Configs | Runs (× 70 = random 10 + powerlaw 30 + clustered 30 seeds, D-046) |
 | --- | --- | --- | --- |
-| Full factorial | `search_mode` 3 × `r_halo` 2 × `q_map` 2 × `t_res` 2 | 24 | 720 |
-| Shared control (D-022) | `cpfa` (switch off) | 1 | 30 |
-| T6, only if code is ready at the cut-off | start config + `block_tour` on | 0 or 1 | 0 or 30 |
-| Total | | 25 or 26 | 750 or 780, about 75 to 78 min at about 6 s per run (inference) |
+| Full factorial | `search_mode` 3 × `r_halo` 2 × `q_map` 2 × `t_res` 2 | 24 | 1,680 |
+| Shared control (D-022) | `cpfa` (switch off) | 1 | 70 |
+| T6, only if code is ready at the cut-off | start config + `block_tour` on | 0 or 1 | 0 or 70 |
+| Total | | 25 or 26 | 1,750 or 1,820, about 175 to 182 min at about 6 s per run (inference, D-046) |
 
 1. Batch cut-off: the commit of `prereg/S2_tuning.json`. Configs not ready then do not enter (D-029).
 2. Fixed values set before the batch, from saved readings only:
    - R4: `targets_reached_share` < 50 % in SMK (start config) → `dist_cap` 3 m in every `qmap` config.
    - Table 8: `search_s / travel_s` < 1 in S1 → `dist_cap` 3 m in every `qmap` config.
    - R13: `fallback_random` share > 20 % in SMK → `r_res` 0.5 m in every `qmap` config.
-3. Seeds 1001 to 1010, paired across configs. All configs run in one batch on one build (D-022).
-4. No-harm guard (D-023). For each distribution d:
-   - Δ_d = mean `collected`(config) − mean `collected`(`cpfa` control), on the 10 tuning seeds.
-   - δ_d = 2 · σ_d · √(2/10). σ_d = S1 standard deviation of `collected` for d (`results/real/S1/headroom.json`).
+3. Seeds, paired across configs. All configs run in one batch on one build (D-022).
+   - N_d: random 1001 to 1010 (10), powerlaw 1001 to 1030 (30), clustered 1001 to 1030 (30) (D-046).
+   - Why: the full S1 block gives the control the S1 collapse share. A 10-seed σ̂ hinges on one powerlaw seed (D-046).
+   - Budget fallback: SMK median `wall_s` > 10,800 s / runs → powerlaw 1001 to 1020 (D-046).
+   - Check: the S2 `cpfa` control equals S1 `collected` per (distribution, seed) where S1 has a valid run. Any mismatch stops S2 as R2 (D-046).
+   - Blocking: report-only, Δ_d split by the control's regime per seed (D-046).
+   - Idea analyses (`prereg/idea_halo.json`, `prereg/idea_block_tour.json`, `prereg/idea_search_mode.json`) filter S2 rows to seeds 1001 to 1010, per their `seed_rules` and `seeds` keys. The halo and T6 `rows` keys do not filter by seed, so each analysis applies the filter itself (D-046).
+4. No-harm guard (D-023, D-045, D-047). For each distribution d:
+   - Δ_d = mean `collected`(config) − mean `collected`(`cpfa` control), on the N_d tuning seeds.
+   - (a) δ_d = 2 · σ̂_d · √(2/N_d), named `delta_d_S2`. σ̂_d = standard deviation (ddof 1) of the S2 control's `collected` over its N_d seeds (D-045, D-047).
    - A config is eligible only if Δ_d ≥ −δ_d for all 3 distributions.
+   - (b) Collapse guard, powerlaw and clustered (D-047):
+     - Collapse flag per run: `collected < X_d`. X_d = 0.6 · mean `collected` of the control runs of d with `share_pheromone` = 0. The factor 0.6 is post hoc on S1. The formula is fixed before S2.
+     - b = seeds where the control is normal and the config collapses. c = the reverse.
+     - Exact one-sided sign test: P(X ≥ b | n = b + c, p = 0.5) < 0.05 → ineligible. numpy or `math.comb` only (D-011).
+   - Why (b): the mean guard trips only at about 9 flips of 18 normal clustered seeds, and gains on other seeds can mask it. The sign test trips at 5 (`results/reviews/S2_design_update.md` §3.1, D-047).
 5. Pick: among eligible configs, the largest sum over 3 distributions of mean `collected`.
 6. Tie: the config with fewer changes from the start values, then Table 6b row order.
+   - Near-tie set, report-only: configs whose summed paired difference to the best has a 95 % bootstrap interval covering 0. Printed beside the pick. It never changes the pick (D-048).
 7. No eligible `qmap` config: freeze the start values, D-row, root-cause memo.
 8. Main effects and two-factor interactions are reported, descriptive only. No improvement is claimed from tuning seeds (D-022).
+   - Report-only, pre-registered: collapse count per config and distribution, and the `q_map` 0.5 vs 0 contrast on it, paired by seed, pooled over the other factors (D-049).
+   - Also report-only: `collision_s` median, `share_pheromone` pooled, `near_pickup_target_share` (D-049). No schema change.
 9. Freeze in a D-row before S3. Never re-tune on evaluation seeds.
 
 ### 6.4 Run layout
@@ -629,6 +643,15 @@ p2_assigned_informed_search/
   - Code: one function in `tools/run_io.py`. Callers: `collect_runs.py`, `analyze.py` (set, `--headroom`, `--bench`), `invariance.py`, `report.py`.
   - A report page may show a stage of the other kind. Its title and the index table name that kind. Its file name carries the kind of its data (`_MOCK` only for mock data, D-020).
 - `manifest.json` adds: `schema_version`, `mock`, `arm`, `distribution`, `seed`, `set`, `git_commit`, `git_dirty`, `lib_sha` (controller, loop functions, `map` (D-034 item 6, D-039), each 12 hex), `xml_sha`, `prereg_sha`, `nest_radius_xml`, `nest_radius_eff` (parsed from the log), `respawn`, `param_set`, `layout_sha`, `env` (machine, ARGoS 3.0.0-beta59, threads), `wall_s`.
+- Recorder pin (M2 review N3, D-044):
+  - New manifests pin the recorder inside `params`: `params.tool_sha` (`run_argos`, `make_runs`, `schema`, 12 hex each) and `params.tools_dirty`.
+  - This is inside the contract. `params` is an open object (`tools/schema.py` `PARAM_KEYS`, "runs may add more"; `rules/measurement.md` §2.1).
+  - No top-level manifest key and no `runs.csv` column is added. So it is not a schema change and nothing goes back to M1.
+  - The 122 manifests written before M2-15 carry no recorder pin. They stay unedited. Their recorder is identified by `git_commit` only.
+- Allowed manifest differences between kinds (M2 review N4, D-044):
+  - `params.cpfa_attributes`: real runs only. It records the attributes our build reads.
+  - `params.mock_generator_seed`: mock runs only. It records the mock generator seed.
+  - Both sit inside the open `params` object. All top-level keys stay equal in mock and real. They are allowed differences of the single contract.
 
 ### 6.5 Per-run summary schema (the single contract)
 
@@ -681,7 +704,7 @@ p2_assigned_informed_search/
 ### 6.6 Checks (`tools/check_runs.py`)
 
 1. Every run directory has the 6 files. Columns match `tools/schema.py`.
-2. `manifest.metrics.collected` equals the parsed score line and the last per-minute row.
+2. `manifest.metrics.collected` equals the parsed score line. The score minus the last per-minute row is 0, or 1 to 3 as a WARN (a delivery in the final step, vendor `PreStep` logs minute 12 first). Any other gap is a FAIL (D-043, D-044).
 3. One root holds only `mock` = 1 or only `mock` = 0. A mix stops the check.
 4. Set completeness: each (set, arm, distribution, seed) cell exists once. A missing cell is listed. A duplicate keeps the latest complete run.
 5. `layout_sha` is equal across arms for each (distribution, seed) in S3 and S4.
@@ -715,7 +738,7 @@ Figure 6. Milestones (draft dates, presentation window opens 2026-11-30)
 
  M1 MVP1 shape ──> M2 MVP2 baseline slice ──> M3 map + bench ──> M4 tune + freeze ──> M5 eval + report
  by 11-14          by 11-18                   by 11-21           by 11-23            by 11-27
- mock end-to-end   invariance, headroom,      G1 benchmark,      S2 batch (750-780), S3, S4 (600 runs),
+ mock end-to-end   invariance, headroom,      G1 benchmark,      S2 (1750-1820),    S3, S4 (600 runs),
                    S1 noise (90 runs)         qmap smoke runs    prereg commit       verdict, report
 ```
 
@@ -727,7 +750,7 @@ Table 7. Milestones and exit criteria
 | --- | --- | --- | --- |
 | M1 | MVP1 | `make_mock_runs.py` writes S0, S0det, S1, S2, S3 mock (428 runs, `configs.csv` per set) → `check_runs.py` → `collect_runs.py` → `invariance.py` (S0, determinism) → `analyze.py --headroom` (S1) → `analyze.py --set S3` → `analyze.py --bench` on the saved real `bench.csv` → `report.py`, 7 stages, `index.html` (D-039) | 428 mock runs pass. All MOCK outputs exist. The bench stage runs on real data, labelled REAL. The 3 deliberate breakages (§6.6 item 7) and the isolation probes (§6.4, D-038) fail. Exact list: `TASKS.md` "M1 exit" |
 | M2 | MVP2 | `src/` copy builds → `make_runs.py` writes S0 and S1 → `run_argos.py` (one core, timeout) → check → analyze on real `cpfa` only | Determinism holds. S0: 15 of 15 pairs equal. S1: 90 runs pass the check unchanged. Headroom stage report: branch shares, travel and search split, σ per distribution. `analyze.py` lists the missing `qmap` arm and does not crash |
-| M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build |
+| M3 | MVP3 (core) | `visit_map` and hooks → benchmark (§5.2) → one `qmap` smoke run per distribution → check | `bench.csv` and `fig_cost_vs_arena.png` exist. A and B equivalence holds. G1 lines judged. 3 `qmap` smoke runs pass the same check. Switch off still passes S0 on the new build (S0v2). S0 already ran on v3, which holds the M3-05 hooks and T6 (`CHANGELOG.md`). So S0v2 tests every `src/` change after v3, i.e. the build at the `prereg/S2_tuning.json` cut-off. No `src/` change after v3 → S0v2 repeats S0 on the same code and is reported as such (M2 review N12, D-044) |
 | M4 | MVP3 | `prereg/S2_tuning.json` committed → one S2 factorial batch → pick → freeze D-row → `prereg/S3_eval.json` committed (D-029) | Tuning table with every config, Δ_d, eligibility and the pick (D-023). Frozen values in `DECISIONS.md`. Pre-registration committed before any S3 run |
 | M5 | MVP3 | S3, then S4, then S5 if time → check → analyze → report | 300 S3 runs complete (G2). `verdict.json` committed. Root-cause memo per non-improving distribution (G3). S4 reported as sensitivity |
 
@@ -738,6 +761,7 @@ Table 7. Milestones and exit criteria
 - M2: `prereg/S1_headroom.json` carries the D-027 late-phase reading and the σ values the D-023 guard needs.
 - M3: the benchmark carries the `rec_period` axis (D-028). SMK feeds the R4 and R13 fixed values of §6.3 item 2. T6 code, if built, must be ready at the S2 cut-off (D-029).
 - M4: S2 is one batch, not rounds (D-029). R10 still applies: M3 not done by 2026-11-22 → S2 skipped, start values frozen.
+- M4: the batch is 1,750 or 1,820 runs on 70 seed cells per config (D-046). `prereg/S2_tuning.json` carries the §6.3 item 4 guard (a, b) (D-047), the report-only near-tie set (D-048), and the report-only collapse count and `q_map` contrast (D-049). Read the SMK `wall_s` median before the commit (D-046 fallback).
 
 Table 8. Headroom readings, pre-registered now (S1, baseline arm)
 
@@ -768,7 +792,8 @@ Table 9. Risks
 | R11 | Vendor appends result files without an arm label | one working directory per run | none |
 | R12 | SciPy not approved | numpy Wilcoxon | none |
 | R13 | Reservations lock too much space | `t_res` expiry, `fallback_random` share logged | fallback share > 20 % in SMK → `r_res` 0.5 m in every S2 `qmap` config (D-029) |
-| R14 | Map targets avoid food areas on Clustered, as in GCFA and ARPC | T5 halo factor, D-023 guard, `near_pickup_target_share` | Clustered `worse` in S3 → root-cause memo cites `near_pickup_target_share` and the D-027 reading (D-024, D-026) |
+| R14 | Map targets avoid food areas on Clustered, as in GCFA and ARPC | T5 halo factor, D-023 guard with δ_d from the S2 control at N_d (D-045, D-047), collapse guard (D-047), `near_pickup_target_share` read first in S2 (no S1 value) (D-050) | Clustered `worse` in S3 → root-cause memo cites `near_pickup_target_share`, the D-027 reading and the collapse count per arm (D-024, D-026, D-050) |
+| R15 | One laid pheromone captures every robot without fidelity. Robots crowd and `collected` collapses on Powerlaw and Clustered. It carries most of σ (`results/real/S1/headroom_memo.md` §3.4) (D-050) | `q_map` factor. Collapse flag on `collected`. Paired collapse guard in S2 (§6.3 item 4b). Collapse count per arm in S3 (D-047, D-049, D-050) | S2: a config ineligible only by the collapse guard is reported as such. No eligible config → §6.3 item 7. S3: a distribution `worse` or `not resolved` → the root-cause memo cites the collapse count per arm (D-050) |
 
 ## 9. Design units for `product-manager`
 
@@ -797,5 +822,5 @@ Table 10. Units, size, order. pm phases and allocates them
 - Mission block lines: drafts in the hand-back report. pm writes them into `PLAN.md` after Fable logs them.
 - Professor questions (optional owner action, before S3 only): which nest radius reading is graded (F1). Which parameter set is "original CPFA" for Powerlaw and Clustered (F3).
 - ~~SciPy approval (§6.7).~~ Resolved: numpy only (D-011).
-- Whether ARGoS beta59 accepts unknown attributes on the vendor build. The S0 run answers it. If not, the vendor arm uses a copy of the experiment file without our attributes.
+- ~~Whether ARGoS beta59 accepts unknown attributes on the vendor build. The S0 run answers it. If not, the vendor arm uses a copy of the experiment file without our attributes.~~ Closed: not tested. The vendor arm runs without our attributes (M2-04 static AC). Evidence: vendor `run.argos` files carry no added attribute (`results/reviews/M2_gate.md` §5). Record: M2-18 (M2 review N11, D-044).
 - The memory crossover (§3.3) is inference. The benchmark measures it before G1 line 3 is judged.

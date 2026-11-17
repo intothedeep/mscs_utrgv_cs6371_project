@@ -8,7 +8,8 @@ A failed run does not stop the batch (D-022). It gets a manifest with complete 0
 params.failed = the reason, plus header-only CSVs. check_runs.py then reports it. The exit code is
 nonzero when any run failed. The vendor ForageData file appends, so an old results/ folder is
 renamed to x_results_<n> before a re-run (soft delete, never rm).
-This script is the only writer of manifest.json. It runs on the standard library only.
+This script is the only writer of manifest.json. It copies prereg_sha from plan.json (make_runs.py) and writes
+params.tool_sha (run_argos, make_runs, schema: 12 hex each) and params.tools_dirty (tools/ uncommitted, 0 or 1). It runs on the standard library only.
 Interfaces of our build (M2-03, D-034): the IS_METRICS line (code_version, n_departures, travel_ticks,
 search_ticks, layout_sha, n_crowd_switch, n_halo_dropped, n_giveup, n_spiral_start, and n_block_tour, n_block_cells_reached when BlockTour is 1)
 and, in the run folder, queries.csv and points.csv. collision_s is read here from the vendor iAntTagData.txt, the same file for every arm.
@@ -31,7 +32,7 @@ from typing import Any
 
 import run_io
 import schema as S
-from make_runs import PARAM_SET, PROJECT
+from make_runs import PARAM_SET, PLAN_FILE, PROJECT, TOOL_SHA_KEY, TOOLS_DIRTY_KEY
 
 __all__ = ["run_folder", "parse_forage", "parse_metrics_line", "build_manifest"]
 
@@ -50,6 +51,7 @@ TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = S.MT.n_block_tour, S.MT.n_block_cells_reached 
 BLOCK_ATTRIBUTE = "BlockTour"
 HYBRID = "hybrid"                            # SearchMode value that counts crowd switches (D-025)
 SEARCH_MODE_ATTRIBUTE = "SearchMode"
+ANSI_CODE = re.compile(r"\x1b\[[0-9;]*m")
 CODE_VERSION = re.compile(r'CODE_VERSION\s*=\s*"([^"]+)"')
 LOOP_SOURCE = PROJECT / "src" / "source" / "CPFA" / "CPFA_loop_functions.cpp"
 VENDOR_LOOP_SOURCE = PROJECT / "vendor" / "Collision_Free_CPFA" / "source" / "CPFA" / "CPFA_loop_functions.cpp"
@@ -114,7 +116,8 @@ def build_manifest(identity: dict[str, Any], argos: dict[str, Any], stamp: dict[
     """manifest.json from four parts. `outcome` holds metrics and the failure reason (or None)."""
     params = {S.PA.random_seed: identity[S.C.seed], S.PA.max_sim_time_s: S.SIM_SECONDS,
               S.PA.food_distribution: S.DISTRIBUTION_CODES[identity[S.C.distribution]],
-              "cpfa_attributes": argos["cpfa_attributes"]}
+              "cpfa_attributes": argos["cpfa_attributes"],
+              TOOL_SHA_KEY: stamp[TOOL_SHA_KEY], TOOLS_DIRTY_KEY: stamp[TOOLS_DIRTY_KEY]}
     if outcome["failed"]:
         params["failed"] = outcome["failed"]
     return {
@@ -122,7 +125,7 @@ def build_manifest(identity: dict[str, Any], argos: dict[str, Any], stamp: dict[
         S.K.arm: identity[S.C.arm], S.K.distribution: identity[S.C.distribution],
         S.K.seed: identity[S.C.seed], S.K.git_commit: stamp["git_commit"],
         S.K.git_dirty: stamp[S.K.git_dirty], S.K.lib_sha: stamp["lib_sha"],
-        S.K.xml_sha: stamp["xml_sha"], S.K.prereg_sha: None,
+        S.K.xml_sha: stamp["xml_sha"], S.K.prereg_sha: stamp["prereg_sha"],
         S.K.nest_radius_xml: argos[S.K.nest_radius_xml], S.K.nest_radius_eff: outcome[S.K.nest_radius_eff],
         S.K.respawn: RESPAWN, S.K.param_set: PARAM_SET, S.K.layout_sha: outcome[S.K.layout_sha],
         S.K.wall_s: outcome[S.K.wall_s], S.K.code_version: stamp["code_version"],
@@ -230,13 +233,17 @@ def write_csv(path: Path, header: tuple[str, ...], rows: list[list[Any]]) -> Non
         writer.writerows(rows)
 
 
-def git_stamp() -> tuple[str, int]:
-    """Commit and dirty flag. Dirty looks at src/ only: runs, results and tools do not change a run."""
+def git_stamp() -> tuple[str, int, int]:
+    """Commit, src/ dirty flag, tools/ dirty flag. Runs and results do not change a run.
+
+    The tools flag pins the recorder: it says whether params.tool_sha matches a commit (N3)."""
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT, capture_output=True,
                             text=True, check=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "src"], cwd=PROJECT,
                            capture_output=True, text=True, check=True).stdout.strip()
-    return commit, int(bool(dirty))
+    tools = subprocess.run(["git", "status", "--porcelain", "--", "tools"], cwd=PROJECT,
+                           capture_output=True, text=True, check=True).stdout.strip()
+    return commit, int(bool(dirty)), int(bool(tools))
 
 
 def code_stamp(arm: str) -> tuple[str, str]:
@@ -250,8 +257,15 @@ def code_stamp(arm: str) -> tuple[str, str]:
 
 
 def argos_version() -> str:
+    """First line of `argos3 --version`, without the terminal colour codes it prints (N4)."""
     done = subprocess.run([ARGOS_COMMAND[0], "--version"], capture_output=True, text=True)
-    return (done.stdout or done.stderr).strip().splitlines()[0]
+    return ANSI_CODE.sub("", (done.stdout or done.stderr).strip().splitlines()[0])
+
+
+def read_plan(run_dir: Path) -> dict[str, Any]:
+    """plan.json of make_runs.py. A folder without it (an older run) gives nulls."""
+    path = run_dir / PLAN_FILE
+    return json.loads(path.read_text()) if path.is_file() else {}
 
 
 def retire_results(run_dir: Path) -> None:
@@ -297,7 +311,9 @@ def run_folder(run_dir: Path, command: list[str], env_stamp: dict[str, Any]) -> 
     if any(lib is None for lib in libs) or (identity[S.C.arm] != S.ARMS[0] and map_lib is None):
         raise SystemExit(f"stop: a library of {run_dir.name} is missing")
     code_version, code_sha = code_stamp(identity[S.C.arm])
-    stamp = {**env_stamp, "xml_sha": sha12(run_dir / S.FILE_ARGOS), "code_version": code_version,
+    plan = read_plan(run_dir)
+    tool_sha = {**env_stamp[TOOL_SHA_KEY], "make_runs": plan.get("make_runs_sha")}
+    stamp = {**env_stamp, TOOL_SHA_KEY: tool_sha, "prereg_sha": plan.get("prereg_sha"), "xml_sha": sha12(run_dir / S.FILE_ARGOS), "code_version": code_version,
              "code_sha": code_sha,
              "lib_sha": {S.L.controller: sha12(libs[0]), S.L.loop: sha12(libs[1]),
                          S.L.map: map_lib and sha12(map_lib)}}
@@ -351,9 +367,11 @@ def main(argv: list[str]) -> int:
     if reason:
         print(f"stop: {reason}")
         return 2
-    commit, dirty = git_stamp()
-    env_stamp = {"git_commit": commit, S.K.git_dirty: dirty, "argos_version": argos_version(),
-                 "machine": f"{platform.system()} {platform.machine()}"}
+    commit, dirty, tools_dirty = git_stamp()
+    here = Path(__file__).resolve()
+    env_stamp = {"git_commit": commit, S.K.git_dirty: dirty, TOOLS_DIRTY_KEY: tools_dirty,
+                 TOOL_SHA_KEY: {"run_argos": sha12(here), "schema": sha12(here.with_name("schema.py"))},
+                 "argos_version": argos_version(), "machine": f"{platform.system()} {platform.machine()}"}
     failed: list[tuple[str, str]] = []
     for i, run_dir in enumerate(runs, 1):
         print(f"[{i}/{len(runs)}] {run_dir.name}", flush=True)

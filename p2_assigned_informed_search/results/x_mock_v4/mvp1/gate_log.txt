@@ -1,0 +1,119 @@
+# M1 gate, approach 1 cycle 1 (M1-16, D-042), 2026-11-16 17:24, git be02e22
+# item 0: mock/runs -> mock/x_runs_v3, results/mock -> results/x_mock_v3 (no rm)
+
+## item 1 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_mock_runs.py
+wrote 428 MOCK runs to /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/mock/runs
+exit=0
+item 1 count: runs=428 MOCK_=428 configs.csv=5 of 5 sets
+item 1 set S0: 30 runs
+item 1 set S0det: 2 runs
+item 1 set S1: 90 runs
+item 1 set S2: 6 runs
+item 1 set S3: 300 runs
+
+## item 2 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py mock/runs --log results/mock/mvp1/check.log
+NOTE run=MOCK_20261112-000100_vendor_random_s3001: duplicate of MOCK_20261112-000101_vendor_random_s3001, not used for the cell checks
+SUMMARY runs=428 failed=0 problems=0
+exit=0
+
+## item 3 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/collect_runs.py mock/runs --out results/mock/runs.csv
+wrote 428 rows to results/mock/runs.csv
+exit=0
+item 3 count: rows=428 columns=45
+item 3 columns: n_block_tour non-empty arms ['qmap-s2c90']; n_crowd_switch non-empty arms ['qmap-s2c91']
+
+## item 4 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/mock/S0/invariance_MOCK.json
+PASS 15 of 15 pairs equal, written to results/mock/S0/invariance_MOCK.json
+exit=0
+
+## item 5 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py --determinism mock/runs/S0det/MOCK_20261112-000100_vendor_random_s3001 mock/runs/S0det/MOCK_20261112-000101_vendor_random_s3001
+PASS determinism MOCK_20261112-000100_vendor_random_s3001 vs MOCK_20261112-000101_vendor_random_s3001
+exit=0
+
+## item 6 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/mock/runs.csv
+random: share_random 0.303 [0.296, 0.311] search/travel 1.993 [1.959, 2.027] sigma 15.23
+powerlaw: share_random 0.300 [0.295, 0.305] search/travel 2.031 [1.995, 2.067] sigma 14.28
+clustered: share_random 0.300 [0.293, 0.306] search/travel 1.990 [1.952, 2.032] sigma 14.49
+drop(powerlaw) - drop(random): -3.07 [-8.73, +2.77], no late slowdown specific to this layout
+drop(clustered) - drop(random): +5.43 [-0.60, +11.70], no late slowdown specific to this layout
+swarm action: no_listed_action: otherwise (some value in 1.0 to < 2.0 and none < 1.0). Table 8 has no row for this band. None is added
+exit=0
+
+## item 7 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv
+random: improves, improvement +7.53 % [+6.66, +8.40], pairs 50
+powerlaw: not resolved, improvement +0.08 % [-0.88, +1.03], pairs 50
+clustered: worse, improvement -6.34 % [-6.92, -5.77], pairs 50
+SUMMARY set=S3 distributions=3 missing=0 out=results/mock/S3
+exit=0
+item 7 sha check results/mock/S3/verdict_MOCK.json: analyze:ok analyze_io:ok analyze_modes:ok analyze_bench:ok analyze_headroom:ok analyze_figures:ok plot_style:ok schema:ok
+item 7 sha check results/mock/S1/headroom_MOCK.json: analyze:ok analyze_io:ok analyze_modes:ok analyze_bench:ok analyze_headroom:ok analyze_figures:ok plot_style:ok schema:ok
+
+## item 8 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --selfcheck
+selfcheck passed
+exit=0
+# item 9: results/real/bench/G1_verdict.json -> x_G1_verdict_v2.json
+
+## item 9 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --bench results/real/bench/bench.csv
+line_1: pass, B median 133 operations, limit 4000
+line_2: pass, B median 133 vs grid_eq 582088
+line_3: pass, selected arena 80.0 m, B 157456 vs A 524288 bytes
+G1: pass
+degenerate B rows (all cells visited): 10 m, 10 m, 10 m, 20 m
+exit=0
+item 9 G1 now pass, previous pass, equal True
+
+## item 10 breakages (expected exit nonzero each, cause named)
+# exit 6 breakages (scratchpad copies under /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk)
+$ [breakage b1] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/b1
+exit=1
+FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=forage_per_minute.csv column=minute: expected column is missing
+FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=forage_per_minute.csv column=minute_renamed: unexpected column
+$ [breakage b2] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/b2
+exit=1
+FAIL run=MOCK_20261112-000000_cpfa_clustered_s2001 file=stdout.log column=metrics.collected: is 341 but the score line says 340
+$ [breakage b3] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/b3
+exit=1
+FAIL run=/private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/b3 file=manifest.json column=mock: root mixes 1 mock runs (MOCK_20261112-000000_cpfa_clustered_s2001, ...) and 1 real runs (MOCK_20261112-000000_cpfa_clustered_s2002, ...). The check stops
+$ [breakage b4a] OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/real/probe/runs.csv
+exit=1
+refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/proj/results/real/probe/S3 must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/proj/results/mock for mock input
+$ [breakage b4b] OMP_NUM_THREADS=1 timeout 300 uv run python tools/analyze.py --headroom --criteria prereg/S1_headroom_MOCK.json results/real/probe/runs.csv
+exit=1
+refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/proj/results/real/probe/S1 must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/proj/results/mock for mock input
+b4 files under results/real before=7 after=7
+$ [breakage b5] OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/real/S0/x.json
+exit=1
+FAIL refused: output /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/proj/results/real/S0/x.json must be inside /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/proj/results/mock for mock input
+b5 x.json exists: no
+$ [breakage b6] OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py mock/runs/S0 --out results/mock/S0/x_inv_MOCK.json
+exit=1
+FAIL pair distribution=random seed=3001: per-minute rows differ at minute 5
+FAIL 14 of 15 pairs equal, written to results/mock/S0/x_inv_MOCK.json
+$ [breakage b7] OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/m1gate_a1/brk/b7
+exit=1
+FAIL run=MOCK_20261112-000000_qmap-s2c90_clustered_s1001 file=manifest.json column=metrics.n_block_cells_reached: is 121 but 30 tours reach at most 120 cells
+
+## item 11 (expected exit 0)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/report.py --phase mvp1
+stage 1 mock_runs: ran
+stage 2 check: ran
+stage 3 collect: ran
+stage 4 invariance: ran
+stage 5 headroom: ran
+stage 6 analyze: ran
+stage 7 cost_vs_arena: ran
+wrote 7 stage reports and results/mock/mvp1/index.html
+exit=0
+item 11 files: check.log fig_stage_check_MOCK.png fig_stage_collect_MOCK.png fig_stage_headroom_MOCK.png fig_stage_invariance_MOCK.png fig_stage_mock_runs_MOCK.png gate_log.txt index.html stage_1_mock_runs_MOCK.html stage_2_check_MOCK.html stage_3_collect_MOCK.html stage_4_invariance_MOCK.html stage_5_headroom_MOCK.html stage_6_analyze_MOCK.html stage_7_cost_vs_arena.html 
+
+## item 11 render (main session)
+Rendered index.html and stage_1 to stage_7 with the rules/answering.md §3 Chrome command (1040 px; stage 6 also at 3000 px for its third figure). Each screenshot was opened and read: no horizontal scroll, no overlap. All 7 stages report 'ran'. Screenshots: scratchpad m1gate_a1/shots/.

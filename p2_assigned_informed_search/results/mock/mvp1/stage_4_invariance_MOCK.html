@@ -117,7 +117,8 @@ svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 1
 
 
 .wrap p, .wrap li { max-width: 100ch; }
-td.text, th.text { white-space: normal; text-align: left; }
+td.text, th.text { white-space: normal; text-align: left; overflow-wrap: anywhere; }
+td code, th code { white-space: pre-wrap; overflow-wrap: anywhere; }
 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 .mockbar { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); padding: 8px 12px; }
@@ -133,7 +134,7 @@ figure img { max-width: 100%; height: auto; border: 1px solid var(--rule); }
 <tr><td class="text">Why</td><td class="text">M2 exit 4 and 5 paths shown on mock first (D-039): the invariance check must run before a real run uses it.</td></tr>
 <tr><td class="text">Input data</td><td class="text">15 vendor and cpfa pairs of mock set S0, and the 2 runs of S0det (generated, mock).</td></tr>
 <tr><td class="text">Output data</td><td class="text">results/mock/S0/invariance_MOCK.json, with the sha of invariance.py and run_io.py.</td></tr>
-<tr><td class="text">Result</td><td class="text">15 of 15 pairs equal. | PASS determinism MOCK_20261112-000100_vendor_random_s3001 vs MOCK_20261112-000101_vendor_random_s3001</td></tr>
+<tr><td class="text">Result</td><td class="text">15 of 15 pairs equal on 2 builds. | PASS determinism MOCK_20261112-000100_vendor_random_s3001 vs MOCK_20261112-000101_vendor_random_s3001</td></tr>
 <tr><td class="text">Result note</td><td class="text">Good: every pair is equal and the repeated cell matches.</td></tr>
 <tr><td class="text">Status</td><td class="text">ran</td></tr>
 </table></div>
