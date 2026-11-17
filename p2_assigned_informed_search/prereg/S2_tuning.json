@@ -1,0 +1,254 @@
+{
+  "title": "S2 tuning: one factorial batch on the SW base, 16 qmap-s2c<NN> configs vs the shared cpfa control (M4-01)",
+  "schema_version": 1,
+  "mock": false,
+  "task": "M4-01, the S2 pre-registration (D-029, D-045 to D-048, D-052, D-067, D-068, D-069)",
+  "serves": "M4 -> S1 -> G2, RQ3. Picks the one method config that S3 freezes as the qmap arm. No improvement is claimed from tuning seeds (D-022)",
+  "source": "DECISIONS.md D-011, D-022, D-023, D-029, D-045, D-046, D-047, D-048, D-049, D-052, D-056, D-060, D-064 to D-069. DESIGN.md 6.1, 6.3 (Table 6, Table 6b, items 1 to 9). results/reviews/S2_design_update.md 3.3, 3.5. prereg/step2_screen.json (template). prereg/S2_grid.json. tools/make_runs.py (expand_grid, GRID_EXTRA_COLUMNS, CRITERIA_OF_SET). tools/schema.py (S2_ARM_PREFIX, CONFIG_COLUMNS). src/source/InformedSearch/informed_params.h",
+  "runs_csv_schema_version": 2,
+  "written": "2026-11-17",
+  "written_note": "Written before any S2 run. The S2 grid file and the v6 attribute names were read from the working tree",
+  "check_warn_counts_as_pass": true,
+  "check_warn_note": "D-052: criteria files from S2 onward state the key and set it true, since D-043 is known before they are written",
+
+  "note": "Tuning on seeds 1001 to 1030 (D-022, D-046). No improvement is claimed from it. Only S3 on seeds 2001 to 2050 can show an improvement (DESIGN.md 6.2)",
+
+  "set": "S2",
+  "set_name_rule": "One name everywhere (D-060 lesson): set S2 in this field, in both planning commands, in input.rows, in tools/schema.py SETS, in tools/make_runs.py CRITERIA_OF_SET (S2 -> S2_tuning.json, present), in the run root runs/S2/, in configs.csv runs/S2/configs.csv, and in the output folder results/real/S2/. No other set name appears in an S2 field",
+
+  "prior_knowledge": {
+    "rule": "These saved readings on the same tuning seeds were seen before this file was written. They are preview only. No line, level or rule below was set from a number in them, except where DESIGN.md 6.3 says so (the 0.6 factor of X_d is post hoc on S1, D-047)",
+    "seen": [
+      "results/real/S1/headroom_prereg_rule.json: S1 cpfa collected on seeds 1001 to 1030 (the control is expected to reproduce it, D-046)",
+      "results/real/SW/SW_verdict.json and results/real/SW/SW_contrasts.csv: qmap-sw (the S2 start config) and qmap-t7b (SenseOnTravel 2 without the switch) on the D-046 seeds",
+      "results/real/SW/run_log.txt lines 516 to 519: the D-068 smoke, SenseOnTravel 2 on the SW base, seed 1001, one run per distribution, no claim"
+    ]
+  },
+
+  "grid": {
+    "file": "prereg/S2_grid.json",
+    "levels": "levels as in that file. It holds SwitchWithin (one level, the SW base, D-067), SenseOnTravel, RHalo, QMap and TRes (D-068)",
+    "pin": "prereg/S2_grid.json is committed with this file and never edited after. Its sha256 goes into S2_verdict.json. A changed grid file needs a new criteria file and a new run set",
+    "expansion": "tools/make_runs.py expand_grid: every level combination is one arm qmap-s2c<NN>, NN from 01, first factor slowest, values written as str(level) on the <CPFA> node. The analysis builds the NN -> levels map by the same expansion of the pinned grid file. It does not read the map from this file",
+    "fixed_base": "every qmap config: SwitchWithin from the grid, SearchMode walk and BlockTour 0 at their build defaults, other Table 6 values at their build defaults (DESIGN.md Table 6b base row, D-068)",
+    "start_config": {
+      "arm": "qmap-s2c01 (D-069)",
+      "levels": "SenseOnTravel 0, RHalo 0, QMap 0, TRes 60, SwitchWithin 1000. The analysis confirms that the expansion gives these levels to qmap-s2c01. Any other result: no_verdict (grid_mismatch)",
+      "equals": "SW qmap-sw by attribute value (DESIGN.md Table 6b, D-068)"
+    },
+    "configs_csv": "runs/S2/configs.csv maps arm -> levels, with the extra sense_on_travel column (D-069 b). It is a cross-check of the expansion. A difference: no_verdict (grid_mismatch)",
+    "reader_aid": "Expected NN order under the expansion (the grid file wins): 01 to 08 SenseOnTravel 0, 09 to 16 SenseOnTravel 2. Inside each 8: RHalo 0 (01 to 04), 0.6 (05 to 08). Inside each 4: QMap 0 (two), 0.5 (two). TRes 60 before 120"
+  },
+
+  "arms": {
+    "list": "cpfa plus qmap-s2c01 to qmap-s2c16 (17 arms)",
+    "control": "cpfa: InformedSearch 0, the vendor baseline, shared control (D-022). sigma, delta_d and X_d come from it (D-045, D-047)",
+    "configs": "qmap-s2c01 to qmap-s2c16: InformedSearch 1 plus the grid attributes of that NN",
+    "planning": [
+      "tools/make_runs.py --grid adds cpfa once and plans all 17 arms in each call, so every arm gets the same cells (D-022)",
+      "call 1: tools/make_runs.py --set S2 --grid prereg/S2_grid.json --dist random --seeds 1001-1010",
+      "call 2: tools/make_runs.py --set S2 --grid prereg/S2_grid.json --dist powerlaw,clustered --seeds 1001-1030",
+      "two calls because N_d differs by distribution (D-069 d)",
+      "param_set xml10, template src/experiments/Random_CPFA_r24_tag256_10by10.xml, nest_radius_xml 0.25 (make_runs.py defaults), as SW"
+    ],
+    "xml10_rates_all_arms": "as prereg/step2_screen.json arms.xml10_rates_all_arms (8 vendor rates, unchanged)",
+    "cpfa_attributes_exact": {
+      "cpfa": "xml10_rates_all_arms plus InformedSearch 0. No other key",
+      "qmap-s2c<NN>": "xml10_rates_all_arms plus InformedSearch 1 plus the 5 grid attributes of that NN, as the str(level) strings of the expansion. No other key"
+    },
+    "attribute_check": "before any reading, the analysis compares params.cpfa_attributes of every S2 manifest with cpfa_attributes_exact of its arm. Any extra, missing or different key: no_verdict (attribute_mismatch). The SW attribute_check form (D-068)"
+  },
+
+  "code": {
+    "code_version": "v6",
+    "rule": "every S2 run has manifest code_version v6, one shared code_commit, and git_dirty = 0",
+    "precondition": "a passing S0v2 on code_version v6 (results/real/S0v2/invariance.json, prereg/S0_invariance.json). SenseOnTravel 2 and SwitchWithin exist in v6 (informed_params.h ReadParam lines 71 to 75), so no new build is needed"
+  },
+
+  "seeds": {
+    "random": {"first": 1001, "last": 1010, "N": 10},
+    "powerlaw": {"first": 1001, "last": 1030, "N": 30},
+    "clustered": {"first": 1001, "last": 1030, "N": 30},
+    "why": "D-046 tuning allocation, the same N_d as T7 and SW. Seeds 2001 to 2050 are never read here (D-022, DESIGN.md 6.1)",
+    "budget_fallback": "D-046 rule (median wall_s > 10,800 s / runs: powerlaw 1001 to 1020) was evaluated at writing from saved readings and did not fire: SW ran 420 runs in wall_s 1,992 (results/real/SW/run_log.txt line 499). Powerlaw stays 1001 to 1030. It is not re-read during the batch"
+  },
+
+  "n_runs": 1190,
+  "n_runs_arithmetic": [
+    "seeds per arm = 10 (random) + 30 (powerlaw) + 30 (clustered) = 70",
+    "qmap configs = 2 x 2 x 2 x 2 = 16 (SenseOnTravel, RHalo, QMap, TRes)",
+    "arms = 16 + 1 (cpfa) = 17",
+    "runs = 17 x 70 = 1,190",
+    "SW rate = 1,992 s / 420 runs = 4.74 s per run (results/real/SW/run_log.txt line 499)",
+    "wall time = 1,190 x 4.74 s = 5,644 s",
+    "5,644 s = about 94 min, one core, sequential (DESIGN.md 6.1)"
+  ],
+
+  "input": {
+    "rows": "results/real/runs.csv, set = S2, arm in arms.list, seed inside the seeds block of its distribution",
+    "pass_filter": "only runs whose check_result.json passes (D-051, D-052, D-053 b). WARN counts as pass (check_warn_counts_as_pass)",
+    "duplicates": "tools/check_runs.py keep_latest groups by (set, arm, distribution, seed), so S2 cpfa rows never replace S1, T7 or SW rows"
+  },
+
+  "primary_metric": {
+    "name": "collected",
+    "column": "runs.csv collected",
+    "meaning": "score at 720 s (DESIGN.md 6.2 item 1)",
+    "pairing": "by seed within a distribution. All 17 arms share the layout per (distribution, seed)"
+  },
+
+  "statistics": {
+    "delta": "Delta_d(A - B) = mean over the N_d seeds of (collected_A(d, s) - collected_B(d, s)), in items. A paired mean",
+    "sigma_cpfa_d": "sample standard deviation, ddof = 1, of S2 cpfa collected over the N_d seeds of distribution d (D-045, D-047 a)",
+    "delta_d": {
+      "formula": "2 * sigma_cpfa_d * sqrt(2 / N_d)",
+      "applies_to": ["random", "powerlaw", "clustered"],
+      "N_d": {"random": 10, "powerlaw": 30, "clustered": 30},
+      "name": "delta_d_S2",
+      "source": "D-045, D-047 (a), DESIGN.md 6.3 item 4 (a)"
+    },
+    "X_d": {
+      "formula": "0.6 * mean collected of the S2 cpfa runs of d with share_pheromone = 0",
+      "applies_to": ["powerlaw", "clustered"],
+      "note": "the factor 0.6 is post hoc on S1. The formula is fixed here before S2 (D-047 b)",
+      "undefined": "no S2 cpfa run of d has share_pheromone = 0: no_verdict (X_d_undefined)"
+    }
+  },
+
+  "eligibility": {
+    "applies_to": "each of the 16 qmap configs A, separately, against cpfa",
+    "E1_no_harm": {
+      "contrast": "Delta_d(A - cpfa)",
+      "passes_when": "Delta_d >= -delta_d_S2 for every one of the 3 distributions (D-023, D-045, D-047 a)"
+    },
+    "E2_collapse_guard": {
+      "applies_to": ["powerlaw", "clustered"],
+      "collapse_flag": "per run: collected < X_d",
+      "b": "seeds where cpfa is not flagged and A is flagged",
+      "c": "seeds where cpfa is flagged and A is not flagged",
+      "test": "exact one-sided sign test: p = P(X >= b | n = b + c, p = 0.5) = sum over k = b to n of comb(n, k) / 2^n, with math.comb (D-011, D-047 c)",
+      "fails_when": "p < 0.05 on either distribution",
+      "n_zero": "b + c = 0 gives p = 1. The guard passes",
+      "random": "random is not guarded. Its collapse count is reported only (S2_design_update.md 3.3 item 1)"
+    },
+    "config_eligible": "E1 and E2 both pass",
+    "what_decides": "the point value of each paired mean Delta decides. The bootstrap interval is printed beside it (SW form)",
+    "near_line": "a Delta whose 95 % interval contains -delta_d_S2 gets near_line = true. Reported, never decisive (T7 and SW form)",
+    "f4_note": "one config serves all 3 distributions (DESIGN.md F4, D-068). A SenseOnTravel 2 config wins only if it passes E1 and E2 on every distribution. No per-distribution pick"
+  },
+
+  "pick_rule": {
+    "pick": "among eligible configs, the largest score_3d = mean_random(collected_A) + mean_powerlaw(collected_A) + mean_clustered(collected_A). An unweighted sum of the 3 per-distribution means, not a pooled 70-run mean (DESIGN.md 6.3 item 5)",
+    "exact_tie": "equal score_3d: the config with fewer changes from the start values wins, then the lower NN (DESIGN.md 6.3 item 6). Start values: SenseOnTravel 0, RHalo 0, QMap 0, TRes 60. SwitchWithin is base and is not counted. Lower NN = Table 6b row order, since the grid factor order is the Table 6b order, levels low first (D-068)",
+    "near_tie_band": {
+      "status": "report-only. Printed beside the pick. It never changes the pick (D-048)",
+      "set": "every eligible config k other than the pick whose summed paired difference to the pick has a 95 % bootstrap interval covering 0",
+      "statistic": "S(k) = sum over d of Delta_d(pick - k)",
+      "resampling": "per bootstrap draw, the N_d seed indices of each distribution are resampled independently, paired across pick and k inside a distribution. S(k) is the sum of the 3 resampled paired means"
+    },
+    "batch_state": "read only when no no_verdict state holds. PICKED if at least one config is eligible. NO_ELIGIBLE otherwise"
+  },
+
+  "fallback": {
+    "when": "batch_state NO_ELIGIBLE: no qmap config passes E1 and E2",
+    "action": "freeze the start values: qmap-s2c01, the Table 6b start config with SwitchWithin 1000 included (DESIGN.md 6.3 item 7, D-068). A D-row logs it. A root-cause memo names, per config, the failed check and the distribution",
+    "not_a_fallback": "no_verdict is not NO_ELIGIBLE. On no_verdict nothing is frozen and no_verdict_states.rule applies"
+  },
+
+  "freeze": {
+    "rule": "the picked config (or the fallback) becomes the S3 qmap arm. Its grid attributes are logged in a D-row before any S3 run (M4 freeze, DESIGN.md 6.3 item 9)",
+    "carry": "prereg/S3_eval.json names the frozen attribute set and cites S2_verdict.json and its sha256",
+    "never": "no re-tuning on the evaluation seeds 2001 to 2050"
+  },
+
+  "no_verdict_states": {
+    "rule": "checked before any Delta, sigma, X_d or flag, in the order listed. Any state gives the batch state no_verdict: no pick, no freeze, and a root-cause memo. The fix reruns the affected runs under this same file only if no Delta, sigma, X_d or collapse flag was computed yet. Otherwise a new criteria file and a new run set",
+    "scope": "batch-wide, never per config. All 16 configs share one control, one sigma and one X_d, and the pick reads all 16 together (D-066 precedent)",
+    "sha_mismatch": "the sha256 of this file differs from prereg_sha in any S2 manifest",
+    "s0v2_not_passed": "no passing S0v2 on code_version v6",
+    "build_mismatch": "S2 runs span more than one code_commit, or any has git_dirty = 1, or any code_version is not v6",
+    "missing_cell": "any (arm, distribution, seed) cell of the 1,190 is missing or fails the check after tools/check_runs.py. No imputation, no dropped seed. Missing cells are listed",
+    "grid_mismatch": "see grid.start_config and grid.configs_csv",
+    "attribute_mismatch": "see arms.attribute_check",
+    "control_mismatch": "an S2 cpfa run differs in collected from the S1 run of the same (distribution, seed) where S1 has a valid run. Stop as R2 (D-046, DESIGN.md 6.3 item 3)",
+    "start_config_mismatch": [
+      "Stop as R2 (D-068, DESIGN.md 6.3 item 3). Two parts:",
+      "(a) attributes: qmap-s2c01 cpfa_attributes equal SW qmap-sw cpfa_attributes by numeric value, with build defaults filled in for absent keys (SenseOnTravel 0, RHalo 0, QMap 0, TRes 60). Not a text compare (D-069 a)",
+      "(b) score: qmap-s2c01 collected equals SW qmap-sw collected per (distribution, seed), all 70 pairs (rows set = SW in results/real/runs.csv)"
+    ],
+    "switch_not_reached": [
+      "any qmap config with n_switch_on_travel 0 in every one of its 70 runs (the SW base did not act)",
+      "n_travel_pickups summed over all 560 runs of the 8 SenseOnTravel 2 configs is 0 (value 2 never sensed on the out-leg)",
+      "a distribution with 0 travel pickups is not a state. The D-068 smoke showed 0 on clustered seed 1001 (run_log.txt line 519), because clustered robots switch early. It is reported only",
+      "counter source, in this order: manifest params (tools/run_argos.py REPORT_COUNTERS), else the stdout.log IS_METRICS value (SW form). A counter absent from both in every run gives this state"
+    ],
+    "X_d_undefined": "see statistics.X_d"
+  },
+
+  "interval_settings": {
+    "interval": "percentile_bootstrap",
+    "interval_level": 0.95,
+    "n_resamples": 10000,
+    "resample_unit": "seed_index within a distribution, paired across the arms of a contrast",
+    "bootstrap_seed": 20261119,
+    "bootstrap_seed_note": "T7 and SW settings (prereg/T7_screen.json, prereg/step2_screen.json). One new seed value per batch, as those files did",
+    "rng": "numpy.random.default_rng",
+    "library": "numpy only (D-011)",
+    "order": [
+      "one generator, created once with bootstrap_seed. A fresh index matrix per contrast, in this order:",
+      "1 to 48: Delta_d(A - cpfa) for A = qmap-s2c01 to qmap-s2c16, distributions random, powerlaw, clustered within each A",
+      "then the near-tie band, k in NN order, the 3 distributions drawn in the order random, powerlaw, clustered per draw",
+      "then report_only contrasts in listed order",
+      "the analysis script fixes this order in code"
+    ]
+  },
+
+  "report_only": {
+    "status": "printed with the interval_settings bootstrap where a paired mean is given. No threshold, no verdict, no action (DESIGN.md 6.3 item 8)",
+    "effects": "main effects of SenseOnTravel, RHalo, QMap, TRes and all 6 two-factor interactions, per distribution, paired by seed, descriptive only (D-022). Levels from the grid expansion",
+    "collapse": "collapse count per config and distribution (random included), with b, c and p of E2. The QMap 0.5 vs 0 contrast on the collapse count, paired by seed, pooled over the other factors (D-049)",
+    "blocking": "Delta_d split by the control's regime per seed (collapsed or normal under X_d) (D-046)",
+    "columns": "collision_s median, share_pheromone pooled, near_pickup_target_share per config and distribution (D-049). No schema change",
+    "counters": "n_switch_on_travel, n_map_arrivals, n_travel_pickups per config and distribution, from manifest params (D-056 path, D-068). n_halo_dropped per config from runs.csv",
+    "sense_on_travel_twin": "per SenseOnTravel 2 config, the number of its 70 pairs equal in collected to its SenseOnTravel 0 twin (same RHalo, QMap, TRes)",
+    "reproduction": "S2 cpfa beside SW cpfa and T7 cpfa per (distribution, seed). A difference is listed with the manifest keys that differ",
+    "sigma_diff": "paired sd of (A - cpfa) per config and distribution, for the S3 noise line preview (S2_design_update.md 3.4). It does not change S2"
+  },
+
+  "needs_fields": [
+    {
+      "field": "n_switch_on_travel, n_map_arrivals, n_travel_pickups",
+      "in_runs_csv": false,
+      "where": "IS_METRICS line and manifest params (D-056 path, D-064). No schema change",
+      "blocking": "through switch_not_reached"
+    }
+  ],
+
+  "needs_code": [
+    "tools/make_runs.py CRITERIA_OF_SET maps S2 to S2_tuning.json: present. This file must exist before planning, else every S2 manifest gets a null prereg_sha",
+    "prereg/S2_grid.json committed with this file",
+    "tools/schema.py SETS holds S2, and SET_CELLS holds S2 with cpfa plus qmap-s2c01 to qmap-s2c16 and the D-046 seeds (tools/schema.py lines 61 to 62, D-069 c): present. The analysis still checks the 1,190 cells itself (missing_cell)"
+  ],
+
+  "known_mismatch": [
+    "Smoke readiness: DESIGN.md 6.3 item 1 asks for n_travel_pickups > 0 in a 1-seed smoke per distribution. The D-068 smoke gave 10 / 4 / 0 (results/real/SW/run_log.txt lines 517 to 519): clustered is 0. Read literally, SenseOnTravel drops to 0 and the batch has 8 configs (9 x 70 = 630 runs). STATUS.md line 120 and the dispatch enter the factor with 16 configs. This file follows the dispatch. It needs a D-row before commit",
+    "Config table: DESIGN.md 6.3 (Table 6b notes) says the level of each config lives in a config table in this file. This file pins prereg/S2_grid.json and its expansion instead (dispatch, D-069), so the two can never disagree",
+    "Additions beyond D-068 and DESIGN.md 6.3, which need one D-row before commit (D-066 precedent): the batch-wide no_verdict scope, the grid_mismatch state, the switch_not_reached rules for S2 (any config with zero switches, zero travel pickups over all SenseOnTravel 2 runs), the near-tie resampling form, bootstrap_seed 20261119, the batch states PICKED and NO_ELIGIBLE"
+  ],
+
+  "output": {
+    "folder": "results/real/S2/",
+    "files": [
+      "results/real/S2/S2_verdict.json: batch state, per-config E1 and E2 values, lines, intervals, near_line flags, b, c, p, X_d, sigma, score_3d, pick or fallback, near-tie set, the sha256 of this file and of prereg/S2_grid.json, the analysis script sha256 (rules/measurement.md 4.1)",
+      "results/real/S2/S2_contrasts.csv: one row per contrast and distribution, primary and report-only",
+      "results/real/S2/S2_effects.csv: main effects and two-factor interactions (report-only)",
+      "results/real/S2/s2_verdict.py: the analysis script, saved beside its output",
+      "results/real/S2/S2_memo.md: root-cause memo on NO_ELIGIBLE or no_verdict"
+    ],
+    "plan": "results/real/S2/verdict_plan.md",
+    "who": "data-analyst. Saved outputs only, OMP_NUM_THREADS=1 timeout 300 uv run python"
+  },
+
+  "seed_rules": "Seeds 1001 to 1030 only. Seeds 2001 to 2050 are never read here (D-022)",
+  "change_rule": "Nothing here changes after the first S2 run. A needed change makes a new file and a new run set"
+}

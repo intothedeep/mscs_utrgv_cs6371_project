@@ -1,0 +1,8 @@
+{
+  "factors": {
+    "SwitchWithin": [1000],
+    "RHalo": [0, 0.6],
+    "QMap": [0, 0.5],
+    "TRes": [60, 120]
+  }
+}

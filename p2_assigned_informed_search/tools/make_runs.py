@@ -10,7 +10,7 @@ of informed_params.h. Every combination of levels becomes one arm `qmap-s2c<NN>`
 (D-029). NN counts from 01, first factor slowest (DESIGN Table 6b row order, which the tie rule uses).
 A one-level factor sets a value in every config. The control arm `cpfa` is added once, shared.
 Each call also writes runs/<set>/configs.csv (D-033): one row per planned arm (search_mode, r_halo,
-q_map, t_res, block_tour). Analysis joins it on `arm`. A later call replaces the rows of its arms.
+q_map, t_res, block_tour; a --grid call adds sense_on_travel, D-068). Analysis joins it on `arm`. A later call replaces the rows of its arms.
 One call plans a whole batch: every listed arm gets the same (distribution, seed) cells, so one
 shared control arm (`cpfa`) pairs with every idea arm by seed (D-022).
 An arm-params file is a JSON object {attribute: value}. Each pair goes verbatim onto the <CPFA>
@@ -57,6 +57,9 @@ PARAMS_HEADER = PROJECT / "src" / "source" / "InformedSearch" / "informed_params
 CONFIG_ATTRIBUTES = {"SearchMode": "search_mode", "RHalo": "r_halo", "QMap": "q_map",
                      "TRes": "t_res", "BlockTour": "block_tour"}
 CONFIG_START = {"search_mode": "walk", "r_halo": "0", "q_map": "0", "t_res": "60", "block_tour": "0"}
+# S2 grid only (D-068): the factor SenseOnTravel gets its own configs.csv column. CONFIG_COLUMNS stays as it is
+# (no schema change). Nothing reads configs.csv by column name beyond this tool (run_io.py only skips the file).
+GRID_EXTRA_COLUMNS = {"SenseOnTravel": "sense_on_travel"}
 GRID_SET = "S2"                         # a factorial grid is the S2 batch (D-029)
 # M2 recover (D-044, N1 and N3). plan.json sits in each planned run folder: run_argos.py is the only
 # manifest writer, so this tool hands it the criteria sha and its own sha through this file.
@@ -177,7 +180,7 @@ def expand_grid(path: Path) -> dict[str, dict[str, str]]:
             for i, combo in enumerate(combos, 1)}
 
 
-def config_row(arm: str, extra: dict[str, str]) -> dict[str, str]:
+def config_row(arm: str, extra: dict[str, str], with_extra: bool = False) -> dict[str, str]:
     """One configs.csv row (D-033). Vendor and cpfa have no method parameters: empty cells.
 
     An informed arm shows the value its run.argos gets: the attribute, else the start value of
@@ -187,6 +190,8 @@ def config_row(arm: str, extra: dict[str, str]) -> dict[str, str]:
     if is_informed(arm):
         for attribute, column in CONFIG_ATTRIBUTES.items():
             row[column] = extra.get(attribute, CONFIG_START[column])
+        if with_extra:
+            row.update({c: extra.get(a, "0") for a, c in GRID_EXTRA_COLUMNS.items()})
     return row
 
 
@@ -241,16 +246,20 @@ def build_argos(template: str, arm: str, distribution: str, seed: int, set_name:
 
 # ---- I/O edge --------------------------------------------------------------------
 
-def write_configs(folder: Path, arms: list[str], arm_params: dict[str, dict[str, str]]) -> None:
-    """folder/configs.csv: one row per planned arm. Rows of an earlier call stay."""
+def write_configs(folder: Path, arms: list[str], arm_params: dict[str, dict[str, str]],
+                  with_extra: bool = False) -> None:
+    """folder/configs.csv: one row per planned arm. Rows of an earlier call stay.
+
+    with_extra adds the GRID_EXTRA_COLUMNS after CONFIG_COLUMNS (S2 grid, D-068)."""
     path = folder / S.FILE_CONFIGS
     old = []
     if path.is_file():
         with path.open(newline="") as fh:
             old = list(csv.DictReader(fh))
-    rows = merge_configs(old, [config_row(a, arm_params.get(a, {})) for a in arms])
+    rows = merge_configs(old, [config_row(a, arm_params.get(a, {}), with_extra) for a in arms])
+    columns = (*S.CONFIG_COLUMNS, *GRID_EXTRA_COLUMNS.values()) if with_extra else S.CONFIG_COLUMNS
     with path.open("w", newline="") as fh:
-        writer = csv.DictWriter(fh, fieldnames=S.CONFIG_COLUMNS, lineterminator="\n")
+        writer = csv.DictWriter(fh, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -318,7 +327,7 @@ def main(argv: list[str]) -> int:
         (run_dir / PLAN_FILE).write_text(json.dumps(plan, indent=2) + "\n")
         (run_dir / S.FILE_ARGOS).write_text(build_argos(template, arm, distribution, seed,
                                                         args.set_name, arm_params.get(arm, {})))
-    write_configs(folder, arms, arm_params)
+    write_configs(folder, arms, arm_params, with_extra=bool(args.grid))
     print(f"wrote {len(cells)} run.argos and {S.FILE_CONFIGS} under {folder}")
     return 0
 

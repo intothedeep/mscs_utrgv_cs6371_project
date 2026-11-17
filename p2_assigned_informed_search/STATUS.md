@@ -116,3 +116,7 @@
 2026-11-17 S0v2 on v6 (first pass) 15 of 15 on 2 builds but git_dirty 1 (run before the v6 commit); kept as x_runs_archive/S0v2_v6dirty, re-run after commit (main session)
 2026-11-17 S0v2 on v6 from clean commit c2ff72c: 15 of 15 on 2 builds, git_dirty 0 (results/real/S0v2/invariance.json)
 2026-11-17 SW screen: 420 runs, check 0 failed, 3 WARN, git_dirty 0; verdict PASS, winner qmap-sw (C1, C2, C3 pass); sw1, arr, t7b fail; D-067 fixes SwitchWithin 1000 in every S2 config (results/real/SW/SW_verdict.json)
+2026-11-17 decisions: D-068 S2 on the SW base, 17 configs, 1,190 runs (DESIGN.md §6.3)
+~~2026-11-17 D-068 smoke SenseOnTravel 2 on SW base (1 seed, no claim): 3 of 3 exit 0; out-leg pickups 10 / 4 / 0 (clustered switches early, 182 switches); smoke passes as an engagement check, factor enters S2; DESIGN leftovers for D-068 done (architect) (results/real/SW/run_log.txt)~~ <!-- SUPERSEDED 2026-11-17 -->
+2026-11-17 make_runs plans S2 (17 configs, 1,190 runs on copy), start config qmap-s2c01 equals qmap-sw by value; D-069 (developer, DECISIONS.md)
+2026-11-17 D-070: smoke fails DESIGN §6.3 item 1 (clustered 0 out-leg pickups); SenseOnTravel stays 0; S2 = 9 configs, 630 runs (DECISIONS.md)

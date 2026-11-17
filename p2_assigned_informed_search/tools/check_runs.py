@@ -30,6 +30,8 @@ BLOCK_CELLS_PER_TOUR = 4   # the 2 x 2 block of T6 (DESIGN 3.6 Figure 4c)
 # D-043: the vendor PreStep samples minute 12 before the last step, so the score line may
 # exceed the last per-minute row by up to this many items. Inside [0, bound] it is a WARN.
 FINAL_STEP_GAP_MAX = 3
+# Mock S2 holds 2 hand-picked arms (make_mock_runs.S2_ARM_PARAMS), not the D-068 cell list of schema.SET_CELLS.
+MOCK_UNLISTED_SETS = ("S2",)
 
 
 def is_int(v: Any) -> bool:
@@ -226,7 +228,8 @@ def rows_issues(file: str, header: list[str], rows: list[list[str]], expected: t
 def cell_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
     """DESIGN 6.6 item 4: one line per (set, arm, distribution) that misses seeds."""
     present = {(m[S.K.set], m[S.K.arm], m[S.K.distribution], m[S.K.seed]) for _, m in kept.values()}
-    sets = {m[S.K.set] for _, m in kept.values()}
+    sets = {m[S.K.set] for _, m in kept.values()
+            if not (m[S.K.mock] and m[S.K.set] in MOCK_UNLISTED_SETS)}
     out: list[Problem] = []
     for name in sorted(sets & S.SET_CELLS.keys()):
         arms, seeds_of = S.SET_CELLS[name]

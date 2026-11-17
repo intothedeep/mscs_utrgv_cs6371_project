@@ -512,3 +512,8 @@ SW manifests:  420 "code_version": "v6"  git_dirty:  420 "git_dirty": 0
 $ OMP_NUM_THREADS=1 timeout 300 uv run python results/real/SW/sw_verdict.py
 STATE PASS. winner qmap-sw. passing ['qmap-sw']. signature None. Wrote /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/results/real/SW/SW_verdict.json and /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/results/real/SW/SW_contrasts.csv
 exit=0
+
+## D-068 smoke: SenseOnTravel 2 on the SW base (qmap-sw run.argos seed 1001 + SenseOnTravel="2"), scratchpad /private/tmp/claude-501/-Users-tio-Documents-mscs-utrgv-mscs-utrgv-cs6371-robot/37b0c89a-c3e4-4f26-9f13-ad875c334080/scratchpad/s2smoke, 1 seed per distribution, no claim
+smoke random s1001: exit 0, qmap-sw 216.000000 -> +T7b 196.000000 | n_travel_pickups=10 n_switch_on_travel=233
+smoke powerlaw s1001: exit 0, qmap-sw 63.000000 -> +T7b 79.000000 | n_travel_pickups=4 n_switch_on_travel=77
+smoke clustered s1001: exit 0, qmap-sw 141.000000 -> +T7b 141.000000 | n_travel_pickups=0 n_switch_on_travel=182

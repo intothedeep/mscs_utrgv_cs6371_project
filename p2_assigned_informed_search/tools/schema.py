@@ -45,7 +45,7 @@ def _same_seeds(seeds: range) -> dict[str, range]:
 
 
 # Cells DESIGN 6.1 fixes: arms and seeds per distribution, per set. S0det repeats a cell on
-# purpose. S2 and S5 have no fixed cell list. They are absent here. T7 follows D-046 (D-057).
+# purpose. S5 has no fixed cell list. It is absent here. T7 follows D-046 (D-057).
 SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
     "S0": (("vendor", "cpfa"), _same_seeds(range(3001, 3006))),
     "S0v2": (("vendor", "cpfa"), _same_seeds(range(3001, 3006))),
@@ -57,6 +57,9 @@ SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
     # Recover step-2 screen (D-064, D-065, prereg/step2_screen.json), D-046 tuning seeds
     "SW": (("cpfa", "qmap-ref", "qmap-sw", "qmap-sw1", "qmap-arr", "qmap-t7b"),
+           {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
+    # S2 factorial of D-068: the control and 16 configs (DESIGN Table 6b), D-046 seeds
+    "S2": (("cpfa", *(f"{S2_ARM_PREFIX}{i:02d}" for i in range(1, 17))),
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
 }
 LAYOUT_SETS = ("S3", "S4")        # DESIGN 6.6 items 5 and 6

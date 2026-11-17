@@ -1,0 +1,138 @@
+{
+  "title": "Idea T5 food halo v2: RHalo 0.6 m vs 0 inside the S2 factorial batch on the SW base",
+  "schema_version": 1,
+  "mock": false,
+  "idea_id": "halo",
+  "version": 2,
+  "replaces_for_reading": "prereg/idea_halo.json (v1, unchanged). v1 names 24 configs with a search_mode factor that D-068 removed, so v1 has no S2 rows to read. This file is the one the halo analysis reads",
+  "tactic": "T5 (DESIGN.md 3.1 steps 1 and 2, 3.6)",
+  "serves": "RQ3 (which part gives the effect) and R14 (Clustered root-cause memo). Explores only. Feeds no pick",
+  "source": "prereg/idea_halo.json (v1). DESIGN.md 6.3 (Table 6, Table 6b). DECISIONS.md D-022, D-024, D-033, D-045, D-046, D-067, D-068, D-069. prereg/S2_tuning.json. prereg/S2_grid.json. results/reviews/S2_design_update.md 3.4",
+  "written": "2026-11-17, before any S2 run, with prereg/S2_tuning.json",
+  "runs_csv_schema_version": 2,
+  "mechanism_note": "research/ideas/halo.md",
+
+  "note": "Exploration on tuning seeds 1001 to 1010 inside the one S2 batch (D-022, D-046). No win is claimed from it. It does not change the S2 pick rule, the guards or the frozen values. Any effect claim needs S3 seeds 2001 to 2050",
+
+  "changes_from_v1": [
+    "Base: every config is on the SW base, SwitchWithin 1000 (D-067, D-068)",
+    "Factors: search_mode removed (fixed walk, D-068). sense_on_travel {0, 2} added. The halo contrast is RHalo 0.6 vs 0 inside the D-068 factorial",
+    "Matched pairs per seed: 8 (was 12). r_halo 0 runs per distribution on 10 seeds: 80 (was 120)",
+    "Strata: q_map, t_res, sense_on_travel, 4 pairs each. The search_mode stratum is dropped",
+    "Factor levels: from the expansion of prereg/S2_grid.json and runs/S2/configs.csv (D-069). v1 needs_fields item 1 is closed by this",
+    "Scale beside the interval: delta_d from the S2 cpfa control on seeds 1001 to 1010 (S2_design_update.md 3.4 option a, D-045). v1 used the S1 sigma",
+    "halo_at_pick fallback: the S2 start config levels. The T6 case is gone",
+    "Output file renamed so v1 and v2 outputs never mix",
+    "K4_no_batch dropped: the S2 batch is pre-registered (prereg/S2_tuning.json)",
+    "E1_fallback dropped: n_halo_dropped is now a runs.csv column (D-033 b, tools/schema.py)",
+    "duplicates rule: now the S2 input rule, tools/check_runs.py keep_latest by (set, arm, distribution, seed)",
+    "Pass filter: a WARN counts as pass, as prereg/S2_tuning.json states (D-052). v1 had no key (absent = false)",
+    "Kept unchanged: hypotheses, primary metric, decision rule, verdict thresholds, idea_reading, kill conditions K1 to K3, bootstrap settings, seeds 1001 to 1010"
+  ],
+
+  "input": {
+    "file": "results/real/runs.csv",
+    "rows": "set = S2, arm = qmap-s2c01 to qmap-s2c16, seeds 1001 to 1010 per distribution. The analysis filters the seeds itself. cpfa is not in the halo contrast",
+    "pass_filter": "only runs whose check_result.json passes. WARN counts as pass (prereg/S2_tuning.json check_warn_counts_as_pass)",
+    "factor_levels_from": "the expansion of prereg/S2_grid.json (tools/make_runs.py expand_grid), cross-checked with runs/S2/configs.csv. A difference: no reading, root-cause memo",
+    "points_csv_use": "checks only (pickup rows present, kind values). No decisive number comes from points.csv (D-013)"
+  },
+
+  "factorial_cell": {
+    "factors": {"SenseOnTravel": [0, 2], "RHalo": [0, 0.6], "QMap": [0, 0.5], "TRes": [60, 120]},
+    "base": "SwitchWithin 1000, SearchMode walk, BlockTour 0",
+    "matched_pair": "two configs with equal SenseOnTravel, QMap and TRes, RHalo 0.6 vs 0, same distribution and same seed",
+    "pairs_per_seed": 8,
+    "pair_count_arithmetic": [
+      "pairs per seed = 2 (SenseOnTravel) x 2 (QMap) x 2 (TRes) = 8",
+      "r_halo 0 runs per distribution = 8 configs x 10 seeds = 80"
+    ]
+  },
+
+  "hypotheses": "as prereg/idea_halo.json hypotheses, unchanged: clustered +, powerlaw +, random -",
+
+  "primary_metric": {
+    "name": "collected",
+    "definition": "runs.csv collected, the score at 720 s",
+    "unit": "items"
+  },
+
+  "primary_contrast": {
+    "name": "halo_marginal",
+    "per": "distribution",
+    "per_seed": "d_s = mean over the 8 matched pairs of (collected at RHalo 0.6 minus collected at RHalo 0)",
+    "statistic": "mean over seeds of d_s, in items",
+    "reported_beside": "pct = 100 * mean(d_s) / mean(collected over the 80 RHalo 0 runs of that distribution), ratio of means",
+    "why_marginal": "One value per seed keeps the seed as the resample unit. Averaging over the other 3 factors is the halo main effect of the factorial"
+  },
+
+  "report_only_contrasts": [
+    {
+      "name": "halo_at_pick",
+      "definition": "per seed, collected at (pick SenseOnTravel, pick QMap, pick TRes, RHalo 0.6) minus the same at RHalo 0. Same bootstrap",
+      "pick_levels": "the levels of the S2 pick (prereg/S2_tuning.json pick_rule)",
+      "fallback_levels": "no eligible config or no_verdict: start levels SenseOnTravel 0, QMap 0, TRes 60",
+      "bias_note": "The pick is chosen on these seeds plus 20 more. The cell where halo looks best is likely picked. So this contrast is biased upward and gives no verdict"
+    },
+    {
+      "name": "halo_by_stratum",
+      "definition": "the halo_marginal statistic inside each level of QMap, TRes and SenseOnTravel (4 pairs per seed each)",
+      "interaction": "halo x QMap = per seed, d_s at QMap 0.5 minus d_s at QMap 0, same bootstrap",
+      "why": "At QMap 0 the map fires only when the pheromone list is empty (DESIGN.md 3.1 step 6). A larger effect at QMap 0.5 is expected (inference)"
+    },
+    {
+      "name": "specificity",
+      "definition": "mean d_s(clustered) minus mean d_s(random), and powerlaw minus random",
+      "resampling": "seed index of each distribution resampled independently"
+    }
+  ],
+
+  "decision_rule": {
+    "only_rule": "95 % percentile bootstrap interval of mean(d_s), paired by seed, per distribution",
+    "interval_settings": {
+      "interval": "percentile_bootstrap",
+      "interval_level": 0.95,
+      "n_resamples": 10000,
+      "resample_unit": "seed_index (10 seeds, each carrying its d_s)",
+      "bootstrap_seed": 20261112,
+      "bootstrap_seed_note": "same value as v1 and prereg/S1_headroom.json",
+      "rng": "numpy.random.default_rng",
+      "library": "numpy only (D-011)",
+      "order": "one generator, created once. primary contrast per distribution (random, powerlaw, clustered), then report_only_contrasts in listed order"
+    },
+    "small_n_note": "10 seeds give a coarse percentile interval. delta_d = 2 * sigma_d * sqrt(2/10), sigma_d from the S2 cpfa control on seeds 1001 to 1010 (ddof 1), is printed beside it as a scale, not as a line",
+    "verdict_per_distribution": "as prereg/idea_halo.json decision_rule.verdict_per_distribution, unchanged",
+    "idea_reading": "as prereg/idea_halo.json decision_rule.idea_reading, unchanged",
+    "closing": "as prereg/idea_halo.json decision_rule.closing, unchanged"
+  },
+
+  "completeness_rule": {
+    "pair_valid": "both runs exist, pass the check and have complete = 1",
+    "seed_valid": "all 8 pairs valid for that distribution and seed. A partial seed is dropped whole",
+    "distribution_valid": "at least 8 valid seeds. Fewer: no verdict for that distribution, reading = incomplete, root-cause memo",
+    "pairing_check": "layout_sha equal across the 16 configs for each (distribution, seed). A mismatch is reported per seed. The seed stays in, and the reading says pairing is partial (R9)"
+  },
+
+  "diagnostics": "as prereg/idea_halo.json diagnostics, unchanged, with 8 pairs per seed and strata of 4",
+
+  "engagement_check": {
+    "E1": "sum of n_halo_dropped over the 80 RHalo 0.6 runs of a distribution > 0 (runs.csv column, D-033 b)"
+  },
+
+  "kill_condition": {
+    "K1_not_engaged": "E1 sum = 0 in any distribution. No score reading for the idea. Root-cause memo (code path)",
+    "K2_contradicted": "idea_reading = contradicts. The halo idea closes. No new RHalo levels and no halo variants are proposed after S2",
+    "K3_incomplete": "fewer than 8 valid seeds on clustered. No idea_reading. Root-cause memo",
+    "scope": "No kill condition changes the S2 pick, the guards or a frozen value. Those follow prereg/S2_tuning.json only"
+  },
+
+  "output": {
+    "file": "results/real/S2/idea_halo_v2.json",
+    "script": "tools/ideas/analyze_halo_v2.py (numpy only, saved outputs only). The main session runs it as OMP_NUM_THREADS=1 timeout 300 uv run python",
+    "records": "this file path and its sha256, prereg/S2_grid.json sha256, the analysis script path and its sha256 (rules/measurement.md 4.1)",
+    "memo": "research/ideas/halo.md, section Phase 2 results"
+  },
+
+  "seed_rules": "Seeds 1001 to 1010 only (D-046: idea analyses keep 1001 to 1010). Never 2001 to 2050",
+  "change_rule": "Nothing here changes after the first S2 run. A needed change makes a new file and is reported as post hoc"
+}

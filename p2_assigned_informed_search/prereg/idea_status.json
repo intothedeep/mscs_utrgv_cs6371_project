@@ -1,0 +1,23 @@
+{
+  "title": "Status of the idea pre-registrations after D-068",
+  "mock": false,
+  "written": "2026-11-17, before any S2 run",
+  "rule": "The listed files stay unchanged (criteria never change). This file only records their status",
+  "ideas": {
+    "prereg/idea_search_mode.json": {
+      "status": "not run, dropped by D-068",
+      "reason": "S2 fixes search_mode at walk, so no S2 row carries spiral or hybrid. On the SW base 96 to 98 % of map trips switch to search before arrival, and the switch starts the walk only (StartUninformedSearch(true)). Spiral and hybrid start only on arrival, so they would be inert",
+      "evidence": "results/real/SW/SW_verdict.json report_only.trip_readings, src/source/CPFA/CPFA_controller_informed.cpp lines 188 to 196, DESIGN.md Table 6 search_mode row"
+    },
+    "prereg/idea_block_tour.json": {
+      "status": "not run, dropped by D-068",
+      "reason": "S2 has no block_tour config (block_tour 0 in every row). T6 starts only on arrival, as T4, and the switch path skips the tour. It is inert on the SW base",
+      "evidence": "DESIGN.md Table 6 block_tour row, Table 6b removed list, src/source/CPFA/CPFA_controller_informed.cpp lines 188 to 196"
+    },
+    "prereg/idea_halo.json": {
+      "status": "superseded for reading by prereg/idea_halo_v2.json",
+      "reason": "v1 names 24 configs with a search_mode factor. v2 names the 16 D-068 configs on the SW base"
+    }
+  },
+  "decision": "D-068 (DESIGN.md 6.3 item 3, last bullet)"
+}
