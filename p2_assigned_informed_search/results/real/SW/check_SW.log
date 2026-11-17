@@ -1,0 +1,4 @@
+WARN run=20261117-051245_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
+WARN run=20261117-051245_qmap-sw1_clustered_s1003 file=stdout.log: score line 127 exceeds last per-minute row 126, gap 1 (final-step delivery, D-043)
+WARN run=20261117-051245_qmap-sw1_random_s1007 file=stdout.log: score line 190 exceeds last per-minute row 189, gap 1 (final-step delivery, D-043)
+SUMMARY runs=420 failed=0 problems=0 warnings=3

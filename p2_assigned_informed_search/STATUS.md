@@ -114,3 +114,5 @@
 2026-11-17 v6 built clean; scratchpad smoke switch off 245 = 245, 262 = 262 (code_version v6) (main session)
 2026-11-17 step-2 prereg written (prereg/step2_screen.json, verdict_plan.md); set SW in schema and make_runs; params files sw, sw1, arr, t7b; D-066 (data-analyst, main session)
 2026-11-17 S0v2 on v6 (first pass) 15 of 15 on 2 builds but git_dirty 1 (run before the v6 commit); kept as x_runs_archive/S0v2_v6dirty, re-run after commit (main session)
+2026-11-17 S0v2 on v6 from clean commit c2ff72c: 15 of 15 on 2 builds, git_dirty 0 (results/real/S0v2/invariance.json)
+2026-11-17 SW screen: 420 runs, check 0 failed, 3 WARN, git_dirty 0; verdict PASS, winner qmap-sw (C1, C2, C3 pass); sw1, arr, t7b fail; D-067 fixes SwitchWithin 1000 in every S2 config (results/real/SW/SW_verdict.json)

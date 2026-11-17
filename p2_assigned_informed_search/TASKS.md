@@ -362,7 +362,7 @@ Criteria: `prereg/T7_screen.json` (committed `367ba0d`). Set `runs/T7`, 210 runs
   - Static: the criteria sha256 in `verdict.json` equals the sha256 of the committed `prereg/T7_screen.json`.
   - Static: FAIL or no_verdict gets a root-cause memo beside `verdict.json`. It names the failed check or state and the distribution.
   - Depends on: M4-10.
-- [ ] M4-12 → M4: T7c, apply the D-055 outcome to the S2 plan (product-manager or Fable)
+- [x] M4-12 → M4: T7c, apply the D-055 outcome to the S2 plan (product-manager or Fable)
   - Static: one D-row records the `verdict.json` state and path before M4-01 starts.
   - Static, PASS: `SenseOnTravel` 1 is fixed in every S2 `qmap` config, batch size unchanged. `prereg/idea_block_tour.json` and `prereg/idea_search_mode.json` are re-issued and name it.
   - Static, FAIL: `SenseOnTravel` stays 0. Step 2 (DistCap 1.5 m) opens as new rows with its own criteria file, written before its runs. Its D-row takes the next free ID (D-056 note).

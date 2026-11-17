@@ -1,0 +1,187 @@
+{
+  "title": "Invariance: switch off equals vendor",
+  "mock": 0,
+  "root": "runs/S0v2",
+  "pairs_total": 15,
+  "pairs_equal": 15,
+  "pairs_pass": 15,
+  "warn_runs": [
+    "20261117-051024_cpfa_random_s3001",
+    "20261117-051024_vendor_random_s3001"
+  ],
+  "criteria_file": "prereg/S0_invariance.json",
+  "criteria_sha256": "eda225f0a4a285275af2013b6845166f232a50afc3fa8a9c246b87b227a25299",
+  "manifest_prereg_sha": [
+    "eda225f0a4a285275af2013b6845166f232a50afc3fa8a9c246b87b227a25299"
+  ],
+  "code_file": "invariance.py",
+  "invariance_sha256": "9c77060193b1e1b667754c2c01278c9f2a5ba6b284d62c7bb2c02eb5137ff23d",
+  "run_io_sha256": "9e19cdda15943fed2e3916e765088dd67dd2678a45d7a8907c3e628f0a400552",
+  "pairs": [
+    {
+      "distribution": "random",
+      "seed": 3001,
+      "run_vendor": "20261117-051024_vendor_random_s3001",
+      "run_cpfa": "20261117-051024_cpfa_random_s3001",
+      "collected_vendor": 216,
+      "collected_cpfa": 216,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "random",
+      "seed": 3002,
+      "run_vendor": "20261117-051024_vendor_random_s3002",
+      "run_cpfa": "20261117-051024_cpfa_random_s3002",
+      "collected_vendor": 218,
+      "collected_cpfa": 218,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "random",
+      "seed": 3003,
+      "run_vendor": "20261117-051024_vendor_random_s3003",
+      "run_cpfa": "20261117-051024_cpfa_random_s3003",
+      "collected_vendor": 204,
+      "collected_cpfa": 204,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "random",
+      "seed": 3004,
+      "run_vendor": "20261117-051024_vendor_random_s3004",
+      "run_cpfa": "20261117-051024_cpfa_random_s3004",
+      "collected_vendor": 215,
+      "collected_cpfa": 215,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "random",
+      "seed": 3005,
+      "run_vendor": "20261117-051024_vendor_random_s3005",
+      "run_cpfa": "20261117-051024_cpfa_random_s3005",
+      "collected_vendor": 223,
+      "collected_cpfa": 223,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 3001,
+      "run_vendor": "20261117-051024_vendor_powerlaw_s3001",
+      "run_cpfa": "20261117-051024_cpfa_powerlaw_s3001",
+      "collected_vendor": 216,
+      "collected_cpfa": 216,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 3002,
+      "run_vendor": "20261117-051024_vendor_powerlaw_s3002",
+      "run_cpfa": "20261117-051024_cpfa_powerlaw_s3002",
+      "collected_vendor": 200,
+      "collected_cpfa": 200,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 3003,
+      "run_vendor": "20261117-051024_vendor_powerlaw_s3003",
+      "run_cpfa": "20261117-051024_cpfa_powerlaw_s3003",
+      "collected_vendor": 204,
+      "collected_cpfa": 204,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 3004,
+      "run_vendor": "20261117-051024_vendor_powerlaw_s3004",
+      "run_cpfa": "20261117-051024_cpfa_powerlaw_s3004",
+      "collected_vendor": 208,
+      "collected_cpfa": 208,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 3005,
+      "run_vendor": "20261117-051024_vendor_powerlaw_s3005",
+      "run_cpfa": "20261117-051024_cpfa_powerlaw_s3005",
+      "collected_vendor": 223,
+      "collected_cpfa": 223,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "clustered",
+      "seed": 3001,
+      "run_vendor": "20261117-051024_vendor_clustered_s3001",
+      "run_cpfa": "20261117-051024_cpfa_clustered_s3001",
+      "collected_vendor": 44,
+      "collected_cpfa": 44,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "clustered",
+      "seed": 3002,
+      "run_vendor": "20261117-051024_vendor_clustered_s3002",
+      "run_cpfa": "20261117-051024_cpfa_clustered_s3002",
+      "collected_vendor": 175,
+      "collected_cpfa": 175,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "clustered",
+      "seed": 3003,
+      "run_vendor": "20261117-051024_vendor_clustered_s3003",
+      "run_cpfa": "20261117-051024_cpfa_clustered_s3003",
+      "collected_vendor": 142,
+      "collected_cpfa": 142,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "clustered",
+      "seed": 3004,
+      "run_vendor": "20261117-051024_vendor_clustered_s3004",
+      "run_cpfa": "20261117-051024_cpfa_clustered_s3004",
+      "collected_vendor": 148,
+      "collected_cpfa": 148,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    },
+    {
+      "distribution": "clustered",
+      "seed": 3005,
+      "run_vendor": "20261117-051024_vendor_clustered_s3005",
+      "run_cpfa": "20261117-051024_cpfa_clustered_s3005",
+      "collected_vendor": 50,
+      "collected_cpfa": 50,
+      "first_differing_minute": null,
+      "build_differs": true,
+      "equal": true
+    }
+  ]
+}
