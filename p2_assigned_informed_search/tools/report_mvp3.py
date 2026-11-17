@@ -23,18 +23,29 @@ __all__ = ["stage_build", "stage_benchmark", "stage_equivalence", "stage_g1", "s
 K = S.KIND_REAL
 BENCH_DIR = "bench"
 SMK_SET, S0V2_SET = "SMK", "S0v2"
-EQUIVALENCE = re.compile(r"^synthetic arena=(\S+) rec_period=(\S+) queries=(\d+) A and B equal\s*$")
-ARENA_LINE = re.compile(r"^synthetic arena=")
+EQUIVALENCE = re.compile(r"^(synthetic|replay:\S+) arena=(\S+) rec_period=(\S+) queries=(\d+) A and B equal\s*$")
+ARENA_LINE = re.compile(r"^(synthetic|replay:\S+) arena=")
+REPLAY_PREFIX = "replay:"
 
 
 def _bench(p: Paths, name: str):
     return p.results / BENCH_DIR / name
 
 
+def _set_versions(set_name: str, arm: str = "") -> str:
+    """Distinct code_version values in the manifests of one set (real run folders sit in runs/).
+
+    The vendor arm records "vendor" as its code_version, so S0v2 reads the cpfa arm only."""
+    root = PROJECT / "runs" / set_name
+    dirs = [d for d in run_io.find_run_dirs(root) if not arm or f"_{arm}_" in d.name] if root.is_dir() else []
+    return ", ".join(sorted({str(run_io.read_manifest(d)[S.K.code_version]) for d in dirs})) or "no manifest"
+
+
 def stage_build(p: Paths) -> Stage:
+    builds = f"{SMK_SET} runs: code_version {_set_versions(SMK_SET)}. {S0V2_SET} runs: code_version {_set_versions(S0V2_SET, S.ARMS[1])}."
     return M2._gate_stage(
-        p, "build", "Build of our code (M3 version)",
-        "Build build_ours/ from src/ with the baseline configure command, with the M3 logger and the map query.",
+        p, "build", "Build of our code",
+        f"Build build_ours/ from src/ with the baseline configure command, with the logger and the map query. {builds}",
         "M3 exit 1: no qmap run can start before the build works.", 1,
         "Good: the build exits 0.", "Bad: the build exits nonzero.")
 
@@ -72,8 +83,19 @@ def stage_benchmark(p: Paths) -> Stage:
                 f"structure grows with the arena. Source: {rel(path.parent)}"))
 
 
+def _bench_case_counts(path) -> tuple[int, int] | str:
+    """(synthetic cases, replay cases) of bench.csv, or the reason it cannot be read. One case is one arena and period."""
+    try:
+        rows = analyze_bench.read_bench(path)
+    except (OSError, ValueError) as err:
+        return f"{rel(path)} is unreadable: {err}"
+    synthetic = {(r["arena_m"], r["rec_period_s"]) for r in rows if r["input"] == "synthetic"}
+    replay = {r["input"] for r in rows if r["input"].startswith(REPLAY_PREFIX)}
+    return len(synthetic), len(replay)
+
+
 def stage_equivalence(p: Paths) -> Stage:
-    what = "Check that the grid (A) and the quadtree (B) give the same answers on synthetic input."
+    what = "Check that the grid (A) and the quadtree (B) give the same answers on synthetic and replay input."
     why = "M3: a cost comparison is valid only when both structures answer alike (G1 precondition)."
     title = "A and B equivalence"
     path = _bench(p, "bench_log.txt")
@@ -81,24 +103,31 @@ def stage_equivalence(p: Paths) -> Stage:
         return skipped("equivalence", title, what, why, f"{rel(path)} is absent", K)
     lines = [ln for ln in path.read_text().splitlines() if ARENA_LINE.match(ln)]
     if not lines:
-        return skipped("equivalence", title, what, why, f"{rel(path)} has no 'synthetic arena=' line", K)
+        return skipped("equivalence", title, what, why, f"{rel(path)} has no 'synthetic arena=' or 'replay:' line", K)
+    counts = _bench_case_counts(_bench(p, "bench.csv"))
+    if isinstance(counts, str):
+        return skipped("equivalence", title, what, why, counts, K)
+    n_syn, n_rep = counts
     equal = [m for ln in lines if (m := EQUIVALENCE.match(ln))]
     other = [ln for ln in lines if not EQUIVALENCE.match(ln)]
-    queries = sum(int(m[3]) for m in equal)
+    queries = sum(int(m[4]) for m in equal)
+    cases = f"{n_syn} synthetic cases and {n_rep} replay cases"
     fig = p.out / "fig_stage_equivalence.png"
     p.out.mkdir(parents=True, exist_ok=True)
-    bar_figure(["A and B equal", "other"], [len(equal), len(other)], "Synthetic cells", "Equivalence of A and B",
+    bar_figure(["A and B equal", "other"], [len(equal), len(other)], "Synthetic and replay cases", "Equivalence of A and B",
                fig, False)
     return Stage(
         "equivalence", title, what, why, kind=K,
-        input=f"{len(lines)} synthetic cells in {rel(path)} (measured), {queries} queries in the equal cells.",
+        input=f"{cases} (counted in {rel(_bench(p, 'bench.csv'))}), {len(lines)} lines in {rel(path)} (measured), {queries} queries in the equal cases.",
         output=f"{rel(path)}.",
-        result=[f"{len(equal)} of {len(lines)} cells report A and B equal, {queries} queries."],
-        note=("Good: every synthetic cell reports A and B equal." if not other
-              else f"Bad: {len(other)} cell(s) do not report equal. First: {other[0]}"),
-        table=(["arena side (m)", "rec period (s)", "queries"], [[m[1], m[2], m[3]] for m in equal],
-               "Synthetic cells with A and B equal."),
-        figure=(fig.name, "Synthetic cells with A and B equal, and the others. Why: any other cell voids "
+        result=[f"{len(equal)} of {len(lines)} lines report A and B equal, {queries} queries ({cases})."],
+        note=(f"Good: all {cases} report A and B equal." if not other and len(lines) == n_syn + n_rep
+              else f"Bad: {len(other)} line(s) do not report equal, {len(lines)} lines for {n_syn + n_rep} cases. "
+                   f"First: {other[0] if other else 'none'}"),
+        table=(["input", "arena side (m)", "rec period (s)", "queries"],
+               [[m[1].removeprefix(REPLAY_PREFIX), m[2], m[3], m[4]] for m in equal],
+               "Synthetic and replay cases with A and B equal."),
+        figure=(fig.name, "Cases with A and B equal, and the others. Why: any other case voids "
                 f"the cost comparison. Source: {rel(path.parent)}"))
 
 
@@ -123,6 +152,17 @@ def stage_g1(p: Paths) -> Stage:
                 f"stays small as the arena grows. Source: {rel(chart.parent)}"))
 
 
+def _nodes_per_query(run_id: str) -> str:
+    """Mean nodes_visited over the map queries of one SMK run (runs/SMK/<run_id>/queries.csv)."""
+    path = PROJECT / "runs" / SMK_SET / run_id / "queries.csv"
+    if not path.is_file():
+        return "no queries.csv"
+    header, rows = run_io.read_csv(path)
+    col, branch = header.index("nodes_visited"), header.index("branch")
+    values = [float(r[col]) for r in rows if r[branch] == "map"]
+    return f"{sum(values) / len(values):.1f}" if values else "empty"
+
+
 def stage_smoke(p: Paths) -> Stage:
     what = "Check the SMK smoke runs of the qmap arm and read their collected items and query counts."
     why = "M3: a qmap run must produce items and map queries before any S2 run is planned."
@@ -138,7 +178,8 @@ def stage_smoke(p: Paths) -> Stage:
     rows = [r for r in analyze.read_runs(runs) if r[S.C.set] == SMK_SET]
     if not rows:
         return skipped("smoke", title, what, why, f"{rel(runs)} has no row of set {SMK_SET}", K)
-    table = [[r[S.C.distribution], r[S.C.collected], r[S.C.n_queries] or "empty"] for r in rows]
+    cost = {r[S.C.run_id]: _nodes_per_query(r[S.C.run_id]) for r in rows}
+    table = [[r[S.C.distribution], r[S.C.collected], r[S.C.n_queries] or "empty", cost[r[S.C.run_id]]] for r in rows]
     fig = p.out / "fig_stage_smoke.png"
     p.out.mkdir(parents=True, exist_ok=True)
     bar_figure([f"{r[S.C.distribution]} s{r[S.C.seed]}" for r in rows], [float(r[S.C.collected]) for r in rows],
@@ -149,11 +190,12 @@ def stage_smoke(p: Paths) -> Stage:
         input=f"{n_runs} SMK run folders checked in {rel(log)}, {len(rows)} rows of set {SMK_SET} in {rel(runs)} (real runs).",
         output=f"Log {rel(log)} and the rows of {rel(runs)}.",
         result=[f"{n_runs - failed} of {n_runs} runs passed the check, {problems} problems.",
-                *(f"{r[S.C.distribution]}: collected {r[S.C.collected]}, n_queries {r[S.C.n_queries] or 'empty'}"
-                  for r in rows)],
+                *(f"{r[S.C.distribution]}: collected {r[S.C.collected]}, n_queries {r[S.C.n_queries] or 'empty'}, "
+                  f"nodes visited per query {cost[r[S.C.run_id]]}" for r in rows)],
         note=("Good: every SMK run passes the check and made map queries." if is_good
               else "Bad: a SMK run fails the check or has no map query."),
-        table=([S.C.distribution, S.C.collected, S.C.n_queries], table, "Collected items and map query count per run."),
+        table=([S.C.distribution, S.C.collected, S.C.n_queries, "nodes visited per query (mean)"], table,
+               "Collected items, map query count and mean nodes visited per query, per run."),
         figure=(fig.name, "Items collected per SMK run. Why: a qmap run that collects nothing would "
                 f"void every later set. Source: {rel(runs.parent)}"))
 
@@ -174,7 +216,7 @@ def _s0v2_facts(p: Paths) -> str:
 
 
 def stage_s0v2(p: Paths) -> Stage:
-    what = "Check that the switch-off arm still equals the vendor arm on the M3 build (set S0v2)."
+    what = "Check that the switch-off arm still equals the vendor arm on the build named below (set S0v2)."
     why = "M3 exit 6 (kill R2): the new build must not change the switch-off behavior."
     title = "Invariance of S0v2"
     path = p.results / S0V2_SET / "invariance.json"

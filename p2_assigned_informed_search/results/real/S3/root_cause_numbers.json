@@ -1,0 +1,3838 @@
+{
+  "label": "post hoc root-cause numbers, not pre-registered, no verdict",
+  "script": "results/real/S3/root_cause_numbers.py",
+  "settings": {
+    "x_factor": 0.6,
+    "n_robots": 24,
+    "sim_s": 720.0,
+    "quiet_seed": "neither arm flagged and share_pheromone 0 in both arms"
+  },
+  "selfcheck": {
+    "runs_csv_sha256": "a6b53de7bb01f3b960433a5a7fba831ec37db1cb47ca1bd4bcc6539f8c1df14f",
+    "rows_per_cell": {
+      "S3|cpfa|random": 50,
+      "S3|qmap|random": 50,
+      "S3|cpfa|powerlaw": 50,
+      "S3|qmap|powerlaw": 50,
+      "S3|cpfa|clustered": 50,
+      "S3|qmap|clustered": 50,
+      "S4|cpfa|random": 50,
+      "S4|qmap|random": 50,
+      "S4|cpfa|powerlaw": 50,
+      "S4|qmap|powerlaw": 50,
+      "S4|cpfa|clustered": 50,
+      "S4|qmap|clustered": 50
+    },
+    "verdict_sha_match": {
+      "S3": true,
+      "S4": true
+    },
+    "improvement_repro": {
+      "S3|random": {
+        "ok": true,
+        "got": [
+          206.88,
+          212.34,
+          5.46
+        ],
+        "want": [
+          206.88,
+          212.34,
+          5.46
+        ]
+      },
+      "S3|powerlaw": {
+        "ok": true,
+        "got": [
+          167.04,
+          188.06,
+          21.02
+        ],
+        "want": [
+          167.04,
+          188.06,
+          21.02
+        ]
+      },
+      "S3|clustered": {
+        "ok": true,
+        "got": [
+          124.14,
+          132.12,
+          7.98
+        ],
+        "want": [
+          124.14,
+          132.12,
+          7.98
+        ]
+      },
+      "S4|random": {
+        "ok": true,
+        "got": [
+          62.5,
+          62.8,
+          0.3
+        ],
+        "want": [
+          62.5,
+          62.8,
+          0.3
+        ]
+      },
+      "S4|powerlaw": {
+        "ok": true,
+        "got": [
+          71.8,
+          70.98,
+          -0.82
+        ],
+        "want": [
+          71.8,
+          70.98,
+          -0.82
+        ]
+      },
+      "S4|clustered": {
+        "ok": true,
+        "got": [
+          91.0,
+          101.38,
+          10.38
+        ],
+        "want": [
+          91.0,
+          101.38,
+          10.38
+        ]
+      }
+    }
+  },
+  "S2_flag_check": {
+    "powerlaw": {
+      "saved": [
+        1001,
+        1002,
+        1011,
+        1016,
+        1018
+      ],
+      "recomputed_with_saved_X_d": [
+        1001,
+        1002,
+        1011,
+        1016,
+        1018
+      ],
+      "equal": true
+    },
+    "clustered": {
+      "saved": [
+        1008,
+        1010,
+        1013,
+        1024,
+        1027
+      ],
+      "recomputed_with_saved_X_d": [
+        1008,
+        1010,
+        1013,
+        1024,
+        1027
+      ],
+      "equal": true
+    }
+  },
+  "build": {
+    "S2": [
+      [
+        "4036f0b046198047621906aa87848cdb6c1d69eb",
+        "d15064734690",
+        "2c6ed9daa159",
+        "0.25"
+      ]
+    ],
+    "S3": [
+      [
+        "4415d22261bd702b177dbc49fecda74101192ec4",
+        "d15064734690",
+        "2c6ed9daa159",
+        "0.25"
+      ]
+    ],
+    "S4": [
+      [
+        "4415d22261bd702b177dbc49fecda74101192ec4",
+        "d15064734690",
+        "2c6ed9daa159",
+        "0.137"
+      ]
+    ]
+  },
+  "collapse": {
+    "S2|random": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 126.54,
+      "n_cpfa_pheromone_zero": 10,
+      "n_pairs": 10,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 0,
+          "pheromone_runs": [],
+          "collected_mean_pheromone_runs": null,
+          "collected_mean_no_pheromone": 210.9,
+          "pheromone_cost_items": null,
+          "share_pheromone_mean_in_pheromone_runs": null,
+          "flagged_without_pheromone": [],
+          "collected_mean": 210.9
+        },
+        "qmap-s2c07": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 0,
+          "pheromone_runs": [],
+          "collected_mean_pheromone_runs": null,
+          "collected_mean_no_pheromone": 215.4,
+          "pheromone_cost_items": null,
+          "share_pheromone_mean_in_pheromone_runs": null,
+          "flagged_without_pheromone": [],
+          "collected_mean": 215.4
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 10,
+          "seeds": [
+            1001,
+            1002,
+            1003,
+            1004,
+            1005,
+            1006,
+            1007,
+            1008,
+            1009,
+            1010
+          ],
+          "mean_delta": 4.5,
+          "contribution": 4.5
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 10,
+          "seeds": [
+            1001,
+            1002,
+            1003,
+            1004,
+            1005,
+            1006,
+            1007,
+            1008,
+            1009,
+            1010
+          ],
+          "mean_delta": 4.5,
+          "contribution": 4.5
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "width": {
+        "n": 10,
+        "diff_mean": 4.5,
+        "diff_median": 0.5,
+        "paired_sd_all": 7.7064,
+        "se_all": 2.437,
+        "n_discordant_or_both": 0,
+        "share_of_SS_from_discordant_or_both": 0.0,
+        "paired_sd_without_those": 7.7064,
+        "mean_without_those": 4.5,
+        "n_quiet": 10,
+        "paired_sd_quiet": 7.7064,
+        "mean_quiet": 4.5,
+        "diff_quartiles": [
+          -2.0,
+          -1.0,
+          0.5,
+          9.75,
+          16.85
+        ]
+      }
+    },
+    "S2|powerlaw": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 122.952,
+      "n_cpfa_pheromone_zero": 25,
+      "n_pairs": 30,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 3,
+          "flagged_seeds": [
+            1002,
+            1018,
+            1020
+          ],
+          "n_pheromone_runs": 5,
+          "pheromone_runs": [
+            1002,
+            1015,
+            1018,
+            1020,
+            1021
+          ],
+          "collected_mean_pheromone_runs": 98.0,
+          "collected_mean_no_pheromone": 204.92,
+          "pheromone_cost_items": 106.92,
+          "share_pheromone_mean_in_pheromone_runs": 0.4232,
+          "flagged_without_pheromone": [],
+          "collected_mean": 187.1
+        },
+        "qmap-s2c07": {
+          "n_flagged": 5,
+          "flagged_seeds": [
+            1001,
+            1002,
+            1011,
+            1016,
+            1018
+          ],
+          "n_pheromone_runs": 7,
+          "pheromone_runs": [
+            1001,
+            1002,
+            1011,
+            1012,
+            1016,
+            1017,
+            1018
+          ],
+          "collected_mean_pheromone_runs": 123.4286,
+          "collected_mean_no_pheromone": 200.3913,
+          "pheromone_cost_items": 76.9627,
+          "share_pheromone_mean_in_pheromone_runs": 0.1783,
+          "flagged_without_pheromone": [],
+          "collected_mean": 182.4333
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 24,
+          "seeds": [
+            1003,
+            1004,
+            1005,
+            1006,
+            1007,
+            1008,
+            1009,
+            1010,
+            1012,
+            1013,
+            1014,
+            1015,
+            1017,
+            1019,
+            1021,
+            1022,
+            1023,
+            1024,
+            1025,
+            1026,
+            1027,
+            1028,
+            1029,
+            1030
+          ],
+          "mean_delta": -2.8333,
+          "contribution": -2.2667
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 3,
+          "seeds": [
+            1001,
+            1011,
+            1016
+          ],
+          "mean_delta": -101.0,
+          "contribution": -10.1
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 1,
+          "seeds": [
+            1020
+          ],
+          "mean_delta": 161.0,
+          "contribution": 5.3667
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 2,
+          "seeds": [
+            1002,
+            1018
+          ],
+          "mean_delta": 35.0,
+          "contribution": 2.3333
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 20,
+          "seeds": [
+            1003,
+            1004,
+            1005,
+            1006,
+            1007,
+            1008,
+            1009,
+            1010,
+            1013,
+            1014,
+            1019,
+            1022,
+            1023,
+            1024,
+            1025,
+            1026,
+            1027,
+            1028,
+            1029,
+            1030
+          ],
+          "mean_delta": -3.05,
+          "contribution": -2.0333
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 5,
+          "seeds": [
+            1001,
+            1011,
+            1012,
+            1016,
+            1017
+          ],
+          "mean_delta": -75.4,
+          "contribution": -12.5667
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 3,
+          "seeds": [
+            1015,
+            1020,
+            1021
+          ],
+          "mean_delta": 76.0,
+          "contribution": 7.6
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 2,
+          "seeds": [
+            1002,
+            1018
+          ],
+          "mean_delta": 35.0,
+          "contribution": 2.3333
+        }
+      },
+      "width": {
+        "n": 30,
+        "diff_mean": -4.6667,
+        "diff_median": -2.0,
+        "paired_sd_all": 48.1587,
+        "se_all": 8.7925,
+        "n_discordant_or_both": 6,
+        "share_of_SS_from_discordant_or_both": 0.8903,
+        "paired_sd_without_those": 17.8098,
+        "mean_without_those": -2.8333,
+        "n_quiet": 20,
+        "paired_sd_quiet": 7.2073,
+        "mean_quiet": -3.05,
+        "diff_quartiles": [
+          -96.5,
+          -14.0,
+          -2.0,
+          4.0,
+          54.15
+        ]
+      }
+    },
+    "S2|clustered": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 86.04,
+      "n_cpfa_pheromone_zero": 15,
+      "n_pairs": 30,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 12,
+          "flagged_seeds": [
+            1001,
+            1002,
+            1004,
+            1010,
+            1011,
+            1014,
+            1015,
+            1019,
+            1021,
+            1022,
+            1025,
+            1029
+          ],
+          "n_pheromone_runs": 15,
+          "pheromone_runs": [
+            1001,
+            1002,
+            1004,
+            1010,
+            1011,
+            1014,
+            1015,
+            1017,
+            1019,
+            1021,
+            1022,
+            1025,
+            1027,
+            1028,
+            1029
+          ],
+          "collected_mean_pheromone_runs": 70.0,
+          "collected_mean_no_pheromone": 143.4,
+          "pheromone_cost_items": 73.4,
+          "share_pheromone_mean_in_pheromone_runs": 0.4209,
+          "flagged_without_pheromone": [],
+          "collected_mean": 106.7
+        },
+        "qmap-s2c07": {
+          "n_flagged": 5,
+          "flagged_seeds": [
+            1008,
+            1010,
+            1013,
+            1024,
+            1027
+          ],
+          "n_pheromone_runs": 13,
+          "pheromone_runs": [
+            1003,
+            1008,
+            1010,
+            1011,
+            1012,
+            1013,
+            1014,
+            1016,
+            1018,
+            1021,
+            1023,
+            1024,
+            1027
+          ],
+          "collected_mean_pheromone_runs": 93.6923,
+          "collected_mean_no_pheromone": 146.7059,
+          "pheromone_cost_items": 53.0136,
+          "share_pheromone_mean_in_pheromone_runs": 0.1994,
+          "flagged_without_pheromone": [],
+          "collected_mean": 123.7333
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 14,
+          "seeds": [
+            1003,
+            1005,
+            1006,
+            1007,
+            1009,
+            1012,
+            1016,
+            1017,
+            1018,
+            1020,
+            1023,
+            1026,
+            1028,
+            1030
+          ],
+          "mean_delta": -7.2857,
+          "contribution": -3.4
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 4,
+          "seeds": [
+            1008,
+            1013,
+            1024,
+            1027
+          ],
+          "mean_delta": -79.25,
+          "contribution": -10.5667
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 11,
+          "seeds": [
+            1001,
+            1002,
+            1004,
+            1011,
+            1014,
+            1015,
+            1019,
+            1021,
+            1022,
+            1025,
+            1029
+          ],
+          "mean_delta": 83.9091,
+          "contribution": 30.7667
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 1,
+          "seeds": [
+            1010
+          ],
+          "mean_delta": 7.0,
+          "contribution": 0.2333
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 7,
+          "seeds": [
+            1005,
+            1006,
+            1007,
+            1009,
+            1020,
+            1026,
+            1030
+          ],
+          "mean_delta": 2.2857,
+          "contribution": 0.5333
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 8,
+          "seeds": [
+            1003,
+            1008,
+            1012,
+            1013,
+            1016,
+            1018,
+            1023,
+            1024
+          ],
+          "mean_delta": -51.125,
+          "contribution": -13.6333
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 10,
+          "seeds": [
+            1001,
+            1002,
+            1004,
+            1015,
+            1017,
+            1019,
+            1022,
+            1025,
+            1028,
+            1029
+          ],
+          "mean_delta": 82.5,
+          "contribution": 27.5
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 5,
+          "seeds": [
+            1010,
+            1011,
+            1014,
+            1021,
+            1027
+          ],
+          "mean_delta": 15.8,
+          "contribution": 2.6333
+        }
+      },
+      "width": {
+        "n": 30,
+        "diff_mean": 17.0333,
+        "diff_median": 8.0,
+        "paired_sd_all": 61.8978,
+        "se_all": 11.3009,
+        "n_discordant_or_both": 16,
+        "share_of_SS_from_discordant_or_both": 0.8517,
+        "paired_sd_without_those": 25.1134,
+        "mean_without_those": -7.2857,
+        "n_quiet": 7,
+        "paired_sd_quiet": 7.6966,
+        "mean_quiet": 2.2857,
+        "diff_quartiles": [
+          -76.8,
+          -17.0,
+          8.0,
+          75.5,
+          106.75
+        ]
+      }
+    },
+    "S3|random": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 125.8408,
+      "n_cpfa_pheromone_zero": 49,
+      "n_pairs": 50,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 1,
+          "flagged_seeds": [
+            2014
+          ],
+          "n_pheromone_runs": 1,
+          "pheromone_runs": [
+            2014
+          ],
+          "collected_mean_pheromone_runs": 67.0,
+          "collected_mean_no_pheromone": 209.7347,
+          "pheromone_cost_items": 142.7347,
+          "share_pheromone_mean_in_pheromone_runs": 0.4286,
+          "flagged_without_pheromone": [],
+          "collected_mean": 206.88
+        },
+        "qmap": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 1,
+          "pheromone_runs": [
+            2031
+          ],
+          "collected_mean_pheromone_runs": 217.0,
+          "collected_mean_no_pheromone": 212.2449,
+          "pheromone_cost_items": -4.7551,
+          "share_pheromone_mean_in_pheromone_runs": 0.0386,
+          "flagged_without_pheromone": [],
+          "collected_mean": 212.34
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 49,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2032,
+            2033,
+            2034,
+            2035,
+            2036,
+            2037,
+            2038,
+            2039,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049,
+            2050
+          ],
+          "mean_delta": 2.6939,
+          "contribution": 2.64
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 1,
+          "seeds": [
+            2014
+          ],
+          "mean_delta": 141.0,
+          "contribution": 2.82
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 48,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2032,
+            2033,
+            2034,
+            2035,
+            2036,
+            2037,
+            2038,
+            2039,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049,
+            2050
+          ],
+          "mean_delta": 2.5625,
+          "contribution": 2.46
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 1,
+          "seeds": [
+            2031
+          ],
+          "mean_delta": 9.0,
+          "contribution": 0.18
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 1,
+          "seeds": [
+            2014
+          ],
+          "mean_delta": 141.0,
+          "contribution": 2.82
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "width": {
+        "n": 50,
+        "diff_mean": 5.46,
+        "diff_median": 3.0,
+        "paired_sd_all": 22.3855,
+        "se_all": 3.1658,
+        "n_discordant_or_both": 1,
+        "share_of_SS_from_discordant_or_both": 0.7482,
+        "paired_sd_without_those": 11.0004,
+        "mean_without_those": 2.6939,
+        "n_quiet": 48,
+        "paired_sd_quiet": 11.0779,
+        "mean_quiet": 2.5625,
+        "diff_quartiles": [
+          -12.55,
+          -6.75,
+          3.0,
+          11.75,
+          26.55
+        ]
+      }
+    },
+    "S3|powerlaw": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 120.7371,
+      "n_cpfa_pheromone_zero": 35,
+      "n_pairs": 50,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 14,
+          "flagged_seeds": [
+            2002,
+            2005,
+            2008,
+            2012,
+            2013,
+            2026,
+            2032,
+            2033,
+            2034,
+            2039,
+            2043,
+            2044,
+            2049,
+            2050
+          ],
+          "n_pheromone_runs": 15,
+          "pheromone_runs": [
+            2002,
+            2005,
+            2008,
+            2012,
+            2013,
+            2018,
+            2026,
+            2032,
+            2033,
+            2034,
+            2039,
+            2043,
+            2044,
+            2049,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 87.2667,
+          "collected_mean_no_pheromone": 201.2286,
+          "pheromone_cost_items": 113.9619,
+          "share_pheromone_mean_in_pheromone_runs": 0.3374,
+          "flagged_without_pheromone": [],
+          "collected_mean": 167.04
+        },
+        "qmap": {
+          "n_flagged": 4,
+          "flagged_seeds": [
+            2006,
+            2020,
+            2032,
+            2050
+          ],
+          "n_pheromone_runs": 11,
+          "pheromone_runs": [
+            2006,
+            2013,
+            2020,
+            2026,
+            2027,
+            2032,
+            2034,
+            2041,
+            2042,
+            2045,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 133.4545,
+          "collected_mean_no_pheromone": 203.4615,
+          "pheromone_cost_items": 70.007,
+          "share_pheromone_mean_in_pheromone_runs": 0.1677,
+          "flagged_without_pheromone": [],
+          "collected_mean": 188.06
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 34,
+          "seeds": [
+            2001,
+            2003,
+            2004,
+            2007,
+            2009,
+            2010,
+            2011,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2035,
+            2036,
+            2037,
+            2038,
+            2040,
+            2041,
+            2042,
+            2045,
+            2046,
+            2047,
+            2048
+          ],
+          "mean_delta": -2.1471,
+          "contribution": -1.46
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 2,
+          "seeds": [
+            2006,
+            2020
+          ],
+          "mean_delta": -114.5,
+          "contribution": -4.58
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 12,
+          "seeds": [
+            2002,
+            2005,
+            2008,
+            2012,
+            2013,
+            2026,
+            2033,
+            2034,
+            2039,
+            2043,
+            2044,
+            2049
+          ],
+          "mean_delta": 104.6667,
+          "contribution": 25.12
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 2,
+          "seeds": [
+            2032,
+            2050
+          ],
+          "mean_delta": 48.5,
+          "contribution": 1.94
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 29,
+          "seeds": [
+            2001,
+            2003,
+            2004,
+            2007,
+            2009,
+            2010,
+            2011,
+            2014,
+            2015,
+            2016,
+            2017,
+            2019,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2028,
+            2029,
+            2030,
+            2031,
+            2035,
+            2036,
+            2037,
+            2038,
+            2040,
+            2046,
+            2047,
+            2048
+          ],
+          "mean_delta": 1.2069,
+          "contribution": 0.7
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 6,
+          "seeds": [
+            2006,
+            2020,
+            2027,
+            2041,
+            2042,
+            2045
+          ],
+          "mean_delta": -63.3333,
+          "contribution": -7.6
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 10,
+          "seeds": [
+            2002,
+            2005,
+            2008,
+            2012,
+            2018,
+            2033,
+            2039,
+            2043,
+            2044,
+            2049
+          ],
+          "mean_delta": 112.8,
+          "contribution": 22.56
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 5,
+          "seeds": [
+            2013,
+            2026,
+            2032,
+            2034,
+            2050
+          ],
+          "mean_delta": 53.6,
+          "contribution": 5.36
+        }
+      },
+      "width": {
+        "n": 50,
+        "diff_mean": 21.02,
+        "diff_median": 5.0,
+        "paired_sd_all": 58.5075,
+        "se_all": 8.2742,
+        "n_discordant_or_both": 16,
+        "share_of_SS_from_discordant_or_both": 0.8161,
+        "paired_sd_without_those": 19.5404,
+        "mean_without_those": -2.1471,
+        "n_quiet": 29,
+        "paired_sd_quiet": 7.6456,
+        "mean_quiet": 1.2069,
+        "diff_quartiles": [
+          -67.05,
+          -5.0,
+          5.0,
+          42.75,
+          137.15
+        ]
+      }
+    },
+    "S3|clustered": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 85.4595,
+      "n_cpfa_pheromone_zero": 37,
+      "n_pairs": 50,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 11,
+          "flagged_seeds": [
+            2005,
+            2015,
+            2020,
+            2021,
+            2024,
+            2032,
+            2034,
+            2037,
+            2038,
+            2039,
+            2050
+          ],
+          "n_pheromone_runs": 13,
+          "pheromone_runs": [
+            2005,
+            2013,
+            2015,
+            2020,
+            2021,
+            2024,
+            2026,
+            2032,
+            2034,
+            2037,
+            2038,
+            2039,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 72.0769,
+          "collected_mean_no_pheromone": 142.4324,
+          "pheromone_cost_items": 70.3555,
+          "share_pheromone_mean_in_pheromone_runs": 0.4094,
+          "flagged_without_pheromone": [],
+          "collected_mean": 124.14
+        },
+        "qmap": {
+          "n_flagged": 2,
+          "flagged_seeds": [
+            2006,
+            2020
+          ],
+          "n_pheromone_runs": 17,
+          "pheromone_runs": [
+            2006,
+            2007,
+            2013,
+            2016,
+            2019,
+            2020,
+            2021,
+            2024,
+            2026,
+            2027,
+            2029,
+            2031,
+            2032,
+            2033,
+            2037,
+            2038,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 110.1176,
+          "collected_mean_no_pheromone": 143.4545,
+          "pheromone_cost_items": 33.3369,
+          "share_pheromone_mean_in_pheromone_runs": 0.1878,
+          "flagged_without_pheromone": [],
+          "collected_mean": 132.12
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 38,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2016,
+            2017,
+            2018,
+            2019,
+            2022,
+            2023,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2033,
+            2035,
+            2036,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049
+          ],
+          "mean_delta": -6.6053,
+          "contribution": -5.02
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 1,
+          "seeds": [
+            2006
+          ],
+          "mean_delta": -86.0,
+          "contribution": -1.72
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 10,
+          "seeds": [
+            2005,
+            2015,
+            2021,
+            2024,
+            2032,
+            2034,
+            2037,
+            2038,
+            2039,
+            2050
+          ],
+          "mean_delta": 74.2,
+          "contribution": 14.84
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 1,
+          "seeds": [
+            2020
+          ],
+          "mean_delta": -6.0,
+          "contribution": -0.12
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 29,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2014,
+            2017,
+            2018,
+            2022,
+            2023,
+            2025,
+            2028,
+            2030,
+            2035,
+            2036,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049
+          ],
+          "mean_delta": 0.931,
+          "contribution": 0.54
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 8,
+          "seeds": [
+            2006,
+            2007,
+            2016,
+            2019,
+            2027,
+            2029,
+            2031,
+            2033
+          ],
+          "mean_delta": -49.5,
+          "contribution": -7.92
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 4,
+          "seeds": [
+            2005,
+            2015,
+            2034,
+            2039
+          ],
+          "mean_delta": 109.0,
+          "contribution": 8.72
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 9,
+          "seeds": [
+            2013,
+            2020,
+            2021,
+            2024,
+            2026,
+            2032,
+            2037,
+            2038,
+            2050
+          ],
+          "mean_delta": 36.8889,
+          "contribution": 6.64
+        }
+      },
+      "width": {
+        "n": 50,
+        "diff_mean": 7.98,
+        "diff_median": 3.5,
+        "paired_sd_all": 45.0797,
+        "se_all": 6.3752,
+        "n_discordant_or_both": 12,
+        "share_of_SS_from_discordant_or_both": 0.6586,
+        "paired_sd_without_those": 26.4632,
+        "mean_without_those": -6.6053,
+        "n_quiet": 29,
+        "paired_sd_quiet": 13.8123,
+        "mean_quiet": 0.931,
+        "diff_quartiles": [
+          -64.15,
+          -7.75,
+          3.5,
+          22.0,
+          100.1
+        ]
+      }
+    },
+    "S4|random": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 37.151,
+      "n_cpfa_pheromone_zero": 49,
+      "n_pairs": 50,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 1,
+          "pheromone_runs": [
+            2014
+          ],
+          "collected_mean_pheromone_runs": 91.0,
+          "collected_mean_no_pheromone": 61.9184,
+          "pheromone_cost_items": -29.0816,
+          "share_pheromone_mean_in_pheromone_runs": 0.1837,
+          "flagged_without_pheromone": [],
+          "collected_mean": 62.5
+        },
+        "qmap": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 0,
+          "pheromone_runs": [],
+          "collected_mean_pheromone_runs": null,
+          "collected_mean_no_pheromone": 62.8,
+          "pheromone_cost_items": null,
+          "share_pheromone_mean_in_pheromone_runs": null,
+          "flagged_without_pheromone": [],
+          "collected_mean": 62.8
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 50,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2032,
+            2033,
+            2034,
+            2035,
+            2036,
+            2037,
+            2038,
+            2039,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049,
+            2050
+          ],
+          "mean_delta": 0.3,
+          "contribution": 0.3
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 49,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2032,
+            2033,
+            2034,
+            2035,
+            2036,
+            2037,
+            2038,
+            2039,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049,
+            2050
+          ],
+          "mean_delta": 0.7551,
+          "contribution": 0.74
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 1,
+          "seeds": [
+            2014
+          ],
+          "mean_delta": -22.0,
+          "contribution": -0.44
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "width": {
+        "n": 50,
+        "diff_mean": 0.3,
+        "diff_median": 2.5,
+        "paired_sd_all": 11.9117,
+        "se_all": 1.6846,
+        "n_discordant_or_both": 0,
+        "share_of_SS_from_discordant_or_both": 0.0,
+        "paired_sd_without_those": 11.9117,
+        "mean_without_those": 0.3,
+        "n_quiet": 49,
+        "paired_sd_quiet": 11.5876,
+        "mean_quiet": 0.7551,
+        "diff_quartiles": [
+          -20.1,
+          -7.75,
+          2.5,
+          7.0,
+          18.0
+        ]
+      }
+    },
+    "S4|powerlaw": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 43.74,
+      "n_cpfa_pheromone_zero": 40,
+      "n_pairs": 50,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 10,
+          "pheromone_runs": [
+            2003,
+            2005,
+            2026,
+            2032,
+            2034,
+            2037,
+            2039,
+            2044,
+            2049,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 67.4,
+          "collected_mean_no_pheromone": 72.9,
+          "pheromone_cost_items": 5.5,
+          "share_pheromone_mean_in_pheromone_runs": 0.3166,
+          "flagged_without_pheromone": [],
+          "collected_mean": 71.8
+        },
+        "qmap": {
+          "n_flagged": 0,
+          "flagged_seeds": [],
+          "n_pheromone_runs": 8,
+          "pheromone_runs": [
+            2003,
+            2004,
+            2006,
+            2013,
+            2020,
+            2026,
+            2032,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 71.625,
+          "collected_mean_no_pheromone": 70.8571,
+          "pheromone_cost_items": -0.7679,
+          "share_pheromone_mean_in_pheromone_runs": 0.1274,
+          "flagged_without_pheromone": [],
+          "collected_mean": 70.98
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 50,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2032,
+            2033,
+            2034,
+            2035,
+            2036,
+            2037,
+            2038,
+            2039,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2045,
+            2046,
+            2047,
+            2048,
+            2049,
+            2050
+          ],
+          "mean_delta": -0.82,
+          "contribution": -0.82
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 36,
+          "seeds": [
+            2001,
+            2002,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2021,
+            2022,
+            2023,
+            2024,
+            2025,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2033,
+            2035,
+            2036,
+            2038,
+            2040,
+            2041,
+            2042,
+            2043,
+            2045,
+            2046,
+            2047,
+            2048
+          ],
+          "mean_delta": -2.0833,
+          "contribution": -1.5
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 4,
+          "seeds": [
+            2004,
+            2006,
+            2013,
+            2020
+          ],
+          "mean_delta": -4.5,
+          "contribution": -0.36
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 6,
+          "seeds": [
+            2005,
+            2034,
+            2037,
+            2039,
+            2044,
+            2049
+          ],
+          "mean_delta": 4.5,
+          "contribution": 0.54
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 4,
+          "seeds": [
+            2003,
+            2026,
+            2032,
+            2050
+          ],
+          "mean_delta": 6.25,
+          "contribution": 0.5
+        }
+      },
+      "width": {
+        "n": 50,
+        "diff_mean": -0.82,
+        "diff_median": 0.0,
+        "paired_sd_all": 20.0191,
+        "se_all": 2.8311,
+        "n_discordant_or_both": 0,
+        "share_of_SS_from_discordant_or_both": 0.0,
+        "paired_sd_without_those": 20.0191,
+        "mean_without_those": -0.82,
+        "n_quiet": 36,
+        "paired_sd_quiet": 20.6514,
+        "mean_quiet": -2.0833,
+        "diff_quartiles": [
+          -29.55,
+          -11.25,
+          0.0,
+          7.0,
+          31.1
+        ]
+      }
+    },
+    "S4|clustered": {
+      "label": "post hoc collapse line, S2/T7 form, no verdict",
+      "X_d": 60.7833,
+      "n_cpfa_pheromone_zero": 36,
+      "n_pairs": 50,
+      "per_arm": {
+        "cpfa": {
+          "n_flagged": 8,
+          "flagged_seeds": [
+            2005,
+            2011,
+            2015,
+            2017,
+            2032,
+            2038,
+            2039,
+            2045
+          ],
+          "n_pheromone_runs": 14,
+          "pheromone_runs": [
+            2005,
+            2008,
+            2011,
+            2015,
+            2017,
+            2026,
+            2032,
+            2034,
+            2035,
+            2038,
+            2039,
+            2045,
+            2048,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 64.5,
+          "collected_mean_no_pheromone": 101.3056,
+          "pheromone_cost_items": 36.8056,
+          "share_pheromone_mean_in_pheromone_runs": 0.4895,
+          "flagged_without_pheromone": [],
+          "collected_mean": 91.0
+        },
+        "qmap": {
+          "n_flagged": 2,
+          "flagged_seeds": [
+            2024,
+            2050
+          ],
+          "n_pheromone_runs": 18,
+          "pheromone_runs": [
+            2002,
+            2005,
+            2006,
+            2013,
+            2015,
+            2019,
+            2020,
+            2021,
+            2024,
+            2026,
+            2027,
+            2032,
+            2034,
+            2037,
+            2038,
+            2041,
+            2048,
+            2050
+          ],
+          "collected_mean_pheromone_runs": 90.0,
+          "collected_mean_no_pheromone": 107.7812,
+          "pheromone_cost_items": 17.7812,
+          "share_pheromone_mean_in_pheromone_runs": 0.1727,
+          "flagged_without_pheromone": [],
+          "collected_mean": 101.38
+        }
+      },
+      "by_collapse_flag": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 40,
+          "seeds": [
+            2001,
+            2002,
+            2003,
+            2004,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2012,
+            2013,
+            2014,
+            2016,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023,
+            2025,
+            2026,
+            2027,
+            2028,
+            2029,
+            2030,
+            2031,
+            2033,
+            2034,
+            2035,
+            2036,
+            2037,
+            2040,
+            2041,
+            2042,
+            2043,
+            2044,
+            2046,
+            2047,
+            2048,
+            2049
+          ],
+          "mean_delta": 5.125,
+          "contribution": 4.1
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 2,
+          "seeds": [
+            2024,
+            2050
+          ],
+          "mean_delta": -29.5,
+          "contribution": -1.18
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 8,
+          "seeds": [
+            2005,
+            2011,
+            2015,
+            2017,
+            2032,
+            2038,
+            2039,
+            2045
+          ],
+          "mean_delta": 46.625,
+          "contribution": 7.46
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "seeds": [],
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "by_pheromone_use": {
+        "cpfa_pher_no__treat_pher_no": {
+          "n": 26,
+          "seeds": [
+            2001,
+            2003,
+            2004,
+            2007,
+            2009,
+            2010,
+            2012,
+            2014,
+            2016,
+            2018,
+            2022,
+            2023,
+            2025,
+            2028,
+            2029,
+            2030,
+            2031,
+            2033,
+            2036,
+            2040,
+            2042,
+            2043,
+            2044,
+            2046,
+            2047,
+            2049
+          ],
+          "mean_delta": 4.6538,
+          "contribution": 2.42
+        },
+        "cpfa_pher_no__treat_pher_yes": {
+          "n": 10,
+          "seeds": [
+            2002,
+            2006,
+            2013,
+            2019,
+            2020,
+            2021,
+            2024,
+            2027,
+            2037,
+            2041
+          ],
+          "mean_delta": -5.1,
+          "contribution": -1.02
+        },
+        "cpfa_pher_yes__treat_pher_no": {
+          "n": 6,
+          "seeds": [
+            2008,
+            2011,
+            2017,
+            2035,
+            2039,
+            2045
+          ],
+          "mean_delta": 35.5,
+          "contribution": 4.26
+        },
+        "cpfa_pher_yes__treat_pher_yes": {
+          "n": 8,
+          "seeds": [
+            2005,
+            2015,
+            2026,
+            2032,
+            2034,
+            2038,
+            2048,
+            2050
+          ],
+          "mean_delta": 29.5,
+          "contribution": 4.72
+        }
+      },
+      "width": {
+        "n": 50,
+        "diff_mean": 10.38,
+        "diff_median": 11.5,
+        "paired_sd_all": 25.1314,
+        "se_all": 3.5541,
+        "n_discordant_or_both": 10,
+        "share_of_SS_from_discordant_or_both": 0.4934,
+        "paired_sd_without_those": 19.3314,
+        "mean_without_those": 5.125,
+        "n_quiet": 26,
+        "paired_sd_quiet": 18.2032,
+        "mean_quiet": 4.6538,
+        "diff_quartiles": [
+          -28.75,
+          -7.5,
+          11.5,
+          27.75,
+          50.55
+        ]
+      }
+    }
+  },
+  "collapse_sensitivity_S2_X_d": {
+    "S3|powerlaw|S2_X_d": {
+      "cpfa": {
+        "n_flagged": 14,
+        "flagged_seeds": [
+          2002,
+          2005,
+          2008,
+          2012,
+          2013,
+          2026,
+          2032,
+          2033,
+          2034,
+          2039,
+          2043,
+          2044,
+          2049,
+          2050
+        ],
+        "n_pheromone_runs": 15,
+        "pheromone_runs": [
+          2002,
+          2005,
+          2008,
+          2012,
+          2013,
+          2018,
+          2026,
+          2032,
+          2033,
+          2034,
+          2039,
+          2043,
+          2044,
+          2049,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 87.2667,
+        "collected_mean_no_pheromone": 201.2286,
+        "pheromone_cost_items": 113.9619,
+        "share_pheromone_mean_in_pheromone_runs": 0.3374,
+        "flagged_without_pheromone": [],
+        "collected_mean": 167.04
+      },
+      "qmap": {
+        "n_flagged": 4,
+        "flagged_seeds": [
+          2006,
+          2020,
+          2032,
+          2050
+        ],
+        "n_pheromone_runs": 11,
+        "pheromone_runs": [
+          2006,
+          2013,
+          2020,
+          2026,
+          2027,
+          2032,
+          2034,
+          2041,
+          2042,
+          2045,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 133.4545,
+        "collected_mean_no_pheromone": 203.4615,
+        "pheromone_cost_items": 70.007,
+        "share_pheromone_mean_in_pheromone_runs": 0.1677,
+        "flagged_without_pheromone": [],
+        "collected_mean": 188.06
+      }
+    },
+    "S3|clustered|S2_X_d": {
+      "cpfa": {
+        "n_flagged": 11,
+        "flagged_seeds": [
+          2005,
+          2015,
+          2020,
+          2021,
+          2024,
+          2032,
+          2034,
+          2037,
+          2038,
+          2039,
+          2050
+        ],
+        "n_pheromone_runs": 13,
+        "pheromone_runs": [
+          2005,
+          2013,
+          2015,
+          2020,
+          2021,
+          2024,
+          2026,
+          2032,
+          2034,
+          2037,
+          2038,
+          2039,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 72.0769,
+        "collected_mean_no_pheromone": 142.4324,
+        "pheromone_cost_items": 70.3555,
+        "share_pheromone_mean_in_pheromone_runs": 0.4094,
+        "flagged_without_pheromone": [],
+        "collected_mean": 124.14
+      },
+      "qmap": {
+        "n_flagged": 2,
+        "flagged_seeds": [
+          2006,
+          2020
+        ],
+        "n_pheromone_runs": 17,
+        "pheromone_runs": [
+          2006,
+          2007,
+          2013,
+          2016,
+          2019,
+          2020,
+          2021,
+          2024,
+          2026,
+          2027,
+          2029,
+          2031,
+          2032,
+          2033,
+          2037,
+          2038,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 110.1176,
+        "collected_mean_no_pheromone": 143.4545,
+        "pheromone_cost_items": 33.3369,
+        "share_pheromone_mean_in_pheromone_runs": 0.1878,
+        "flagged_without_pheromone": [],
+        "collected_mean": 132.12
+      }
+    },
+    "S4|powerlaw|S2_X_d": {
+      "cpfa": {
+        "n_flagged": 49,
+        "flagged_seeds": [
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032,
+          2033,
+          2034,
+          2035,
+          2036,
+          2037,
+          2038,
+          2039,
+          2040,
+          2041,
+          2042,
+          2043,
+          2044,
+          2045,
+          2046,
+          2047,
+          2048,
+          2049,
+          2050
+        ],
+        "n_pheromone_runs": 10,
+        "pheromone_runs": [
+          2003,
+          2005,
+          2026,
+          2032,
+          2034,
+          2037,
+          2039,
+          2044,
+          2049,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 67.4,
+        "collected_mean_no_pheromone": 72.9,
+        "pheromone_cost_items": 5.5,
+        "share_pheromone_mean_in_pheromone_runs": 0.3166,
+        "flagged_without_pheromone": [
+          2001,
+          2002,
+          2004,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2033,
+          2035,
+          2036,
+          2038,
+          2040,
+          2041,
+          2042,
+          2043,
+          2045,
+          2046,
+          2047,
+          2048
+        ],
+        "collected_mean": 71.8
+      },
+      "qmap": {
+        "n_flagged": 50,
+        "flagged_seeds": [
+          2001,
+          2002,
+          2003,
+          2004,
+          2005,
+          2006,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2013,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2026,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2032,
+          2033,
+          2034,
+          2035,
+          2036,
+          2037,
+          2038,
+          2039,
+          2040,
+          2041,
+          2042,
+          2043,
+          2044,
+          2045,
+          2046,
+          2047,
+          2048,
+          2049,
+          2050
+        ],
+        "n_pheromone_runs": 8,
+        "pheromone_runs": [
+          2003,
+          2004,
+          2006,
+          2013,
+          2020,
+          2026,
+          2032,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 71.625,
+        "collected_mean_no_pheromone": 70.8571,
+        "pheromone_cost_items": -0.7679,
+        "share_pheromone_mean_in_pheromone_runs": 0.1274,
+        "flagged_without_pheromone": [
+          2001,
+          2002,
+          2005,
+          2007,
+          2008,
+          2009,
+          2010,
+          2011,
+          2012,
+          2014,
+          2015,
+          2016,
+          2017,
+          2018,
+          2019,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025,
+          2027,
+          2028,
+          2029,
+          2030,
+          2031,
+          2033,
+          2034,
+          2035,
+          2036,
+          2037,
+          2038,
+          2039,
+          2040,
+          2041,
+          2042,
+          2043,
+          2044,
+          2045,
+          2046,
+          2047,
+          2048,
+          2049
+        ],
+        "collected_mean": 70.98
+      }
+    },
+    "S4|clustered|S2_X_d": {
+      "cpfa": {
+        "n_flagged": 19,
+        "flagged_seeds": [
+          2001,
+          2002,
+          2005,
+          2011,
+          2015,
+          2016,
+          2017,
+          2020,
+          2022,
+          2026,
+          2032,
+          2034,
+          2037,
+          2038,
+          2039,
+          2041,
+          2045,
+          2048,
+          2050
+        ],
+        "n_pheromone_runs": 14,
+        "pheromone_runs": [
+          2005,
+          2008,
+          2011,
+          2015,
+          2017,
+          2026,
+          2032,
+          2034,
+          2035,
+          2038,
+          2039,
+          2045,
+          2048,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 64.5,
+        "collected_mean_no_pheromone": 101.3056,
+        "pheromone_cost_items": 36.8056,
+        "share_pheromone_mean_in_pheromone_runs": 0.4895,
+        "flagged_without_pheromone": [
+          2001,
+          2002,
+          2016,
+          2020,
+          2022,
+          2037,
+          2041
+        ],
+        "collected_mean": 91.0
+      },
+      "qmap": {
+        "n_flagged": 8,
+        "flagged_seeds": [
+          2002,
+          2016,
+          2019,
+          2021,
+          2024,
+          2032,
+          2033,
+          2050
+        ],
+        "n_pheromone_runs": 18,
+        "pheromone_runs": [
+          2002,
+          2005,
+          2006,
+          2013,
+          2015,
+          2019,
+          2020,
+          2021,
+          2024,
+          2026,
+          2027,
+          2032,
+          2034,
+          2037,
+          2038,
+          2041,
+          2048,
+          2050
+        ],
+        "collected_mean_pheromone_runs": 90.0,
+        "collected_mean_no_pheromone": 107.7812,
+        "pheromone_cost_items": 17.7812,
+        "share_pheromone_mean_in_pheromone_runs": 0.1727,
+        "flagged_without_pheromone": [
+          2016,
+          2033
+        ],
+        "collected_mean": 101.38
+      }
+    }
+  },
+  "trip_table": {
+    "S3|cpfa|random": {
+      "n_runs": 50,
+      "collected_mean": 206.88,
+      "trips_mean": 252.68,
+      "items_per_trip": 0.8187,
+      "travel_s_per_trip": 29.4289,
+      "search_s_per_trip": 36.5808,
+      "booked_s_per_trip": 66.0096,
+      "travel_share_of_booked": 0.4458,
+      "search_share_of_booked": 0.5542,
+      "unbooked_s_per_run": 600.6864,
+      "collision_s_per_run_overlaps_other_columns": 1165.3669,
+      "collision_s_per_trip_overlaps_other_columns": 4.612,
+      "collected_0_4_4_8_8_12_min": [
+        68.62,
+        69.84,
+        68.42
+      ],
+      "n_giveup_mean": 22.42,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.9914,
+      "share_pheromone_mean": 0.0086,
+      "share_fidelity_mean": 0.0,
+      "runs_with_pheromone": 1,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 9188,
+      "out_leg_s_mean": 38.1508,
+      "return_leg_s_mean": 36.2256,
+      "return_leg_s_median": 33.875
+    },
+    "S3|qmap|random": {
+      "n_runs": 50,
+      "collected_mean": 212.34,
+      "trips_mean": 256.1,
+      "items_per_trip": 0.8291,
+      "travel_s_per_trip": 29.6114,
+      "search_s_per_trip": 36.1963,
+      "booked_s_per_trip": 65.8077,
+      "travel_share_of_booked": 0.45,
+      "search_share_of_booked": 0.55,
+      "unbooked_s_per_run": 426.6446,
+      "collision_s_per_run_overlaps_other_columns": 1147.2709,
+      "collision_s_per_trip_overlaps_other_columns": 4.4798,
+      "collected_0_4_4_8_8_12_min": [
+        70.16,
+        71.88,
+        70.3
+      ],
+      "n_giveup_mean": 20.6,
+      "n_halo_dropped_mean": 421.2,
+      "n_queries_mean": 255.88,
+      "share_map_mean": 0.9992,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0008,
+      "share_fidelity_mean": 0.0001,
+      "runs_with_pheromone": 1,
+      "n_switch_on_travel_mean": 250.7,
+      "n_map_arrivals_mean": 4.42,
+      "map_outleg_ticks_sum_mean": 954.38,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 9445,
+      "out_leg_s_mean": 37.6772,
+      "return_leg_s_mean": 36.4782,
+      "return_leg_s_median": 33.938,
+      "map_rows_after_first_departure": 11594,
+      "map_dist_m_mean": 2.4526,
+      "map_dist_m_median": 2.558,
+      "map_reached_share": 0.0026
+    },
+    "S3|cpfa|powerlaw": {
+      "n_runs": 50,
+      "collected_mean": 167.04,
+      "trips_mean": 208.98,
+      "items_per_trip": 0.7993,
+      "travel_s_per_trip": 33.3632,
+      "search_s_per_trip": 38.6078,
+      "booked_s_per_trip": 71.971,
+      "travel_share_of_booked": 0.4636,
+      "search_share_of_booked": 0.5364,
+      "unbooked_s_per_run": 2239.5016,
+      "collision_s_per_run_overlaps_other_columns": 1359.749,
+      "collision_s_per_trip_overlaps_other_columns": 6.5066,
+      "collected_0_4_4_8_8_12_min": [
+        60.34,
+        53.72,
+        52.98
+      ],
+      "n_giveup_mean": 18.72,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.8948,
+      "share_pheromone_mean": 0.1012,
+      "share_fidelity_mean": 0.0039,
+      "runs_with_pheromone": 15,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 7233,
+      "out_leg_s_mean": 43.9608,
+      "return_leg_s_mean": 36.1693,
+      "return_leg_s_median": 33.5
+    },
+    "S3|qmap|powerlaw": {
+      "n_runs": 50,
+      "collected_mean": 188.06,
+      "trips_mean": 232.98,
+      "items_per_trip": 0.8072,
+      "travel_s_per_trip": 31.0149,
+      "search_s_per_trip": 38.2853,
+      "booked_s_per_trip": 69.3002,
+      "travel_share_of_booked": 0.4475,
+      "search_share_of_booked": 0.5525,
+      "unbooked_s_per_run": 1134.4282,
+      "collision_s_per_run_overlaps_other_columns": 1082.0416,
+      "collision_s_per_trip_overlaps_other_columns": 4.6444,
+      "collected_0_4_4_8_8_12_min": [
+        65.2,
+        61.26,
+        61.6
+      ],
+      "n_giveup_mean": 21.58,
+      "n_halo_dropped_mean": 376.48,
+      "n_queries_mean": 226.8,
+      "share_map_mean": 0.9609,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0369,
+      "share_fidelity_mean": 0.0022,
+      "runs_with_pheromone": 11,
+      "n_switch_on_travel_mean": 221.24,
+      "n_map_arrivals_mean": 4.84,
+      "map_outleg_ticks_sum_mean": 1096.28,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 8264,
+      "out_leg_s_mean": 42.6188,
+      "return_leg_s_mean": 35.2058,
+      "return_leg_s_median": 33.031,
+      "map_rows_after_first_departure": 10140,
+      "map_dist_m_mean": 2.4221,
+      "map_dist_m_median": 2.535,
+      "map_reached_share": 0.0052
+    },
+    "S3|cpfa|clustered": {
+      "n_runs": 50,
+      "collected_mean": 124.14,
+      "trips_mean": 172.5,
+      "items_per_trip": 0.7197,
+      "travel_s_per_trip": 32.5055,
+      "search_s_per_trip": 56.8945,
+      "booked_s_per_trip": 89.4,
+      "travel_share_of_booked": 0.3636,
+      "search_share_of_booked": 0.6364,
+      "unbooked_s_per_run": 1858.4952,
+      "collision_s_per_run_overlaps_other_columns": 925.3249,
+      "collision_s_per_trip_overlaps_other_columns": 5.3642,
+      "collected_0_4_4_8_8_12_min": [
+        32.72,
+        43.0,
+        48.42
+      ],
+      "n_giveup_mean": 25.24,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.8863,
+      "share_pheromone_mean": 0.1064,
+      "share_fidelity_mean": 0.0073,
+      "runs_with_pheromone": 13,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 5273,
+      "out_leg_s_mean": 62.1144,
+      "return_leg_s_mean": 34.9556,
+      "return_leg_s_median": 32.438
+    },
+    "S3|qmap|clustered": {
+      "n_runs": 50,
+      "collected_mean": 132.12,
+      "trips_mean": 181.74,
+      "items_per_trip": 0.727,
+      "travel_s_per_trip": 31.5233,
+      "search_s_per_trip": 55.4201,
+      "booked_s_per_trip": 86.9434,
+      "travel_share_of_booked": 0.3626,
+      "search_share_of_booked": 0.6374,
+      "unbooked_s_per_run": 1478.9016,
+      "collision_s_per_run_overlaps_other_columns": 807.7849,
+      "collision_s_per_trip_overlaps_other_columns": 4.4447,
+      "collected_0_4_4_8_8_12_min": [
+        37.46,
+        44.32,
+        50.34
+      ],
+      "n_giveup_mean": 26.58,
+      "n_halo_dropped_mean": 272.4,
+      "n_queries_mean": 171.48,
+      "share_map_mean": 0.9309,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0639,
+      "share_fidelity_mean": 0.0052,
+      "runs_with_pheromone": 17,
+      "n_switch_on_travel_mean": 166.24,
+      "n_map_arrivals_mean": 4.84,
+      "map_outleg_ticks_sum_mean": 1047.62,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 5663,
+      "out_leg_s_mean": 60.3904,
+      "return_leg_s_mean": 33.4561,
+      "return_leg_s_median": 31.844,
+      "map_rows_after_first_departure": 7374,
+      "map_dist_m_mean": 2.3116,
+      "map_dist_m_median": 2.372,
+      "map_reached_share": 0.0071
+    },
+    "S4|cpfa|random": {
+      "n_runs": 50,
+      "collected_mean": 62.5,
+      "trips_mean": 98.98,
+      "items_per_trip": 0.6314,
+      "travel_s_per_trip": 96.1259,
+      "search_s_per_trip": 50.4976,
+      "booked_s_per_trip": 146.6236,
+      "travel_share_of_booked": 0.6556,
+      "search_share_of_booked": 0.3444,
+      "unbooked_s_per_run": 2767.1984,
+      "collision_s_per_run_overlaps_other_columns": 2973.966,
+      "collision_s_per_trip_overlaps_other_columns": 30.0461,
+      "collected_0_4_4_8_8_12_min": [
+        22.8,
+        19.7,
+        20.0
+      ],
+      "n_giveup_mean": 13.88,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.9963,
+      "share_pheromone_mean": 0.0037,
+      "share_fidelity_mean": 0.0,
+      "runs_with_pheromone": 1,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 1978,
+      "out_leg_s_mean": 64.7567,
+      "return_leg_s_mean": 137.8427,
+      "return_leg_s_median": 109.312
+    },
+    "S4|qmap|random": {
+      "n_runs": 50,
+      "collected_mean": 62.8,
+      "trips_mean": 98.14,
+      "items_per_trip": 0.6399,
+      "travel_s_per_trip": 96.2936,
+      "search_s_per_trip": 50.7442,
+      "booked_s_per_trip": 147.0379,
+      "travel_share_of_booked": 0.6549,
+      "search_share_of_booked": 0.3451,
+      "unbooked_s_per_run": 2849.7036,
+      "collision_s_per_run_overlaps_other_columns": 2988.3194,
+      "collision_s_per_trip_overlaps_other_columns": 30.4496,
+      "collected_0_4_4_8_8_12_min": [
+        23.86,
+        19.42,
+        19.52
+      ],
+      "n_giveup_mean": 13.34,
+      "n_halo_dropped_mean": 166.2,
+      "n_queries_mean": 98.12,
+      "share_map_mean": 0.9998,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0002,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 93.82,
+      "n_map_arrivals_mean": 4.14,
+      "map_outleg_ticks_sum_mean": 702.56,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 1984,
+      "out_leg_s_mean": 62.2955,
+      "return_leg_s_mean": 143.3936,
+      "return_leg_s_median": 115.2655,
+      "map_rows_after_first_departure": 3706,
+      "map_dist_m_mean": 1.4455,
+      "map_dist_m_median": 1.315,
+      "map_reached_share": 0.0043
+    },
+    "S4|cpfa|powerlaw": {
+      "n_runs": 50,
+      "collected_mean": 71.8,
+      "trips_mean": 108.06,
+      "items_per_trip": 0.6644,
+      "travel_s_per_trip": 85.2157,
+      "search_s_per_trip": 50.0185,
+      "booked_s_per_trip": 135.2342,
+      "travel_share_of_booked": 0.6301,
+      "search_share_of_booked": 0.3699,
+      "unbooked_s_per_run": 2666.5934,
+      "collision_s_per_run_overlaps_other_columns": 2608.0746,
+      "collision_s_per_trip_overlaps_other_columns": 24.1354,
+      "collected_0_4_4_8_8_12_min": [
+        26.84,
+        21.32,
+        23.64
+      ],
+      "n_giveup_mean": 13.94,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.9335,
+      "share_pheromone_mean": 0.0633,
+      "share_fidelity_mean": 0.0032,
+      "runs_with_pheromone": 10,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 2475,
+      "out_leg_s_mean": 64.3843,
+      "return_leg_s_mean": 115.9197,
+      "return_leg_s_median": 85.781
+    },
+    "S4|qmap|powerlaw": {
+      "n_runs": 50,
+      "collected_mean": 70.98,
+      "trips_mean": 107.18,
+      "items_per_trip": 0.6623,
+      "travel_s_per_trip": 89.5251,
+      "search_s_per_trip": 51.8121,
+      "booked_s_per_trip": 141.3372,
+      "travel_share_of_booked": 0.6334,
+      "search_share_of_booked": 0.3666,
+      "unbooked_s_per_run": 2131.4832,
+      "collision_s_per_run_overlaps_other_columns": 2641.703,
+      "collision_s_per_trip_overlaps_other_columns": 24.6474,
+      "collected_0_4_4_8_8_12_min": [
+        25.94,
+        21.6,
+        23.44
+      ],
+      "n_giveup_mean": 13.84,
+      "n_halo_dropped_mean": 180.92,
+      "n_queries_mean": 104.8,
+      "share_map_mean": 0.9776,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0204,
+      "share_fidelity_mean": 0.002,
+      "runs_with_pheromone": 8,
+      "n_switch_on_travel_mean": 100.48,
+      "n_map_arrivals_mean": 4.08,
+      "map_outleg_ticks_sum_mean": 729.22,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 2415,
+      "out_leg_s_mean": 64.8895,
+      "return_leg_s_mean": 123.2836,
+      "return_leg_s_median": 94.719,
+      "map_rows_after_first_departure": 4040,
+      "map_dist_m_mean": 1.5752,
+      "map_dist_m_median": 1.473,
+      "map_reached_share": 0.0037
+    },
+    "S4|cpfa|clustered": {
+      "n_runs": 50,
+      "collected_mean": 91.0,
+      "trips_mean": 135.44,
+      "items_per_trip": 0.6719,
+      "travel_s_per_trip": 48.8076,
+      "search_s_per_trip": 61.2567,
+      "booked_s_per_trip": 110.0643,
+      "travel_share_of_booked": 0.4434,
+      "search_share_of_booked": 0.5566,
+      "unbooked_s_per_run": 2372.8964,
+      "collision_s_per_run_overlaps_other_columns": 1410.9351,
+      "collision_s_per_trip_overlaps_other_columns": 10.4174,
+      "collected_0_4_4_8_8_12_min": [
+        28.3,
+        32.28,
+        30.42
+      ],
+      "n_giveup_mean": 22.02,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.8548,
+      "share_pheromone_mean": 0.1371,
+      "share_fidelity_mean": 0.0081,
+      "runs_with_pheromone": 14,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 3612,
+      "out_leg_s_mean": 67.3876,
+      "return_leg_s_mean": 56.3822,
+      "return_leg_s_median": 44.469
+    },
+    "S4|qmap|clustered": {
+      "n_runs": 50,
+      "collected_mean": 101.38,
+      "trips_mean": 147.3,
+      "items_per_trip": 0.6883,
+      "travel_s_per_trip": 47.1473,
+      "search_s_per_trip": 59.9891,
+      "booked_s_per_trip": 107.1363,
+      "travel_share_of_booked": 0.4401,
+      "search_share_of_booked": 0.5599,
+      "unbooked_s_per_run": 1498.8164,
+      "collision_s_per_run_overlaps_other_columns": 1229.171,
+      "collision_s_per_trip_overlaps_other_columns": 8.3447,
+      "collected_0_4_4_8_8_12_min": [
+        30.84,
+        36.16,
+        34.38
+      ],
+      "n_giveup_mean": 23.48,
+      "n_halo_dropped_mean": 222.74,
+      "n_queries_mean": 138.58,
+      "share_map_mean": 0.9319,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0622,
+      "share_fidelity_mean": 0.0059,
+      "runs_with_pheromone": 18,
+      "n_switch_on_travel_mean": 133.38,
+      "n_map_arrivals_mean": 5.06,
+      "map_outleg_ticks_sum_mean": 1087.26,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 4126,
+      "out_leg_s_mean": 65.2706,
+      "return_leg_s_mean": 54.5337,
+      "return_leg_s_median": 43.922,
+      "map_rows_after_first_departure": 5729,
+      "map_dist_m_mean": 2.0718,
+      "map_dist_m_median": 2.106,
+      "map_reached_share": 0.011
+    }
+  },
+  "trip_table_quiet_seeds": {
+    "S3|cpfa|random": {
+      "n_runs": 48,
+      "collected_mean": 209.7708,
+      "trips_mean": 255.9583,
+      "items_per_trip": 0.8196,
+      "travel_s_per_trip": 29.1376,
+      "search_s_per_trip": 36.6409,
+      "booked_s_per_trip": 65.7785,
+      "travel_share_of_booked": 0.443,
+      "search_share_of_booked": 0.557,
+      "unbooked_s_per_run": 443.4365,
+      "collision_s_per_run_overlaps_other_columns": 1132.0665,
+      "collision_s_per_trip_overlaps_other_columns": 4.4229,
+      "collected_0_4_4_8_8_12_min": [
+        69.2708,
+        70.8125,
+        69.6875
+      ],
+      "n_giveup_mean": 22.8333,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 1.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 8961,
+      "out_leg_s_mean": 38.106,
+      "return_leg_s_mean": 36.2269,
+      "return_leg_s_median": 33.906
+    },
+    "S3|qmap|random": {
+      "n_runs": 48,
+      "collected_mean": 212.3333,
+      "trips_mean": 256.0,
+      "items_per_trip": 0.8294,
+      "travel_s_per_trip": 29.6133,
+      "search_s_per_trip": 36.2353,
+      "booked_s_per_trip": 65.8487,
+      "travel_share_of_booked": 0.4497,
+      "search_share_of_booked": 0.5503,
+      "unbooked_s_per_run": 422.741,
+      "collision_s_per_run_overlaps_other_columns": 1148.0439,
+      "collision_s_per_trip_overlaps_other_columns": 4.4845,
+      "collected_0_4_4_8_8_12_min": [
+        70.1667,
+        71.7917,
+        70.375
+      ],
+      "n_giveup_mean": 20.5,
+      "n_halo_dropped_mean": 421.8333,
+      "n_queries_mean": 255.9792,
+      "share_map_mean": 0.9999,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0001,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 250.8542,
+      "n_map_arrivals_mean": 4.375,
+      "map_outleg_ticks_sum_mean": 953.6458,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 9067,
+      "out_leg_s_mean": 37.7197,
+      "return_leg_s_mean": 36.4774,
+      "return_leg_s_median": 33.969,
+      "map_rows_after_first_departure": 11135,
+      "map_dist_m_mean": 2.4522,
+      "map_dist_m_median": 2.558,
+      "map_reached_share": 0.0024
+    },
+    "S3|cpfa|powerlaw": {
+      "n_runs": 29,
+      "collected_mean": 200.6897,
+      "trips_mean": 247.3793,
+      "items_per_trip": 0.8113,
+      "travel_s_per_trip": 28.2661,
+      "search_s_per_trip": 39.645,
+      "booked_s_per_trip": 67.9111,
+      "travel_share_of_booked": 0.4162,
+      "search_share_of_booked": 0.5838,
+      "unbooked_s_per_run": 480.199,
+      "collision_s_per_run_overlaps_other_columns": 861.9977,
+      "collision_s_per_trip_overlaps_other_columns": 3.4845,
+      "collected_0_4_4_8_8_12_min": [
+        65.4483,
+        68.1379,
+        67.1034
+      ],
+      "n_giveup_mean": 23.5862,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.9983,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0017,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 5178,
+      "out_leg_s_mean": 40.8153,
+      "return_leg_s_mean": 35.0691,
+      "return_leg_s_median": 33.438
+    },
+    "S3|qmap|powerlaw": {
+      "n_runs": 29,
+      "collected_mean": 201.8966,
+      "trips_mean": 249.6207,
+      "items_per_trip": 0.8088,
+      "travel_s_per_trip": 27.8919,
+      "search_s_per_trip": 39.5062,
+      "booked_s_per_trip": 67.3981,
+      "travel_share_of_booked": 0.4138,
+      "search_share_of_booked": 0.5862,
+      "unbooked_s_per_run": 456.0466,
+      "collision_s_per_run_overlaps_other_columns": 843.6468,
+      "collision_s_per_trip_overlaps_other_columns": 3.3797,
+      "collected_0_4_4_8_8_12_min": [
+        66.4483,
+        67.7931,
+        67.6552
+      ],
+      "n_giveup_mean": 24.4483,
+      "n_halo_dropped_mean": 400.7241,
+      "n_queries_mean": 249.3448,
+      "share_map_mean": 0.9989,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0011,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 243.8276,
+      "n_map_arrivals_mean": 4.6897,
+      "map_outleg_ticks_sum_mean": 1031.8621,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 5195,
+      "out_leg_s_mean": 40.8075,
+      "return_leg_s_mean": 34.77,
+      "return_leg_s_median": 33.406,
+      "map_rows_after_first_departure": 6535,
+      "map_dist_m_mean": 2.4924,
+      "map_dist_m_median": 2.615,
+      "map_reached_share": 0.0041
+    },
+    "S3|cpfa|clustered": {
+      "n_runs": 29,
+      "collected_mean": 139.4483,
+      "trips_mean": 192.5172,
+      "items_per_trip": 0.7243,
+      "travel_s_per_trip": 26.6379,
+      "search_s_per_trip": 59.6064,
+      "booked_s_per_trip": 86.2442,
+      "travel_share_of_booked": 0.3089,
+      "search_share_of_booked": 0.6911,
+      "unbooked_s_per_run": 676.4979,
+      "collision_s_per_run_overlaps_other_columns": 476.1622,
+      "collision_s_per_trip_overlaps_other_columns": 2.4733,
+      "collected_0_4_4_8_8_12_min": [
+        31.4828,
+        51.5517,
+        56.4138
+      ],
+      "n_giveup_mean": 29.9655,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.998,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.002,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 3513,
+      "out_leg_s_mean": 59.6268,
+      "return_leg_s_mean": 33.0456,
+      "return_leg_s_median": 32.438
+    },
+    "S3|qmap|clustered": {
+      "n_runs": 29,
+      "collected_mean": 140.3793,
+      "trips_mean": 194.069,
+      "items_per_trip": 0.7233,
+      "travel_s_per_trip": 26.3809,
+      "search_s_per_trip": 59.3905,
+      "booked_s_per_trip": 85.7714,
+      "travel_share_of_booked": 0.3076,
+      "search_share_of_booked": 0.6924,
+      "unbooked_s_per_run": 634.4324,
+      "collision_s_per_run_overlaps_other_columns": 464.1077,
+      "collision_s_per_trip_overlaps_other_columns": 2.3915,
+      "collected_0_4_4_8_8_12_min": [
+        34.4483,
+        49.0345,
+        56.8966
+      ],
+      "n_giveup_mean": 30.7586,
+      "n_halo_dropped_mean": 287.3793,
+      "n_queries_mean": 193.6207,
+      "share_map_mean": 0.9977,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0023,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 188.6207,
+      "n_map_arrivals_mean": 4.5517,
+      "map_outleg_ticks_sum_mean": 949.8276,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 3527,
+      "out_leg_s_mean": 59.4848,
+      "return_leg_s_mean": 32.6459,
+      "return_leg_s_median": 32.094,
+      "map_rows_after_first_departure": 4919,
+      "map_dist_m_mean": 2.4322,
+      "map_dist_m_median": 2.514,
+      "map_reached_share": 0.0049
+    },
+    "S4|cpfa|random": {
+      "n_runs": 49,
+      "collected_mean": 61.9184,
+      "trips_mean": 98.5102,
+      "items_per_trip": 0.6285,
+      "travel_s_per_trip": 96.3539,
+      "search_s_per_trip": 50.9003,
+      "booked_s_per_trip": 147.2542,
+      "travel_share_of_booked": 0.6543,
+      "search_share_of_booked": 0.3457,
+      "unbooked_s_per_run": 2773.96,
+      "collision_s_per_run_overlaps_other_columns": 2982.4898,
+      "collision_s_per_trip_overlaps_other_columns": 30.2759,
+      "collected_0_4_4_8_8_12_min": [
+        22.9388,
+        19.4694,
+        19.5102
+      ],
+      "n_giveup_mean": 14.0,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 1.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 1911,
+      "out_leg_s_mean": 65.2272,
+      "return_leg_s_mean": 141.0294,
+      "return_leg_s_median": 112.688
+    },
+    "S4|qmap|random": {
+      "n_runs": 49,
+      "collected_mean": 62.6735,
+      "trips_mean": 98.0,
+      "items_per_trip": 0.6395,
+      "travel_s_per_trip": 96.3282,
+      "search_s_per_trip": 50.8308,
+      "booked_s_per_trip": 147.159,
+      "travel_share_of_booked": 0.6546,
+      "search_share_of_booked": 0.3454,
+      "unbooked_s_per_run": 2858.4163,
+      "collision_s_per_run_overlaps_other_columns": 2988.9908,
+      "collision_s_per_trip_overlaps_other_columns": 30.4999,
+      "collected_0_4_4_8_8_12_min": [
+        23.8367,
+        19.3061,
+        19.5306
+      ],
+      "n_giveup_mean": 13.3265,
+      "n_halo_dropped_mean": 165.8776,
+      "n_queries_mean": 97.9796,
+      "share_map_mean": 0.9998,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0002,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 93.6531,
+      "n_map_arrivals_mean": 4.1633,
+      "map_outleg_ticks_sum_mean": 711.0204,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 1938,
+      "out_leg_s_mean": 62.5132,
+      "return_leg_s_mean": 143.7723,
+      "return_leg_s_median": 115.875,
+      "map_rows_after_first_departure": 3625,
+      "map_dist_m_mean": 1.4457,
+      "map_dist_m_median": 1.313,
+      "map_reached_share": 0.0044
+    },
+    "S4|cpfa|powerlaw": {
+      "n_runs": 36,
+      "collected_mean": 72.7222,
+      "trips_mean": 110.0556,
+      "items_per_trip": 0.6608,
+      "travel_s_per_trip": 82.7143,
+      "search_s_per_trip": 53.2694,
+      "booked_s_per_trip": 135.9837,
+      "travel_share_of_booked": 0.6083,
+      "search_share_of_booked": 0.3917,
+      "unbooked_s_per_run": 2314.2422,
+      "collision_s_per_run_overlaps_other_columns": 2567.9975,
+      "collision_s_per_trip_overlaps_other_columns": 23.3336,
+      "collected_0_4_4_8_8_12_min": [
+        27.8056,
+        22.1667,
+        22.75
+      ],
+      "n_giveup_mean": 15.25,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.9978,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0022,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 1816,
+      "out_leg_s_mean": 62.823,
+      "return_leg_s_mean": 122.5287,
+      "return_leg_s_median": 94.8905
+    },
+    "S4|qmap|powerlaw": {
+      "n_runs": 36,
+      "collected_mean": 70.6389,
+      "trips_mean": 107.5,
+      "items_per_trip": 0.6571,
+      "travel_s_per_trip": 86.4733,
+      "search_s_per_trip": 53.7441,
+      "booked_s_per_trip": 140.2173,
+      "travel_share_of_booked": 0.6167,
+      "search_share_of_booked": 0.3833,
+      "unbooked_s_per_run": 2206.6361,
+      "collision_s_per_run_overlaps_other_columns": 2622.5925,
+      "collision_s_per_trip_overlaps_other_columns": 24.3962,
+      "collected_0_4_4_8_8_12_min": [
+        26.6111,
+        21.8056,
+        22.2222
+      ],
+      "n_giveup_mean": 14.6111,
+      "n_halo_dropped_mean": 179.5278,
+      "n_queries_mean": 107.4722,
+      "share_map_mean": 0.9997,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0003,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 103.1944,
+      "n_map_arrivals_mean": 3.9722,
+      "map_outleg_ticks_sum_mean": 684.7222,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 1718,
+      "out_leg_s_mean": 63.6964,
+      "return_leg_s_mean": 123.1247,
+      "return_leg_s_median": 94.5,
+      "map_rows_after_first_departure": 3005,
+      "map_dist_m_mean": 1.591,
+      "map_dist_m_median": 1.5,
+      "map_reached_share": 0.004
+    },
+    "S4|cpfa|clustered": {
+      "n_runs": 26,
+      "collected_mean": 104.2308,
+      "trips_mean": 153.0769,
+      "items_per_trip": 0.6809,
+      "travel_s_per_trip": 40.5773,
+      "search_s_per_trip": 64.5336,
+      "booked_s_per_trip": 105.1109,
+      "travel_share_of_booked": 0.386,
+      "search_share_of_booked": 0.614,
+      "unbooked_s_per_run": 1189.9508,
+      "collision_s_per_run_overlaps_other_columns": 1028.0618,
+      "collision_s_per_trip_overlaps_other_columns": 6.716,
+      "collected_0_4_4_8_8_12_min": [
+        29.8462,
+        38.7692,
+        35.6154
+      ],
+      "n_giveup_mean": 26.6923,
+      "n_halo_dropped_mean": 0.0,
+      "n_queries_mean": null,
+      "share_map_mean": 0.0,
+      "share_random_mean": 0.9975,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0025,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 0.0,
+      "n_map_arrivals_mean": 0.0,
+      "map_outleg_ticks_sum_mean": 0.0,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 2236,
+      "out_leg_s_mean": 63.3003,
+      "return_leg_s_mean": 53.0449,
+      "return_leg_s_median": 43.7965
+    },
+    "S4|qmap|clustered": {
+      "n_runs": 26,
+      "collected_mean": 108.8846,
+      "trips_mean": 157.5,
+      "items_per_trip": 0.6913,
+      "travel_s_per_trip": 39.4104,
+      "search_s_per_trip": 63.1133,
+      "booked_s_per_trip": 102.5237,
+      "travel_share_of_booked": 0.3844,
+      "search_share_of_booked": 0.6156,
+      "unbooked_s_per_run": 1132.5123,
+      "collision_s_per_run_overlaps_other_columns": 951.9817,
+      "collision_s_per_trip_overlaps_other_columns": 6.0443,
+      "collected_0_4_4_8_8_12_min": [
+        31.0385,
+        39.8077,
+        38.0385
+      ],
+      "n_giveup_mean": 26.3846,
+      "n_halo_dropped_mean": 233.3846,
+      "n_queries_mean": 157.1538,
+      "share_map_mean": 0.9978,
+      "share_random_mean": 0.0,
+      "share_pheromone_mean": 0.0,
+      "share_fidelity_mean": 0.0022,
+      "runs_with_pheromone": 0,
+      "n_switch_on_travel_mean": 151.9615,
+      "n_map_arrivals_mean": 5.0385,
+      "map_outleg_ticks_sum_mean": 1080.3077,
+      "n_travel_pickups_mean": 0.0,
+      "n_crowd_switch": "not collected (null in manifest metrics)",
+      "n_completed_trips_with_pickup": 2332,
+      "out_leg_s_mean": 63.2601,
+      "return_leg_s_mean": 51.3762,
+      "return_leg_s_median": 43.8595,
+      "map_rows_after_first_departure": 3462,
+      "map_dist_m_mean": 2.211,
+      "map_dist_m_median": 2.255,
+      "map_reached_share": 0.0095
+    }
+  },
+  "S4_over_S3_collected": {
+    "cpfa|random": 0.3021,
+    "qmap|random": 0.2958,
+    "cpfa|powerlaw": 0.4298,
+    "qmap|powerlaw": 0.3774,
+    "cpfa|clustered": 0.733,
+    "qmap|clustered": 0.7673
+  },
+  "layout_S3_vs_S4": {
+    "random": {
+      "n_same_layout_seeds": 7,
+      "S3_cpfa_flagged_with_same_S4_layout": [],
+      "of_those_flagged_in_S4": [],
+      "of_those_with_pheromone_in_S4": []
+    },
+    "powerlaw": {
+      "n_same_layout_seeds": 27,
+      "S3_cpfa_flagged_with_same_S4_layout": [
+        2002,
+        2008,
+        2012,
+        2013,
+        2026,
+        2032,
+        2033,
+        2034,
+        2039,
+        2043,
+        2044
+      ],
+      "of_those_flagged_in_S4": [],
+      "of_those_with_pheromone_in_S4": [
+        2026,
+        2032,
+        2034,
+        2039,
+        2044
+      ]
+    },
+    "clustered": {
+      "n_same_layout_seeds": 45,
+      "S3_cpfa_flagged_with_same_S4_layout": [
+        2005,
+        2015,
+        2020,
+        2021,
+        2024,
+        2032,
+        2034,
+        2037,
+        2038,
+        2050
+      ],
+      "of_those_flagged_in_S4": [
+        2005,
+        2015,
+        2032,
+        2038
+      ],
+      "of_those_with_pheromone_in_S4": [
+        2005,
+        2015,
+        2032,
+        2034,
+        2038,
+        2050
+      ]
+    }
+  },
+  "q3_tuning_vs_eval": {
+    "random": {
+      "S2_delta_items": 4.5,
+      "S3_delta_items": 5.46,
+      "S2_pct": 2.1337,
+      "S3_pct": 2.6392,
+      "S2_paired_sd": 7.7064,
+      "S2_paired_sd_saved": 7.7064,
+      "S3_paired_sd": 22.3855,
+      "gap_items": 0.96,
+      "gap_se": 3.9951,
+      "gap_over_se": 0.2403,
+      "cpfa_sigma_S2": 6.2084,
+      "cpfa_sigma_S3": 21.697,
+      "cpfa_flag_rate": [
+        0,
+        10,
+        1,
+        50
+      ],
+      "treat_flag_rate": [
+        0,
+        10,
+        0,
+        50
+      ],
+      "fisher_p_cpfa_flag_rate_S2_vs_S3": 1.0,
+      "fisher_p_treat_flag_rate_S2_vs_S3": 1.0,
+      "S2_cells": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 10,
+          "mean_delta": 4.5,
+          "contribution": 4.5
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 0,
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 0,
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      },
+      "S3_cells": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 49,
+          "mean_delta": 2.6939,
+          "contribution": 2.64
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 0,
+          "mean_delta": null,
+          "contribution": 0.0
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 1,
+          "mean_delta": 141.0,
+          "contribution": 2.82
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 0,
+          "mean_delta": null,
+          "contribution": 0.0
+        }
+      }
+    },
+    "powerlaw": {
+      "S2_delta_items": -4.6667,
+      "S3_delta_items": 21.02,
+      "S2_pct": -2.4942,
+      "S3_pct": 12.5838,
+      "S2_paired_sd": 48.1587,
+      "S2_paired_sd_saved": 48.1587,
+      "S3_paired_sd": 58.5075,
+      "gap_items": 25.6867,
+      "gap_se": 12.0736,
+      "gap_over_se": 2.1275,
+      "cpfa_sigma_S2": 46.4204,
+      "cpfa_sigma_S3": 55.114,
+      "cpfa_flag_rate": [
+        3,
+        30,
+        14,
+        50
+      ],
+      "treat_flag_rate": [
+        5,
+        30,
+        4,
+        50
+      ],
+      "fisher_p_cpfa_flag_rate_S2_vs_S3": 0.0889,
+      "fisher_p_treat_flag_rate_S2_vs_S3": 0.284,
+      "S2_cells": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 24,
+          "mean_delta": -2.8333,
+          "contribution": -2.2667
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 3,
+          "mean_delta": -101.0,
+          "contribution": -10.1
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 1,
+          "mean_delta": 161.0,
+          "contribution": 5.3667
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 2,
+          "mean_delta": 35.0,
+          "contribution": 2.3333
+        }
+      },
+      "S3_cells": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 34,
+          "mean_delta": -2.1471,
+          "contribution": -1.46
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 2,
+          "mean_delta": -114.5,
+          "contribution": -4.58
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 12,
+          "mean_delta": 104.6667,
+          "contribution": 25.12
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 2,
+          "mean_delta": 48.5,
+          "contribution": 1.94
+        }
+      }
+    },
+    "clustered": {
+      "S2_delta_items": 17.0333,
+      "S3_delta_items": 7.98,
+      "S2_pct": 15.9638,
+      "S3_pct": 6.4282,
+      "S2_paired_sd": 61.8978,
+      "S2_paired_sd_saved": 61.8978,
+      "S3_paired_sd": 45.0797,
+      "gap_items": -9.0533,
+      "gap_se": 12.9752,
+      "gap_over_se": -0.6977,
+      "cpfa_sigma_S2": 45.3607,
+      "cpfa_sigma_S3": 35.6531,
+      "cpfa_flag_rate": [
+        12,
+        30,
+        11,
+        50
+      ],
+      "treat_flag_rate": [
+        5,
+        30,
+        2,
+        50
+      ],
+      "fisher_p_cpfa_flag_rate_S2_vs_S3": 0.1252,
+      "fisher_p_treat_flag_rate_S2_vs_S3": 0.0964,
+      "S2_cells": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 14,
+          "mean_delta": -7.2857,
+          "contribution": -3.4
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 4,
+          "mean_delta": -79.25,
+          "contribution": -10.5667
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 11,
+          "mean_delta": 83.9091,
+          "contribution": 30.7667
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 1,
+          "mean_delta": 7.0,
+          "contribution": 0.2333
+        }
+      },
+      "S3_cells": {
+        "cpfa_flag_no__treat_flag_no": {
+          "n": 38,
+          "mean_delta": -6.6053,
+          "contribution": -5.02
+        },
+        "cpfa_flag_no__treat_flag_yes": {
+          "n": 1,
+          "mean_delta": -86.0,
+          "contribution": -1.72
+        },
+        "cpfa_flag_yes__treat_flag_no": {
+          "n": 10,
+          "mean_delta": 74.2,
+          "contribution": 14.84
+        },
+        "cpfa_flag_yes__treat_flag_yes": {
+          "n": 1,
+          "mean_delta": -6.0,
+          "contribution": -0.12
+        }
+      }
+    }
+  }
+}

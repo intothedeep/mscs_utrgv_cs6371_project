@@ -313,6 +313,16 @@ def write_outputs(results: list[Comparison], crit: dict, criteria: Path, runs_cs
     (out / f"verdict{suffix}.json").write_text(json.dumps(verdict, indent=2) + "\n")
 
 
+def prereg_sha_mismatch(cells: dict, runs_root: Path, set_name: str, criteria_sha: str) -> list[str]:
+    """Run ids whose manifest prereg_sha is not the sha256 of the criteria file (null counts as other)."""
+    out = []
+    for r in cells.values():
+        manifest = json.loads((runs_root / set_name / r[S.C.run_id] / S.FILE_MANIFEST).read_text())
+        if manifest[S.K.prereg_sha] != criteria_sha:
+            out.append(r[S.C.run_id])
+    return sorted(out)
+
+
 def run_analysis(args: argparse.Namespace) -> int:
     crit = json.loads(args.criteria.read_text())
     if args.set != crit[CRIT_SET]:
@@ -341,6 +351,12 @@ def run_analysis(args: argparse.Namespace) -> int:
         print(f"refused: {err}")
         return 1
     cells, lines = pick_cells(rows, crit, args.set)
+    # M4-13: a mock manifest carries MOCK_MARK, not a sha, so only a real set is held to the criteria sha.
+    stray = [] if is_mock else prereg_sha_mismatch(cells, runs_root, args.set, sha256_of(args.criteria))
+    if stray:
+        print(f"refused: run {stray[0]} carries a prereg_sha other than the sha256 of {rel(args.criteria)}"
+              f" ({len(stray)} such runs: {stray})")
+        return 1
     lines = check_notes + lines
     lines += sigma_source_note(crit)
     lines += missing_cells(cells, crit)
@@ -374,12 +390,23 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--set")
     ap.add_argument("--criteria", type=Path)
     ap.add_argument("--selfcheck", action="store_true")
+    ap.add_argument("--prereg-selfcheck", type=Path, metavar="FILE",
+                    help="selfcheck with FILE's level, resamples and seed, plus the identical-arms control (M4-13)")
     ap.add_argument("--bench", action="store_true", help="runs_csv is bench.csv")
     ap.add_argument("--headroom", action="store_true", help="runs_csv is the runs.csv with S1 rows")
     args = ap.parse_args(argv)
     if args.selfcheck:
         bad = analyze_selfcheck.selfcheck(json.loads((args.criteria or DEFAULT_CRITERIA).read_text()), RULES)
         print("\n".join(f"FAIL {line}" for line in bad) or "selfcheck passed")
+        return 1 if bad else 0
+    if args.prereg_selfcheck:
+        try:
+            crit = json.loads(args.prereg_selfcheck.read_text())
+            bad = analyze_selfcheck.prereg_selfcheck(crit, RULES)
+        except (OSError, ValueError, KeyError) as err:
+            print(f"refused: {err!r}")
+            return 1
+        print("\n".join(f"FAIL {line}" for line in bad) or "prereg selfcheck passed")
         return 1 if bad else 0
     if args.bench or args.headroom:
         default = "G1_bench.json" if args.bench else "S1_headroom.json"

@@ -115,3 +115,18 @@ Per-seed data for every step: `per_seed` (all 70 pairs, run IDs included).
 - `near_line` uses strict bounds: ci_low < line < ci_high.
 - `s0v2_not_passed`: code_version v5 is required of the S0v2 cpfa arm only. The vendor manifest says `vendor` by design.
 - Full list: `deviations` in `T7_verdict.json`.
+
+## 7. Reproduction note (M4 review N4, 2026-11-17)
+
+`t7_verdict.py` does not reproduce on today's tree. It needs the input state of its commit.
+
+| Input the script reads | State it needs | Where that state is now |
+| --- | --- | --- |
+| `results/real/runs.csv` | the file at commit `c2ff72c` | `git show c2ff72c:results/real/runs.csv` |
+| `runs/S0v2/` | the S0v2 v5 run folders | `x_runs_archive/S0v2_v5` |
+| `results/real/S0v2/invariance.json` | the v5 invariance file | `x_invariance_v5.json` |
+
+- Put each saved state at the path the script reads, on a scratchpad copy. Do not edit the repo.
+- With these inputs, a scratchpad re-run gave byte-equal `T7_verdict.json` and `T7_contrasts.csv` (2 of 2).
+- Source: `results/reviews/M4_gate.md` check 5 and item N4.
+- The two moves are logged in `results/real/SW/run_log.txt` line 1 (2026-11-17 05:07).

@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["selfcheck"]
+__all__ = ["selfcheck", "prereg_selfcheck"]
 
 TOL = 1e-9
 # Cases B and C hold only while the tail t = (1 - level) / 2 lies inside one block of the
@@ -124,3 +124,15 @@ def selfcheck(crit: dict, rules: Any) -> list[str]:
         bad.append(f"hand cases B, C not valid for level {rule['interval_level']}, "
                    f"{rule['n_resamples']} resamples (need 11/1024 < tail < 56/1024 and >= {MIN_RESAMPLES})")
     return bad + _stream_cases(crit, rules)
+
+
+def prereg_selfcheck(crit: dict, rules: Any) -> list[str]:
+    """selfcheck plus the control input `identical arms` of rules/research.md 7 item 3 (M4-13).
+
+    Clear gain and clear loss are cases `A improves` and `A worse` of selfcheck. Identical arms had no case.
+    Every resample then gives improvement 0 and difference 0, so both intervals are [0, 0] and the word is
+    the fallback (not resolved) for any criteria file."""
+    base = 100.0 + 5.0 * np.arange(20)
+    same = _bootstrap_case("identical arms", base, base.copy(), 0.0, (0.0, 0.0), (0.0, 0.0),
+                           "not resolved", crit, rules)
+    return selfcheck(crit, rules) + same

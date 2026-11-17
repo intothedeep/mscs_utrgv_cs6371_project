@@ -94,3 +94,20 @@ Write one row per arm in `qmap-sw`, `qmap-sw1`, `qmap-arr` and `qmap-t7b`.
 
 - Trip labels: `map_reached0` is a travel pickup in `qmap-t7b` and a switch in `qmap-sw` and `qmap-sw1`. Read it per arm.
 - A report-only block with an `error` key failed in the script. The verdict is not affected.
+
+## 7. Reproduction note (M4 review N4, 2026-11-17)
+
+- `sw_verdict.py` does not reproduce on today's tree. It needs the `runs.csv` of its commit.
+- Input it needs: `results/real/runs.csv` at commit `c19a621` (`git show c19a621:results/real/runs.csv`).
+- Put that file in place on a scratchpad copy. Do not edit the repo.
+- With it, a scratchpad re-run gave byte-equal `SW_verdict.json` and `SW_contrasts.csv` (2 of 2).
+- Source: `results/reviews/M4_gate.md` check 5 and item N4.
+
+## 8. Dirty first S0v2 pass (M4 review N7, 2026-11-17)
+
+- `results/real/SW/run_log.txt` line 1 starts the 05:07 S0v2 pass on v6. The line does not say the tree was dirty.
+- That pass ran before the v6 commit, so its manifests have `git_dirty` 1 (`STATUS.md:116`).
+- Its folder is `x_runs_archive/S0v2_v6dirty`. Its result is `x_invariance_v6dirty.json`.
+- The clean S0v2 re-run is at commit `c2ff72c`, `git_dirty` 0 (`STATUS.md:117`).
+- The run log stays as written. This note is the correction.
+- Source: `results/reviews/M4_gate.md` check 7 and item N7.

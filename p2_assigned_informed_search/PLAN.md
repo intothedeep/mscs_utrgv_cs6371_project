@@ -22,7 +22,7 @@
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". Cycle 1 ISSUE, recover approach 0 (D-044). Closed 2026-11-16: cycle 2/2 PASS (results/reviews/M2_gate.md). cycle 2/2; recovery 0/2
 - M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". Cycle 1 ISSUE, recover approach 0 (D-053). Closed 2026-11-17: cycle 2/2 PASS (results/reviews/M3_gate.md). cycle 2/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
-- M4 → S1 → G2: S2 tuning (1,750 runs, or 1,820 with T6, D-046), freeze, S3 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit". cycle 1/2; recovery 0/2
+- M4 → S1 → G2: S2 tuning (~~1,750 runs, or 1,820 with T6, D-046~~ one batch of 630 runs, D-070), freeze, S3 and S4 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit" (re-cut D-076, D-077). Cycle 1 ISSUE (results/reviews/M4_gate.md), recover approach 0 continues (D-075). recovery stays 0: a gate ISSUE opens no new approach (skills/recover step 3). cycle 1/2; recovery 0/2
   - Kill R10: M3 not done by 2026-11-22 → S2 skipped, start values frozen, D-row.
 - M5 → S1 → G2, G3, RQ1, RQ3: S3 (300), S4 (300), S5 if time, verdict, report, by 2026-11-27. Exit: TASKS.md "M5 exit". cycle 1/2; recovery 0/2
   - Kill R7: S4 median run > 60 s → S4 reduced to 20 seeds, D-row.
@@ -61,10 +61,11 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 | Benchmark outputs | `results/real/bench/` (`bench.csv`, `fig_cost_vs_arena.png`, `G1_verdict.json`) | committed |
 | Headroom readings (S1) | `results/real/S1/headroom.json` | committed |
 | Invariance verdict (S0, M3 re-run S0v2) | `results/real/S0/invariance.json`, `results/real/S0v2/invariance.json` | committed |
-| Tuning table and pick (S2) | `results/real/S2/tuning_table.csv`, `pick.json` | committed |
+| Screens and tuning (T7, SW, S2) | `results/real/<set>/` (`<set>_verdict.json`, `run_log.txt`, `check_<set>.log`). S2 adds `S2_config_table.csv`. ~~`tuning_table.csv`, `pick.json`~~ (D-076) | committed |
+| Frozen `qmap` arm | `prereg/frozen_qmap.json`, `prereg/params_qmap_frozen.json` (D-071) | committed |
 | Evaluation outputs (S3, S4, S5) | `results/real/<set>/` (`improvement.csv`, `verdict.json`, figures) | committed |
 | Root-cause memos | `results/real/<set>/root_cause_<distribution>.md` | committed |
-| Pre-registrations | `prereg/` (`S0_invariance.json`, `S1_headroom.json`, `G1_bench.json`, `S2_tuning.json`, `S3_eval.json`, `S4_sens.json`, `S5_ablation.json`) | committed |
+| Pre-registrations | `prereg/` (`S0_invariance.json`, `S1_headroom.json`, `G1_bench.json`, `T7_screen.json`, `step2_screen.json`, `S2_tuning.json`, `S2_grid.json`, `S3_eval.json`, `S4_eval.json`). `S5_ablation.json` only before any S5 run (D-077) | committed |
 | Code version ledger | `CHANGELOG.md` | committed |
 
 - Distribution codes in `xml10` `FoodDistribution`: 0 random, 1 clustered, 2 powerlaw (`lf.cpp:234-236`, `lf.cpp:336-342`).
@@ -72,10 +73,10 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-17): 3 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2). 24 open (M4-tagged 15: M3-16, M3-17, M3-19, M4-01 to M4-12; M5 9), 0 in progress, 59 done (39 archived). <!-- see TASKS.md -->
-> Gating fact: the T7 screen (D-055) runs in `runs/T7`: 210 of 210 ran, check 0 failed, 1 WARN (`STATUS.md` 2026-11-17). M4-10 stays open until its AC is checked. M4-01 (S2 pre-registration) waits for the T7 verdict and its D-row (M4-10 to M4-12). M4-03 also waits for M3-16 (S1 check results in the repo).
-> Next: T7 verdict (M4-10 run and check, M4-11 data-analyst, M4-12 outcome to the S2 plan). Then M4: S2 pre-registration (M4-01, M4-08) and the S2 batch (M4-03).
-> Detail: [TASKS.md](./TASKS.md). Closed M1 and M2 rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md) <!-- ARCHIVE: history-only -->
+> Current state (2026-11-17): 3 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2). M4 cycle 1/2 ISSUE (`results/reviews/M4_gate.md`), recovery 0/2. 14 open (M4-tagged 8: M3-16, M3-17, M3-19, M4-07, M4-13 to M4-16; M5 6), 0 in progress, 73 done (59 archived). <!-- see TASKS.md -->
+> Gating fact: final verdicts are recorded in D-073 (S3 and S4 ran before the M4 gate, open item N1). The M4 cycle 2 review needs the M4-14 D-rows, M4-13, M4-15, M3-19, then the M4-16 gate run. No new ARGoS run.
+> Next: Fable logs D-075 to D-080 (M4-14). Developer M4-13 and M3-19, data-analyst M4-15. Then M4-16 and reviewer cycle 2/2. M5-03 memos continue in parallel.
+> Detail: [TASKS.md](./TASKS.md). Closed rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md), [_archive/tasks.M3.md](./_archive/tasks.M3.md) <!-- ARCHIVE: history-only -->
 
 ## Open items for the architect
 

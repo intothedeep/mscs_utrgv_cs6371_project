@@ -659,3 +659,8 @@ powerlaw: not resolved, improvement -1.14 % [-8.55, +7.00], pairs 50
 clustered: improves, improvement +11.41 % [+3.73, +20.05], pairs 50
 SUMMARY set=S4 distributions=3 missing=0 set_state=complete out=results/real/S4
 exit=0
+
+## root-cause numbers (report-only, post hoc collapse line)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python results/real/S3/root_cause_numbers.py
+Wrote /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/results/real/S3/root_cause_numbers.json. repro failures (binding): []. verdict sha match (report-only): {'S3': True, 'S4': True}. S2 flag check: []
+exit=0
