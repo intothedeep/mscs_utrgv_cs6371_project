@@ -20,7 +20,7 @@
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
 - M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". Closed 2026-11-16: approach 1 cycle 1 PASS (results/reviews/M1_gate.md). Approach 0 stopped by K1 (D-042). cycle 1/2; recovery 1/2
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". Cycle 1 ISSUE, recover approach 0 (D-044). Closed 2026-11-16: cycle 2/2 PASS (results/reviews/M2_gate.md). cycle 2/2; recovery 0/2
-- M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". cycle 1/2 ISSUE; recover approach 0 (D-053). cycle 1/2; recovery 0/2
+- M3 → S1 → G1, RQ2: MVP3 map and benchmark, `qmap` smoke runs, by 2026-11-21. Exit: TASKS.md "M3 exit". Cycle 1 ISSUE, recover approach 0 (D-053). Closed 2026-11-17: cycle 2/2 PASS (results/reviews/M3_gate.md). cycle 2/2; recovery 0/2
   - Kill R6: A and B equivalence fails on 2026-11-21 → ship A, D-row.
 - M4 → S1 → G2: S2 tuning (1,750 runs, or 1,820 with T6, D-046), freeze, S3 pre-registration committed, by 2026-11-23. Exit: TASKS.md "M4 exit". cycle 1/2; recovery 0/2
   - Kill R10: M3 not done by 2026-11-22 → S2 skipped, start values frozen, D-row.
@@ -72,9 +72,9 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-16): 2 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2). M3 cycle 1/2 ISSUE (B1 mock chain, B2 open doc rows), recover approach 0 (D-053). 26 open (M3-tagged 8: M2-21, M2-24, M2-25, M2-26, M3-09, M3-13 to M3-15; M4 9; M5 9), 1 in progress (M3-12), 49 done (39 archived). <!-- see TASKS.md -->
-> Gating fact: M3-13 (gate re-run, cycle 2) waits for M3-12, M3-14, M3-15, M2-21, M2-24, M2-25 and the N10 commit. Then reviewer `cycle 2/2; recovery 0/2`; a second ISSUE fires K1. M4-03 waits for M3 gate PASS.
-> Next: data-analyst M2-21 and M2-24, system-architect M2-25 and M3-14, pm M3-15, in parallel with M3-12.
+> Current state (2026-11-17): 3 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2). 24 open (M4-tagged 15: M3-16, M3-17, M3-19, M4-01 to M4-12; M5 9), 0 in progress, 59 done (39 archived). <!-- see TASKS.md -->
+> Gating fact: the T7 screen (D-055) runs in `runs/T7`: 210 of 210 ran, check 0 failed, 1 WARN (`STATUS.md` 2026-11-17). M4-10 stays open until its AC is checked. M4-01 (S2 pre-registration) waits for the T7 verdict and its D-row (M4-10 to M4-12). M4-03 also waits for M3-16 (S1 check results in the repo).
+> Next: T7 verdict (M4-10 run and check, M4-11 data-analyst, M4-12 outcome to the S2 plan). Then M4: S2 pre-registration (M4-01, M4-08) and the S2 batch (M4-03).
 > Detail: [TASKS.md](./TASKS.md). Closed M1 and M2 rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md) <!-- ARCHIVE: history-only -->
 
 ## Open items for the architect

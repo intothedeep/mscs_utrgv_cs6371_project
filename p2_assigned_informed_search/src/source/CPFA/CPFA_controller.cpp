@@ -284,7 +284,7 @@ void CPFA_controller::Departing()
 		       // A robot with a map target drives to it first, with no switch test. The trailing else
 		       // keeps the vendor line below unchanged (DESIGN 4.2 Travel).
 		       if(LoopFunctions->InformedSearch && isMapTarget) {
-		           TravelToMapTarget(distanceToTarget);
+		           TravelToMapTarget(distanceToTarget, randomNumber);
 		       }
 		       else
 		       if(isInformed == false){

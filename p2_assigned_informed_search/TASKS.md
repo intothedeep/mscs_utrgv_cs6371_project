@@ -190,7 +190,7 @@ Cycle 1/2 gave ISSUE (`results/reviews/M3_gate.md`). Recover approach 0 extends 
   - Gate: M3 exit 0 to 7 in order. Log to `results/real/mvp3/gate_log.txt`.
   - Gate: every SMK and S0v2 manifest carries `params.tool_sha` (12 hex per tool) and `params.tools_dirty`. Own scan, logged whole (review C6, `check_runs.py` does not ask for the key).
   - Depends on: M3-01 to M3-07, M3-10, M3-11, M2-14, M2-20, M2-21, M2-22, M2-24, M2-25, M2 gate PASS (2026-11-16).
-- [ ] M3-09 → M3 → G1: G1 root-cause memo, only if a G1 line fails (data-analyst)
+- [x] M3-09 → M3 → G1: G1 root-cause memo, only if a G1 line fails (data-analyst) (not triggered: G1 passes on all 3 lines, `results/real/bench/G1_verdict.json`, M3 review cycle 2 "Benchmark replay"; closed at M3 close 2026-11-17)
   - Static: `results/real/bench/root_cause.md` names the failed line, the cause and the evidence paths.
   - Depends on: M3-08.
 - [x] M3-10 → M3: D-row for `prereg/G1_bench.json` (product-manager)
@@ -218,7 +218,7 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
   - Static: a `src/` edit is named in the developer report (N9). Then M3-13 re-runs S0v2. `schema.py` has no diff (L1).
   - Static: developers never run. Every run check is a Gate line in M3-13.
   - Depends on: D-053.
-- [x] M3-13 → M3: M3 gate re-run, cycle 2 (main session, D-053)
+- [x] M3-13 → M3: M3 gate re-run, cycle 2 (main session, D-053) (AC PARTIALLY MET: ticked while dependency M3-15 was open, M3 review cycle 2 C2; M3-15 closed 2026-11-17. No log line for `find src -newer`, the 3 B2 greps (exit 11) and the N1 `tool_sha` scan; `check_runs.py runs/S1 --write-results` ran on a scratchpad copy only, so `runs/S1` holds 0 of 90 check results, review C6. Remainder: M3-16)
   - Gate, first: renames, no `rm`. `mock/runs/` → `mock/x_runs_v5/`, `results/mock/` → `results/x_mock_v5/` (v4 is taken by M2-17; check the suffix is free). `results/real/mvp3/gate_log.txt` → `x_gate_log_cycle1.txt`. `results/real/S0v2/invariance.json` → `x_invariance_v1.json`.
   - Gate: log `find src -newer <v4 library>` whole. S0v2 runs re-run (M3 exit 6) only if a `src/` file changed or a library sha differs from the S0v2 manifests (N9). Otherwise exits 1 to 5 reuse their saved outputs, and the log says so.
   - Gate: `check_runs.py --write-results` on every set an analysis in this gate reads (`runs/S1`, `runs/SMK`, `runs/S0v2`), before that analysis (D-053 (b)).
@@ -237,7 +237,7 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
   - Static N14: `DESIGN.md` §5.1 gives one `fallback_random` row shape (target, `reached`) for mock and real. If the 2 sides differ, it names which side changes. A schema change sends that slice back to M1.
   - Static: DESIGN text only. No schema change in this row.
   - Depends on: D-053.
-- [ ] M3-15 → M3: D-rows for N2 and N7 (product-manager)
+- [x] M3-15 → M3: D-rows for N2 and N7 (product-manager) (D-058 N2, D-059 N7, 2026-11-17)
   - Static N2: one `DECISIONS.md` row states the D-052 scope as built: S0v2 reuses `prereg/S0_invariance.json` (no key, absent = false), SMK has no criteria file. It lists the options (new criteria files after the run are not allowed, `rules/measurement.md` §1). Supersedes the D-052 clause, not the row.
   - Static N7: one correcting row cites `prereg/G1_bench.json` with its sha256, read from `results/real/bench/G1_verdict.json` `criteria_sha256` (M3-10 AC). Names D-031.
   - Depends on: D-053.
@@ -246,9 +246,50 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
 
 - N3: closed by D-053 (c) (filter scope) and M3-12 (`warn_runs`).
 - N4 (open item, data-analyst): equivalence covers synthetic input only, every query from the nest. Before M5-07, data-analyst states whether the G1 scope (`prereg/G1_bench.json` `judged_scope`) needs a replay case. A new benchmark run needs its own pre-registration.
+  - Correction 2026-11-17 (M3 review cycle 2 C10): "synthetic input only" is stale. 3 replay cases (SMK `points.csv`) ran at the cycle-2 gate, all "A and B equal". They sit inside the committed criteria ("reported, not judged"), so no D-row. Still open before M5-07: are queries that all start at the nest enough.
 - N8: fixed. `PLAN.md` stub refreshed 2026-11-16.
 - N10 (open item, main session): commit the v4 source and tools with no `src/` edit before M3-13, so later manifests carry a `git_commit` that holds v4.
 - N11: M3 exit 9.
+
+### Rows from the M3 cycle 2 review
+
+Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking C1 to C14. M3 closed 2026-11-17. Each row tags the milestone whose gate checks it.
+
+- [x] M3-18 → M3: v5 `src/` change, T7 `sense_on_travel` (developer, D-055, D-056; row added after the fact, review C5)
+  - Static: `SenseOnTravel` is read in `src/source/InformedSearch/informed_params.h` (default 0). `sense_on_travel` is used in `CPFA_controller_informed.cpp` and `CPFA_controller.h`. `n_travel_pickups` is written in `CPFA_loop_functions.cpp`.
+  - Static: `CHANGELOG.md` has the v5 row. `patches/x_ours_v4.diff` holds the v4 diff. Added RNG lines stay 3.
+  - Evidence: `STATUS.md` 2026-11-16 v5 lines, `results/real/mvp3/gate_log.txt` (v5 build, S0v2 15 of 15 on v5).
+- [ ] M3-16 → M4: M3-13 remainder, S1 check results and the unlogged Gate lines (main session, review C6)
+  - Gate: `check_runs.py runs/S1 --write-results` exits 0. `runs/S1` then holds 90 `check_result.json` (review probe: 1 WARN).
+  - Gate: this runs before any analysis that reads `runs/S1` (D-053 (b)). Until then a real `analyze.py --headroom` refuses (review probe, exit 1).
+  - Gate: `find src -newer <v5 library>`, the 3 B2 greps of M3 exit 11, and the `params.tool_sha` scan of every SMK and S0v2 manifest are re-run and logged whole.
+  - Gate: log to the M4 gate log, whole output (M1-17).
+  - Depends on: none. Done before any S1 re-analysis and before M4-03.
+- [ ] M3-17 → M4: M2-26 comparison with the right key (main session, review C3)
+  - Gate, on a scratchpad copy: the comparison of per-distribution `is_complete` and `n_runs` against `results/real/S1/headroom_prereg_rule.json` prints no `None` field.
+  - Gate: the log prints the "NOTE run dropped" lines from `headroom.json` `notes`.
+  - Gate: logged whole to the M4 gate log.
+  - Depends on: M3-16.
+- [ ] M3-19 → M4: mvp3 report wording and columns (developer, review C7)
+  - Static: stage 3 page and the index name 18 synthetic cases and 3 replay cases, read from `results/real/bench/bench.csv`. No count is typed in code.
+  - Static: stage 5 shows a per-query cost column (`nodes_visited`) beside `n_queries`.
+  - Static: `grep -n 'M3 build' tools/report_mvp3.py` exits 1. Stage 1 and stage 6 name the build by `code_version` read from the manifests.
+  - Gate: the main session re-renders mvp3 at the M4 gate (`rules/answering.md` §3 command). No developer runs `report.py` (review C11).
+  - Depends on: none.
+
+### Open items from the M3 cycle 2 review (non-blocking)
+
+- C1 (open item, system-architect): M3 exit 5 rests on the 3 v4 SMK runs (D-054), not on a v5 `qmap` run. The review's reasoning: the v4 to v5 diff adds `SenseFoodOnTravel`, called only behind `sense_on_travel == 1` (default 0), plus one counter and one `IS_METRICS` field. The 15 v5 `cpfa` S0v2 runs pass `check_runs.py`, so the new field parses. So exit 5 holds by v4 runs plus a static argument. The T7 `qmap-ref` arm (v5, T7 off) is the first v5 `qmap` evidence. The M4 gate reads it under L4.
+- C2: closed. M3-15 ticked (D-058, D-059), M3-13 annotated.
+- C4: fixed at M3 close. `CHANGELOG.md` v5 row and invariance evidence row (2026-11-17).
+- C5: fixed at M3 close. `PLAN.md` M3 line and stub. v5 row M3-18 (2026-11-17).
+- C8 (open item, main session): "clean tree" means `src/` and `tools/` clean (`git_stamp` reads `git status -- src`). The next gate log header says so, beside the dirty-file count.
+- C9 (open item, system-architect): `tools/schema.py` changed after M3-12 (D-057, sha `cbc4b3dc7a95` to `a3201ef9bea7`). Column lists have no diff. The SMK manifests pin the old sha. The architect states in `DESIGN.md` §6 that a `SET_CELLS`-only change keeps old manifests valid, before M4-05.
+- C11 (open item, main session): a developer re-ran `report.py` after the cycle-2 gate run. At every later gate the main session runs and renders every report page. M3-19 carries the Gate line.
+- C12 (open item, system-architect): set T7 has no mock set (D-057 (c)). The T7 screen started before M3 closed. The M4 gate checks it under L2 and L4.
+- C13 (open item, system-architect): M3 exit 6 names the build at the `prereg/S2_tuning.json` commit. That file does not exist yet. S0v2 15 of 15 holds for the v5 `lib_sha` only. A `src/` change before the M4-08 commit re-runs S0v2 (`DESIGN.md:753` trigger). The main session logs `find src -newer <v5 library>` before the M4-08 commit.
+- C14 (open item, system-architect): real S0v2 `cpfa` manifests carry `params.n_travel_pickups` (D-056) and 8 more `params.cpfa_attributes` keys than mock S0. `DESIGN.md:651-653` names one allowed difference. The architect updates that bullet or the mock, before M4-05. Top-level keys are equal.
+- T7 prereg path (open item, data-analyst, found at M3 close): `prereg/T7_screen.json` has `set` T7 (D-057), but `input.rows` says `set = SMK` and `output.folder` is `results/real/SMK/T7_screen/`. The file cannot change after the first run (`change_rule`). M4-11 handles the reading.
 
 ## M4: tuning, freeze, pre-registration (by 2026-11-23)
 
@@ -265,7 +306,8 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
 
 - [ ] M4-01 → M4: `prereg/S2_tuning.json` (data-analyst)
   - Static: DESIGN §6.3 rounds, candidates, metric and tie rule, with the Table 8, R4 and R13 actions fired by `headroom.json`.
-  - Depends on: M2-11.
+  - Static: every S2 `qmap` config states `SenseOnTravel` as the M4-12 D-row sets it (added 2026-11-17).
+  - Depends on: M2-11, M4-12.
 - [ ] M4-08 → M4: D-row for `prereg/S2_tuning.json` (product-manager)
   - Static: one `DECISIONS.md` row cites the file path before round 1.
   - Depends on: M4-01.
@@ -275,7 +317,7 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
   - Depends on: M3-06, M4-01.
 - [ ] M4-03 → M4: S2 rounds 1 to 3 (main session)
   - Gate: each round runs, then `pick.py`. M4 exit 1. `tune.py` uses the `run_argos.py` form (no 300 s cap, `timeout 120` per run).
-  - Depends on: M4-02, M4-08, M3 gate PASS.
+  - Depends on: M4-02, M4-08, M4-12, M3-16, M3 gate PASS (2026-11-17).
 - [ ] M4-04 → M4: freeze D-row (product-manager)
   - Static: one row with the frozen values and the `pick.json` path. M4 exit 2.
   - Depends on: M4-03.
@@ -300,6 +342,32 @@ Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handl
 - [ ] M4-09 → M4: D-row for `prereg/S3_eval.json`, `S4_sens.json`, `S5_ablation.json` (product-manager)
   - Static: one `DECISIONS.md` row cites the 3 paths and shas before any S3 run.
   - Depends on: M4-07.
+
+### Tactic: T7 screen, recover step 1 (D-055, D-057; kill: FAIL opens step 2, DistCap 1.5 m)
+
+Criteria: `prereg/T7_screen.json` (committed `367ba0d`). Set `runs/T7`, 210 runs. Runs started 2026-11-17 (`results/real/T7/run_log.txt`).
+
+- [x] M4-10 → M4: T7a, run and check the screen (main session)
+  - Gate: `runs/T7` holds 210 runs: arms `cpfa`, `qmap-ref`, `qmap-t7`. Seeds random 1001 to 1010, powerlaw and clustered 1001 to 1030 (`n_runs`).
+  - Gate: `check_runs.py runs/T7 --write-results` exits 0. 210 `check_result.json` exist before any analysis (D-053 (b)).
+  - Gate: every T7 manifest has `code_version` v5, one shared `git_commit`, `git_dirty` 0 (`code.rule`). A miss is listed, not fixed.
+  - Gate: `collect_runs.py runs --out results/real/runs.csv` adds 210 rows with set T7. A diff shows no row of another set changed.
+  - Gate: log to `results/real/T7/gate_log.txt`, whole output (M1-17).
+  - Depends on: M3 gate PASS (2026-11-17), D-055, D-057.
+- [x] M4-11 → M4: T7b, screen verdict (data-analyst)
+  - Static: before any number is computed, one D-row states how `input.rows` ("set = SMK") is read given `set` T7 (D-057). The output folder follows `output.folder` as written.
+  - Static: the analysis script is saved beside its output. The main session runs it (D-002), in the PLAN Python tool form.
+  - Static: the `no_verdict_states` are checked before C1 to C3, as the file orders.
+  - Static: `results/real/SMK/T7_screen/verdict.json` holds `state` (PASS, FAIL or no_verdict), C1 to C3 values, lines, intervals, `near_line`, b, c, p, X_d, the criteria sha256 and the script sha256. `contrasts.csv` sits beside it.
+  - Static: the criteria sha256 in `verdict.json` equals the sha256 of the committed `prereg/T7_screen.json`.
+  - Static: FAIL or no_verdict gets a root-cause memo beside `verdict.json`. It names the failed check or state and the distribution.
+  - Depends on: M4-10.
+- [ ] M4-12 → M4: T7c, apply the D-055 outcome to the S2 plan (product-manager or Fable)
+  - Static: one D-row records the `verdict.json` state and path before M4-01 starts.
+  - Static, PASS: `SenseOnTravel` 1 is fixed in every S2 `qmap` config, batch size unchanged. `prereg/idea_block_tour.json` and `prereg/idea_search_mode.json` are re-issued and name it.
+  - Static, FAIL: `SenseOnTravel` stays 0. Step 2 (DistCap 1.5 m) opens as new rows with its own criteria file, written before its runs. Its D-row takes the next free ID (D-056 note).
+  - Static, no_verdict: step 2 does not open. A fix row follows the `no_verdict_states.rule` (same file only if no Delta was computed, else a new file and a new set).
+  - Depends on: M4-11.
 
 ## M5: evaluation, verdict, report (by 2026-11-27)
 

@@ -1,0 +1,243 @@
+# T7 screen runs (D-055, prereg/T7_screen.json committed at 367ba0d), 2026-11-17 03:40
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set T7 --arm cpfa,qmap-ref,qmap-t7 --dist random --seeds 1001-1010 --arm-params qmap-t7=prereg/params_qmap_t7.json
+wrote 30 run.argos and configs.csv under /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/runs/T7
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set T7 --arm cpfa,qmap-ref,qmap-t7 --dist powerlaw,clustered --seeds 1001-1030 --arm-params qmap-t7=prereg/params_qmap_t7.json
+wrote 180 run.argos and configs.csv under /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/runs/T7
+exit=0
+$ OMP_NUM_THREADS=1 uv run python tools/run_argos.py runs/T7
+[1/210] 20261117-034037_cpfa_clustered_s1001
+[2/210] 20261117-034037_cpfa_clustered_s1002
+[3/210] 20261117-034037_cpfa_clustered_s1003
+[4/210] 20261117-034037_cpfa_clustered_s1004
+[5/210] 20261117-034037_cpfa_clustered_s1005
+[6/210] 20261117-034037_cpfa_clustered_s1006
+[7/210] 20261117-034037_cpfa_clustered_s1007
+[8/210] 20261117-034037_cpfa_clustered_s1008
+[9/210] 20261117-034037_cpfa_clustered_s1009
+[10/210] 20261117-034037_cpfa_clustered_s1010
+[11/210] 20261117-034037_cpfa_clustered_s1011
+[12/210] 20261117-034037_cpfa_clustered_s1012
+[13/210] 20261117-034037_cpfa_clustered_s1013
+[14/210] 20261117-034037_cpfa_clustered_s1014
+[15/210] 20261117-034037_cpfa_clustered_s1015
+[16/210] 20261117-034037_cpfa_clustered_s1016
+[17/210] 20261117-034037_cpfa_clustered_s1017
+[18/210] 20261117-034037_cpfa_clustered_s1018
+[19/210] 20261117-034037_cpfa_clustered_s1019
+[20/210] 20261117-034037_cpfa_clustered_s1020
+[21/210] 20261117-034037_cpfa_clustered_s1021
+[22/210] 20261117-034037_cpfa_clustered_s1022
+[23/210] 20261117-034037_cpfa_clustered_s1023
+[24/210] 20261117-034037_cpfa_clustered_s1024
+[25/210] 20261117-034037_cpfa_clustered_s1025
+[26/210] 20261117-034037_cpfa_clustered_s1026
+[27/210] 20261117-034037_cpfa_clustered_s1027
+[28/210] 20261117-034037_cpfa_clustered_s1028
+[29/210] 20261117-034037_cpfa_clustered_s1029
+[30/210] 20261117-034037_cpfa_clustered_s1030
+[31/210] 20261117-034037_cpfa_powerlaw_s1001
+[32/210] 20261117-034037_cpfa_powerlaw_s1002
+[33/210] 20261117-034037_cpfa_powerlaw_s1003
+[34/210] 20261117-034037_cpfa_powerlaw_s1004
+[35/210] 20261117-034037_cpfa_powerlaw_s1005
+[36/210] 20261117-034037_cpfa_powerlaw_s1006
+[37/210] 20261117-034037_cpfa_powerlaw_s1007
+[38/210] 20261117-034037_cpfa_powerlaw_s1008
+[39/210] 20261117-034037_cpfa_powerlaw_s1009
+[40/210] 20261117-034037_cpfa_powerlaw_s1010
+[41/210] 20261117-034037_cpfa_powerlaw_s1011
+[42/210] 20261117-034037_cpfa_powerlaw_s1012
+[43/210] 20261117-034037_cpfa_powerlaw_s1013
+[44/210] 20261117-034037_cpfa_powerlaw_s1014
+[45/210] 20261117-034037_cpfa_powerlaw_s1015
+[46/210] 20261117-034037_cpfa_powerlaw_s1016
+[47/210] 20261117-034037_cpfa_powerlaw_s1017
+[48/210] 20261117-034037_cpfa_powerlaw_s1018
+[49/210] 20261117-034037_cpfa_powerlaw_s1019
+[50/210] 20261117-034037_cpfa_powerlaw_s1020
+[51/210] 20261117-034037_cpfa_powerlaw_s1021
+[52/210] 20261117-034037_cpfa_powerlaw_s1022
+[53/210] 20261117-034037_cpfa_powerlaw_s1023
+[54/210] 20261117-034037_cpfa_powerlaw_s1024
+[55/210] 20261117-034037_cpfa_powerlaw_s1025
+[56/210] 20261117-034037_cpfa_powerlaw_s1026
+[57/210] 20261117-034037_cpfa_powerlaw_s1027
+[58/210] 20261117-034037_cpfa_powerlaw_s1028
+[59/210] 20261117-034037_cpfa_powerlaw_s1029
+[60/210] 20261117-034037_cpfa_powerlaw_s1030
+[61/210] 20261117-034037_cpfa_random_s1001
+[62/210] 20261117-034037_cpfa_random_s1002
+[63/210] 20261117-034037_cpfa_random_s1003
+[64/210] 20261117-034037_cpfa_random_s1004
+[65/210] 20261117-034037_cpfa_random_s1005
+[66/210] 20261117-034037_cpfa_random_s1006
+[67/210] 20261117-034037_cpfa_random_s1007
+[68/210] 20261117-034037_cpfa_random_s1008
+[69/210] 20261117-034037_cpfa_random_s1009
+[70/210] 20261117-034037_cpfa_random_s1010
+[71/210] 20261117-034037_qmap-ref_clustered_s1001
+[72/210] 20261117-034037_qmap-ref_clustered_s1002
+[73/210] 20261117-034037_qmap-ref_clustered_s1003
+[74/210] 20261117-034037_qmap-ref_clustered_s1004
+[75/210] 20261117-034037_qmap-ref_clustered_s1005
+[76/210] 20261117-034037_qmap-ref_clustered_s1006
+[77/210] 20261117-034037_qmap-ref_clustered_s1007
+[78/210] 20261117-034037_qmap-ref_clustered_s1008
+[79/210] 20261117-034037_qmap-ref_clustered_s1009
+[80/210] 20261117-034037_qmap-ref_clustered_s1010
+[81/210] 20261117-034037_qmap-ref_clustered_s1011
+[82/210] 20261117-034037_qmap-ref_clustered_s1012
+[83/210] 20261117-034037_qmap-ref_clustered_s1013
+[84/210] 20261117-034037_qmap-ref_clustered_s1014
+[85/210] 20261117-034037_qmap-ref_clustered_s1015
+[86/210] 20261117-034037_qmap-ref_clustered_s1016
+[87/210] 20261117-034037_qmap-ref_clustered_s1017
+[88/210] 20261117-034037_qmap-ref_clustered_s1018
+[89/210] 20261117-034037_qmap-ref_clustered_s1019
+[90/210] 20261117-034037_qmap-ref_clustered_s1020
+[91/210] 20261117-034037_qmap-ref_clustered_s1021
+[92/210] 20261117-034037_qmap-ref_clustered_s1022
+[93/210] 20261117-034037_qmap-ref_clustered_s1023
+[94/210] 20261117-034037_qmap-ref_clustered_s1024
+[95/210] 20261117-034037_qmap-ref_clustered_s1025
+[96/210] 20261117-034037_qmap-ref_clustered_s1026
+[97/210] 20261117-034037_qmap-ref_clustered_s1027
+[98/210] 20261117-034037_qmap-ref_clustered_s1028
+[99/210] 20261117-034037_qmap-ref_clustered_s1029
+[100/210] 20261117-034037_qmap-ref_clustered_s1030
+[101/210] 20261117-034037_qmap-ref_powerlaw_s1001
+[102/210] 20261117-034037_qmap-ref_powerlaw_s1002
+[103/210] 20261117-034037_qmap-ref_powerlaw_s1003
+[104/210] 20261117-034037_qmap-ref_powerlaw_s1004
+[105/210] 20261117-034037_qmap-ref_powerlaw_s1005
+[106/210] 20261117-034037_qmap-ref_powerlaw_s1006
+[107/210] 20261117-034037_qmap-ref_powerlaw_s1007
+[108/210] 20261117-034037_qmap-ref_powerlaw_s1008
+[109/210] 20261117-034037_qmap-ref_powerlaw_s1009
+[110/210] 20261117-034037_qmap-ref_powerlaw_s1010
+[111/210] 20261117-034037_qmap-ref_powerlaw_s1011
+[112/210] 20261117-034037_qmap-ref_powerlaw_s1012
+[113/210] 20261117-034037_qmap-ref_powerlaw_s1013
+[114/210] 20261117-034037_qmap-ref_powerlaw_s1014
+[115/210] 20261117-034037_qmap-ref_powerlaw_s1015
+[116/210] 20261117-034037_qmap-ref_powerlaw_s1016
+[117/210] 20261117-034037_qmap-ref_powerlaw_s1017
+[118/210] 20261117-034037_qmap-ref_powerlaw_s1018
+[119/210] 20261117-034037_qmap-ref_powerlaw_s1019
+[120/210] 20261117-034037_qmap-ref_powerlaw_s1020
+[121/210] 20261117-034037_qmap-ref_powerlaw_s1021
+[122/210] 20261117-034037_qmap-ref_powerlaw_s1022
+[123/210] 20261117-034037_qmap-ref_powerlaw_s1023
+[124/210] 20261117-034037_qmap-ref_powerlaw_s1024
+[125/210] 20261117-034037_qmap-ref_powerlaw_s1025
+[126/210] 20261117-034037_qmap-ref_powerlaw_s1026
+[127/210] 20261117-034037_qmap-ref_powerlaw_s1027
+[128/210] 20261117-034037_qmap-ref_powerlaw_s1028
+[129/210] 20261117-034037_qmap-ref_powerlaw_s1029
+[130/210] 20261117-034037_qmap-ref_powerlaw_s1030
+[131/210] 20261117-034037_qmap-ref_random_s1001
+[132/210] 20261117-034037_qmap-ref_random_s1002
+[133/210] 20261117-034037_qmap-ref_random_s1003
+[134/210] 20261117-034037_qmap-ref_random_s1004
+[135/210] 20261117-034037_qmap-ref_random_s1005
+[136/210] 20261117-034037_qmap-ref_random_s1006
+[137/210] 20261117-034037_qmap-ref_random_s1007
+[138/210] 20261117-034037_qmap-ref_random_s1008
+[139/210] 20261117-034037_qmap-ref_random_s1009
+[140/210] 20261117-034037_qmap-ref_random_s1010
+[141/210] 20261117-034037_qmap-t7_clustered_s1001
+[142/210] 20261117-034037_qmap-t7_clustered_s1002
+[143/210] 20261117-034037_qmap-t7_clustered_s1003
+[144/210] 20261117-034037_qmap-t7_clustered_s1004
+[145/210] 20261117-034037_qmap-t7_clustered_s1005
+[146/210] 20261117-034037_qmap-t7_clustered_s1006
+[147/210] 20261117-034037_qmap-t7_clustered_s1007
+[148/210] 20261117-034037_qmap-t7_clustered_s1008
+[149/210] 20261117-034037_qmap-t7_clustered_s1009
+[150/210] 20261117-034037_qmap-t7_clustered_s1010
+[151/210] 20261117-034037_qmap-t7_clustered_s1011
+[152/210] 20261117-034037_qmap-t7_clustered_s1012
+[153/210] 20261117-034037_qmap-t7_clustered_s1013
+[154/210] 20261117-034037_qmap-t7_clustered_s1014
+[155/210] 20261117-034037_qmap-t7_clustered_s1015
+[156/210] 20261117-034037_qmap-t7_clustered_s1016
+[157/210] 20261117-034037_qmap-t7_clustered_s1017
+[158/210] 20261117-034037_qmap-t7_clustered_s1018
+[159/210] 20261117-034037_qmap-t7_clustered_s1019
+[160/210] 20261117-034037_qmap-t7_clustered_s1020
+[161/210] 20261117-034037_qmap-t7_clustered_s1021
+[162/210] 20261117-034037_qmap-t7_clustered_s1022
+[163/210] 20261117-034037_qmap-t7_clustered_s1023
+[164/210] 20261117-034037_qmap-t7_clustered_s1024
+[165/210] 20261117-034037_qmap-t7_clustered_s1025
+[166/210] 20261117-034037_qmap-t7_clustered_s1026
+[167/210] 20261117-034037_qmap-t7_clustered_s1027
+[168/210] 20261117-034037_qmap-t7_clustered_s1028
+[169/210] 20261117-034037_qmap-t7_clustered_s1029
+[170/210] 20261117-034037_qmap-t7_clustered_s1030
+[171/210] 20261117-034037_qmap-t7_powerlaw_s1001
+[172/210] 20261117-034037_qmap-t7_powerlaw_s1002
+[173/210] 20261117-034037_qmap-t7_powerlaw_s1003
+[174/210] 20261117-034037_qmap-t7_powerlaw_s1004
+[175/210] 20261117-034037_qmap-t7_powerlaw_s1005
+[176/210] 20261117-034037_qmap-t7_powerlaw_s1006
+[177/210] 20261117-034037_qmap-t7_powerlaw_s1007
+[178/210] 20261117-034037_qmap-t7_powerlaw_s1008
+[179/210] 20261117-034037_qmap-t7_powerlaw_s1009
+[180/210] 20261117-034037_qmap-t7_powerlaw_s1010
+[181/210] 20261117-034037_qmap-t7_powerlaw_s1011
+[182/210] 20261117-034037_qmap-t7_powerlaw_s1012
+[183/210] 20261117-034037_qmap-t7_powerlaw_s1013
+[184/210] 20261117-034037_qmap-t7_powerlaw_s1014
+[185/210] 20261117-034037_qmap-t7_powerlaw_s1015
+[186/210] 20261117-034037_qmap-t7_powerlaw_s1016
+[187/210] 20261117-034037_qmap-t7_powerlaw_s1017
+[188/210] 20261117-034037_qmap-t7_powerlaw_s1018
+[189/210] 20261117-034037_qmap-t7_powerlaw_s1019
+[190/210] 20261117-034037_qmap-t7_powerlaw_s1020
+[191/210] 20261117-034037_qmap-t7_powerlaw_s1021
+[192/210] 20261117-034037_qmap-t7_powerlaw_s1022
+[193/210] 20261117-034037_qmap-t7_powerlaw_s1023
+[194/210] 20261117-034037_qmap-t7_powerlaw_s1024
+[195/210] 20261117-034037_qmap-t7_powerlaw_s1025
+[196/210] 20261117-034037_qmap-t7_powerlaw_s1026
+[197/210] 20261117-034037_qmap-t7_powerlaw_s1027
+[198/210] 20261117-034037_qmap-t7_powerlaw_s1028
+[199/210] 20261117-034037_qmap-t7_powerlaw_s1029
+[200/210] 20261117-034037_qmap-t7_powerlaw_s1030
+[201/210] 20261117-034037_qmap-t7_random_s1001
+[202/210] 20261117-034037_qmap-t7_random_s1002
+[203/210] 20261117-034037_qmap-t7_random_s1003
+[204/210] 20261117-034037_qmap-t7_random_s1004
+[205/210] 20261117-034037_qmap-t7_random_s1005
+[206/210] 20261117-034037_qmap-t7_random_s1006
+[207/210] 20261117-034037_qmap-t7_random_s1007
+[208/210] 20261117-034037_qmap-t7_random_s1008
+[209/210] 20261117-034037_qmap-t7_random_s1009
+[210/210] 20261117-034037_qmap-t7_random_s1010
+SUMMARY ran=210 failed=0
+exit=0 wall_s=1019
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/T7 --write-results --log results/real/T7/check_T7.log
+WARN run=20261117-034037_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
+SUMMARY runs=210 failed=0 problems=0 warnings=1
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/collect_runs.py runs --out results/real/runs.csv
+wrote 365 rows to results/real/runs.csv
+exit=0
+
+## M3-16: S1 check results written before any S1 re-analysis
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S1 --write-results --log results/real/T7/check_S1.log
+WARN run=20261116-174159_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
+SUMMARY runs=90 failed=0 problems=0 warnings=1
+exit=0
+
+## M4-11: T7 verdict (prereg/T7_screen.json, D-060)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python results/real/T7/t7_verdict.py
+STATE FAIL. failed ['C1', 'C2'] {'C1': ['random'], 'C2': ['powerlaw'], 'C3': []}. Wrote /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/results/real/T7/T7_verdict.json and /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/results/real/T7/T7_contrasts.csv
+exit=0
+
+## T7 root-cause numbers (report-only)
+$ OMP_NUM_THREADS=1 timeout 300 uv run python results/real/T7/root_cause_numbers.py
+Wrote /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/results/real/T7/root_cause_numbers.json. outleg-find mismatches: 0
+exit=0

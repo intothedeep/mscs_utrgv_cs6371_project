@@ -49,6 +49,8 @@ TAG_HALO, HALO_ATTRIBUTE = S.MT.n_halo_dropped, "RHalo"   # D-033
 TAG_GIVEUP, TAG_SPIRAL = S.MT.n_giveup, S.MT.n_spiral_start   # D-035
 TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = S.MT.n_block_tour, S.MT.n_block_cells_reached   # D-037
 TAG_TRAVEL_PICKUPS = "n_travel_pickups"   # T7 (D-055). Metrics line and manifest params only, not in the schema
+# D-064 report-only counters (v6). Same path as n_travel_pickups: metrics line and manifest params only.
+REPORT_COUNTERS = (TAG_TRAVEL_PICKUPS, "n_switch_on_travel", "n_map_arrivals", "map_outleg_ticks_sum")
 BLOCK_ATTRIBUTE = "BlockTour"
 HYBRID = "hybrid"                            # SearchMode value that counts crowd switches (D-025)
 SEARCH_MODE_ATTRIBUTE = "SearchMode"
@@ -121,8 +123,9 @@ def build_manifest(identity: dict[str, Any], argos: dict[str, Any], stamp: dict[
               TOOL_SHA_KEY: stamp[TOOL_SHA_KEY], TOOLS_DIRTY_KEY: stamp[TOOLS_DIRTY_KEY]}
     if outcome["failed"]:
         params["failed"] = outcome["failed"]
-    if outcome.get(TAG_TRAVEL_PICKUPS) is not None:
-        params[TAG_TRAVEL_PICKUPS] = outcome[TAG_TRAVEL_PICKUPS]
+    for key in REPORT_COUNTERS:
+        if outcome.get(key) is not None:
+            params[key] = outcome[key]
     return {
         S.K.schema_version: S.SCHEMA_VERSION, S.K.mock: 0, S.K.set: identity[S.C.set],
         S.K.arm: identity[S.C.arm], S.K.distribution: identity[S.C.distribution],
@@ -183,8 +186,9 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
         out["failed"] = f"our build wrote no {S.METRICS_TAG} line with its {len(required)} keys, or lacks {absent}"
         return out
     out[S.K.layout_sha] = tag[TAG_LAYOUT]
-    if tag.get(TAG_TRAVEL_PICKUPS) is not None:   # absent on a v4 build
-        out[TAG_TRAVEL_PICKUPS] = int(tag[TAG_TRAVEL_PICKUPS])
+    for key in REPORT_COUNTERS:
+        if tag.get(key) is not None:   # n_travel_pickups is absent on a v4 build, the others before v6
+            out[key] = int(tag[key])
     met[S.MT.n_departures] = int(tag[TAG_DEPARTURES])
     met[S.MT.n_giveup], met[S.MT.n_spiral_start] = int(tag[TAG_GIVEUP]), int(tag[TAG_SPIRAL])
     met[S.MT.travel_s] = round(int(tag[TAG_TRAVEL]) / argos["ticks_per_second"], 2)

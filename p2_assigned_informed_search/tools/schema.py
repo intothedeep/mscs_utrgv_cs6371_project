@@ -38,7 +38,7 @@ DISTRIBUTION_CODES = {"random": 0, "clustered": 1, "powerlaw": 2}  # xml10 FoodD
 BRANCHES = ("fidelity", "pheromone", "map", "fallback_random", "random")
 
 # Sets of PLAN "Fixed paths". Each has its own run root under runs/ (or mock/runs/).
-SETS = ("S0", "S0det", "S0v2", "S1", "S2", "S3", "S4", "S5", "SMK", "T7")
+SETS = ("S0", "S0det", "S0v2", "S1", "S2", "S3", "S4", "S5", "SMK", "T7", "SW")
 def _same_seeds(seeds: range) -> dict[str, range]:
     """One seed range for all 3 distributions."""
     return {d: seeds for d in DISTRIBUTIONS}
@@ -54,6 +54,9 @@ SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
     "S4": (("cpfa", "qmap"), _same_seeds(range(2001, 2051))),
     "SMK": (("qmap",), _same_seeds(range(1001, 1002))),
     "T7": (("cpfa", "qmap-ref", "qmap-t7"),
+           {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
+    # Recover step-2 screen (D-064, D-065, prereg/step2_screen.json), D-046 tuning seeds
+    "SW": (("cpfa", "qmap-ref", "qmap-sw", "qmap-sw1", "qmap-arr", "qmap-t7b"),
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
 }
 LAYOUT_SETS = ("S3", "S4")        # DESIGN 6.6 items 5 and 6

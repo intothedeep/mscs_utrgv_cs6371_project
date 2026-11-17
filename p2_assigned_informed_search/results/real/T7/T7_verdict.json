@@ -1,0 +1,1736 @@
+{
+  "title": "T7 screen verdict",
+  "mock": 0,
+  "set": "T7",
+  "criteria_file": "prereg/T7_screen.json",
+  "criteria_sha256": "78ce65e088aec47257f39d37fbffc03aaa51ae655534ebbf9dd7404bcbbd032f",
+  "script": "results/real/T7/t7_verdict.py",
+  "script_sha256": "53cfd3844a23a6f26319be682cb0e0bb53947d11b95c9ca8342d924cc06b31a2",
+  "runs_csv_sha256": "de70cfa25c6c6d7bbe106344fa2ccaa3f1b1c3c0f8f629f0921b0273346a3c59",
+  "s0v2_invariance_sha256": "9b477cb68e03b538c636e7055ce3ad9559e38907f66799587943502f1a0ac92d",
+  "check_warn_counts_as_pass": true,
+  "rows_set_resolution": "T7 per D-060",
+  "output_folder_resolution": "results/real/T7/ per D-060",
+  "deviations": [
+    "D-060: criteria input.rows says set = SMK, a leftover of the D-057 rename. Rows are filtered on set = T7",
+    "D-060: criteria output.folder says results/real/SMK/T7_screen/ (verdict.json, contrasts.csv). Written to results/real/T7/ (T7_verdict.json, T7_contrasts.csv). Same content, other path",
+    "valid S1 run (control_mismatch): runs/S1 has no check_result.json. Valid = complete 1 and not the dropped_run of results/real/S1/prereg_rule_inputs.json (S1 rule, WARN does not pass)",
+    "near_line = ci_low < line < ci_high (strict)",
+    "s0v2_not_passed: code_version v5 is required of the S0v2 cpfa arm only. The vendor arm manifest says code_version vendor by design. Commit and git_dirty are required of all 30 S0v2 rows",
+    "report-only 'all 3 distributions' order: random, powerlaw, clustered (seeds block order)"
+  ],
+  "state": "FAIL",
+  "failed_conditions": [
+    "C1",
+    "C2"
+  ],
+  "failed_where": {
+    "C1": [
+      "random"
+    ],
+    "C2": [
+      "powerlaw"
+    ],
+    "C3": []
+  },
+  "action": "sense_on_travel stays 0. Recover step 2 opens: DistCap 1.5 m (D-055 forward reference, logged as the next free D-row per D-056, SMK_diagnosis.md 5.5), under its own criteria file written before its runs",
+  "verdict": {
+    "C1": {
+      "passes": false,
+      "delta": -5.2,
+      "line": 7.774168051237952,
+      "ci": [
+        -21.902499999999975,
+        10.7
+      ],
+      "near_line": true
+    },
+    "C2": {
+      "passes": false,
+      "per_distribution": {
+        "powerlaw": {
+          "passes": false,
+          "delta": -42.2,
+          "line": -23.97138140443269,
+          "ci": [
+            -62.33416666666666,
+            -20.533333333333335
+          ],
+          "near_line": true
+        },
+        "clustered": {
+          "passes": true,
+          "delta": 14.6,
+          "line": -23.42418437839626,
+          "ci": [
+            -0.8349999999999853,
+            30.166666666666668
+          ],
+          "near_line": false
+        }
+      }
+    },
+    "C3": {
+      "passes": true,
+      "per_distribution": {
+        "powerlaw": {
+          "X_d": 122.95199999999998,
+          "n_cpfa_pheromone_zero": 25,
+          "b": 3,
+          "c": 2,
+          "n": 5,
+          "p": 0.5,
+          "alpha": 0.05,
+          "passes": true,
+          "flagged_runs": {
+            "cpfa": 3,
+            "qmap-ref": 10,
+            "qmap-t7": 4
+          },
+          "flagged_seeds": {
+            "cpfa": [
+              1002,
+              1018,
+              1020
+            ],
+            "qmap-ref": [
+              1002,
+              1003,
+              1004,
+              1009,
+              1011,
+              1018,
+              1024,
+              1025,
+              1026,
+              1028
+            ],
+            "qmap-t7": [
+              1002,
+              1007,
+              1024,
+              1030
+            ]
+          }
+        },
+        "clustered": {
+          "X_d": 86.04,
+          "n_cpfa_pheromone_zero": 15,
+          "b": 1,
+          "c": 8,
+          "n": 9,
+          "p": 0.998046875,
+          "alpha": 0.05,
+          "passes": true,
+          "flagged_runs": {
+            "cpfa": 12,
+            "qmap-ref": 14,
+            "qmap-t7": 5
+          },
+          "flagged_seeds": {
+            "cpfa": [
+              1001,
+              1002,
+              1004,
+              1010,
+              1011,
+              1014,
+              1015,
+              1019,
+              1021,
+              1022,
+              1025,
+              1029
+            ],
+            "qmap-ref": [
+              1002,
+              1004,
+              1006,
+              1010,
+              1011,
+              1012,
+              1013,
+              1017,
+              1018,
+              1020,
+              1021,
+              1022,
+              1024,
+              1028
+            ],
+            "qmap-t7": [
+              1002,
+              1004,
+              1006,
+              1010,
+              1019
+            ]
+          }
+        }
+      }
+    }
+  },
+  "lines": {
+    "sigma_cpfa": {
+      "random": 6.2084172253839744,
+      "powerlaw": 46.42038048247699,
+      "clustered": 45.36073799801033
+    },
+    "detectable_10": 7.774168051237952,
+    "delta_d_T7": {
+      "powerlaw": 23.97138140443269,
+      "clustered": 23.42418437839626
+    }
+  },
+  "contrasts": [
+    {
+      "id": "C1",
+      "kind": "primary",
+      "distribution": "random",
+      "a": "qmap-t7",
+      "b": "qmap-ref",
+      "N": 10,
+      "delta": -5.2,
+      "ci_low": -21.902499999999975,
+      "ci_high": 10.7,
+      "line": 7.774168051237952,
+      "passes": false,
+      "near_line": true,
+      "per_seed_diff": [
+        -28.0,
+        -45.0,
+        17.0,
+        -47.0,
+        -7.0,
+        9.0,
+        32.0,
+        5.0,
+        25.0,
+        -13.0
+      ],
+      "wins_losses_ties": [
+        5,
+        5,
+        0
+      ]
+    },
+    {
+      "id": "C2",
+      "kind": "primary",
+      "distribution": "powerlaw",
+      "a": "qmap-t7",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -42.2,
+      "ci_low": -62.33416666666666,
+      "ci_high": -20.533333333333335,
+      "line": -23.97138140443269,
+      "passes": false,
+      "near_line": true,
+      "per_seed_diff": [
+        -66.0,
+        53.0,
+        -45.0,
+        -50.0,
+        -38.0,
+        -49.0,
+        -151.0,
+        -55.0,
+        -34.0,
+        -69.0,
+        -36.0,
+        -53.0,
+        -68.0,
+        -56.0,
+        18.0,
+        -45.0,
+        -75.0,
+        90.0,
+        -33.0,
+        122.0,
+        -21.0,
+        -59.0,
+        -53.0,
+        -168.0,
+        -6.0,
+        -26.0,
+        -47.0,
+        -63.0,
+        -43.0,
+        -140.0
+      ],
+      "wins_losses_ties": [
+        4,
+        26,
+        0
+      ]
+    },
+    {
+      "id": "C2",
+      "kind": "primary",
+      "distribution": "clustered",
+      "a": "qmap-t7",
+      "b": "cpfa",
+      "N": 30,
+      "delta": 14.6,
+      "ci_low": -0.8349999999999853,
+      "ci_high": 30.166666666666668,
+      "line": -23.42418437839626,
+      "passes": true,
+      "near_line": false,
+      "per_seed_diff": [
+        81.0,
+        16.0,
+        -14.0,
+        -2.0,
+        13.0,
+        -85.0,
+        2.0,
+        -34.0,
+        16.0,
+        2.0,
+        75.0,
+        -2.0,
+        -47.0,
+        82.0,
+        79.0,
+        -21.0,
+        13.0,
+        -3.0,
+        13.0,
+        14.0,
+        56.0,
+        85.0,
+        7.0,
+        -25.0,
+        83.0,
+        -17.0,
+        -10.0,
+        17.0,
+        73.0,
+        -29.0
+      ],
+      "wins_losses_ties": [
+        18,
+        12,
+        0
+      ]
+    },
+    {
+      "id": "R_t7_vs_ref",
+      "kind": "report_only",
+      "distribution": "powerlaw",
+      "a": "qmap-t7",
+      "b": "qmap-ref",
+      "N": 30,
+      "delta": 12.9,
+      "ci_low": -6.033333333333333,
+      "ci_high": 31.866666666666667,
+      "line": null,
+      "passes": null,
+      "near_line": null,
+      "per_seed_diff": [
+        -27.0,
+        51.0,
+        37.0,
+        95.0,
+        15.0,
+        8.0,
+        -119.0,
+        -15.0,
+        93.0,
+        -15.0,
+        110.0,
+        18.0,
+        -42.0,
+        27.0,
+        -3.0,
+        -10.0,
+        -4.0,
+        108.0,
+        45.0,
+        3.0,
+        -22.0,
+        -16.0,
+        -10.0,
+        -38.0,
+        83.0,
+        71.0,
+        -14.0,
+        44.0,
+        -3.0,
+        -83.0
+      ],
+      "wins_losses_ties": [
+        15,
+        15,
+        0
+      ]
+    },
+    {
+      "id": "R_t7_vs_ref",
+      "kind": "report_only",
+      "distribution": "clustered",
+      "a": "qmap-t7",
+      "b": "qmap-ref",
+      "N": 30,
+      "delta": 32.2,
+      "ci_low": 17.299166666666675,
+      "ci_high": 47.03416666666665,
+      "line": null,
+      "passes": null,
+      "near_line": null,
+      "per_seed_diff": [
+        13.0,
+        3.0,
+        17.0,
+        0.0,
+        19.0,
+        13.0,
+        25.0,
+        -9.0,
+        24.0,
+        -7.0,
+        76.0,
+        106.0,
+        67.0,
+        26.0,
+        16.0,
+        20.0,
+        78.0,
+        96.0,
+        -78.0,
+        84.0,
+        73.0,
+        73.0,
+        -1.0,
+        91.0,
+        10.0,
+        -17.0,
+        5.0,
+        99.0,
+        17.0,
+        27.0
+      ],
+      "wins_losses_ties": [
+        24,
+        5,
+        1
+      ]
+    },
+    {
+      "id": "R_t7_vs_cpfa",
+      "kind": "report_only",
+      "distribution": "random",
+      "a": "qmap-t7",
+      "b": "cpfa",
+      "N": 10,
+      "delta": -60.0,
+      "ci_low": -70.9,
+      "ci_high": -47.1,
+      "line": null,
+      "passes": null,
+      "near_line": null,
+      "per_seed_diff": [
+        -63.0,
+        -84.0,
+        -46.0,
+        -85.0,
+        -64.0,
+        -57.0,
+        -61.0,
+        -55.0,
+        -13.0,
+        -72.0
+      ],
+      "wins_losses_ties": [
+        0,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "R_ref_vs_cpfa",
+      "kind": "report_only",
+      "distribution": "random",
+      "a": "qmap-ref",
+      "b": "cpfa",
+      "N": 10,
+      "delta": -54.8,
+      "ci_low": -65.9,
+      "ci_high": -45.0,
+      "line": null,
+      "passes": null,
+      "near_line": null,
+      "per_seed_diff": [
+        -35.0,
+        -39.0,
+        -63.0,
+        -38.0,
+        -57.0,
+        -66.0,
+        -93.0,
+        -60.0,
+        -38.0,
+        -59.0
+      ],
+      "wins_losses_ties": [
+        0,
+        10,
+        0
+      ]
+    },
+    {
+      "id": "R_ref_vs_cpfa",
+      "kind": "report_only",
+      "distribution": "powerlaw",
+      "a": "qmap-ref",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -55.1,
+      "ci_low": -73.5,
+      "ci_high": -35.2,
+      "line": null,
+      "passes": null,
+      "near_line": null,
+      "per_seed_diff": [
+        -39.0,
+        2.0,
+        -82.0,
+        -145.0,
+        -53.0,
+        -57.0,
+        -32.0,
+        -40.0,
+        -127.0,
+        -54.0,
+        -146.0,
+        -71.0,
+        -26.0,
+        -83.0,
+        21.0,
+        -35.0,
+        -71.0,
+        -18.0,
+        -78.0,
+        119.0,
+        1.0,
+        -43.0,
+        -43.0,
+        -130.0,
+        -89.0,
+        -97.0,
+        -33.0,
+        -107.0,
+        -40.0,
+        -57.0
+      ],
+      "wins_losses_ties": [
+        4,
+        26,
+        0
+      ]
+    },
+    {
+      "id": "R_ref_vs_cpfa",
+      "kind": "report_only",
+      "distribution": "clustered",
+      "a": "qmap-ref",
+      "b": "cpfa",
+      "N": 30,
+      "delta": -17.6,
+      "ci_low": -38.1,
+      "ci_high": 3.200833333333321,
+      "line": null,
+      "passes": null,
+      "near_line": null,
+      "per_seed_diff": [
+        68.0,
+        13.0,
+        -31.0,
+        -2.0,
+        -6.0,
+        -98.0,
+        -23.0,
+        -25.0,
+        -8.0,
+        9.0,
+        -1.0,
+        -108.0,
+        -114.0,
+        56.0,
+        63.0,
+        -41.0,
+        -65.0,
+        -99.0,
+        91.0,
+        -70.0,
+        -17.0,
+        12.0,
+        8.0,
+        -116.0,
+        73.0,
+        0.0,
+        -15.0,
+        -82.0,
+        56.0,
+        -56.0
+      ],
+      "wins_losses_ties": [
+        10,
+        19,
+        1
+      ]
+    }
+  ],
+  "report_only": {
+    "n_travel_pickups": {
+      "sources": {
+        "manifest": 210
+      },
+      "manifest_vs_stdout_differences": [],
+      "per_arm": {
+        "cpfa": {
+          "random": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "powerlaw": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "clustered": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "qmap-ref": {
+          "random": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "powerlaw": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          },
+          "clustered": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0
+          }
+        },
+        "qmap-t7": {
+          "random": {
+            "mean": 65.4,
+            "min": 50.0,
+            "max": 80.0
+          },
+          "powerlaw": {
+            "mean": 57.333333333333336,
+            "min": 15.0,
+            "max": 76.0
+          },
+          "clustered": {
+            "mean": 39.166666666666664,
+            "min": 13.0,
+            "max": 71.0
+          }
+        }
+      }
+    },
+    "travel_search": {
+      "cpfa": {
+        "random": {
+          "search_over_travel": 1.2562915352007855,
+          "travel_s_per_item": 35.38476055002371,
+          "search_s_per_item": 44.453575154101465
+        },
+        "powerlaw": {
+          "search_over_travel": 1.2889171165204543,
+          "travel_s_per_item": 36.97679850347408,
+          "search_s_per_item": 47.66002850525565
+        },
+        "clustered": {
+          "search_over_travel": 1.5141772332498304,
+          "travel_s_per_item": 52.77005623242737,
+          "search_s_per_item": 79.90321774445485
+        }
+      },
+      "qmap-ref": {
+        "random": {
+          "search_over_travel": 0.2580646952189823,
+          "travel_s_per_item": 84.2339269698911,
+          "search_s_per_item": 21.73780269058296
+        },
+        "powerlaw": {
+          "search_over_travel": 0.369075788018255,
+          "travel_s_per_item": 80.61257323232324,
+          "search_s_per_item": 29.75214898989899
+        },
+        "clustered": {
+          "search_over_travel": 0.7064319527866944,
+          "travel_s_per_item": 88.20964459408903,
+          "search_s_per_item": 62.3141114852226
+        }
+      },
+      "qmap-t7": {
+        "random": {
+          "search_over_travel": 0.2381301839290881,
+          "travel_s_per_item": 88.08030483764084,
+          "search_s_per_item": 20.97457919151756
+        },
+        "powerlaw": {
+          "search_over_travel": 0.32791047635461223,
+          "travel_s_per_item": 82.41067632850243,
+          "search_s_per_item": 27.023324131585
+        },
+        "clustered": {
+          "search_over_travel": 0.7031741156842767,
+          "travel_s_per_item": 76.60125583951634,
+          "search_s_per_item": 53.864020335256946
+        }
+      }
+    },
+    "collapse_count": {
+      "powerlaw": {
+        "flagged_runs": {
+          "cpfa": 3,
+          "qmap-ref": 10,
+          "qmap-t7": 4
+        },
+        "b": 3,
+        "c": 2,
+        "X_d": 122.95199999999998
+      },
+      "clustered": {
+        "flagged_runs": {
+          "cpfa": 12,
+          "qmap-ref": 14,
+          "qmap-t7": 5
+        },
+        "b": 1,
+        "c": 8,
+        "X_d": 86.04
+      }
+    },
+    "n_giveup_mean": {
+      "cpfa": {
+        "random": 22.6,
+        "powerlaw": 21.9,
+        "clustered": 21.766666666666666
+      },
+      "qmap-ref": {
+        "random": 5.3,
+        "powerlaw": 8.366666666666667,
+        "clustered": 16.133333333333333
+      },
+      "qmap-t7": {
+        "random": 5.5,
+        "powerlaw": 6.8,
+        "clustered": 16.633333333333333
+      }
+    },
+    "targets_reached_share_mean": {
+      "cpfa": {
+        "random": null,
+        "powerlaw": null,
+        "clustered": null
+      },
+      "qmap-ref": {
+        "random": 0.9446894137132826,
+        "powerlaw": 0.9623122186808215,
+        "clustered": 0.9699133427095463
+      },
+      "qmap-t7": {
+        "random": 0.5777568071068695,
+        "powerlaw": 0.6054981649339314,
+        "clustered": 0.6939841134088511
+      }
+    },
+    "targets_reached_share_note": "printed per arm. Under T7 an out-leg find resolves the query row as reached = 0, so the qmap-t7 value is not comparable with qmap-ref or SMK (SMK_diagnosis.md 5.4). R4 does not read it",
+    "smk_reproduction": [
+      {
+        "distribution": "random",
+        "available": true,
+        "qmap_ref_collected": 165,
+        "smk_collected": 165,
+        "differing_keys": [
+          "lib_sha"
+        ],
+        "smk_commit": "8b6e46c371d508e70d18060773599f9abdded8cc",
+        "smk_git_dirty": 1
+      },
+      {
+        "distribution": "powerlaw",
+        "available": true,
+        "qmap_ref_collected": 162,
+        "smk_collected": 162,
+        "differing_keys": [
+          "lib_sha"
+        ],
+        "smk_commit": "8b6e46c371d508e70d18060773599f9abdded8cc",
+        "smk_git_dirty": 1
+      },
+      {
+        "distribution": "clustered",
+        "available": true,
+        "qmap_ref_collected": 123,
+        "smk_collected": 123,
+        "differing_keys": [
+          "lib_sha"
+        ],
+        "smk_commit": "8b6e46c371d508e70d18060773599f9abdded8cc",
+        "smk_git_dirty": 1
+      }
+    ],
+    "detectable_10_preview_S1": {
+      "label": "preview only, never the line (statistics.detectable_10.preview_label)",
+      "sigma_S1_random": 5.766032122420201,
+      "value": 7.220214280260217
+    }
+  },
+  "post_hoc_rca": {
+    "label": "post hoc root-cause readings, not pre-registered, no verdict (D-055 fail_meaning.memo)",
+    "per_distribution": {
+      "random": {
+        "1_effect_sign_t7_vs_ref": {
+          "mean": -5.2,
+          "wins": 5,
+          "losses": 5,
+          "ties": 0
+        },
+        "2_travel_pickup_share_of_items_t7": 0.43339960238568587,
+        "2_pearson_travel_pickups_vs_delta_ref": 0.8163373714540502,
+        "3_paired_mean_t7_minus_ref": {
+          "travel_s": 142.4020000000002,
+          "search_s": -228.20699999999994,
+          "collision_s": 248.9119999999999,
+          "n_departures": -4.9,
+          "n_giveup": 0.2
+        },
+        "4_phase_gain_t7_minus_ref": {
+          "0_4min": -1.0,
+          "4_8min": -7.0,
+          "8_12min": 2.8
+        },
+        "5_by_cpfa_regime": {
+          "cpfa_pheromone_zero": {
+            "n_seeds": 10,
+            "mean_t7_minus_ref": -5.2,
+            "mean_t7_minus_cpfa": -60.0
+          },
+          "cpfa_pheromone_used": {
+            "n_seeds": 0,
+            "mean_t7_minus_ref": null,
+            "mean_t7_minus_cpfa": null
+          }
+        }
+      },
+      "powerlaw": {
+        "1_effect_sign_t7_vs_ref": {
+          "mean": 12.9,
+          "wins": 15,
+          "losses": 15,
+          "ties": 0
+        },
+        "2_travel_pickup_share_of_items_t7": 0.39567517828387394,
+        "2_pearson_travel_pickups_vs_delta_ref": 0.6053782442699186,
+        "3_paired_mean_t7_minus_ref": {
+          "travel_s": 1300.4473333333333,
+          "search_s": -11.604000000000058,
+          "collision_s": 62.61943333333332,
+          "n_departures": 11.0,
+          "n_giveup": -1.5666666666666667
+        },
+        "4_phase_gain_t7_minus_ref": {
+          "0_4min": 1.6333333333333333,
+          "4_8min": 2.1,
+          "8_12min": 9.166666666666666
+        },
+        "5_by_cpfa_regime": {
+          "cpfa_pheromone_zero": {
+            "n_seeds": 25,
+            "mean_t7_minus_ref": 10.0,
+            "mean_t7_minus_cpfa": -61.12
+          },
+          "cpfa_pheromone_used": {
+            "n_seeds": 5,
+            "mean_t7_minus_ref": 27.4,
+            "mean_t7_minus_cpfa": 52.4
+          }
+        }
+      },
+      "clustered": {
+        "1_effect_sign_t7_vs_ref": {
+          "mean": 32.2,
+          "wins": 24,
+          "losses": 5,
+          "ties": 1
+        },
+        "2_travel_pickup_share_of_items_t7": 0.3228909040945315,
+        "2_pearson_travel_pickups_vs_delta_ref": 0.6420328453587452,
+        "3_paired_mean_t7_minus_ref": {
+          "travel_s": 1432.253,
+          "search_s": 981.5183333333333,
+          "collision_s": -413.2481666666666,
+          "n_departures": 32.86666666666667,
+          "n_giveup": 0.5
+        },
+        "4_phase_gain_t7_minus_ref": {
+          "0_4min": 5.633333333333334,
+          "4_8min": 9.766666666666667,
+          "8_12min": 16.8
+        },
+        "5_by_cpfa_regime": {
+          "cpfa_pheromone_zero": {
+            "n_seeds": 15,
+            "mean_t7_minus_ref": 37.46666666666667,
+            "mean_t7_minus_cpfa": -15.0
+          },
+          "cpfa_pheromone_used": {
+            "n_seeds": 15,
+            "mean_t7_minus_ref": 26.933333333333334,
+            "mean_t7_minus_cpfa": 44.2
+          }
+        }
+      }
+    },
+    "steps": [
+      "1 where T7 helps or hurts: sign counts of qmap-t7 - qmap-ref per distribution (clustered only?)",
+      "2 does the out-leg sense fire: travel-pickup share of items; correlation of pickups with the per-seed gain",
+      "3 where the time goes: paired travel_s, search_s, collision_s, n_departures, n_giveup",
+      "4 when the gain or loss happens: minutes 0-4, 4-8, 8-12",
+      "5 does the cpfa pheromone regime (collapse layouts) carry the effect"
+    ]
+  },
+  "per_seed": [
+    {
+      "distribution": "random",
+      "seed": 1001,
+      "collected_cpfa": 200,
+      "collected_qmap-ref": 165,
+      "collected_qmap-t7": 137,
+      "n_travel_pickups_qmap-t7": 62.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1001",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1001",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1001"
+    },
+    {
+      "distribution": "random",
+      "seed": 1002,
+      "collected_cpfa": 205,
+      "collected_qmap-ref": 166,
+      "collected_qmap-t7": 121,
+      "n_travel_pickups_qmap-t7": 50.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1002",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1002",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1002"
+    },
+    {
+      "distribution": "random",
+      "seed": 1003,
+      "collected_cpfa": 213,
+      "collected_qmap-ref": 150,
+      "collected_qmap-t7": 167,
+      "n_travel_pickups_qmap-t7": 80.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1003",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1003",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1003"
+    },
+    {
+      "distribution": "random",
+      "seed": 1004,
+      "collected_cpfa": 217,
+      "collected_qmap-ref": 179,
+      "collected_qmap-t7": 132,
+      "n_travel_pickups_qmap-t7": 60.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1004",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1004",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1004"
+    },
+    {
+      "distribution": "random",
+      "seed": 1005,
+      "collected_cpfa": 212,
+      "collected_qmap-ref": 155,
+      "collected_qmap-t7": 148,
+      "n_travel_pickups_qmap-t7": 52.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1005",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1005",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1005"
+    },
+    {
+      "distribution": "random",
+      "seed": 1006,
+      "collected_cpfa": 214,
+      "collected_qmap-ref": 148,
+      "collected_qmap-t7": 157,
+      "n_travel_pickups_qmap-t7": 66.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1006",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1006",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1006"
+    },
+    {
+      "distribution": "random",
+      "seed": 1007,
+      "collected_cpfa": 216,
+      "collected_qmap-ref": 123,
+      "collected_qmap-t7": 155,
+      "n_travel_pickups_qmap-t7": 79.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1007",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1007",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1007"
+    },
+    {
+      "distribution": "random",
+      "seed": 1008,
+      "collected_cpfa": 216,
+      "collected_qmap-ref": 156,
+      "collected_qmap-t7": 161,
+      "n_travel_pickups_qmap-t7": 69.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1008",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1008",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1008"
+    },
+    {
+      "distribution": "random",
+      "seed": 1009,
+      "collected_cpfa": 202,
+      "collected_qmap-ref": 164,
+      "collected_qmap-t7": 189,
+      "n_travel_pickups_qmap-t7": 79.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1009",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1009",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1009"
+    },
+    {
+      "distribution": "random",
+      "seed": 1010,
+      "collected_cpfa": 214,
+      "collected_qmap-ref": 155,
+      "collected_qmap-t7": 142,
+      "n_travel_pickups_qmap-t7": 57.0,
+      "run_cpfa": "20261117-034037_cpfa_random_s1010",
+      "run_qmap-ref": "20261117-034037_qmap-ref_random_s1010",
+      "run_qmap-t7": "20261117-034037_qmap-t7_random_s1010"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1001,
+      "collected_cpfa": 201,
+      "collected_qmap-ref": 162,
+      "collected_qmap-t7": 135,
+      "n_travel_pickups_qmap-t7": 56.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1001",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1001",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1001"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1002,
+      "collected_cpfa": 49,
+      "collected_qmap-ref": 51,
+      "collected_qmap-t7": 102,
+      "n_travel_pickups_qmap-t7": 48.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1002",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1002",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1002"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1003,
+      "collected_cpfa": 204,
+      "collected_qmap-ref": 122,
+      "collected_qmap-t7": 159,
+      "n_travel_pickups_qmap-t7": 64.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1003",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1003",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1003"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1004,
+      "collected_cpfa": 203,
+      "collected_qmap-ref": 58,
+      "collected_qmap-t7": 153,
+      "n_travel_pickups_qmap-t7": 70.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1004",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1004",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1004"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1005,
+      "collected_cpfa": 189,
+      "collected_qmap-ref": 136,
+      "collected_qmap-t7": 151,
+      "n_travel_pickups_qmap-t7": 49.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1005",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1005",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1005"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1006,
+      "collected_cpfa": 205,
+      "collected_qmap-ref": 148,
+      "collected_qmap-t7": 156,
+      "n_travel_pickups_qmap-t7": 47.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1006",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1006",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1006"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1007,
+      "collected_cpfa": 208,
+      "collected_qmap-ref": 176,
+      "collected_qmap-t7": 57,
+      "n_travel_pickups_qmap-t7": 18.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1007",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1007",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1007"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1008,
+      "collected_cpfa": 205,
+      "collected_qmap-ref": 165,
+      "collected_qmap-t7": 150,
+      "n_travel_pickups_qmap-t7": 42.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1008",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1008",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1008"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1009,
+      "collected_cpfa": 196,
+      "collected_qmap-ref": 69,
+      "collected_qmap-t7": 162,
+      "n_travel_pickups_qmap-t7": 49.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1009",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1009",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1009"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1010,
+      "collected_cpfa": 206,
+      "collected_qmap-ref": 152,
+      "collected_qmap-t7": 137,
+      "n_travel_pickups_qmap-t7": 52.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1010",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1010",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1010"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1011,
+      "collected_cpfa": 208,
+      "collected_qmap-ref": 62,
+      "collected_qmap-t7": 172,
+      "n_travel_pickups_qmap-t7": 73.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1011",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1011",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1011"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1012,
+      "collected_cpfa": 209,
+      "collected_qmap-ref": 138,
+      "collected_qmap-t7": 156,
+      "n_travel_pickups_qmap-t7": 68.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1012",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1012",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1012"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1013,
+      "collected_cpfa": 204,
+      "collected_qmap-ref": 178,
+      "collected_qmap-t7": 136,
+      "n_travel_pickups_qmap-t7": 73.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1013",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1013",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1013"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1014,
+      "collected_cpfa": 213,
+      "collected_qmap-ref": 130,
+      "collected_qmap-t7": 157,
+      "n_travel_pickups_qmap-t7": 73.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1014",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1014",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1014"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1015,
+      "collected_cpfa": 137,
+      "collected_qmap-ref": 158,
+      "collected_qmap-t7": 155,
+      "n_travel_pickups_qmap-t7": 43.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1015",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1015",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1015"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1016,
+      "collected_cpfa": 208,
+      "collected_qmap-ref": 173,
+      "collected_qmap-t7": 163,
+      "n_travel_pickups_qmap-t7": 71.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1016",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1016",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1016"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1017,
+      "collected_cpfa": 216,
+      "collected_qmap-ref": 145,
+      "collected_qmap-t7": 141,
+      "n_travel_pickups_qmap-t7": 57.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1017",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1017",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1017"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1018,
+      "collected_cpfa": 80,
+      "collected_qmap-ref": 62,
+      "collected_qmap-t7": 170,
+      "n_travel_pickups_qmap-t7": 70.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1018",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1018",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1018"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1019,
+      "collected_cpfa": 209,
+      "collected_qmap-ref": 131,
+      "collected_qmap-t7": 176,
+      "n_travel_pickups_qmap-t7": 71.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1019",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1019",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1019"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1020,
+      "collected_cpfa": 44,
+      "collected_qmap-ref": 163,
+      "collected_qmap-t7": 166,
+      "n_travel_pickups_qmap-t7": 68.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1020",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1020",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1020"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1021,
+      "collected_cpfa": 180,
+      "collected_qmap-ref": 181,
+      "collected_qmap-t7": 159,
+      "n_travel_pickups_qmap-t7": 68.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1021",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1021",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1021"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1022,
+      "collected_cpfa": 211,
+      "collected_qmap-ref": 168,
+      "collected_qmap-t7": 152,
+      "n_travel_pickups_qmap-t7": 58.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1022",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1022",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1022"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1023,
+      "collected_cpfa": 205,
+      "collected_qmap-ref": 162,
+      "collected_qmap-t7": 152,
+      "n_travel_pickups_qmap-t7": 62.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1023",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1023",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1023"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1024,
+      "collected_cpfa": 208,
+      "collected_qmap-ref": 78,
+      "collected_qmap-t7": 40,
+      "n_travel_pickups_qmap-t7": 15.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1024",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1024",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1024"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1025,
+      "collected_cpfa": 195,
+      "collected_qmap-ref": 106,
+      "collected_qmap-t7": 189,
+      "n_travel_pickups_qmap-t7": 76.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1025",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1025",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1025"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1026,
+      "collected_cpfa": 198,
+      "collected_qmap-ref": 101,
+      "collected_qmap-t7": 172,
+      "n_travel_pickups_qmap-t7": 76.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1026",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1026",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1026"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1027,
+      "collected_cpfa": 201,
+      "collected_qmap-ref": 168,
+      "collected_qmap-t7": 154,
+      "n_travel_pickups_qmap-t7": 59.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1027",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1027",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1027"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1028,
+      "collected_cpfa": 216,
+      "collected_qmap-ref": 109,
+      "collected_qmap-t7": 153,
+      "n_travel_pickups_qmap-t7": 58.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1028",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1028",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1028"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1029,
+      "collected_cpfa": 199,
+      "collected_qmap-ref": 159,
+      "collected_qmap-t7": 156,
+      "n_travel_pickups_qmap-t7": 68.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1029",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1029",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1029"
+    },
+    {
+      "distribution": "powerlaw",
+      "seed": 1030,
+      "collected_cpfa": 206,
+      "collected_qmap-ref": 149,
+      "collected_qmap-t7": 66,
+      "n_travel_pickups_qmap-t7": 18.0,
+      "run_cpfa": "20261117-034037_cpfa_powerlaw_s1030",
+      "run_qmap-ref": "20261117-034037_qmap-ref_powerlaw_s1030",
+      "run_qmap-t7": "20261117-034037_qmap-t7_powerlaw_s1030"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1001,
+      "collected_cpfa": 55,
+      "collected_qmap-ref": 123,
+      "collected_qmap-t7": 136,
+      "n_travel_pickups_qmap-t7": 48.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1001",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1001",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1001"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1002,
+      "collected_cpfa": 54,
+      "collected_qmap-ref": 67,
+      "collected_qmap-t7": 70,
+      "n_travel_pickups_qmap-t7": 26.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1002",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1002",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1002"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1003,
+      "collected_cpfa": 132,
+      "collected_qmap-ref": 101,
+      "collected_qmap-t7": 118,
+      "n_travel_pickups_qmap-t7": 22.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1003",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1003",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1003"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1004,
+      "collected_cpfa": 65,
+      "collected_qmap-ref": 63,
+      "collected_qmap-t7": 63,
+      "n_travel_pickups_qmap-t7": 23.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1004",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1004",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1004"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1005,
+      "collected_cpfa": 131,
+      "collected_qmap-ref": 125,
+      "collected_qmap-t7": 144,
+      "n_travel_pickups_qmap-t7": 46.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1005",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1005",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1005"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1006,
+      "collected_cpfa": 145,
+      "collected_qmap-ref": 47,
+      "collected_qmap-t7": 60,
+      "n_travel_pickups_qmap-t7": 13.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1006",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1006",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1006"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1007,
+      "collected_cpfa": 128,
+      "collected_qmap-ref": 105,
+      "collected_qmap-t7": 130,
+      "n_travel_pickups_qmap-t7": 29.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1007",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1007",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1007"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1008,
+      "collected_cpfa": 147,
+      "collected_qmap-ref": 122,
+      "collected_qmap-t7": 113,
+      "n_travel_pickups_qmap-t7": 18.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1008",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1008",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1008"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1009,
+      "collected_cpfa": 121,
+      "collected_qmap-ref": 113,
+      "collected_qmap-t7": 137,
+      "n_travel_pickups_qmap-t7": 26.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1009",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1009",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1009"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1010,
+      "collected_cpfa": 45,
+      "collected_qmap-ref": 54,
+      "collected_qmap-t7": 47,
+      "n_travel_pickups_qmap-t7": 19.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1010",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1010",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1010"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1011,
+      "collected_cpfa": 39,
+      "collected_qmap-ref": 38,
+      "collected_qmap-t7": 114,
+      "n_travel_pickups_qmap-t7": 46.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1011",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1011",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1011"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1012,
+      "collected_cpfa": 145,
+      "collected_qmap-ref": 37,
+      "collected_qmap-t7": 143,
+      "n_travel_pickups_qmap-t7": 48.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1012",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1012",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1012"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1013,
+      "collected_cpfa": 170,
+      "collected_qmap-ref": 56,
+      "collected_qmap-t7": 123,
+      "n_travel_pickups_qmap-t7": 71.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1013",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1013",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1013"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1014,
+      "collected_cpfa": 66,
+      "collected_qmap-ref": 122,
+      "collected_qmap-t7": 148,
+      "n_travel_pickups_qmap-t7": 69.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1014",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1014",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1014"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1015,
+      "collected_cpfa": 58,
+      "collected_qmap-ref": 121,
+      "collected_qmap-t7": 137,
+      "n_travel_pickups_qmap-t7": 47.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1015",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1015",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1015"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1016,
+      "collected_cpfa": 143,
+      "collected_qmap-ref": 102,
+      "collected_qmap-t7": 122,
+      "n_travel_pickups_qmap-t7": 24.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1016",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1016",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1016"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1017,
+      "collected_cpfa": 114,
+      "collected_qmap-ref": 49,
+      "collected_qmap-t7": 127,
+      "n_travel_pickups_qmap-t7": 40.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1017",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1017",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1017"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1018,
+      "collected_cpfa": 157,
+      "collected_qmap-ref": 58,
+      "collected_qmap-t7": 154,
+      "n_travel_pickups_qmap-t7": 66.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1018",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1018",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1018"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1019,
+      "collected_cpfa": 49,
+      "collected_qmap-ref": 140,
+      "collected_qmap-t7": 62,
+      "n_travel_pickups_qmap-t7": 13.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1019",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1019",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1019"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1020,
+      "collected_cpfa": 143,
+      "collected_qmap-ref": 73,
+      "collected_qmap-t7": 157,
+      "n_travel_pickups_qmap-t7": 60.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1020",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1020",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1020"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1021,
+      "collected_cpfa": 70,
+      "collected_qmap-ref": 53,
+      "collected_qmap-t7": 126,
+      "n_travel_pickups_qmap-t7": 37.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1021",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1021",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1021"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1022,
+      "collected_cpfa": 53,
+      "collected_qmap-ref": 65,
+      "collected_qmap-t7": 138,
+      "n_travel_pickups_qmap-t7": 56.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1022",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1022",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1022"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1023,
+      "collected_cpfa": 114,
+      "collected_qmap-ref": 122,
+      "collected_qmap-t7": 121,
+      "n_travel_pickups_qmap-t7": 23.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1023",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1023",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1023"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1024,
+      "collected_cpfa": 166,
+      "collected_qmap-ref": 50,
+      "collected_qmap-t7": 141,
+      "n_travel_pickups_qmap-t7": 64.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1024",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1024",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1024"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1025,
+      "collected_cpfa": 48,
+      "collected_qmap-ref": 121,
+      "collected_qmap-t7": 131,
+      "n_travel_pickups_qmap-t7": 40.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1025",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1025",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1025"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1026,
+      "collected_cpfa": 155,
+      "collected_qmap-ref": 155,
+      "collected_qmap-t7": 138,
+      "n_travel_pickups_qmap-t7": 44.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1026",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1026",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1026"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1027,
+      "collected_cpfa": 154,
+      "collected_qmap-ref": 139,
+      "collected_qmap-t7": 144,
+      "n_travel_pickups_qmap-t7": 44.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1027",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1027",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1027"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1028,
+      "collected_cpfa": 125,
+      "collected_qmap-ref": 43,
+      "collected_qmap-t7": 142,
+      "n_travel_pickups_qmap-t7": 40.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1028",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1028",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1028"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1029,
+      "collected_cpfa": 55,
+      "collected_qmap-ref": 111,
+      "collected_qmap-t7": 128,
+      "n_travel_pickups_qmap-t7": 35.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1029",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1029",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1029"
+    },
+    {
+      "distribution": "clustered",
+      "seed": 1030,
+      "collected_cpfa": 154,
+      "collected_qmap-ref": 98,
+      "collected_qmap-t7": 125,
+      "n_travel_pickups_qmap-t7": 38.0,
+      "run_cpfa": "20261117-034037_cpfa_clustered_s1030",
+      "run_qmap-ref": "20261117-034037_qmap-ref_clustered_s1030",
+      "run_qmap-t7": "20261117-034037_qmap-t7_clustered_s1030"
+    }
+  ],
+  "gate": {
+    "fired": [],
+    "details": {
+      "s0v2_not_passed": [],
+      "control_mismatch": [],
+      "build_mismatch": [],
+      "missing_cell": [],
+      "switch_not_reached": false,
+      "attribute_mismatch": [],
+      "X_d_undefined": []
+    },
+    "notes": [
+      "cpfa/powerlaw/s1029: WARN counted as pass (check_warn_counts_as_pass) (20261117-034037_cpfa_powerlaw_s1029)"
+    ],
+    "checker": {
+      "counts": {
+        "PASS": 209,
+        "WARN": 1,
+        "FAIL": 0
+      },
+      "checker_sha256": [
+        "be5822362c0baf8d84b6c7c8c6caa448f159cb9b12cc7dc787c5026da75dba9f"
+      ],
+      "rule_versions": [
+        "D-043 final-step gap band"
+      ]
+    },
+    "code_commit": [
+      "367ba0d756ec0c4dde1e762c32f8864ac2aad107"
+    ],
+    "n_cells_usable": 210,
+    "n_cells_expected": 210,
+    "control": {
+      "n_pairs_compared": 69,
+      "s1_dropped_runs": [
+        "20261116-174159_cpfa_powerlaw_s1029"
+      ],
+      "info": [
+        {
+          "distribution": "powerlaw",
+          "seed": 1029,
+          "t7_collected": 199,
+          "s1_collected": 199,
+          "s1_run": "20261116-174159_cpfa_powerlaw_s1029",
+          "why": "S1 run dropped by its own check rule, not a valid run"
+        }
+      ]
+    },
+    "switch": {
+      "pairs_identical": 1,
+      "pairs_present": 70
+    }
+  }
+}

@@ -3,7 +3,7 @@
 #include <source/InformedSearch/sha256.h>
 
 // Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-static const char* const CODE_VERSION = "v5";
+static const char* const CODE_VERSION = "v6";
 
 CPFA_loop_functions::CPFA_loop_functions() :
 	RNG(argos::CRandom::CreateRNG("argos")),
@@ -173,6 +173,9 @@ void CPFA_loop_functions::Reset() {
     NumBlockTour = 0;
     NumBlockCellsReached = 0;
     NumTravelPickups = 0;
+    NumSwitchOnTravel = 0;
+    NumMapArrivals = 0;
+    MapOutlegTicksSum = 0;
     if(InformedSearch) {
         Map->Clear();
     }
@@ -731,7 +734,7 @@ void CPFA_loop_functions::LogPickup(const std::string& robot, double x, double y
 }
 
 // One line at run end (DESIGN 5.1, TASKS M2-03). Key=value pairs, one space apart, parsed by run_argos.py:
-//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n>
+//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n> n_switch_on_travel=<n> n_map_arrivals=<n> map_outleg_ticks_sum=<n>
 // Ticks are swarm totals of travelingTime and searchingTime. The other readings of schema v2 are computed
 // in Python from the saved files (D-030), so this line carries no more.
 void CPFA_loop_functions::PrintMetricsTag() {
@@ -745,10 +748,11 @@ void CPFA_loop_functions::PrintMetricsTag() {
 		searchTicks += c2.GetSearchingTime();
 	}
 
-	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu n_travel_pickups=%zu\n",
+	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu n_travel_pickups=%zu n_switch_on_travel=%zu n_map_arrivals=%zu map_outleg_ticks_sum=%zu\n",
 	       InformedSearch::kMetricsTag, CODE_VERSION, NumDepartures, travelTicks, searchTicks, LayoutSha.c_str(),
 	       NumCrowdSwitch, NumHaloDropped, NumGiveUp, NumSpiralStart,
-	       NumBlockTour, NumBlockCellsReached, NumTravelPickups);
+	       NumBlockTour, NumBlockCellsReached, NumTravelPickups,
+	       NumSwitchOnTravel, NumMapArrivals, MapOutlegTicksSum);
 	Logger.CloseOpenRows(); // a trip still on its way at run end did not reach its answer
 	Logger.Flush();
 }

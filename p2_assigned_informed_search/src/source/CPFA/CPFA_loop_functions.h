@@ -152,6 +152,9 @@ class CPFA_loop_functions : public argos::CLoopFunctions
 		size_t NumBlockTour = 0;              // block tours started (D-037)
 		size_t PointsInserted = 0;            // points uploaded to the map so far (queries.csv points_inserted_total)
 		size_t NumTravelPickups = 0;          // pickups made on a map trip, T7 (D-055)
+		size_t NumSwitchOnTravel = 0;         // map trips ended by the vendor switch test (D-064)
+		size_t NumMapArrivals = 0;            // map trips that reached the target (D-064)
+		size_t MapOutlegTicksSum = 0;         // ticks from map answer to arrival, arrived trips only (D-064)
 		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included (D-037)
 		std::string LayoutSha;                // sha256[:12] of the initial FoodList
 

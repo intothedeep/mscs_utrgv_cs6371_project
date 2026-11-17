@@ -1,0 +1,2 @@
+WARN run=20261117-034037_cpfa_powerlaw_s1029 file=stdout.log: score line 199 exceeds last per-minute row 198, gap 1 (final-step delivery, D-043)
+SUMMARY runs=210 failed=0 problems=0 warnings=1

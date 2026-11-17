@@ -110,6 +110,7 @@ void CPFA_controller::SetMapTarget() {
 		isMapTarget = true;
 		openMapQueryRow = LoopFunctions->LogMapQuery(row); // stays open until the trip ends (reached)
 		hasOpenMapQuery = true;
+		mapQueryTick = SimulationTick();
 	}
 	else {
 		isMapTarget = false;
@@ -118,10 +119,27 @@ void CPFA_controller::SetMapTarget() {
 	}
 }
 
-// Travel: no switch-to-search test while heading for a map target. At the target, search.
-void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget) {
-	if(LoopFunctions->IsParams.sense_on_travel == 1 && SenseFoodOnTravel()) return; // T7 (D-055)
-	if(distanceToTarget < TargetDistanceTolerance) {
+// Travel: no switch-to-search test while heading for a map target, unless SwitchWithin > 0 (D-064).
+// Then the vendor test of Departing() runs within that distance of the target, on the randomNumber that
+// Departing() already drew this tick. So the test adds no RNG draw. At the target, search.
+void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget, argos::Real randomNumber) {
+	const InformedSearch::InformedParams& p = LoopFunctions->IsParams;
+	if(p.sense_on_travel != 0 && SenseFoodOnTravel()) return; // T7 and T7b (D-055, D-065)
+	if(p.switch_within > 0.0 && distanceToTarget <= p.switch_within &&
+	   SimulationTick() % (5 * SimulationTicksPerSecond()) == 0 &&
+	   randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching) {
+		isMapTarget = false;
+		if(hasOpenMapQuery) {
+			LoopFunctions->ResolveMapQuery(openMapQueryRow, false); // left before arrival: reached = 0
+			hasOpenMapQuery = false;
+		}
+		LoopFunctions->NumSwitchOnTravel++;
+		StartUninformedSearch(true); // vendor walk start, as in Departing()
+		return;
+	}
+	if(distanceToTarget < (p.arrive_radius > 0.0 ? (argos::Real)p.arrive_radius : TargetDistanceTolerance)) {
+		LoopFunctions->NumMapArrivals++;
+		LoopFunctions->MapOutlegTicksSum += SimulationTick() - mapQueryTick;
 		isMapTarget = false;
 		if(hasOpenMapQuery) {
 			LoopFunctions->ResolveMapQuery(openMapQueryRow, true);
@@ -151,24 +169,28 @@ bool CPFA_controller::SenseFoodOnTravel() {
 		hasOpenMapQuery = false;
 	}
 	LoopFunctions->NumTravelPickups++;
+	// T7b (D-065): after the find the robot must leave the FORWARD toward the old map target (the D-055
+	// defect, root_cause.md). Stop() frees it for the next target, as in the vendor switch block.
+	if(LoopFunctions->IsParams.sense_on_travel == 2) Stop();
 	return true;
 }
 
-// Same state change as the vendor switch-to-search block in Departing(). isInformed stays false,
+// Same state change as the vendor switch-to-search block in Departing(). walkOnly (a switch on the out-leg,
+// D-064) skips the tour and spiral: there is no arrival cell. isInformed stays false,
 // so the uninformed walk runs after the spiral (ctrl.cpp:362). search_mode picks the first step.
-void CPFA_controller::StartUninformedSearch() {
+void CPFA_controller::StartUninformedSearch(bool walkOnly) {
 	Stop();
 	SearchTime = 0;
 	CPFA_state = SEARCHING;
 	travelingTime += SimulationTick() - startTime;
 	startTime = SimulationTick();
 
-	if(LoopFunctions->IsParams.block_tour != 0) { // walk only (Read() checks). The tour skips the walk start draw.
+	if(!walkOnly && LoopFunctions->IsParams.block_tour != 0) { // walk only (Read() checks). The tour skips the walk start draw.
 		StartBlockTour();
 		return;
 	}
 
-	if(LoopFunctions->IsParams.search_mode != InformedSearch::kWalk) {
+	if(!walkOnly && LoopFunctions->IsParams.search_mode != InformedSearch::kWalk) {
 		StartSpiral();
 		return;
 	}

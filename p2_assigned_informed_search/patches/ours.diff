@@ -1,4 +1,4 @@
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CMakeLists.txt src/source/CMakeLists.txt
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CMakeLists.txt src/source/CMakeLists.txt
 --- vendor/Collision_Free_CPFA/source/CMakeLists.txt	2026-11-12 18:46:04
 +++ src/source/CMakeLists.txt	2026-11-16 14:01:05
 @@ -4,6 +4,7 @@
@@ -9,7 +9,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  add_subdirectory(CPFA)
  
  
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CMakeLists.txt src/source/CPFA/CMakeLists.txt
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CMakeLists.txt src/source/CPFA/CMakeLists.txt
 --- vendor/Collision_Free_CPFA/source/CPFA/CMakeLists.txt	2026-11-12 18:46:04
 +++ src/source/CPFA/CMakeLists.txt	2026-11-16 14:01:05
 @@ -10,6 +10,7 @@
@@ -30,9 +30,9 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  
  target_link_libraries(CPFA_loop_functions
                        CPFA_controller
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp src/source/CPFA/CPFA_controller.cpp
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp src/source/CPFA/CPFA_controller.cpp
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_controller.cpp	2026-11-16 22:57:28
++++ src/source/CPFA/CPFA_controller.cpp	2026-11-17 05:01:48
 @@ -134,6 +134,19 @@
  	isHoldingFood = false;
  	isUsingSiteFidelity = false;
@@ -60,7 +60,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		       // A robot with a map target drives to it first, with no switch test. The trailing else
 +		       // keeps the vendor line below unchanged (DESIGN 4.2 Travel).
 +		       if(LoopFunctions->InformedSearch && isMapTarget) {
-+		           TravelToMapTarget(distanceToTarget);
++		           TravelToMapTarget(distanceToTarget, randomNumber);
 +		       }
 +		       else
  		       if(isInformed == false){
@@ -193,9 +193,9 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  
   if(LoopFunctions->PheromoneList.size()==0) return isPheromoneSet; //the case of no pheromone.
  	/* update the pheromone list and remove inactive pheromones */
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h src/source/CPFA/CPFA_controller.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h src/source/CPFA/CPFA_controller.h
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_controller.h	2026-11-16 23:28:04
++++ src/source/CPFA/CPFA_controller.h	2026-11-17 05:01:48
 @@ -6,6 +6,9 @@
  #include <source/CPFA/CPFA_loop_functions.h>
  /* Definition of the LEDs actuator */
@@ -206,7 +206,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  
  using namespace std;
  using namespace argos;
-@@ -98,7 +101,52 @@
+@@ -98,7 +101,53 @@
  		argos::Real GetPoissonCDF(argos::Real k, argos::Real lambda);
  
  		void UpdateTargetRayList();
@@ -217,6 +217,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		bool isMapTarget = false;   // DEPARTING toward a map target: skip the switch-to-search test
 +		bool hasOpenMapQuery = false; // a map answer was logged and its trip has not ended (queries.csv reached)
 +		size_t openMapQueryRow = 0;   // row of that answer in the run logger
++		size_t mapQueryTick = 0;      // tick of that answer, for map_outleg_ticks_sum (D-064)
 +		bool isMapFirst = false;    // this nest decision took the map before the pheromone branch
 +		bool hasLastCell = false;
 +		size_t lastCellRow = 0;
@@ -247,9 +248,9 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		void RecordVisit(bool isPickup);
 +		void UploadVisits();
 +		void SetMapTarget();
-+		void TravelToMapTarget(argos::Real distanceToTarget);
++		void TravelToMapTarget(argos::Real distanceToTarget, argos::Real randomNumber);
 +		bool SenseFoodOnTravel();
-+		void StartUninformedSearch();
++		void StartUninformedSearch(bool walkOnly = false);
 +		void StartSpiral();
 +		bool SetSpiralTarget();
 +		void CountCrowdEvent();
@@ -260,10 +261,10 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  		CVector2 previous_position;
  
  		string results_path;
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp src/source/CPFA/CPFA_controller_informed.cpp
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp src/source/CPFA/CPFA_controller_informed.cpp
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp	1969-12-31 18:00:00
-+++ src/source/CPFA/CPFA_controller_informed.cpp	2026-11-16 23:28:04
-@@ -0,0 +1,298 @@
++++ src/source/CPFA/CPFA_controller_informed.cpp	2026-11-17 05:01:48
+@@ -0,0 +1,320 @@
 +#include "CPFA_controller.h"
 +
 +#include <algorithm>
@@ -376,6 +377,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		isMapTarget = true;
 +		openMapQueryRow = LoopFunctions->LogMapQuery(row); // stays open until the trip ends (reached)
 +		hasOpenMapQuery = true;
++		mapQueryTick = SimulationTick();
 +	}
 +	else {
 +		isMapTarget = false;
@@ -384,10 +386,27 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +	}
 +}
 +
-+// Travel: no switch-to-search test while heading for a map target. At the target, search.
-+void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget) {
-+	if(LoopFunctions->IsParams.sense_on_travel == 1 && SenseFoodOnTravel()) return; // T7 (D-055)
-+	if(distanceToTarget < TargetDistanceTolerance) {
++// Travel: no switch-to-search test while heading for a map target, unless SwitchWithin > 0 (D-064).
++// Then the vendor test of Departing() runs within that distance of the target, on the randomNumber that
++// Departing() already drew this tick. So the test adds no RNG draw. At the target, search.
++void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget, argos::Real randomNumber) {
++	const InformedSearch::InformedParams& p = LoopFunctions->IsParams;
++	if(p.sense_on_travel != 0 && SenseFoodOnTravel()) return; // T7 and T7b (D-055, D-065)
++	if(p.switch_within > 0.0 && distanceToTarget <= p.switch_within &&
++	   SimulationTick() % (5 * SimulationTicksPerSecond()) == 0 &&
++	   randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching) {
++		isMapTarget = false;
++		if(hasOpenMapQuery) {
++			LoopFunctions->ResolveMapQuery(openMapQueryRow, false); // left before arrival: reached = 0
++			hasOpenMapQuery = false;
++		}
++		LoopFunctions->NumSwitchOnTravel++;
++		StartUninformedSearch(true); // vendor walk start, as in Departing()
++		return;
++	}
++	if(distanceToTarget < (p.arrive_radius > 0.0 ? (argos::Real)p.arrive_radius : TargetDistanceTolerance)) {
++		LoopFunctions->NumMapArrivals++;
++		LoopFunctions->MapOutlegTicksSum += SimulationTick() - mapQueryTick;
 +		isMapTarget = false;
 +		if(hasOpenMapQuery) {
 +			LoopFunctions->ResolveMapQuery(openMapQueryRow, true);
@@ -417,24 +436,28 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		hasOpenMapQuery = false;
 +	}
 +	LoopFunctions->NumTravelPickups++;
++	// T7b (D-065): after the find the robot must leave the FORWARD toward the old map target (the D-055
++	// defect, root_cause.md). Stop() frees it for the next target, as in the vendor switch block.
++	if(LoopFunctions->IsParams.sense_on_travel == 2) Stop();
 +	return true;
 +}
 +
-+// Same state change as the vendor switch-to-search block in Departing(). isInformed stays false,
++// Same state change as the vendor switch-to-search block in Departing(). walkOnly (a switch on the out-leg,
++// D-064) skips the tour and spiral: there is no arrival cell. isInformed stays false,
 +// so the uninformed walk runs after the spiral (ctrl.cpp:362). search_mode picks the first step.
-+void CPFA_controller::StartUninformedSearch() {
++void CPFA_controller::StartUninformedSearch(bool walkOnly) {
 +	Stop();
 +	SearchTime = 0;
 +	CPFA_state = SEARCHING;
 +	travelingTime += SimulationTick() - startTime;
 +	startTime = SimulationTick();
 +
-+	if(LoopFunctions->IsParams.block_tour != 0) { // walk only (Read() checks). The tour skips the walk start draw.
++	if(!walkOnly && LoopFunctions->IsParams.block_tour != 0) { // walk only (Read() checks). The tour skips the walk start draw.
 +		StartBlockTour();
 +		return;
 +	}
 +
-+	if(LoopFunctions->IsParams.search_mode != InformedSearch::kWalk) {
++	if(!walkOnly && LoopFunctions->IsParams.search_mode != InformedSearch::kWalk) {
 +		StartSpiral();
 +		return;
 +	}
@@ -562,16 +585,16 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		LoopFunctions->NumCrowdSwitch++;
 +	}
 +}
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp src/source/CPFA/CPFA_loop_functions.cpp
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp src/source/CPFA/CPFA_loop_functions.cpp
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_loop_functions.cpp	2026-11-16 23:28:04
++++ src/source/CPFA/CPFA_loop_functions.cpp	2026-11-17 05:01:48
 @@ -1,5 +1,10 @@
  #include "CPFA_loop_functions.h"
 +#include <cstdio>
 +#include <source/InformedSearch/sha256.h>
  
 +// Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-+static const char* const CODE_VERSION = "v5";
++static const char* const CODE_VERSION = "v6";
 +
  CPFA_loop_functions::CPFA_loop_functions() :
  	RNG(argos::CRandom::CreateRNG("argos")),
@@ -600,7 +623,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  }
  
  
-@@ -151,7 +164,19 @@
+@@ -151,7 +164,22 @@
  	PheromoneList.clear();
  	FidelityList.clear();
      TargetRayList.clear();
@@ -614,6 +637,9 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    NumBlockTour = 0;
 +    NumBlockCellsReached = 0;
 +    NumTravelPickups = 0;
++    NumSwitchOnTravel = 0;
++    NumMapArrivals = 0;
++    MapOutlegTicksSum = 0;
 +    if(InformedSearch) {
 +        Map->Clear();
 +    }
@@ -621,7 +647,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
      SetFoodDistribution();
      
      argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");
-@@ -227,6 +252,7 @@
+@@ -227,6 +255,7 @@
  void CPFA_loop_functions::PostExperiment() {
  	  
       printf("%f, %f, %lu\n", score, getSimTimeInSeconds(), RandomSeed);
@@ -629,7 +655,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
         
                    
      if (PrintFinalScore == 1) {
-@@ -631,3 +657,98 @@
+@@ -631,3 +660,99 @@
  }
  
  REGISTER_LOOP_FUNCTIONS(CPFA_loop_functions, "CPFA_loop_functions")
@@ -707,7 +733,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +}
 +
 +// One line at run end (DESIGN 5.1, TASKS M2-03). Key=value pairs, one space apart, parsed by run_argos.py:
-+//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n>
++//   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n> n_switch_on_travel=<n> n_map_arrivals=<n> map_outleg_ticks_sum=<n>
 +// Ticks are swarm totals of travelingTime and searchingTime. The other readings of schema v2 are computed
 +// in Python from the saved files (D-030), so this line carries no more.
 +void CPFA_loop_functions::PrintMetricsTag() {
@@ -721,16 +747,17 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		searchTicks += c2.GetSearchingTime();
 +	}
 +
-+	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu n_travel_pickups=%zu\n",
++	printf("%s code_version=%s n_departures=%zu travel_ticks=%zu search_ticks=%zu layout_sha=%s n_crowd_switch=%zu n_halo_dropped=%zu n_giveup=%zu n_spiral_start=%zu n_block_tour=%zu n_block_cells_reached=%zu n_travel_pickups=%zu n_switch_on_travel=%zu n_map_arrivals=%zu map_outleg_ticks_sum=%zu\n",
 +	       InformedSearch::kMetricsTag, CODE_VERSION, NumDepartures, travelTicks, searchTicks, LayoutSha.c_str(),
 +	       NumCrowdSwitch, NumHaloDropped, NumGiveUp, NumSpiralStart,
-+	       NumBlockTour, NumBlockCellsReached, NumTravelPickups);
++	       NumBlockTour, NumBlockCellsReached, NumTravelPickups,
++	       NumSwitchOnTravel, NumMapArrivals, MapOutlegTicksSum);
 +	Logger.CloseOpenRows(); // a trip still on its way at run end did not reach its answer
 +	Logger.Flush();
 +}
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h src/source/CPFA/CPFA_loop_functions.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h src/source/CPFA/CPFA_loop_functions.h
 --- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_loop_functions.h	2026-11-16 23:28:04
++++ src/source/CPFA/CPFA_loop_functions.h	2026-11-17 05:01:48
 @@ -6,6 +6,11 @@
  #include <argos3/core/simulator/entity/floor_entity.h>
  #include <source/CPFA/CPFA_controller.h>
@@ -743,7 +770,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  
  using namespace argos;
  using namespace std;
-@@ -131,6 +136,32 @@
+@@ -131,6 +136,35 @@
        
                  vector<size_t>		ForageList;
  		argos::CVector2 NestPosition;
@@ -763,6 +790,9 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +		size_t NumBlockTour = 0;              // block tours started (D-037)
 +		size_t PointsInserted = 0;            // points uploaded to the map so far (queries.csv points_inserted_total)
 +		size_t NumTravelPickups = 0;          // pickups made on a map trip, T7 (D-055)
++		size_t NumSwitchOnTravel = 0;         // map trips ended by the vendor switch test (D-064)
++		size_t NumMapArrivals = 0;            // map trips that reached the target (D-064)
++		size_t MapOutlegTicksSum = 0;         // ticks from map answer to arrival, arrived trips only (D-064)
 +		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included (D-037)
 +		std::string LayoutSha;                // sha256[:12] of the initial FoodList
 +
@@ -776,7 +806,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
  	private:
  
  		/* private helper functions */
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/CMakeLists.txt src/source/InformedSearch/CMakeLists.txt
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/CMakeLists.txt src/source/InformedSearch/CMakeLists.txt
 --- vendor/Collision_Free_CPFA/source/InformedSearch/CMakeLists.txt	1969-12-31 18:00:00
 +++ src/source/InformedSearch/CMakeLists.txt	2026-11-16 14:10:05
 @@ -0,0 +1,16 @@
@@ -796,7 +826,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +
 +add_executable(bench_visit_map bench_visit_map.cpp)
 +set_target_properties(bench_visit_map PROPERTIES LINK_LIBRARIES InformedSearchMap)
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/bench_visit_map.cpp src/source/InformedSearch/bench_visit_map.cpp
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/bench_visit_map.cpp src/source/InformedSearch/bench_visit_map.cpp
 --- vendor/Collision_Free_CPFA/source/InformedSearch/bench_visit_map.cpp	1969-12-31 18:00:00
 +++ src/source/InformedSearch/bench_visit_map.cpp	2026-11-16 14:21:46
 @@ -0,0 +1,447 @@
@@ -1247,10 +1277,10 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    }
 +    return is_equal ? 0 : 1;
 +}
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h src/source/InformedSearch/informed_params.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h src/source/InformedSearch/informed_params.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/informed_params.h	2026-11-16 23:28:04
-@@ -0,0 +1,83 @@
++++ src/source/InformedSearch/informed_params.h	2026-11-17 05:01:48
+@@ -0,0 +1,92 @@
 +#ifndef IS_INFORMED_PARAMS_H
 +#define IS_INFORMED_PARAMS_H
 +
@@ -1285,7 +1315,12 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +    double crowd_window = 1.0;  // CrowdWindow: seconds that merge collision flags into one event, fixed
 +    int crowd_events = 2;       // CrowdEvents: c_crowd, events that end a hybrid spiral, fixed
 +    int block_tour = 0;         // BlockTour: T6, 0 = off, 1 = tour the 2 x 2 block (D-037)
-+    int sense_on_travel = 0;    // SenseOnTravel: T7, 0 = off, 1 = sense food every 0.5 s on a map trip (D-055)
++    int sense_on_travel = 0;    // SenseOnTravel: T7, 0 = off, 1 = sense food every 0.5 s on a map trip (D-055),
++                                // 2 = T7b: as 1, and a find also calls Stop() (D-065)
++    double switch_within = 0.0; // SwitchWithin (m): vendor switch-to-search test on a map trip while the robot is
++                                // within this distance of the target. 0 = off. A large value = anywhere (D-064)
++    double arrive_radius = 0.0; // ArriveRadius (m): arrival test at a map target. 0 = the vendor
++                                // TargetDistanceTolerance (0.05 m in every experiment file), so v5 stays bit-identical (D-064)
 +    double dist_cap = 0.0;      // DistCap (m): 0 = none. Not built: a non-zero value throws
 +
 +    void Read(argos::TConfigurationNode& node) {
@@ -1317,7 +1352,11 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +            THROW_ARGOSEXCEPTION("BlockTour 1 needs RRes >= MapCellSize * sqrt(2), got " << r_res);
 +        }
 +        ReadParam(node, "SenseOnTravel", sense_on_travel);
-+        if (sense_on_travel != 0 && sense_on_travel != 1) THROW_ARGOSEXCEPTION("SenseOnTravel must be 0 or 1, got " << sense_on_travel);
++        if (sense_on_travel < 0 || sense_on_travel > 2) THROW_ARGOSEXCEPTION("SenseOnTravel must be 0, 1 or 2, got " << sense_on_travel);
++        ReadParam(node, "SwitchWithin", switch_within);
++        if (switch_within < 0.0) THROW_ARGOSEXCEPTION("SwitchWithin must be >= 0, got " << switch_within);
++        ReadParam(node, "ArriveRadius", arrive_radius);
++        if (arrive_radius < 0.0) THROW_ARGOSEXCEPTION("ArriveRadius must be >= 0, got " << arrive_radius);
 +        ReadParam(node, "DistCap", dist_cap);
 +        if (dist_cap != 0.0) THROW_ARGOSEXCEPTION("DistCap is not built (behaviour not in DESIGN 4.2), use 0");
 +    }
@@ -1334,7 +1373,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +} // namespace InformedSearch
 +
 +#endif
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h src/source/InformedSearch/run_logger.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h src/source/InformedSearch/run_logger.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h	1969-12-31 18:00:00
 +++ src/source/InformedSearch/run_logger.h	2026-11-16 22:57:16
 @@ -0,0 +1,134 @@
@@ -1472,7 +1511,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +} // namespace InformedSearch
 +
 +#endif
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/sha256.h src/source/InformedSearch/sha256.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/sha256.h src/source/InformedSearch/sha256.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/sha256.h	1969-12-31 18:00:00
 +++ src/source/InformedSearch/sha256.h	2026-11-16 12:10:53
 @@ -0,0 +1,80 @@
@@ -1556,7 +1595,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +} // namespace InformedSearch
 +
 +#endif
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/spiral_path.h src/source/InformedSearch/spiral_path.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/spiral_path.h src/source/InformedSearch/spiral_path.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/spiral_path.h	1969-12-31 18:00:00
 +++ src/source/InformedSearch/spiral_path.h	2026-11-16 12:14:55
 @@ -0,0 +1,58 @@
@@ -1618,7 +1657,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +} // namespace InformedSearch
 +
 +#endif
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.cpp src/source/InformedSearch/visit_map.cpp
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.cpp src/source/InformedSearch/visit_map.cpp
 --- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.cpp	1969-12-31 18:00:00
 +++ src/source/InformedSearch/visit_map.cpp	2026-11-12 19:47:13
 @@ -0,0 +1,338 @@
@@ -1960,7 +1999,7 @@ diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake
 +}
 +
 +} // namespace InformedSearch
-diff -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h src/source/InformedSearch/visit_map.h
+diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h src/source/InformedSearch/visit_map.h
 --- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h	1969-12-31 18:00:00
 +++ src/source/InformedSearch/visit_map.h	2026-11-16 22:57:16
 @@ -0,0 +1,202 @@

@@ -1,0 +1,18 @@
+# S0v2 re-run on v6 before the SW batch (src changed: D-064, D-065), 2026-11-17 05:07; runs/S0v2 (v5) -> x_runs_archive/S0v2_v5, invariance.json -> x_invariance_v5.json
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set S0v2 --arm vendor,cpfa --seeds 3001-3005
+wrote 30 run.argos and configs.csv under /Users/tio/Documents/mscs_utrgv/mscs_utrgv_cs6371_robot/submodule_project/p2_assigned_informed_search/runs/S0v2
+exit=0
+$ OMP_NUM_THREADS=1 uv run python tools/run_argos.py runs/S0v2
+[30/30] 20261117-050728_vendor_random_s3005
+SUMMARY ran=30 failed=0
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/check_runs.py runs/S0v2 --write-results --log results/real/SW/check_S0v2.log
+WARN run=20261117-050728_cpfa_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)
+WARN run=20261117-050728_vendor_random_s3001 file=stdout.log: score line 216 exceeds last per-minute row 215, gap 1 (final-step delivery, D-043)
+SUMMARY runs=30 failed=0 problems=0 warnings=2
+exit=0
+$ OMP_NUM_THREADS=1 timeout 300 uv run python tools/invariance.py runs/S0v2 --out results/real/S0v2/invariance.json
+WARN run 20261117-050728_cpfa_random_s3001: check verdict WARN, the run is compared as any other
+WARN run 20261117-050728_vendor_random_s3001: check verdict WARN, the run is compared as any other
+PASS 15 of 15 pairs equal on 2 builds, 2 WARN runs listed, written to results/real/S0v2/invariance.json
+exit=0

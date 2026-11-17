@@ -107,6 +107,7 @@ class CPFA_controller : public BaseController {
 		bool isMapTarget = false;   // DEPARTING toward a map target: skip the switch-to-search test
 		bool hasOpenMapQuery = false; // a map answer was logged and its trip has not ended (queries.csv reached)
 		size_t openMapQueryRow = 0;   // row of that answer in the run logger
+		size_t mapQueryTick = 0;      // tick of that answer, for map_outleg_ticks_sum (D-064)
 		bool isMapFirst = false;    // this nest decision took the map before the pheromone branch
 		bool hasLastCell = false;
 		size_t lastCellRow = 0;
@@ -137,9 +138,9 @@ class CPFA_controller : public BaseController {
 		void RecordVisit(bool isPickup);
 		void UploadVisits();
 		void SetMapTarget();
-		void TravelToMapTarget(argos::Real distanceToTarget);
+		void TravelToMapTarget(argos::Real distanceToTarget, argos::Real randomNumber);
 		bool SenseFoodOnTravel();
-		void StartUninformedSearch();
+		void StartUninformedSearch(bool walkOnly = false);
 		void StartSpiral();
 		bool SetSpiralTarget();
 		void CountCrowdEvent();
