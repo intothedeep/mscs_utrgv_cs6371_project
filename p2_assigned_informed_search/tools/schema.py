@@ -38,16 +38,23 @@ DISTRIBUTION_CODES = {"random": 0, "clustered": 1, "powerlaw": 2}  # xml10 FoodD
 BRANCHES = ("fidelity", "pheromone", "map", "fallback_random", "random")
 
 # Sets of PLAN "Fixed paths". Each has its own run root under runs/ (or mock/runs/).
-SETS = ("S0", "S0det", "S0v2", "S1", "S2", "S3", "S4", "S5", "SMK")
-# Cells DESIGN 6.1 fixes: arms and seeds per set, for all 3 distributions. S0det repeats a
-# cell on purpose. S2 and S5 have no fixed cell list. They are absent here.
-SET_CELLS: dict[str, tuple[tuple[str, ...], range]] = {
-    "S0": (("vendor", "cpfa"), range(3001, 3006)),
-    "S0v2": (("vendor", "cpfa"), range(3001, 3006)),
-    "S1": (("cpfa",), range(1001, 1031)),
-    "S3": (("cpfa", "qmap"), range(2001, 2051)),
-    "S4": (("cpfa", "qmap"), range(2001, 2051)),
-    "SMK": (("qmap",), range(1001, 1002)),
+SETS = ("S0", "S0det", "S0v2", "S1", "S2", "S3", "S4", "S5", "SMK", "T7")
+def _same_seeds(seeds: range) -> dict[str, range]:
+    """One seed range for all 3 distributions."""
+    return {d: seeds for d in DISTRIBUTIONS}
+
+
+# Cells DESIGN 6.1 fixes: arms and seeds per distribution, per set. S0det repeats a cell on
+# purpose. S2 and S5 have no fixed cell list. They are absent here. T7 follows D-046 (D-057).
+SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
+    "S0": (("vendor", "cpfa"), _same_seeds(range(3001, 3006))),
+    "S0v2": (("vendor", "cpfa"), _same_seeds(range(3001, 3006))),
+    "S1": (("cpfa",), _same_seeds(range(1001, 1031))),
+    "S3": (("cpfa", "qmap"), _same_seeds(range(2001, 2051))),
+    "S4": (("cpfa", "qmap"), _same_seeds(range(2001, 2051))),
+    "SMK": (("qmap",), _same_seeds(range(1001, 1002))),
+    "T7": (("cpfa", "qmap-ref", "qmap-t7"),
+           {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
 }
 LAYOUT_SETS = ("S3", "S4")        # DESIGN 6.6 items 5 and 6
 

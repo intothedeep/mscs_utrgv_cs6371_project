@@ -208,7 +208,7 @@ Cycle 1/2 gave ISSUE (`results/reviews/M3_gate.md`). Recover approach 0 extends 
 
 Review: `results/reviews/M3_gate.md` (cycle 1/2 ISSUE, B1, B2, N1 to N14). Handling: D-053. Doc rows of B2: M2-21, M2-24, M2-25. M2-22 remainder: M2-26.
 
-- [~] M3-12 → M3: one developer round: D-053 B1 (a) and (c), N2 reason, N5, N6, N14 mock side (developer)
+- [x] M3-12 → M3: one developer round: D-053 B1 (a) and (c), N2 reason, N5, N6, N14 mock side (developer)
   - Static B1 (a): `tools/make_mock_runs.py` `GAP_RUN` sits in set S2, arm `qmap-s2c90`. No mock S0, S0det or S1 run carries a gap. Run count stays 428 (M1 exit 1).
   - Static B1 (c): `invariance.py` compares every run of a pair with no check-result filter. Its json has `warn_runs`, read from each run's `check_result.json` (D-053 (c)).
   - Static N5: `grep -rn 'replay cell' tools/` exits 1. Stage 3 and index text say the 18 cases are synthetic.

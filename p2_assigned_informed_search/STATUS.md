@@ -98,3 +98,5 @@
 2026-11-16 v5 code: T7 SenseOnTravel (default 0), n_travel_pickups in IS_METRICS and manifest params, RNG lines still 3, syntax ok, mock chain ok on scratchpad; D-056 (developer)
 2026-11-16 v5 built clean; scratchpad smoke: switch off 245 = 245, 262 = 262; T7 travel pickups fire (118 / 68 / 96 at seed 1001); bare-default ref differs from SMK start values, so T7 effect is read only from the pre-registered screen (main session)
 2026-11-16 M2-21, M2-24 memo fixes (data-analyst), M2-25, M3-14 DESIGN edits (architect); next: T7 prereg, commit, M3 gate cycle 2 + S0v2 on v5 + T7 screen (main session)
+2026-11-17 SMK baseline check: SMK and S1 both nest XML 0.25, loss stands; D-057 per-distribution seed ranges, set T7; prereg/params_qmap_t7.json (main session)
+2026-11-17 D-057 implemented: per-distribution seeds in SET_CELLS, set T7 (210 planned on copy, seed 1011 refused), mock byte-identical old vs new code; repo mock/runs is stale since the M3 recover generator changes, regenerated at M3-13 (developer)

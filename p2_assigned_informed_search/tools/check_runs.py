@@ -229,9 +229,10 @@ def cell_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
     sets = {m[S.K.set] for _, m in kept.values()}
     out: list[Problem] = []
     for name in sorted(sets & S.SET_CELLS.keys()):
-        arms, seeds = S.SET_CELLS[name]
+        arms, seeds_of = S.SET_CELLS[name]
         for arm in arms:
             for dist in S.DISTRIBUTIONS:
+                seeds = seeds_of[dist]
                 missing = [s for s in seeds if (name, arm, dist, s) not in present]
                 if missing:
                     out.append((f"set {name}", "-", f"{S.K.arm}={arm} {S.K.distribution}={dist}",

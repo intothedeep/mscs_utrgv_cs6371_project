@@ -80,7 +80,7 @@ def expected_pairs(manifests: list[dict]) -> list[tuple[str, int]]:
     for name in sets:
         if name not in S.SET_CELLS:
             raise ValueError(f"set {name} has no fixed cells in schema.SET_CELLS")
-        cells += [(d, s) for d in S.DISTRIBUTIONS for s in S.SET_CELLS[name][1]]
+        cells += [(d, s) for d in S.DISTRIBUTIONS for s in S.SET_CELLS[name][1][d]]
     return cells
 
 

@@ -67,8 +67,8 @@ def mock_cells(set_name: str) -> list[tuple[str, str, int]]:
         return [S0DET_CELL] * S0DET_RUNS
     if set_name == "S2":
         return [(a, d, S2_SEED) for a in S2_ARM_PARAMS for d in S.DISTRIBUTIONS]
-    arms, seeds = S.SET_CELLS[set_name]
-    return [(a, d, s) for a in arms for d in S.DISTRIBUTIONS for s in seeds]
+    arms, seeds_of = S.SET_CELLS[set_name]
+    return [(a, d, s) for a in arms for d in S.DISTRIBUTIONS for s in seeds_of[d]]
 
 
 def cpfa_attributes(arm: str) -> dict[str, str]:

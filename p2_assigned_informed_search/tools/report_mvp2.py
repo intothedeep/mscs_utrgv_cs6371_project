@@ -36,7 +36,7 @@ SENSITIVITY_LABEL = "sensitivity (D-043, not governing)"
 
 
 def _expected_rows() -> dict[str, int]:
-    rows = {s: len(arms) * len(seeds) * len(S.DISTRIBUTIONS) for s, (arms, seeds) in S.SET_CELLS.items()
+    rows = {s: len(arms) * sum(len(r) for r in seeds.values()) for s, (arms, seeds) in S.SET_CELLS.items()
             if s in ("S0", "S1")}
     return {"S0det": S0DET_RUNS, **rows}
 

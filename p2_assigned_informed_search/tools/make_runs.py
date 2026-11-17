@@ -49,7 +49,7 @@ LIB_LOOP = "source/CPFA/libCPFA_loop_functions"
 NEST_RADIUS_XML = 0.25                    # D-006 primary reading (effective 0.456 m)
 NEST_RADIUS_XML_S4 = 0.137                # D-006 sensitivity reading (effective 0.25 m)
 EVAL_SETS = (*S.LAYOUT_SETS, "S5")        # sets that own the evaluation seed block (DESIGN 6.1)
-EVAL_SEEDS = S.SET_CELLS[S.LAYOUT_SETS[0]][1]
+EVAL_SEEDS = S.SET_CELLS[S.LAYOUT_SETS[0]][1][S.DISTRIBUTIONS[0]]   # same range in every distribution
 REFUSED_SEEDS = (0, 1)                    # clock seed and smoke seed (DESIGN 6.1)
 REPEAT_SET = "S0det"                      # the only set that repeats a cell on purpose
 PARAMS_HEADER = PROJECT / "src" / "source" / "InformedSearch" / "informed_params.h"
@@ -66,7 +66,8 @@ TOOL_SHA_KEY, TOOLS_DIRTY_KEY = "tool_sha", "tools_dirty"
 PREREG_DIR = PROJECT / "prereg"
 # Criteria file that governs each set (S0v2 reuses the S0 file, its `applies_to_sets`).
 CRITERIA_OF_SET = {"S0": "S0_invariance.json", "S0det": "S0_invariance.json",
-                   "S0v2": "S0_invariance.json", "S1": "S1_headroom.json", "S2": "S2_tuning.json"}
+                   "S0v2": "S0_invariance.json", "S1": "S1_headroom.json", "S2": "S2_tuning.json",
+                   "T7": "T7_screen.json"}
 ARM_NAME = re.compile(rf"^{re.escape(S.ABLATION_ARM_PREFIX)}[a-z0-9-]+$")
 
 
@@ -104,6 +105,16 @@ def check_seeds(set_name: str, seeds: list[int]) -> None:
                          f"({EVAL_SEEDS.start} to {EVAL_SEEDS.stop - 1}). Set {set_name} may not use them")
 
 
+def check_set_seeds(set_name: str, dists: list[str], seeds: list[int]) -> None:
+    """A set with fixed cells (schema.SET_CELLS, D-057) takes only the seeds it lists for each distribution."""
+    if set_name not in S.SET_CELLS:
+        return
+    for dist in dists:
+        outside = [s for s in seeds if s not in S.SET_CELLS[set_name][1][dist]]
+        if outside:
+            raise ValueError(f"set {set_name} {dist} seeds are {S.SET_CELLS[set_name][1][dist]}, got {outside}")
+
+
 def plan_cells(set_name: str, arms: list[str], dists: list[str], seeds: list[int],
                repeat: int, arm_params: dict[str, dict[str, str]]) -> list[tuple[str, str, int]]:
     """(arm, distribution, seed) per run, validated. Raises ValueError with the cause."""
@@ -124,6 +135,7 @@ def plan_cells(set_name: str, arms: list[str], dists: list[str], seeds: list[int
     if repeat != 1 and set_name != REPEAT_SET:
         raise ValueError(f"--repeat is for set {REPEAT_SET} only")
     check_seeds(set_name, seeds)
+    check_set_seeds(set_name, dists, seeds)
     return [(a, d, s) for a in arms for d in dists for s in seeds for _ in range(repeat)]
 
 
