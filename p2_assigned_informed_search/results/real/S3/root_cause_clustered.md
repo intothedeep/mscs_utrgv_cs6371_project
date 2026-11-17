@@ -7,12 +7,12 @@
 
 ## 0. Result
 
-**The +7.98-item gain comes from 10 seeds (+14.84). The other 40 seeds net a loss (−6.86). The interval cannot resolve it.**
+**The +7.98-item gain comes from 10 seeds (+14.84). The other 40 seeds net −6.86, so there `qmap` is not better. That subgroup difference is not resolved, and the split is post hoc. The interval cannot resolve the total either.**
 
 - Verdict: `not resolved`, +6.43 % [−3.18, +17.98], 50 pairs (`results/real/S3/improvement.csv` row `clustered`). [E]
 - Observed paired difference 7.98 items. Pre-registered detectable size 19.97 items (same row). [E]
 - Root cause, part 1: the gain comes only from seeds where `cpfa` collapses into pheromone crowding and `qmap` does not. [E for the split, I for "crowding"]
-- Root cause, part 2: on the 29 quiet seeds the map changes nothing. Same trips, same items per trip, same out leg. [E]
+- Root cause, part 2: on the 29 quiet seeds the arms differ by +0.93 items, with no difference outside about ±5 items (rough 95 % range −4.1 to +5.9, sd 13.8). Trips, items per trip and out leg match. [E for the values, I for the range]
 - Root cause, part 3: 8 seeds where only `qmap` follows pheromone cost −7.92 items. They offset the gain. [E]
 - So the effect is a rare-event effect with heavy tails. 50 pairs cannot bound it above 0. [I from the numbers above]
 
@@ -80,7 +80,7 @@ How to read Table 1:
 - So `qmap` turns full pheromone captures into partial ones. [I]
 - Caveat on `reached`: `targets_reached_share` in `runs.csv` counts all rows and is higher. Example: 0.012 on `S3` `qmap` random s2001 (`runs.csv` line 1034). Most reached rows are first departures. [E for the value, I for "most"]
 
-## 3. Quiet seeds: the map changes nothing (evidence)
+## 3. Quiet seeds: no difference outside about ±5 items (evidence)
 
 | Reading, 29 quiet seeds | `cpfa` | `qmap` | difference |
 | --- | --- | --- | --- |
@@ -96,7 +96,7 @@ Table 2. Quiet seeds only. Why: it isolates the map from the collapse regime.
 
 Source keys: `trip_table_quiet_seeds.S3|cpfa|clustered`, `trip_table_quiet_seeds.S3|qmap|clustered`. Quiet = neither arm flagged, no pheromone row in either arm. Paired difference on these seeds: mean +0.93, standard deviation 13.8 (`collapse.S3|clustered.width.mean_quiet`, `paired_sd_quiet`).
 
-- Off the collapse regime the two arms tie on every reading. [E]
+- Off the collapse regime the two arms are close on every reading (point values, post hoc subset). [E]
 - The heading the map gives does not shorten the out leg on clustered food. [E]
 - Why not: a heading toward a past pickup 2.4 m away may point at an emptied cluster. Respawns are uniform (`DESIGN.md` line 67). [I]
 

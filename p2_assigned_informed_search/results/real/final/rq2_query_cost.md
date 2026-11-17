@@ -2,13 +2,13 @@
 
 - Author role: data-analyst. Date: 2026-11-17. Post hoc reading of saved outputs. No verdict changes.
 - Serves RQ2 (`RQ.md`). G1 stays as judged in `results/real/bench/G1_verdict.json` (80 m only).
-- Tags: **[E]** evidence read from a saved file, **[I]** inference, **[P]** pending a script key.
+- Tags: **[E]** evidence read from a saved file, **[I]** inference.
 - Numbers below come from `results/real/bench/bench.csv` rows. Ratios are hand arithmetic on those rows.
 - Script: `results/real/final/rq2_numbers.py` writes `rq2_numbers.json`. On any difference, the JSON wins.
 
 ## 0. Result
 
-**On the benchmark, quadtree (structure B) query cost does not grow with arena size at constant visited area. Only a small depth term remains. That cost follows visited area is supported in direction only.**
+**Quadtree (structure B) query cost follows neither arena size nor visited area. On the benchmark it barely grows with arena size. In real runs it tracks the distance to the target.**
 
 - Arena side 80 m → 320 m: arena area ×16, visited area constant. B median operations per query: 133 → 137 → 141 (+6 %). [E]
 - The student grid at equal resolution (`grid_eq`) grows ×16.2 over the same range. [E]
@@ -17,6 +17,7 @@
 - At a fixed arena, B cost falls when the visited area falls. That axis is confounded with point density. [E for numbers, I for the cause]
 - Scope: synthetic input, every query from the nest, arenas 80 to 320 m. Only 80 m is judged (G1). The other arenas are reported, not judged. [E]
 - Real runs exist at 10 m only. They speak to visited area, never to arena size. [E]
+- In 150 S3 runs the cost does not rise as the map grows (Spearman rank correlation −0.14 to −0.06). It tracks the target distance (0.60 to 0.83). Median 15 to 16 nodes, max 45. [E: `rq2_numbers.json` `s3_in_run`]
 
 ```
 B median operations per query (rec_period 2 s, synthetic, visited area constant)
@@ -105,17 +106,20 @@ Source: `bench.csv`, synthetic, arena 80 m. Script key: `bench.visited_contrast_
 - B median 0 at 10 m (all 3 rec values) and 20 m (rec 2 s): every cell is visited and the tree merges to one node. [E]
 - A query there finds no available cell at once. So 0 is not a cost measurement (D-036 degenerate rows, site Table 7). [E]
 
-### 3.4 Real runs at 10 m (pending the script)
+### 3.4 Real runs at 10 m (evidence)
 
 | Reading | random | powerlaw | clustered | Script key |
 | --- | --- | --- | --- | --- |
 | 10 m replay, B median ops (SMK s1001) | 16 | 15 | 15 | `bench.replay_10m` [E] |
 | SMK, mean nodes visited per query | 15.4 | 15.7 | 14.3 | `smk_stage5` [E] |
-| S3, median `nodes_visited` | pending | pending | pending | `s3_in_run.<d>.primary.nodes_visited_median` [P] |
-| S3, max `nodes_visited` | pending | pending | pending | `s3_in_run.<d>.primary.nodes_visited_max` [P] |
-| S3, Spearman rank correlation with `nodes_total` | pending | pending | pending | `s3_in_run.<d>.primary.spearman_visited_vs_nodes_total` [P] |
-| S3, Spearman rank correlation with `dist_m` | pending | pending | pending | `s3_in_run.<d>.primary.spearman_visited_vs_dist_m` [P] |
-| S3, reading word | pending | pending | pending | `s3_in_run.<d>.primary.reading` [P] |
+| S3, rows (`t_s` ≥ 1.0, 50 runs) | 11,594 | 10,140 | 7,374 | `s3_in_run.<d>.primary.n_rows` [E] |
+| S3, median `nodes_visited` | 16 | 16 | 15 | `s3_in_run.<d>.primary.nodes_visited_median` [E] |
+| S3, max `nodes_visited` | 44 | 45 | 42 | `s3_in_run.<d>.primary.nodes_visited_max` [E] |
+| S3, median `nodes_visited` by `nodes_total` tercile (low, mid, high) | 18, 16, 16 | 17, 16, 15 | 15, 15, 15 | `s3_in_run.<d>.primary.terciles_by_nodes_total` [E] |
+| S3, Spearman rank correlation with `nodes_total` | −0.14 | −0.14 | −0.06 | `s3_in_run.<d>.primary.spearman_visited_vs_nodes_total` [E] |
+| S3, Spearman rank correlation with `dist_m` | 0.83 | 0.81 | 0.60 | `s3_in_run.<d>.primary.spearman_visited_vs_dist_m` [E] |
+| S3, reading word | weak link | weak link | cost does not track map size at 10 m | `s3_in_run.<d>.primary.reading` [E] |
+| S3 all rows (sensitivity), reading word | does not track | does not track | does not track | `s3_in_run.<d>.all_rows.reading` [E] |
 
 Table 4. In-run cost at 10 m. Why: it checks the benchmark against real query origins and real map growth.
 
@@ -130,7 +134,17 @@ Reading rule, written before the script runs (also in its docstring):
 - |rho| < 0.1: "cost does not track map size at 10 m".
 - Otherwise: "weak link". Simulated time confounds it: the map grows with time.
 - No interval and no verdict. Descriptive only.
-- Replay and SMK agree: 15 to 16 operations per query at 10 m. [E]
+
+How to read Table 4:
+
+- In real runs the map grows over 720 s, but cost does not grow with it. rho is −0.14 to −0.06. Tercile medians are flat or fall by 1 to 2. [E]
+- "Weak link" for random and powerlaw comes from a small negative rho. It is not a rising cost. [E]
+- With first departures kept, all three distributions read "does not track". [E]
+- Cost tracks the target distance instead: rho 0.60 to 0.83 with `dist_m`. [E]
+- A likely cause: best-first search pops nodes until it reaches the nearest free cell. Fully visited subtrees merge and drop out. So cost follows the distance to free ground, not the visited total. [I]
+- So at 10 m the in-run data do not support "cost follows visited area". They show "cost follows the distance to the nearest free cell". [I from the rho values]
+- Max 45 nodes in 29,108 primary rows. No row comes near 4,000. [E: `share_rows_over_4000` 0]
+- Replay, SMK and S3 agree: 15 to 16 operations per query at 10 m. [E]
 - The code also queries away from the nest: on reaching a travel target (`CPFA_controller.cpp:309-312`, comment "First departure and wall reach"). `DESIGN.md:375`: "The query usually runs at the nest". [E]
 - `queries.csv` has no robot position. So S3 rows cannot be split by origin. [E]
 - The map target is reached on 0.37 % to 0.52 % of rows after first departure (`results/real/S4/root_cause_powerlaw.md` Table 1). So non-nest queries are likely rare. [I]
@@ -140,9 +154,10 @@ Reading rule, written before the script runs (also in its docstring):
 | Part of RQ2 | Answer | Strength |
 | --- | --- | --- |
 | Does B cost grow with arena size? | Only by a depth term: +6 % for arena area ×16 | evidence, synthetic, nest origin, reported arenas |
-| Does B cost follow visited area? | Yes in direction (Table 3). Not isolated from point density | evidence, confounded |
+| Does B cost follow visited area? | Not shown. Benchmark: falls with visited area, confounded with point density (Table 3). Real runs at 10 m: no rise as the map grows (Table 4) | evidence, mixed |
+| What does B cost follow in real runs? | The target distance (rho 0.60 to 0.83) | evidence at 10 m. Cause: inference |
 | Does B memory grow with arena size? | No: +0.3 % for arena area ×16 | evidence |
-| Does it hold in real runs? | At 10 m only. Arena size untested in real runs | pending (Table 4) |
+| Does it hold in real runs? | Cost 15 to 16 per query, max 45, at 10 m. Arena size untested in real runs | evidence at 10 m |
 
 Table 5. RQ2 by part. Why: each part has its own scope.
 
@@ -156,8 +171,8 @@ Limits:
 
 Proposal for `RQ.md` (product-manager writes it, owner decides):
 
-- RQ2 status stays `partly answered` (`rules/docs.md` §9 words). New text: "B cost does not grow with arena size at constant visited area (benchmark, synthetic, nest origin, 80 to 320 m, reported arenas). Following visited area: direction only. Real runs above 10 m: none."
-- Evidence: this file, `results/real/bench/bench.csv`. Add `results/real/final/rq2_numbers.json` after the run.
+- RQ2 status stays `partly answered` (`rules/docs.md` §9 words). New text: "B cost does not grow with arena size at constant visited area (benchmark, synthetic, nest origin, 80 to 320 m, reported arenas). In real runs at 10 m it does not grow with the map either. It tracks the distance to the target. Real runs above 10 m: none."
+- Evidence: this file, `results/real/bench/bench.csv`, `results/real/final/rq2_numbers.json`.
 - `answered` would need visited area varied alone, or real runs at a larger arena. Both are new runs with their own criteria file.
 
 ## 5. Run
@@ -170,4 +185,4 @@ unset VIRTUAL_ENV; OMP_NUM_THREADS=1 timeout 300 uv run python results/real/fina
 
 - Inputs: saved files only. No model, no simulator, no raw-data pass.
 - Self-checks: 50 S3 `queries.csv` per distribution, B 80 m equals G1 line 1 (133), visited cells equal across 80 to 320 m, 3 stage 5 rows.
-- Then fill the [P] cells of Table 4 from `rq2_numbers.json`. No headline above rests on a [P] cell.
+- Ran 2026-11-17 by the main session: exit 0, "selfcheck clear" (`results/real/final/rq2_run_log.txt`). Table 4 is filled from `rq2_numbers.json`.

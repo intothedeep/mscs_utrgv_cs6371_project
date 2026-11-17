@@ -16,7 +16,7 @@
 | 1 Statistics | Method matches the criteria file. S3 random `improves` is borderline. Three subgroup claims and the S4 headline overreach | fix wording |
 | 2 Post hoc labels | 3 unlabelled places: site summary (2 languages), site S4 reading (2 languages), `RQ.md` RQ1 | fix wording |
 | 3 N4 | No replay case is needed for the G1 judged scope | close N4 |
-| 4 RQ2 | B cost does not grow with arena size at constant visited area. "Follows visited area": direction only. Stays `partly answered` | run script |
+| 4 RQ2 | B cost follows neither: it barely grows with arena size (benchmark), and at 10 m it tracks target distance, not map size (S3). Stays `partly answered` | none, script ran |
 | 5 Presentation | 5 numbers below | none |
 
 Table 1. Findings. Why: it lists what must change before the presentation.
@@ -140,11 +140,11 @@ Table 4. Each use of the post hoc split. Why: the check asks for the label at ev
 
 - Memo: `results/real/final/rq2_query_cost.md`. Script: `results/real/final/rq2_numbers.py` (numpy only, saved files only).
 - Answer: B query cost does not grow with arena size at constant visited area. Arena area ×16 moves the B median 133 → 141. `grid_eq` moves ×16.2. B memory stays flat. [E]
-- "Cost follows visited area" holds in direction only: the one axis that moves it is confounded with point density. [E]
+- "Cost follows visited area" is not shown. The benchmark axis is confounded with point density. In 150 S3 runs cost does not rise as the map grows (Spearman rank correlation −0.14 to −0.06). It tracks the target distance (0.60 to 0.83). [E: `results/real/final/rq2_numbers.json` `s3_in_run`]
 - Limits: synthetic, nest origin, reported arenas. Real runs exist at 10 m only.
 - Proposed status: stays `partly answered`, with the memo as new evidence. The owner decides.
 - S3 in-run reading: primary subset `t_s` ≥ 1.0, rule fixed in the script docstring before its first run.
-- The S3 in-run cells stay "pending" until the main session runs the script. No headline rests on them.
+- The main session ran the script: exit 0, "selfcheck clear" (`results/real/final/rq2_run_log.txt`). Table 4 of the memo is filled.
 
 ## 5. Numbers to lead the presentation
 
@@ -165,9 +165,9 @@ Table 5. Lead numbers. Why: they carry the verdict, its honest limit, and the co
 
 | # | Fix | Who |
 | --- | --- | --- |
-| 1 | Run `rq2_numbers.py`. Fill the pending cells of `rq2_query_cost.md` Table 4 | main session, then data-analyst |
+| 1 | Done 2026-11-17: script ran, `rq2_query_cost.md` Table 4 filled | main session, data-analyst |
 | 2 | Site summary and S4 reading (both languages): add "post hoc". Replace the S4 headline (§1.5) | developer or sonnet-writer |
-| 3 | Final §2 and `root_cause.md` §2.1: "not better (not resolved)" in place of "6.6 items lower". `root_cause_clustered.md` §0 part 2 and `root_cause_powerlaw.md` §4 heading: bounded wording (§1.4) | data-analyst |
+| 3 | Done 2026-11-17 in `root_cause.md` §0, §2.1 and `root_cause_clustered.md` §0, §3. Still open: final §2 (`report.py` input) and the `root_cause_powerlaw.md` §4 heading | data-analyst, developer |
 | 4 | Final §1, §4 and site Tables 1, 2: Holm p column (report-only). Random borderline note. S4 no-adjustment line | developer (`report.py`) |
 | 5 | `RQ.md`: RQ1 "(post hoc split)". RQ2 status and evidence per §4 | product-manager |
 | 6 | `TASKS.md`: close N4 with §3 | product-manager |

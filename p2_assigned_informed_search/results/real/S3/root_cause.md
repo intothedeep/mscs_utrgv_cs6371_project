@@ -23,7 +23,7 @@
 
 ## 0. Result
 
-**S3 clustered: all of the +7.98 items comes from 10 seeds where `cpfa` collapses and `qmap` does not. On the 38 seeds with no collapse, `qmap` is 6.6 items lower on average.**
+**S3 clustered: all of the +7.98 items comes from 10 seeds where `cpfa` collapses and `qmap` does not. On the 38 seeds with no collapse, `qmap` is not better (−6.6 items, not resolved: rough 95 % range −15.0 to +1.8, post hoc split).**
 
 **The interval is wide because of the collapse regime. `cpfa` scores split in two: 11 runs at 42 to 83 items, 38 runs at 120 or more.**
 
@@ -104,7 +104,7 @@ Source: `runs.csv` set S3 clustered, hand sums. `diff_mean` 7.98 matches `result
 - Collapses: `cpfa` 11 of 50, `qmap` 2 of 50.
 - `cpfa` flagged seeds: 2005, 2015, 2020, 2021, 2024, 2032, 2034, 2037, 2038, 2039, 2050.
 - Every flagged run in both arms has `share_pheromone` > 0. Same pattern as S1 and T7.
-- So the whole gain is fewer `cpfa` collapses (+14.84 of +7.98). On the 38 unflagged seeds `qmap` is 6.6 items lower.
+- So the whole gain is fewer `cpfa` collapses (+14.84 of +7.98). On the 38 unflagged seeds `qmap` is not better: −6.6 items, not resolved (rough 95 % range −15.0 to +1.8 from sd 26.5, Table 5, normal approximation, post hoc). The subset is selected on the outcome, so it is not "the map's own effect" (`results/reviews/project_end_analyst.md` §1.4).
 
 ### 2.2 Where the healthy-seed loss sits (evidence)
 

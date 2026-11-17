@@ -146,3 +146,4 @@
 2026-11-17 project-end docs: RQ1 post hoc label, RQ2 memo evidence (partly answered); N4 closed, N9 consequence; E1 to E17, 3 candidates, fix lists as open items; owner item Mission vs mechanism; closed M4, M5 rows to _archive/tasks.M4-M5.md; stub 1 open, M5 waits on M5-05 and owner; D-084, D-085 (pm) (RQ.md, TASKS.md, PLAN.md)
 2026-11-17 DESIGN.md 9 'As built at v6' notes and CHANGELOG v6 run record (architect); method.md accuracy fixes (sonnet-writer); final page and site wording fixes (developer); D-086 reach readings report-only
 2026-11-17 final page and progress pages regenerated after the fix batch; Chrome render checked (main session)
+2026-11-17 RQ2 memo Table 4 filled from rq2_numbers.json (cost tracks target distance, not map size or arena); root_cause wording softened to 'not better (not resolved)'; final page re-rendered (data-analyst, main session) (results/real/final/rq2_query_cost.md)
