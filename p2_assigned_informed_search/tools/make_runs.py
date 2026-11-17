@@ -70,7 +70,7 @@ PREREG_DIR = PROJECT / "prereg"
 # Criteria file that governs each set (S0v2 reuses the S0 file, its `applies_to_sets`).
 CRITERIA_OF_SET = {"S0": "S0_invariance.json", "S0det": "S0_invariance.json",
                    "S0v2": "S0_invariance.json", "S1": "S1_headroom.json", "S2": "S2_tuning.json",
-                   "T7": "T7_screen.json", "SW": "step2_screen.json"}
+                   "T7": "T7_screen.json", "SW": "step2_screen.json", "S3": "S3_eval.json", "S4": "S4_eval.json"}
 ARM_NAME = re.compile(rf"^{re.escape(S.ABLATION_ARM_PREFIX)}[a-z0-9-]+$")
 
 

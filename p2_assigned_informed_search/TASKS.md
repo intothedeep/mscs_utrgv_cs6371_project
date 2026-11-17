@@ -321,7 +321,7 @@ Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking 
 - [ ] M4-04 → M4: freeze D-row (product-manager)
   - Static: one row with the frozen values and the `pick.json` path. M4 exit 2.
   - Depends on: M4-03.
-- [ ] M4-05 → M4 → RQ1, RQ3: `prereg/S3_eval.json`, `S4_sens.json`, `S5_ablation.json` (data-analyst, U12)
+- [x] M4-05 → M4 → RQ1, RQ3: `prereg/S3_eval.json`, `S4_sens.json`, `S5_ablation.json` (data-analyst, U12)
   - Static: S3 holds DESIGN §6.2 items 1 to 9. S4 differs only in nest radius (D-006). S5 lists one ablation arm per tactic.
   - Static: S3 names the fewer-pairs rule: N6-a, N6-b (with `n_pairs_min` and its reason) or N6-c of `results/reviews/M1_recover_analyst.md` §2.2. The pick has a D-row before M4-06 starts (M1 review N6).
   - Static: `n_pairs` equals `seeds.last − seeds.first + 1`.
