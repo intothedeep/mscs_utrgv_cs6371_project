@@ -328,7 +328,7 @@ Review: `results/reviews/M3_gate.md` "Cycle 2 (2026-11-17)", PASS, non-blocking 
   - Static: S3 `noise_line.sigma_source` names the S3 `cpfa` arm, never set S1 (D-045, M2 review C11).
   - Static: `prereg/S3_eval_MOCK.json:67` names the same S3 `cpfa` source. No other key of the mock file changes (M2-23).
   - Depends on: M4-04.
-- [ ] M4-06 → M4: pre-registration stamp and self-check (developer, U12)
+- [x] M4-06 → M4: pre-registration stamp and self-check (developer, U12)
   - Static: `make_runs.py` writes `prereg_sha` into every S3, S4, S5 manifest. `analyze.py` refuses a set whose runs carry another sha.
   - Static: `analyze.py --prereg-selfcheck <file>` runs bootstrap cases A to D of `results/reviews/M1_recover_analyst.md` §1.4 with that file's level, resample count and seed, plus the control inputs of `rules/research.md` §7 item 3 (clear gain, identical arms, clear loss). It asserts intervals, not only words. A file outside the §1.3 range fails.
   - Static: deliberate breakage. Each of the 5 interval mutants of `results/reviews/M1_gate.md` §3 makes `--prereg-selfcheck` exit 1 on the real S3 file.
@@ -384,10 +384,10 @@ Criteria: `prereg/T7_screen.json` (committed `367ba0d`). Set `runs/T7`, 210 runs
 
 ### Tactic: paired evaluation on fresh seeds, one decision rule (DESIGN §6.2)
 
-- [ ] M5-01 → M5 → G2: S3 runs (main session)
+- [x] M5-01 → M5 → G2: S3 runs (main session)
   - Gate: 300 runs, check, then `collect_runs.py runs --out results/real/runs.csv` (all sets in one file). M5 exit 1.
   - Depends on: M4-09.
-- [ ] M5-02 → M5 → G3, RQ1: S3 analysis and verdict commit (main session)
+- [x] M5-02 → M5 → G3, RQ1: S3 analysis and verdict commit (main session)
   - Gate: `analyze.py --set S3` writes `verdict.json`, `improvement.csv`, figures. M5 exit 2.
   - Depends on: M5-01.
 - [ ] M5-03 → M5 → G3: root-cause memos (data-analyst)

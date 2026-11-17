@@ -125,3 +125,4 @@
 2026-11-17 S2 batch: 630 runs (2956 s), check 0 failed, 2 WARN, git_dirty 0, code v6; verdict PICKED qmap-s2c07 (RHalo 0.6, QMap 0.5, TRes 60), all 8 eligible, near-tie c03 c04 c08; tuning means vs cpfa +2.1 / -2.5 / +16.0 % (results/real/S2/S2_verdict.json, S2_config_table.csv)
 2026-11-17 freeze: prereg/frozen_qmap.json and params_qmap_frozen.json (D-071); DESIGN updated to 9 configs (D-070, architect)
 2026-11-17 S3 and S4 pre-registrations written, JSON ok, selfcheck passes both; CRITERIA_OF_SET S3, S4; D-072 (data-analyst, main session)
+2026-11-17 S3 and S4: 300 + 300 runs, 0 failed, git_dirty 0, prechecks clear; S3 random improves +2.64 %, powerlaw improves +12.58 %, clustered not resolved +6.43 %; S4 random NR +0.48 %, powerlaw NR -1.14 %, clustered improves +11.41 %; D-073 (results/real/S3/, results/real/S4/)

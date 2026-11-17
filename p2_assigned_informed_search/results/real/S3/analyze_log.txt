@@ -1,0 +1,4 @@
+random: improves, improvement +2.64 % [+0.19, +6.33], pairs 50
+powerlaw: improves, improvement +12.58 % [+2.92, +24.36], pairs 50
+clustered: not resolved, improvement +6.43 % [-3.18, +17.98], pairs 50
+SUMMARY set=S3 distributions=3 missing=0 set_state=complete out=results/real/S3

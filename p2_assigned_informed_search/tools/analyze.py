@@ -33,6 +33,7 @@ import analyze_bench
 import analyze_figures
 import analyze_modes
 import analyze_selfcheck
+import check_result
 import run_io
 import schema as S
 from analyze_io import (CRIT_MOCK, CRIT_SET, MOCK_SUFFIX, PROJECT, load_rows, pick_cells, read_runs,
@@ -40,6 +41,8 @@ from analyze_io import (CRIT_MOCK, CRIT_SET, MOCK_SUFFIX, PROJECT, load_rows, pi
 
 __all__ = ["decide", "bootstrap_interval", "wilcoxon", "holm", "judge_g1", "table8_actions"]
 
+INCOMPLETE = "incomplete"      # verdict word and set_state of a set with a distribution below n_pairs (N6-a, D-072)
+COMPLETE = "complete"
 DEFAULT_CRITERIA = PROJECT / "prereg" / "S3_eval_MOCK.json"   # used by --selfcheck only
 RULE_PATTERN = re.compile(r"^(ci_low|ci_high) (>|<) (-?\d+(?:\.\d+)?)$")
 OTHERWISE = "otherwise"
@@ -140,12 +143,36 @@ RULES = SimpleNamespace(decide=decide, improvement=improvement, bootstrap_interv
 
 # ---- load and pair ---------------------------------------------------------------
 
-def missing_cells(cells: dict, crit: dict) -> list[str]:
+def contrast_seeds(crit: dict) -> range:
+    seeds = crit["primary_contrast"]["seeds"]
+    return range(seeds["first"], seeds["last"] + 1)
+
+
+def missing_by_distribution(cells: dict, crit: dict) -> dict[str, list[str]]:
     con = crit["primary_contrast"]
-    seeds = range(con["seeds"]["first"], con["seeds"]["last"] + 1)
-    return [f"MISSING cell arm={a} distribution={d} seed={s}"
-            for d in con["distributions"] for a in (con["control_arm"], con["treatment_arm"])
-            for s in seeds if (a, d, s) not in cells]
+    return {d: [f"MISSING cell arm={a} distribution={d} seed={s}"
+                for a in (con["control_arm"], con["treatment_arm"])
+                for s in contrast_seeds(crit) if (a, d, s) not in cells]
+            for d in con["distributions"]}
+
+
+def missing_cells(cells: dict, crit: dict) -> list[str]:
+    return [m for found in missing_by_distribution(cells, crit).values() for m in found]
+
+
+def paired_seeds(cells: dict, crit: dict, distribution: str) -> list[int]:
+    """Seeds of the criteria range with a kept run in both arms (the pairs of N6-a)."""
+    con = crit["primary_contrast"]
+    return [s for s in contrast_seeds(crit)
+            if (con["control_arm"], distribution, s) in cells and (con["treatment_arm"], distribution, s) in cells]
+
+
+def completeness(cells: dict, crit: dict) -> dict[str, dict[str, Any]]:
+    """N6-a (D-072): per distribution the pairs expected, the pairs found and the missing cells."""
+    con = crit["primary_contrast"]
+    missing = missing_by_distribution(cells, crit)
+    return {d: {"n_pairs_expected": con["n_pairs"], "n_pairs": len(paired_seeds(cells, crit, d)),
+                "missing_cells": missing[d]} for d in con["distributions"]}
 
 
 def sigma_line(cells: dict, crit: dict, distribution: str, n_pairs: int,
@@ -181,8 +208,7 @@ def compare(cells: dict, crit: dict, distribution: str
             ) -> Comparison | None:
     con, rule = crit["primary_contrast"], crit["decision_rule"]
     metric = crit["primary_metric"]["column"]
-    seeds = sorted(s for (a, d, s) in cells if a == con["control_arm"] and d == distribution
-                   and (con["treatment_arm"], d, s) in cells)
+    seeds = paired_seeds(cells, crit, distribution)
     if len(seeds) < 2:
         return None
     control = np.array([float(cells[(con["control_arm"], distribution, s)][metric]) for s in seeds])
@@ -199,8 +225,8 @@ def compare(cells: dict, crit: dict, distribution: str
         "wilcoxon_z": z, "wilcoxon_p": p,
         **sigma_line(cells, crit, distribution, len(seeds), float(control.mean())),
     }
-    return Comparison(distribution, seeds, control, treatment, stats,
-                      decide(lo, hi, crit["verdict"]))
+    word = decide(lo, hi, crit["verdict"]) if len(seeds) >= con["n_pairs"] else INCOMPLETE
+    return Comparison(distribution, seeds, control, treatment, stats, word)
 
 
 def branch_shares(cells: dict, crit: dict) -> dict[tuple[str, str], dict[str, float]]:
@@ -261,7 +287,7 @@ def table8_actions(readings: dict[str, dict], crit: dict) -> dict[str, Any]:
 # ---- outputs ---------------------------------------------------------------------
 
 def write_outputs(results: list[Comparison], crit: dict, criteria: Path, runs_csv: Path,
-                  out: Path, suffix: str, is_mock: bool) -> None:
+                  out: Path, suffix: str, is_mock: bool, counted: dict[str, dict[str, Any]]) -> None:
     con = crit["primary_contrast"]
     csv_rows = []
     for c in results:
@@ -276,11 +302,13 @@ def write_outputs(results: list[Comparison], crit: dict, criteria: Path, runs_cs
         S.C.distribution: c.distribution, "treatment_arm": con["treatment_arm"],
         "control_arm": con["control_arm"], "n_pairs": len(c.seeds), "seeds": c.seeds,
         "paired_differences": (c.treatment - c.control).tolist(), "statistics": c.stats,
-        "verdict": c.verdict, **refs} for c in results]
+        "verdict": c.verdict, **counted[c.distribution], **refs} for c in results]
+    is_complete = all(v["n_pairs"] >= v["n_pairs_expected"] for v in counted.values())
     verdict = {
         "title": ("MOCK DATA. " if is_mock else "") + f"Verdicts of set {crit[CRIT_SET]}",
         CRIT_MOCK: int(is_mock), CRIT_SET: crit[CRIT_SET], "runs_csv": rel(runs_csv),
         "runs_csv_sha256": sha256_of(runs_csv), **refs,
+        "set_state": COMPLETE if is_complete else INCOMPLETE, "completeness": counted,
         "multiplicity_line": crit["multiplicity"]["report_line"], "comparisons": comparisons}
     (out / f"verdict{suffix}.json").write_text(json.dumps(verdict, indent=2) + "\n")
 
@@ -304,7 +332,16 @@ def run_analysis(args: argparse.Namespace) -> int:
     if refusal:
         print(f"refused: {refusal}")
         return 1
+    # N13, D-051, D-052: only runs whose check result passes are kept, before latest-wins.
+    runs_root = run_io.PROJECT / (f"{S.KIND_MOCK}/runs" if is_mock else "runs")
+    try:
+        rows, check_notes, _ = check_result.usable_rows(
+            rows, args.set, runs_root, bool(crit.get(analyze_modes.CHECK_WARN_KEY, False)))
+    except (ValueError, OSError) as err:
+        print(f"refused: {err}")
+        return 1
     cells, lines = pick_cells(rows, crit, args.set)
+    lines = check_notes + lines
     lines += sigma_source_note(crit)
     lines += missing_cells(cells, crit)
     results = [c for d in crit["primary_contrast"]["distributions"]
@@ -315,17 +352,20 @@ def run_analysis(args: argparse.Namespace) -> int:
     out.mkdir(parents=True, exist_ok=True)
     for c, adj in zip(results, holm([c.stats["wilcoxon_p"] for c in results])):
         c.stats["holm_p"] = adj
-    write_outputs(results, crit, args.criteria, args.runs_csv, out, suffix, is_mock)
+    counted = completeness(cells, crit)
+    write_outputs(results, crit, args.criteria, args.runs_csv, out, suffix, is_mock, counted)
     analyze_figures.draw_all(results, branch_shares(cells, crit), crit["primary_contrast"],
                              out, suffix, is_mock)
     lines += [f"{c.distribution}: {c.verdict}, improvement {c.stats['improvement_pct']:+.2f} % "
               f"[{c.stats['ci_low']:+.2f}, {c.stats['ci_high']:+.2f}], pairs {len(c.seeds)}"
               for c in results]
+    incomplete = [d for d, v in counted.items() if v["n_pairs"] < v["n_pairs_expected"]]
     lines.append(f"SUMMARY set={args.set} distributions={len(results)} "
-                 f"missing={sum(x.startswith('MISSING') for x in lines)} out={rel(out)}")
+                 f"missing={sum(x.startswith('MISSING') for x in lines)} "
+                 f"set_state={INCOMPLETE if incomplete else COMPLETE} out={rel(out)}")
     print("\n".join(lines))
     (out / f"analyze_log{suffix}.txt").write_text("\n".join(lines) + "\n")
-    return 0
+    return 1 if incomplete else 0
 
 
 def main(argv: list[str]) -> int:
