@@ -5,9 +5,9 @@
 
 | ID | Question | Serves | Status | Evidence | Opened | Changed | By |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RQ1 | Does map-based targeting change 12-minute collection per distribution? | Mission. Informs G2, G3 | open | none | 2026-11-12 | none | Fable, owner-delegated (D-005) |
-| RQ2 | Does query cost follow visited area or arena size? | Mission. Informs G1 | open | none | 2026-11-12 | none | Fable, owner-delegated (D-005) |
-| RQ3 | Does the effect come from target choice or from the departure-rule change? | Vision. Informs G3 | open | none | 2026-11-12 | none | Fable, owner-delegated (D-005) |
+| RQ1 | Does map-based targeting change 12-minute collection per distribution? | Mission. Informs G2, G3 | partly answered (S3: random and powerlaw improve, clustered not resolved, no distribution worse. In S3 clustered and powerlaw the gain comes from seeds where `cpfa` collapses; on seeds with no collapse `qmap` is not better. S4 sensitivity differs: only clustered improves) | `results/real/S3/verdict.json`, `results/real/S4/verdict.json`, `results/real/S3/root_cause.md`, `results/real/S4/sensitivity_note.md`, `results/real/final/index.html` §1, §2, D-073 | 2026-11-12 | 2026-11-17 | Fable, owner-delegated (D-005) |
+| RQ2 | Does query cost follow visited area or arena size? | Mission. Informs G1 | partly answered (the final page states, for memory: "cell size follows the robots' paths, so memory does not grow with arena area" (method text, Figure 2). For query cost, benchmark rows for 10 to 320 m are saved and G1 passes at 80 m, but no memo reads them against this question yet) | `results/real/final/index.html` §5 Figure 2 text, `results/real/bench/G1_verdict.json` (`reported_not_judged`), `results/real/bench/fig_cost_vs_arena.png`, `results/reviews/M3_gate.md` | 2026-11-12 | 2026-11-17 | Fable, owner-delegated (D-005) |
+| RQ3 | Does the effect come from target choice or from the departure-rule change? | Vision. Informs G3 | open (deferred per D-081: S5 ablation runs only if its prereg and D-row are committed by 2026-11-27) | none (D-081) | 2026-11-12 | 2026-11-17 | Fable, owner-delegated (D-005) |
 
 ## Proposed
 

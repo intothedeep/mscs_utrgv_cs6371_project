@@ -14,9 +14,12 @@
   - Switch off (`InformedSearch="0"`) gives runs identical to the vendor build (DESIGN §4.3).
   - Criteria are pre-registered before the run. They never change after a run (`rules/measurement.md` §1).
 - G1: By 2026-11-21, benchmark verdict. Measure: at 80 m and 400,000 points, option B median operations per query ≤ 1 % of a flat-list scan, and below the student grid at the same resolution. Memory line per DESIGN §5.2. (Fable, owner-delegated, 2026-11-12, D-005)
+  - Status 2026-11-17 (M5-09): MET. Lines 1 to 3 pass, `"G1": "pass"`; the M3 gate recomputed it, cycle 2 "G1 unchanged". Evidence: `results/real/bench/G1_verdict.json`, `results/reviews/M3_gate.md` (exit item 4, "Benchmark replay and G1"), `results/real/final/index.html` §3.
 - G2: By 2026-11-27, 300 evaluation runs done. Measure: runs passing checks out of 300, plus a per-distribution improvement table. (Fable, owner-delegated, 2026-11-12, D-005)
+  - Status 2026-11-17 (M5-09): MET. S3 `set_state` complete, 50 of 50 pairs per distribution (300 runs), improvement table on the final page. Evidence: `results/real/S3/verdict.json` (`completeness`), `results/real/S3/check_S3.log` (300 runs, 0 failed), `results/real/S3/improvement.csv`, `results/real/final/index.html` §1, D-073.
 - G3: By 2026-11-27, a committed `verdict.json`, plus a root-cause memo for each distribution with no confirmed improvement. (Fable, owner-delegated, 2026-11-12, D-005)
-- Goals (question-type): [RQ.md](./RQ.md): 3 open (D-005)
+  - Status 2026-11-17 (M5-09): MET. Verdicts in commit `f5af006`; memos for the 3 non-improving cells (S3 clustered, S4 random, S4 powerlaw, D-073) in commit `b9f7a54` (per reflog message; the M5 gate confirms the tree). Evidence: `results/real/S3/verdict.json`, `results/real/S4/verdict.json`, `results/real/S3/root_cause_clustered.md`, `results/real/S4/root_cause_random.md`, `results/real/S4/root_cause_powerlaw.md`, index `results/real/S3/root_cause.md`.
+- Goals (question-type): [RQ.md](./RQ.md): 1 open, 2 partly answered (D-005; 2026-11-17: RQ1, RQ2 partly answered, RQ3 open and deferred per D-081)
 - S1 → G1, G2, G3: option B, region quadtree with availability summaries and reservation. Option A (fine grid) stays as fallback behind the same interface (picked: B of A/B/C, Fable owner-delegated 2026-11-12, D-010). Listed alternatives: A, C.
 - M1 → S1: MVP1 shape, mock end-to-end, by 2026-11-14. Exit: TASKS.md "M1 exit". Closed 2026-11-16: approach 1 cycle 1 PASS (results/reviews/M1_gate.md). Approach 0 stopped by K1 (D-042). cycle 1/2; recovery 1/2
 - M2 → S1 → RQ1: MVP2 baseline slice (invariance, headroom, S1 noise, 90 runs), by 2026-11-18. Exit: TASKS.md "M2 exit". Cycle 1 ISSUE, recover approach 0 (D-044). Closed 2026-11-16: cycle 2/2 PASS (results/reviews/M2_gate.md). cycle 2/2; recovery 0/2
@@ -73,9 +76,9 @@ Design: [DESIGN.md](./DESIGN.md). Decisions: [DECISIONS.md](./DECISIONS.md). Que
 
 ### Task list: split out (2026-11-12)
 
-> Current state (2026-11-17): 4 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2, M4 PASS cycle 2/2). M5 open, cycle 1/2; recovery 0/2. 5 open (all M5: M5-03, M5-05, M5-07, M5-08, M5-09), 0 in progress, 82 done (59 archived). <!-- see TASKS.md -->
+> Current state (2026-11-17): 4 of 5 milestones closed (M1 PASS approach 1 cycle 1, M2 PASS cycle 2/2, M3 PASS cycle 2/2, M4 PASS cycle 2/2). M5 open, cycle 1/2; recovery 0/2. 1 open (M5-05, deferred per D-081), 0 in progress, 86 done (59 archived). G1, G2, G3 met (M5-09, mission block). <!-- see TASKS.md -->
 > Gating fact: final verdicts are recorded in D-073. S3 and S4 ran before the M4 gate (open item N1, read by the M5 gate under L4, with N9 under L2). M5-05 deferred per D-081.
-> Next: Fable logs D-082 (M4 review C2-N3) and the C2-N4 evidence row. M5-03 memos, then M5-07, M5-08, M5-09. Architect closes C9, C11, C14 before the M5 gate.
+> Next: architect closes C9, C11, C14, then the M5 gate (reviewer). M5-05 (S5) only per D-081.
 > Detail: [TASKS.md](./TASKS.md). Closed rows: [_archive/tasks.M1-M2.md](./_archive/tasks.M1-M2.md), [_archive/tasks.M3.md](./_archive/tasks.M3.md) <!-- ARCHIVE: history-only -->
 
 ## Open items for the architect

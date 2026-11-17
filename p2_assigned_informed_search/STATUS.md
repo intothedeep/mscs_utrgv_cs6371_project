@@ -139,3 +139,6 @@
 2026-11-17 M5-03 root-cause memos: S3/root_cause_clustered.md, S4/root_cause_random.md, S4/root_cause_powerlaw.md, root_cause.md as index; map reached rate 0.26 to 1.10 % in every cell (not a cause); S4 sensitivity_note.md requested (Fable, verdict_plan §6) (data-analyst)
 2026-11-17 S4 sensitivity_note.md written (S4 removes the cpfa collapses that carried the S3 gain); Table 9 matches root_cause_numbers.json, one rounding fixed (data-analyst) (results/real/S4/sensitivity_note.md)
 2026-11-17 M5-07 report_final.py (developer); M5-08 final page rendered, Chrome 1040 px, no horizontal scroll, no overlap; honest-reading line scoped to S3 clustered and powerlaw, wording from root_cause.md (main session) (results/real/final/index.html)
+2026-11-17 M5-09 goal check: G1, G2, G3 met with evidence paths; RQ1, RQ2 partly answered, RQ3 open, deferred (D-081); stub 1 open, 86 done (pm) (PLAN.md mission block, RQ.md)
+2026-11-17 G3 commits checked: verdicts f5af006, memos and sensitivity note b9f7a54 (main session, git log)
+2026-11-17 site results pages restructured: final evaluation is Step 1 of 9, M1 to M4 PASS, old plan kept as snapshot, figures and tables renumbered; progress regenerated; Chrome render checked (developer, main session) (site/p2_assigned_informed_search/results.html)

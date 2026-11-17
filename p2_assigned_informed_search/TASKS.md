@@ -376,6 +376,6 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
 - [x] M5-08 → M5: final report build and render check (main session)
   - Gate: M5 exit 5. Chrome render per `rules/answering.md` §3: no horizontal scroll, no overlap.
   - Depends on: M5-07.
-- [ ] M5-09 → M5 → G1, G2, G3: goal check and RQ evidence (product-manager)
+- [x] M5-09 → M5 → G1, G2, G3: goal check and RQ evidence (product-manager) (2026-11-17: G1, G2, G3 met; RQ1, RQ2 partly answered, RQ3 open and deferred per D-081; `PLAN.md` mission block, `RQ.md`)
   - Static: mission block goal lines marked met or not, with paths. `RQ.md` rows get evidence paths.
   - Depends on: M5-08.
