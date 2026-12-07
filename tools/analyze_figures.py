@@ -40,7 +40,9 @@ def _finish(fig: Any, handles: list, title: str, path: Path) -> None:
     plt.close(fig)
 
 
-def boxplot_3dist(results: list[Comparison], con: dict, path: Path, is_mock: bool) -> None:
+def boxplot_3dist(results: list[Comparison], con: dict, path: Path, is_mock: bool,
+                  names: dict[str, str] | None = None) -> None:
+    """`names` maps an arm key to display text (D-089). None keeps the arm keys. Colors use the key."""
     ctl, trt = con["control_arm"], con["treatment_arm"]
     fig, ax = plt.subplots(figsize=(9, 5.2), layout="constrained")
     rng = np.random.default_rng(JITTER_SEED)
@@ -61,15 +63,20 @@ def boxplot_3dist(results: list[Comparison], con: dict, path: Path, is_mock: boo
     ax.set_xticks(range(len(results)), [c.distribution for c in results])
     ax.set_ylabel("Items collected at 720 s")
     ax.set_xlabel("Food distribution")
-    handles = [Patch(facecolor=ARM_COLOR[ctl], alpha=0.55, label=f"{ctl} (baseline)"),
-               Patch(facecolor=ARM_COLOR[trt], alpha=0.55, label=trt),
+    ctl_text, trt_text = (f"{ctl} (baseline)", trt) if names is None else (names[ctl], names[trt])
+    handles = [Patch(facecolor=ARM_COLOR[ctl], alpha=0.55, label=ctl_text),
+               Patch(facecolor=ARM_COLOR[trt], alpha=0.55, label=trt_text),
                Line2D([], [], marker="o", linestyle="", color="gray", markeredgecolor="black",
                       markersize=4, label="one seed")]
-    _finish(fig, handles, title_of(f"{trt} vs {ctl}: items collected, improvement and "
-                                       "95 % interval above each pair", is_mock), path)
+    title = (f"{trt} vs {ctl}: items collected, improvement and 95 % interval above each pair"
+             if names is None else
+             "Items collected at 720 s, improvement and 95 % interval above each pair")
+    _finish(fig, handles, title_of(title, is_mock), path)
 
 
-def paired_diff(results: list[Comparison], con: dict, path: Path, is_mock: bool) -> None:
+def paired_diff(results: list[Comparison], con: dict, path: Path, is_mock: bool,
+                names: dict[str, str] | None = None) -> None:
+    """`names` as in boxplot_3dist. With names, no arm key appears in a label or the title."""
     trt, ctl = con["treatment_arm"], con["control_arm"]
     fig, ax = plt.subplots(figsize=(9, 4.6), layout="constrained")
     xs = np.arange(len(results))
@@ -87,13 +94,15 @@ def paired_diff(results: list[Comparison], con: dict, path: Path, is_mock: bool)
     ax.set_ylim(bottom - 0.1 * span, top + HEADROOM * span)
     ax.set_xlim(-0.6, len(results) - 0.4)
     ax.set_xticks(xs, [c.distribution for c in results])
-    ax.set_ylabel(f"Mean paired difference, {trt} minus {ctl} (items)")
+    ax.set_ylabel(f"Mean paired difference, {trt} minus {ctl} (items)" if names is None
+                  else "Mean paired difference (items)")
     ax.set_xlabel("Food distribution")
     handles = [Line2D([], [], marker="o", color=ARM_COLOR[trt],
                       label="mean paired difference with 95 % interval"),
                Line2D([], [], color="black", linestyle="--", label="no difference")]
-    _finish(fig, handles, title_of(f"Paired difference per distribution ({trt} minus {ctl})",
-                                       is_mock), path)
+    title = (f"Paired difference per distribution ({trt} minus {ctl})" if names is None
+             else "Mean paired difference per distribution, map arm minus control")
+    _finish(fig, handles, title_of(title, is_mock), path)
 
 
 def branch_shares(shares: dict[tuple[str, str], dict[str, float]], con: dict, path: Path,

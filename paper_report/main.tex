@@ -15,7 +15,7 @@
 \captionsetup{font=small,labelfont=bf,skip=4pt}
 \setlength{\emergencystretch}{2em}
 
-% One name for one set: "control arm" and "map arm" (labelled cpfa and qmap in the plots).
+% One name for one set: "control arm" and "map arm" (plots label them CPFA (control) and CPFA + visit map).
 \newcommand{\ci}[2]{[$#1$ to $#2$]}
 \newcommand{\pc}{\,\%}
 \newcommand{\tabfont}{\footnotesize}
@@ -147,7 +147,7 @@ Runs in each distribution & 50 \\
   \node[flownew, text width=2.2cm, right=of p] (m) {\textbf{Method}\\ Quadtree map and reservation};
   \node[flowbox, text width=2.2cm, right=of m] (e) {\textbf{Evaluation}\\ 300 paired runs per set, 3 food layouts};
   \node[flowbox, text width=2.2cm, right=of e] (r) {\textbf{Results}\\ Items collected and server cost};
-  \node[flowbox, text width=2.2cm, right=of r] (c) {\textbf{Causes}\\ One memo for each cell without gain};
+  \node[flowbox, text width=2.2cm, right=of r] (c) {\textbf{Causes}\\ One analysis for each cell without gain};
   \foreach \a/\b in {q/p,p/m,m/e,e/r,r/c} \draw[flowarrow] (\a) -- (\b);
 \end{tikzpicture}
 \flowlegend
@@ -352,10 +352,10 @@ If no cell is available, the robot uses the vendor random wall point.
 \subsection{Robot side and tuned settings}
 Four settings were tuned.
 \begin{itemize}\itemsep0pt
-\item \code{QMap} is 0.5. A robot without site fidelity takes the map target with this probability, before the pheromone branch.
-\item \code{SwitchWithin} is 1000. The vendor switch test to search runs on the whole outbound leg.
-\item \code{RHalo} is 0.6 m. At a pickup, buffered visit points within this radius are dropped.
-\item \code{TRes} is 60 s, the reservation time.
+\item The map probability (code name \code{QMap}) is 0.5. A robot without site fidelity takes the map target with this probability, before the pheromone branch.
+\item The switch-test range (code name \code{SwitchWithin}) is 1000. The vendor switch test to search runs on the whole outbound leg.
+\item The halo radius (code name \code{RHalo}) is 0.6 m. At a pickup, buffered visit points within this radius are dropped.
+\item The reservation time (code name \code{TRes}) is 60 s.
 \end{itemize}
 % src: method.md sections 3.4 and 4
 The halo clears only the robot's own buffer since its last upload.
@@ -365,10 +365,10 @@ We test this in \Cref{sec:setup}.
 
 \subsection{What the map target does as built}\label{sec:built}
 The design text planned for a robot to drive to the target.
-The frozen arm does not do this.
+The map arm does not do this.
 The vendor switch test runs every 5 s with probability 0.723 per test.
 At 16 cm/s a robot covers about 0.8 m between tests (inference).
-In set S3 with clustered food, a map arm run makes 171.48 queries on average.
+In the primary set with clustered food, a map arm run makes 171.48 queries on average.
 Of these, 166.24 end in a switch to search on the way, which is 97\pc{}.
 Only 4.84 end in an arrival.
 % src: results/real/S3/root_cause_numbers.json trip_table.S3|qmap|clustered ; results/reviews/project_end_architect.md section 3.1
@@ -377,7 +377,7 @@ Across all six cells of both sets, the range is 0.26\pc{} to 1.10\pc{}.
 % src: results/real/S4/root_cause_random.md Table 1 ; root_cause_powerlaw.md Table 1 ; root_cause_clustered.md Table 1 ; project_end_architect.md section 1.2
 So the target gives a heading and not a destination.
 The reservation then acts at the query, because it changes the answers for the next robots.
-The \code{QMap} draw also makes the robot skip the pheromone branch.
+The map-probability draw also makes the robot skip the pheromone branch.
 In the code, the pheromone routine returns early when a map target is taken.
 % src: results/reviews/project_end_architect.md sections 1.2 and 3.1 (CPFA_controller.cpp lines 584 and 850)
 
@@ -388,28 +388,28 @@ In the code, the pheromone routine returns early when a map target is taken.
 The experiment has three arms.
 The vendor arm is the professor's code without changes.
 The control arm is our build with the informed search switched off.
-The map arm is our build with the frozen settings.
+The map arm is our build with the tuned settings.
 The vendor arm ran only in the invariance check.
 In 15 of 15 pairs, the vendor and control runs gave equal results.
 These runs used a clean build and the 0.25 m experiment-file nest.
 % src: results/real/S0v2/invariance.json ; results/reviews/project_end_architect.md section 2
 No vendor arm ran inside the two evaluation sets.
-The control arm of the second set, which uses another nest value, has no vendor pair.
+The control arm of the small-nest set, which uses another nest value, has no vendor pair.
 A diff shows four added random-stream calls, all inside the informed-search branch.
 So the control arm stands for the vendor code on the tested scope, and we do not state more.
 
 \subsection{Evaluation sets}
 \Cref{tab:sets} lists the two evaluation sets.
-Set S3 is the pre-registered primary set.
-Set S4 is a sensitivity set.
+The primary set is pre-registered.
+The small-nest set is a sensitivity set.
 The reason is that the code multiplies the nest radius of the experiment file by 1.82.
 So the handout value of 0.25 m has two readings.
-S3 keeps 0.25 m in the file and gives a code radius of 0.456 m.
-S4 sets 0.137 m in the file and gives a code radius of about 0.25 m.
-We lead with S3 because it was chosen before any result existed.
+The primary set keeps 0.25 m in the file and gives a code radius of 0.456 m.
+The small-nest set sets 0.137 m in the file and gives a code radius of about 0.25 m.
+We lead with the primary set because it was chosen before any result existed.
 Leading with the better-looking set would choose the primary set after seeing results.
-S4 is shown beside it and does not replace an S3 verdict.
-The nest radius also sets the food exclusion zone, so layouts differ between S3 and S4.
+The small-nest set is shown beside it and does not replace a primary-set verdict.
+The nest radius also sets the food exclusion zone, so layouts differ between the two sets.
 We compare numbers within a set only.
 % src: results/real/final/method.md section 5.1 ; prereg/S3_eval.json set_role ; prereg/S4_eval.json set_role ; DECISIONS.md D-084
 
@@ -417,7 +417,7 @@ We compare numbers within a set only.
 \centering\tabfont
 \begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
- & S3 (primary) & S4 (sensitivity) \\
+ & Primary set & Small-nest set \\
 \midrule
 Nest radius in file (m) & 0.25 & 0.137 \\
 \midrule
@@ -437,7 +437,7 @@ We tuned on separate seeds.
 Eight configurations of the map arm ran against the control arm on seeds 1001 to 1010 for random food and 1001 to 1030 for powerlaw and clustered food.
 All 630 planned runs were usable.
 The factors were the halo radius (0 or 0.6 m), the map probability (0 or 0.5), and the reservation time (60 or 120 s).
-\code{SwitchWithin} was fixed at 1000 after a screen of four candidates (\Cref{sec:fail}).
+The switch-test range was fixed at 1000 after a screen of four candidates (\Cref{sec:fail}).
 The best score summed over the three distributions chose one configuration.
 It has halo radius 0.6 m, map probability 0.5, and reservation time 60 s.
 Tuning seeds carry no claim.
@@ -455,14 +455,14 @@ One rule gives the word for each distribution.
 \emph{Not resolved} means neither.
 Each distribution has its own interval, with no adjustment across distributions.
 Wilcoxon $p$ values are for reference only.
-The rule and the criteria were fixed before any S3 run.
+The rule and the criteria were fixed before any primary-set run.
 % src: results/real/final/method.md section 5 ; prereg/S3_eval.json ; results/real/S3/verdict.json multiplicity_line
 
 %% ---------------------------------------------------------------
 \section{Results}\label{sec:results}
 
 \subsection{Foraging in the primary set}
-In S3, random and powerlaw food improved, and clustered food was not resolved.
+In the primary set, random and powerlaw food improved, and clustered food was not resolved.
 No distribution was worse.
 \Cref{tab:forage} gives the numbers and \Cref{fig:s3box} shows the 50 seeds of each arm.
 On random food the map arm collected 212.34 items against 206.88, or $+2.64\pc$.
@@ -484,17 +484,17 @@ The mean differences are $+5.46$, $+21.02$, and $+7.98$ items, with the interval
 \toprule
 Set & Distribution & Control mean & Map mean & Improvement (\%) & 95 \% interval (\%) & Word \\
 \midrule
-S3 & random & 206.88 & 212.34 & $+2.64$ & \ci{+0.19}{+6.33} & improves \\
+Primary & random & 206.88 & 212.34 & $+2.64$ & \ci{+0.19}{+6.33} & improves \\
 \midrule
-S3 & powerlaw & 167.04 & 188.06 & $+12.58$ & \ci{+2.92}{+24.36} & improves \\
+Primary & powerlaw & 167.04 & 188.06 & $+12.58$ & \ci{+2.92}{+24.36} & improves \\
 \midrule
-S3 & clustered & 124.14 & 132.12 & $+6.43$ & \ci{-3.18}{+17.98} & not resolved \\
+Primary & clustered & 124.14 & 132.12 & $+6.43$ & \ci{-3.18}{+17.98} & not resolved \\
 \midrule
-S4 & random & 62.50 & 62.80 & $+0.48$ & \ci{-4.65}{+5.75} & not resolved \\
+Small nest & random & 62.50 & 62.80 & $+0.48$ & \ci{-4.65}{+5.75} & not resolved \\
 \midrule
-S4 & powerlaw & 71.80 & 70.98 & $-1.14$ & \ci{-8.55}{+7.00} & not resolved \\
+Small nest & powerlaw & 71.80 & 70.98 & $-1.14$ & \ci{-8.55}{+7.00} & not resolved \\
 \midrule
-S4 & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & improves \\
+Small nest & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & improves \\
 \bottomrule
 \end{tabular}
 \caption{Items collected at 720 s, mean of 50 paired seeds, and improvement of the map arm over the control arm. Why: the interval decides the word.}\label{tab:forage}
@@ -504,39 +504,39 @@ S4 & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & improves \\
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/s3_boxplot.png}
-\caption{Items collected at 720 s in set S3, 50 seeds per arm (cpfa is the control arm, qmap the map arm). Why: the verdict rule reads the interval above each pair.}\label{fig:s3box}
+\caption{Items collected at 720 s in the primary set, 50 seeds per arm. Why: the verdict rule reads the interval above each pair.}\label{fig:s3box}
 % src: results/real/S3/fig_boxplot_3dist.png
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/s3_paired_diff.png}
-\caption{Mean paired difference in items, map minus control, in set S3 with 95 \% intervals. Why: the verdict reads the paired difference.}\label{fig:s3diff}
+\caption{Mean paired difference in items, map minus control, in the primary set with 95 \% intervals. Why: the verdict reads the paired difference.}\label{fig:s3diff}
 % src: results/real/S3/fig_paired_diff.png
 \end{figure*}
 
 \subsection{Foraging with the smaller nest}
-In S4, only clustered food improved.
+In the small-nest set, only clustered food improved.
 \Cref{fig:s4box} shows the box plots.
 Random food gave $+0.48\pc$ and powerlaw food gave $-1.14\pc$.
 Both are not resolved.
 Clustered food gave $+11.41\pc$ with the interval $+3.73$ to $+20.05$.
 The Wilcoxon $p$ is 0.0097 and the Holm-adjusted $p$ is 0.029.
-The word changes in all three distributions between S3 and S4.
+The word changes in all three distributions between the two sets.
 Control arm means fall from 206.88 to 62.50 on random food, from 167.04 to 71.80 on powerlaw food, and from 124.14 to 91.00 on clustered food.
 % src: results/real/S4/improvement.csv ; results/real/S4/verdict.json statistics ; results/real/S4/sensitivity_note.md section 0
-The S4 result was not used to change any S3 verdict.
-The S4 paired differences are in \Cref{app:stats}.
+The small-nest result was not used to change any primary-set verdict.
+The small-nest paired differences are in \Cref{app:stats}.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/s4_boxplot.png}
-\caption{Items collected at 720 s in set S4, 50 seeds per arm. Why: it shows the smaller nest beside \Cref{fig:s3box}.}\label{fig:s4box}
+\caption{Items collected at 720 s in the small-nest set, 50 seeds per arm. Why: it shows the smaller nest beside \Cref{fig:s3box}.}\label{fig:s4box}
 % src: results/real/S4/fig_boxplot_3dist.png
 \end{figure*}
 
 \subsection{Server cost}
-The cost test (called G1) passed on all three lines.
+The cost test passed on all three lines.
 It was judged at an 80 m arena with 400,000 points.
 \Cref{tab:cost} gives the values.
 Line 1 asks for at most 4,000 operations per query, which is 1\pc{} of a flat scan of 400,000.
@@ -613,7 +613,7 @@ Fine grid bytes & 524,288 & 2,097,152 & 8,388,608 \\
 \end{figure*}
 
 Real runs exist at 10 m only.
-In the 50 S3 map-arm runs of each distribution, the median is 16, 16, and 15 nodes visited per query.
+In the 50 primary-set map-arm runs of each distribution, the median is 16, 16, and 15 nodes visited per query.
 The maximum is 45.
 The cost does not rise as the map grows.
 The Spearman rank correlation with map size is $-0.14$, $-0.14$, and $-0.06$.
@@ -627,14 +627,14 @@ The cost at 10 m and 20 m is 0 operations in the benchmark because the tree merg
 
 %% ---------------------------------------------------------------
 \section{Why some cells did not improve}\label{sec:causes}
-Each non-improving cell has a root-cause memo.
+Each non-improving cell has a root-cause analysis.
 The splits below are post hoc.
 They are chosen after the outcome and the verdicts stay as computed.
 A run is flagged as a collapse when its count falls below 0.6 times the mean of control runs that did not follow pheromone.
-Tags in the memos separate evidence from inference.
-We keep the word inference where the memos do.
+Tags in the analyses separate evidence from inference.
+We keep the word inference where the analyses do.
 
-\subsection{Clustered food in S3}
+\subsection{Clustered food in the primary set}
 The mean paired difference is $+7.98$ items.
 The interval cannot resolve it from 0, and 50 pairs detect 19.97 items.
 \Cref{tab:clustersplit} splits the difference by collapse group.
@@ -649,7 +649,7 @@ Eight seeds where only the map arm followed pheromone cost $-49.5$ items per see
 They offset part of the gain.
 The paired standard deviation is 45.1, and 66\pc{} of the spread sits on 12 flagged seeds.
 Tuning predicted $+17.03$ items on 30 seeds.
-The difference between S3 and tuning is $-9.05$ items, or $-0.70$ standard errors.
+The difference between the primary set and tuning is $-9.05$ items, or $-0.70$ standard errors.
 The top tuning configuration was a maximum, which may inflate its tuning effect (inference).
 % src: results/real/S3/root_cause_clustered.md sections 0, 3, 4, 5 ; results/real/S3/root_cause.md section 0 (38 unflagged seeds, range) ; results/real/final/index.html section 2
 
@@ -670,21 +670,21 @@ Neither collapsed & 38 & $-5.02$ \\
 All & 50 & $+7.98$ \\
 \bottomrule
 \end{tabular}
-\caption{Mean paired difference, S3 clustered, in items by collapse group. Contribution is the group sum divided by 50. Why: it shows where the gain sits.}\label{tab:clustersplit}
+\caption{Mean paired difference, primary set with clustered food, in items by collapse group. Contribution is the group sum divided by 50. Why: it shows where the gain sits.}\label{tab:clustersplit}
 % src: results/real/S3/root_cause_clustered.md Figure 1 ; root_cause_numbers.json collapse.S3|clustered.by_collapse_flag
 \end{table}
 
-\subsection{Random food in S4}
-S3 random food was a narrow result.
+\subsection{Random food in the small-nest set}
+Random food in the primary set was a narrow result.
 Half of its gain came from one control run.
 That run, seed 2014, followed pheromone and scored 67 items.
 It contributed $+2.82$ of the $+5.46$ items.
-S4 has no collapse in either arm and no map arm run that followed pheromone.
+The small-nest set has no collapse in either arm and no map arm run that followed pheromone.
 So the collapse route that helps in other cells is absent here.
-On 49 seeds without that run, the difference is $+2.69$ items in S3 and $+0.76$ in S4.
-In percent this is 1.3\pc{} of 206.9 in S3 and 1.2\pc{} of 61.9 in S4.
-The S3 point value lies inside the S4 interval.
-In S4 the small nest changes where time goes.
+On 49 seeds without that run, the difference is $+2.69$ items in the primary set and $+0.76$ in the small-nest set.
+In percent this is 1.3\pc{} of 206.9 in the primary set and 1.2\pc{} of 61.9 in the small-nest set.
+The primary-set point value lies inside the small-nest interval.
+In the small-nest set the small nest changes where time goes.
 On quiet seeds the return leg grows from 36.2 s to 141.0 s in the control arm.
 The out leg grows from 38.1 s to 65.2 s.
 Collision time per trip grows from 4.4 s to 30.3 s.
@@ -694,21 +694,21 @@ Crowding at the nest causes the longer return leg (inference).
 The map arm keeps $+1.7\pc$ items per trip and makes 0.5\pc{} fewer trips, a net $+0.76$ items without an interval.
 % src: results/real/S4/root_cause_random.md sections 0, 3, 4 ; results/real/S4/sensitivity_note.md Table 2
 
-\subsection{Powerlaw food in S4}
-\Cref{tab:collapse} shows why the S3 gain is absent in S4.
-In S3, 12 seeds where only the control collapsed gave $+25.12$ items of the $+21.02$.
-In S4 no run in either arm falls below the collapse line of 43.74 items.
-A control run that follows pheromone scores 87.3 items in S3 against 201.2 without it.
-In S4 it scores 67.4 against 72.9.
-So a pheromone run costs 5.5 items in S4 and 114.0 items in S3.
+\subsection{Powerlaw food in the small-nest set}
+\Cref{tab:collapse} shows why the primary-set gain is absent in the small-nest set.
+In the primary set, 12 seeds where only the control collapsed gave $+25.12$ items of the $+21.02$.
+In the small-nest set no run in either arm falls below the collapse line of 43.74 items.
+A control run that follows pheromone scores 87.3 items in the primary set against 201.2 without it.
+In the small-nest set it scores 67.4 against 72.9.
+So a pheromone run costs 5.5 items in the small-nest set and 114.0 items in the primary set.
 The same food layouts show this.
-Of 27 seeds with equal layouts, 11 control runs collapsed in S3 and none in S4.
-Five of them still followed pheromone in S4.
+Of 27 seeds with equal layouts, 11 control runs collapsed in the primary set and none in the small-nest set.
+Five of them still followed pheromone in the small-nest set.
 So the nest setting removes the collapse and the layout does not.
-Without collapses, the map arm differs by $-2.15$ items in S3 (34 seeds) and $-0.82$ in S4 (50 seeds).
+Without collapses, the map arm differs by $-2.15$ items in the primary set (34 seeds) and $-0.82$ in the small-nest set (50 seeds).
 The tuning seeds gave $-2.83$.
-Control runs collapsed on 3 of 30 tuning seeds and 14 of 50 S3 seeds (Fisher $p$ 0.089).
-So the S3 powerlaw gain depends on the setting, and it is not a general effect of the map (inference).
+Control runs collapsed on 3 of 30 tuning seeds and 14 of 50 primary-set seeds (Fisher $p$ 0.089).
+So the primary-set powerlaw gain depends on the setting, and it is not a general effect of the map (inference).
 % src: results/real/S4/root_cause_powerlaw.md sections 0, 3, 4 ; results/real/S4/sensitivity_note.md sections 1 and 2
 
 \begin{table}[t]
@@ -716,7 +716,7 @@ So the S3 powerlaw gain depends on the setting, and it is not a general effect o
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
 \toprule
 Reading (items) & \multicolumn{2}{c}{Random} & \multicolumn{2}{c}{Powerlaw} \\
- & S3 & S4 & S3 & S4 \\
+ & Primary & Small nest & Primary & Small nest \\
 \midrule
 Difference, all 50 seeds & $+5.46$ & $+0.30$ & $+21.02$ & $-0.82$ \\
 \midrule
@@ -727,7 +727,7 @@ Seeds without a flag & 49 & 50 & 34 & 50 \\
 Difference on them & $+2.69$ & $+0.30$ & $-2.15$ & $-0.82$ \\
 \bottomrule
 \end{tabularx}
-\caption{Gain source in S3 and S4. Why: the collapse term is the part that disappears in S4.}\label{tab:collapse}
+\caption{Gain source in the primary and small-nest sets. Why: the collapse term is the part that disappears in the small-nest set.}\label{tab:collapse}
 % src: results/real/S4/sensitivity_note.md Table 2
 \end{table}
 
@@ -745,10 +745,10 @@ So sensing swapped a find at the target for a find on the path, and the cycle di
 % src: results/real/T7/T7_verdict.json state FAIL ; results/real/T7/T7_contrasts.csv rows C1 random, C2 powerlaw, C2 clustered ; results/real/T7/root_cause.md sections 0 and 2.1 Table 1
 
 \subsection{The map target is a heading}
-The project-end architecture review reads the results in one way.
+A design review at the end of the project reads the results in one way.
 We state it as written.
 The map target acts as a direction, and most trips search before they arrive.
-The gain comes mostly from the pheromone skip of the \code{QMap} draw.
+The gain comes mostly from the pheromone skip of the map-probability draw.
 This last link is an inference.
 Three findings support it.
 First, on the 29 quiet clustered seeds, the arms tie.
@@ -767,14 +767,14 @@ The control runs do not log visit points, so no repeat-search share exists.
 \section{Attempts that did not help}\label{sec:fail}
 \Cref{tab:fail} lists attempts that did not help, with one reason each.
 Screens ran on tuning seeds and make no claim.
-The \code{SwitchWithin} screen compared four candidates with the control arm.
+The switch-test range screen compared four candidates with the control arm.
 One candidate passed and was kept.
-It has \code{SwitchWithin} 1000, and its numbers were $+7.2$ items on random food, $-11.7$ on powerlaw, and $-5.8$ on clustered.
+It has a switch-test range of 1000, and its numbers were $+7.2$ items on random food, $-11.7$ on powerlaw, and $-5.8$ on clustered.
 % src: results/real/SW/SW_verdict.json state PASS, winner ; results/real/SW/SW_contrasts.csv
 
 \begin{table*}[!t]
 \centering\tabfont
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
 \toprule
 Attempt & Result (items, tuning seeds) & Reason \\
 \midrule
@@ -788,7 +788,7 @@ Arrival radius of 0.224 m & Random $-54.9$, powerlaw $-54.1$ against the control
 \midrule
 Sense food on the outbound leg, second variant & Random $-49.1$, powerlaw $-49.1$ against the control & Fails two checks, on random and powerlaw food \\
 \midrule
-Food halo of 0.6 m and reservation time of 120 s & Main effects: halo $+0.05$ on random, $+2.18$ on powerlaw, $+2.43$ on clustered. All intervals include 0 & No resolved effect on tuning seeds. Both stayed in the frozen set \\
+Food halo of 0.6 m and reservation time of 120 s & Main effects: halo $+0.05$ on random, $+2.18$ on powerlaw, $+2.43$ on clustered. All intervals include 0 & No resolved effect on tuning seeds. Both stayed in the tuned set \\
 \midrule
 Spiral search and block tour at the target & Not run in tuning & Only 1.6\pc{} to 4.0\pc{} of map trips arrive, so these tactics start too rarely \\
 \midrule
@@ -799,14 +799,14 @@ Clusters of disks from DBSCAN, as in ARPC & Not built & No completeness bound fo
 % src: results/reviews/SMK_diagnosis.md section 1 (one seed, hand arithmetic) ; results/real/T7/T7_contrasts.csv ; results/real/SW/SW_contrasts.csv and SW_verdict.json failed_conditions (sw1: C1, C2. arr: C1, C2, C3. t7b: C1, C2) ; results/real/S2/S2_effects.csv main_RHalo, main_TRes ; DESIGN.md Table 6 and results/real/SW/SW_verdict.json n_map_arrivals_over_map_trips ; research/applied_vs_not.md A15
 \end{table*}
 
-The \code{QMap} factor is the one tuning factor with a resolved effect.
+The map probability is the one tuning factor with a resolved effect.
 Its main effect, high minus low, is $+7.01$ items on powerlaw food with the interval $+2.99$ to $+11.68$.
 On clustered food it is $+16.45$ with $+9.77$ to $+23.46$.
 On random food it is 0, since random food leaves no pheromone to skip.
 % src: results/real/S2/S2_effects.csv main_QMap
 All eight tuned configurations scored below the control on powerlaw food in tuning, from $-0.62\pc$ to $-6.68\pc$ of the control mean.
 % src: results/real/S2/S2_config_table.csv pct_vs_cpfa_powerlaw
-In S3 the same distribution gave $+12.58\pc$.
+In the primary set the same distribution gave $+12.58\pc$.
 Tuning and evaluation did not agree, and \Cref{sec:causes} gives the cause we found.
 
 %% ---------------------------------------------------------------
@@ -816,16 +816,16 @@ Tuning and evaluation did not agree, and \Cref{sec:causes} gives the cause we fo
 The quadtree meets its cost test at an 80 m arena.
 The median query takes 133 operations, and a grid at equal resolution takes 582,088.
 Query cost and memory stay flat when the arena grows 16 times at constant visited area, on synthetic input.
-In S3, random and powerlaw food improved by the pre-registered rule, and no distribution was worse.
-In S4, clustered food improved, and no distribution was worse.
+In the primary set, random and powerlaw food improved by the pre-registered rule, and no distribution was worse.
+In the small-nest set, clustered food improved, and no distribution was worse.
 Each non-improving cell has a cause that we traced to saved data.
 
 \subsection{What does not hold}
 Four statements do not hold.
 First, the gain is not a stable effect of the map.
-It sits on seeds where the control collapses, and the word changes in all three distributions between S3 and S4.
+It sits on seeds where the control collapses, and the word changes in all three distributions between the two sets.
 Second, the map content is not shown to cause the gain.
-The target is a heading, and the \code{QMap} draw skips the pheromone branch.
+The target is a heading, and the map-probability draw skips the pheromone branch.
 The ablation that would split these two effects was not run.
 Third, the control arm is our build and not the vendor binary.
 The equality check covers 15 pairs at one nest value.
@@ -833,10 +833,10 @@ Fourth, the premise that robots re-search ground is not measured.
 
 \subsection{Limitations}
 The numbers have these bounds.
-\begin{itemize}\itemsep0pt
+\begin{itemize}\itemsep0pt\parsep0pt\topsep2pt
 \item The student grid with $n = 12$ is our assumption.
 \item Tuning picked the top of eight configurations, so tuning effects may be inflated.
-\item Fifty pairs detect 5.87\pc{} (random), 18.48\pc{} (powerlaw), and 16.08\pc{} (clustered) in S3.
+\item Fifty pairs detect 5.87\pc{} (random), 18.48\pc{} (powerlaw), and 16.08\pc{} (clustered) in the primary set.
 \item Cost above 10 m uses synthetic input from the nest only.
 \item The collapse splits are post hoc and chosen on the outcome.
 \item Real runs use one arena size and one set of CPFA parameters.
@@ -852,7 +852,7 @@ It is partly answered, because real runs exist at 10 m only.
 The third asks whether the effect comes from target choice or from the departure rule.
 It is open.
 % src: RQ.md RQ1, RQ2, RQ3
-Three next steps follow from the architecture review.
+Three next steps follow from the design review.
 They are an ablation that removes the map memory or the reservation, a bypass arm with the pheromone skip but no map target, and a repeat-search count in the control arm.
 None has run.
 % src: results/reviews/project_end_architect.md section 3.2
@@ -887,7 +887,7 @@ None has run.
 \makeatother
 \section{Statistics for both sets}\label{app:stats}
 \Cref{tab:fullstats} gives the median, the mean paired difference, and the reference tests.
-\Cref{fig:s4diff} shows the S4 paired differences.
+\Cref{fig:s4diff} shows the small-nest paired differences.
 The Holm-adjusted $p$ values are for reference.
 The verdict words use the interval rule only.
 
@@ -897,17 +897,17 @@ The verdict words use the interval rule only.
 \toprule
 Set & Dist. & Median ctrl. & Median map & Mean diff. & Wilcoxon $p$ & Holm $p$ & Detectable (\%) \\
 \midrule
-S3 & random & 209.0 & 210.0 & $+5.46$ & 0.100 & 0.201 & 5.87 \\
+Primary & random & 209.0 & 210.0 & $+5.46$ & 0.100 & 0.201 & 5.87 \\
 \midrule
-S3 & powerlaw & 197.0 & 202.0 & $+21.02$ & 0.016 & 0.048 & 18.48 \\
+Primary & powerlaw & 197.0 & 202.0 & $+21.02$ & 0.016 & 0.048 & 18.48 \\
 \midrule
-S3 & clustered & 135.5 & 138.0 & $+7.98$ & 0.206 & 0.206 & 16.08 \\
+Primary & clustered & 135.5 & 138.0 & $+7.98$ & 0.206 & 0.206 & 16.08 \\
 \midrule
-S4 & random & 61.5 & 62.0 & $+0.30$ & 0.670 & 1.000 & 7.31 \\
+Small nest & random & 61.5 & 62.0 & $+0.30$ & 0.670 & 1.000 & 7.31 \\
 \midrule
-S4 & powerlaw & 70.0 & 69.5 & $-0.82$ & 0.735 & 1.000 & 10.70 \\
+Small nest & powerlaw & 70.0 & 69.5 & $-0.82$ & 0.735 & 1.000 & 10.70 \\
 \midrule
-S4 & clustered & 96.0 & 105.0 & $+10.38$ & 0.0097 & 0.029 & 13.94 \\
+Small nest & clustered & 96.0 & 105.0 & $+10.38$ & 0.0097 & 0.029 & 13.94 \\
 \bottomrule
 \end{tabular}
 \caption{Medians, mean paired difference in items, tests, and detectable size at 50 pairs. Why: it adds the reference tests to \Cref{tab:forage}.}\label{tab:fullstats}
@@ -917,7 +917,7 @@ S4 & clustered & 96.0 & 105.0 & $+10.38$ & 0.0097 & 0.029 & 13.94 \\
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/s4_paired_diff.png}
-\caption{Mean paired difference in items, map minus control, in set S4 with 95 \% intervals. Why: it is the S4 counterpart of \Cref{fig:s3diff}.}\label{fig:s4diff}
+\caption{Mean paired difference in items, map minus control, in the small-nest set with 95 \% intervals. Why: it is the small-nest counterpart of \Cref{fig:s3diff}.}\label{fig:s4diff}
 % src: results/real/S4/fig_paired_diff.png
 \end{figure}
 
