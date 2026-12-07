@@ -34,18 +34,18 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <p>Problem: for every returning robot, the server must answer "where has no robot been yet?". The answer gets expensive as points pile up.</p>
 <p>Mission: answer that question cheaply. Vision: the server cost stays almost flat as the arena and the swarm grow.</p>
 <p class="muted">Status: the cost numbers are a benchmark on synthetic input. Real runs exist only at 10 m (Step 7).</p></div>
-  <ol class="toc"><li><a href="#s1">1 Problem</a></li><li><a href="#s2">2 Why grids fall short</a></li><li><a href="#s3">3 Our idea</a></li><li><a href="#s4">4 Figure 1 counting cells</a></li><li><a href="#s5">5 Figure 2 follow one query</a></li><li><a href="#s6">6 Figures 3 and 4 measured</a></li><li><a href="#s7">7 Limits</a></li><li><a href="#s8">8 Fit</a></li></ol>
+  <ol class="toc"><li><a href="#s1">1 Problem</a></li><li><a href="#s2">2 Why grids fall short</a></li><li><a href="#s3">3 Our idea</a></li><li><a href="#s4">4 Figure 1 counting cells</a></li><li><a href="#s5">5 Figure 2 follow one query</a></li><li><a href="#s6">6 Figures 3 and 4 measured</a></li><li><a href="#s7">7 Limits</a></li><li><a href="#s8">8 Fit</a></li><li><a href="#s9">9 Sources</a></li></ol>
 </header>
 
 <div class="steps" style="gap:28px">
-<section class="step" id="s1"><div class="k">Step 1 of 8</div><h2>1 Problem: the question the server answers</h2>
+<section class="step" id="s1"><div class="k">Step 1 of 9</div><h2>1 Problem: the question the server answers</h2>
 <p class="eq">200 × 100 × 20 = 400,000 points</p>
 <ul>
 <li>200 robots upload 100 points per trip. After 20 trips there are 400,000 points (handout example).</li>
 <li>A flat list scans the points on every query. At 80 m the median is 200,000 operations.</li>
 <li>Why: the more points, the slower the query. So we keep a map of "where has anyone been" instead of the points.</li>
 </ul></section>
-<section class="step" id="s2"><div class="k">Step 2 of 8</div><h2>2 Why grids fall short</h2>
+<section class="step" id="s2"><div class="k">Step 2 of 9</div><h2>2 Why grids fall short</h2>
 <p>Question: if the map is a grid, what grows when the arena grows?</p>
 <table class="t"><caption>Table 1. What grows with the arena, per method (80 m example)</caption>
 <thead><tr><th>Method</th><th>Fixed</th><th>When the arena grows</th><th class="n">Value at 80 m</th></tr></thead><tbody>
@@ -59,7 +59,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>Either way, the arena size enters the cost. This is the limit of the lab's grid method.</li>
 </ul>
 <p class="muted">Source: results/real/final/method.md section 2, results/real/bench/bench.csv (synthetic, 80 m, recording period 2 s), DESIGN.md section 3.2.</p></section>
-<section class="step" id="s3"><div class="k">Step 3 of 8</div><h2>3 Our idea: split only where needed</h2>
+<section class="step" id="s3"><div class="k">Step 3 of 9</div><h2>3 Our idea: split only where needed</h2>
 <ol>
 <li>Start with the whole arena as one square node. This is the root.</li>
 <li>If a node is fully visited or fully empty, leave it. This is a leaf.</li>
@@ -73,7 +73,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>Why: a large empty or fully visited area stays one node. The node count follows the border, not the area.</li>
 </ul>
 <p class="muted">Source: DESIGN.md section 3.3 (minimum leaf, depth, node size, merge rule), section 3.4 (reservation start values).</p></section>
-<section class="step" id="s4"><div class="k">Step 4 of 8</div><h2>4 Figure 1: grow the arena and count the cells</h2>
+<section class="step" id="s4"><div class="k">Step 4 of 9</div><h2>4 Figure 1: grow the arena and count the cells</h2>
 <p>Question: with the visited area kept the same size, how many cells does each method need as the arena grows?</p>
 <p class="muted">The picture below is the default state (80 m arena, quadtree). The buttons work in a browser with JavaScript on. This figure uses illustrative values. They are not measurements.</p>
 <div class="ctl jsonly"><span class="k">Arena side</span><button type="button" data-a="10" aria-pressed="false">10 m</button><button type="button" data-a="20" aria-pressed="false">20 m</button><button type="button" data-a="40" aria-pressed="false">40 m</button><button type="button" data-a="80" aria-pressed="true">80 m</button><button type="button" data-a="160" aria-pressed="false">160 m</button><button type="button" data-a="320" aria-pressed="false">320 m</button></div><div class="ctl jsonly"><span class="k">Division</span><button type="button" data-m="grid" aria-pressed="false">Fine grid</button><button type="button" data-m="g12" aria-pressed="false">Student grid n = 12</button><button type="button" data-m="qt" aria-pressed="true">Quadtree</button></div>
@@ -91,7 +91,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>Student grid n = 12: the cell count stays 144. But in the zoom window one cell is larger than the visited region.</li>
 <li>Quadtree: doubling the arena adds only 3 empty-ground nodes. The zoom window looks the same.</li>
 </ul></section>
-<section class="step" id="s5"><div class="k">Step 5 of 8</div><h2>5 Figure 2: follow one query</h2>
+<section class="step" id="s5"><div class="k">Step 5 of 9</div><h2>5 Figure 2: follow one query</h2>
 <p>Question: how many nodes does the search pop to find the nearest free cell?</p>
 <p class="muted">The default state is the finished search. Press "Reset", then "Next step" to follow it. It is a 10 m arena with illustrative values.</p>
 <div class="ctl jsonly"><button type="button" id="bNext">Next step</button><button type="button" id="bAll">Run to the end</button><button type="button" id="bReset">Reset</button></div>
@@ -107,7 +107,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>When a node pops, its four children are checked. A child with no free cell is skipped. One summary kept in the node (a_min) decides this.</li>
 <li>The first free leaf popped is the nearest free cell. The 1.0 m around it is reserved.</li>
 </ul></section>
-<section class="step" id="s6"><div class="k">Step 6 of 8</div><h2>6 Figures 3 and 4: measured cost and memory</h2>
+<section class="step" id="s6"><div class="k">Step 6 of 9</div><h2>6 Figures 3 and 4: measured cost and memory</h2>
 <p>Question: in the saved benchmark, did cost and memory grow with the arena size?</p>
 <p><strong>Result: equal-resolution grids grow with the arena area. The quadtree is almost flat from 40 m up.</strong></p>
 <figure>
@@ -132,7 +132,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>Among structures that keep the 0.3125 m resolution, only the quadtree is flat in both cost and memory.</li>
 <li>In real runs (10 m, 150 runs) a query pops 15 to 16 nodes at the median and 45 at most (rq2_query_cost.md Table 4).</li>
 </ul></section>
-<section class="step" id="s7"><div class="k">Step 7 of 8</div><h2>7 Limits</h2>
+<section class="step" id="s7"><div class="k">Step 7 of 9</div><h2>7 Limits</h2>
 <ul>
 <li>The cost numbers use synthetic input. It has 200 robots, 20 trips and 100 points per trip.</li>
 <li>Real runs with saved points exist only at 10 m. Every result from 40 m up is a benchmark.</li>
@@ -143,12 +143,28 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>The gain path looks like <code>q_map</code> skipping the pheromone branch. This link is an inference (method.md section 3).</li>
 </ul>
 <p class="muted">Source: results/real/final/rq2_query_cost.md section 4, results/real/final/method.md section 3, STATUS.md line of 2026-11-17.</p></section>
-<section class="step" id="s8"><div class="k">Step 8 of 8</div><h2>8 Fit</h2>
+<section class="step" id="s8"><div class="k">Step 8 of 9</div><h2>8 Fit</h2>
 <ul>
 <li>Our method B is this quadtree map. The comparison of the three options and the reason for the pick are in <a href="design.html#s4">Method, section 4</a>.</li>
 <li>The G1 verdict (80 m, pass) and the score results are on the <a href="results.html">Findings</a> page.</li>
 <li>This page shows that the server cost does not grow with the arena. It is no evidence that the robots collect more food.</li>
 </ul></section>
+<section class="step" id="s9"><div class="k">Step 9 of 9</div><h2>9 Sources: what we borrowed and what we designed</h2>
+<p><strong>Result: method B (Variant B in the talk) is not a method copied from another paper. It is a combination we designed for this task on top of known parts.</strong></p>
+<p class="muted">Note: we did not run a literature gap check strong enough to claim a first. So we only say "we designed it".</p>
+<table class="t"><caption>Table 5. Source of each part, and our side</caption>
+<thead><tr><th>Part</th><th>Source</th><th>Our side</th></tr></thead>
+<tbody>
+<tr><td>Basic robot behavior: search, pheromone, site fidelity, the 5 s switch rule</td><td>central-place foraging algorithm (CPFA), Hecker and Moses 2015</td><td>Used as is. The original code is not edited</td></tr>
+<tr><td>Upload visit records at the nest into a server map</td><td>Grid-Based Complete Foraging Algorithm (GCFA), the professor's lab</td><td>Idea borrowed. Logging differs (20 points every 25 s → 100 points every 2 s)</td></tr>
+<tr><td>Quadtree data structure</td><td>Long-standing textbook structure</td><td>Used as a general tool</td></tr>
+<tr><td>Target choice: the nearest cell that is not visited and not reserved</td><td>None. GCFA picks the 3×3 block with the lowest visit count</td><td><strong>Our design</strong></td></tr>
+<tr><td>Availability from the last visit time, not visit counts</td><td>None</td><td><strong>Our design</strong></td></tr>
+<tr><td>Reservation: cells within 1.0 m of the answer, 60 s</td><td>None. Neither GCFA nor Adaptive Repulsive Pheromone Clustering (ARPC) has one</td><td><strong>Our design</strong></td></tr>
+<tr><td>Use the map before pheromones, with probability 0.5</td><td>None. GCFA uses its map only when a robot has no information</td><td><strong>Our design</strong> (set by tuning runs)</td></tr>
+<tr><td>Server cost measured against arena size</td><td>Left as future work by GCFA</td><td><strong>Measured by us</strong> (Step 6)</td></tr>
+</tbody></table>
+<p class="muted">Source: research/applied_vs_not.md section 1, paper_report/main.tex sections 2 and 3.</p></section>
 </div>
 
 <div class="pager"><a href="index.html">← Overview</a><a href="design.html">Method (design)</a></div>

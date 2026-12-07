@@ -34,18 +34,18 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <p>풀려던 문제: 서버(<a class="t" href="#term-server">server</a>)가 돌아온 로봇마다 "아직 아무도 가지 않은 곳이 어디인가?"에 답해야 한다. 점이 쌓이면 이 답이 비싸진다.</p>
 <p>임무(mission): 그 질문에 싸게 답한다. 비전(vision): 경기장과 로봇 수가 커져도 서버 비용이 거의 늘지 않는다.</p>
 <p class="muted">상태: 비용 숫자는 합성 입력(<a class="t" href="#term-synthetic">synthetic input</a>)의 벤치마크(<a class="t" href="#term-benchmark">benchmark</a>)다. 실제 실행은 10 m뿐이다 (Step 7).</p></div>
-  <ol class="toc"><li><a href="#s1">1 문제</a></li><li><a href="#s2">2 격자로 모자란 이유</a></li><li><a href="#s3">3 우리 생각</a></li><li><a href="#s4">4 그림 1 칸 세기</a></li><li><a href="#s5">5 그림 2 질의 따라가기</a></li><li><a href="#s6">6 그림 3, 4 측정</a></li><li><a href="#s7">7 한계</a></li><li><a href="#s8">8 이 일과의 관계</a></li><li><a href="#terms">용어 부록</a></li></ol>
+  <ol class="toc"><li><a href="#s1">1 문제</a></li><li><a href="#s2">2 격자로 모자란 이유</a></li><li><a href="#s3">3 우리 생각</a></li><li><a href="#s4">4 그림 1 칸 세기</a></li><li><a href="#s5">5 그림 2 질의 따라가기</a></li><li><a href="#s6">6 그림 3, 4 측정</a></li><li><a href="#s7">7 한계</a></li><li><a href="#s8">8 이 일과의 관계</a></li><li><a href="#s9">9 출처</a></li><li><a href="#terms">용어 부록</a></li></ol>
 </header>
 
 <div class="steps" style="gap:28px">
-<section class="step" id="s1"><div class="k">Step 1 of 8</div><h2>1 문제: 서버가 묻는 질문</h2>
+<section class="step" id="s1"><div class="k">Step 1 of 9</div><h2>1 문제: 서버가 묻는 질문</h2>
 <p class="eq">200 × 100 × 20 = 400,000점</p>
 <ul>
 <li>로봇 200대가 점 100개를 올리는 일을 20번 하면 점이 400,000개 쌓인다 (과제 예시).</li>
 <li>평면 목록(<a class="t" href="#term-flat">flat list</a>)은 질의(<a class="t" href="#term-query">query</a>)마다 점을 훑는다. 80 m에서 중앙값(<a class="t" href="#term-median">median</a>) 200,000번이다.</li>
 <li>왜: 점이 늘수록 질의가 느려진다. 그래서 점 대신 "어디를 방문했나"를 지도로 둔다.</li>
 </ul></section>
-<section class="step" id="s2"><div class="k">Step 2 of 8</div><h2>2 격자로 모자란 이유</h2>
+<section class="step" id="s2"><div class="k">Step 2 of 9</div><h2>2 격자로 모자란 이유</h2>
 <p>풀려는 질문: 지도를 격자(<a class="t" href="#term-grid">grid</a>)로 만들면 경기장이 커질 때 무엇이 커지나.</p>
 <table class="t"><caption>표 1. 방식마다 경기장이 커질 때 커지는 것 (80 m 예)</caption>
 <thead><tr><th>방식</th><th>고정하는 것</th><th>경기장이 커지면</th><th class="n">80 m 값</th></tr></thead><tbody>
@@ -59,7 +59,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>어느 쪽이든 경기장 크기가 비용에 들어온다. 이것이 교수 연구실 격자 방법의 한계다.</li>
 </ul>
 <p class="muted">출처: results/real/final/method.md 2절, results/real/bench/bench.csv (synthetic, 80 m, 기록 주기 2 s), DESIGN.md 3.2절.</p></section>
-<section class="step" id="s3"><div class="k">Step 3 of 8</div><h2>3 우리 생각: 필요한 곳만 쪼갠다</h2>
+<section class="step" id="s3"><div class="k">Step 3 of 9</div><h2>3 우리 생각: 필요한 곳만 쪼갠다</h2>
 <ol>
 <li>경기장 전체를 정사각형 노드(<a class="t" href="#term-node">node</a>) 하나로 시작한다. 이것이 루트(root)다.</li>
 <li>한 노드가 전부 방문했거나 전부 비었으면 그대로 둔다. 이것이 잎(<a class="t" href="#term-leaf">leaf</a>)이다.</li>
@@ -73,7 +73,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>왜: 큰 빈 땅과 다 훑은 땅은 노드 하나로 남는다. 노드 수가 넓이가 아니라 경계를 따른다.</li>
 </ul>
 <p class="muted">출처: DESIGN.md 3.3절 (최소 잎, 깊이, 노드 크기, 병합 규칙), 3.4절(예약 시작 값).</p></section>
-<section class="step" id="s4"><div class="k">Step 4 of 8</div><h2>4 그림 1: 경기장을 키우며 칸을 센다</h2>
+<section class="step" id="s4"><div class="k">Step 4 of 9</div><h2>4 그림 1: 경기장을 키우며 칸을 센다</h2>
 <p>풀려는 질문: 같은 크기의 방문 구역을 두고 경기장만 키우면 방식마다 칸이 몇 개가 되나.</p>
 <p class="muted">아래는 기본 상태(경기장 80 m, 쿼드트리)다. 버튼은 자바스크립트(JavaScript)를 켠 브라우저에서 작동한다. 이 그림은 설명용 값(Illustrative values)이다. 측정값이 아니다.</p>
 <div class="ctl jsonly"><span class="k">경기장 한 변</span><button type="button" data-a="10" aria-pressed="false">10 m</button><button type="button" data-a="20" aria-pressed="false">20 m</button><button type="button" data-a="40" aria-pressed="false">40 m</button><button type="button" data-a="80" aria-pressed="true">80 m</button><button type="button" data-a="160" aria-pressed="false">160 m</button><button type="button" data-a="320" aria-pressed="false">320 m</button></div><div class="ctl jsonly"><span class="k">나누는 방식</span><button type="button" data-m="grid" aria-pressed="false">촘촘한 격자</button><button type="button" data-m="g12" aria-pressed="false">학생 격자 n = 12</button><button type="button" data-m="qt" aria-pressed="true">쿼드트리</button></div>
@@ -91,7 +91,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>학생 격자 n = 12: 칸 수는 144로 같다. 대신 확대 창에서 칸 하나가 방문 구역보다 크다.</li>
 <li>쿼드트리: 경기장이 두 배일 때 빈 땅 노드가 3개 늘 뿐이다. 확대 창의 모양은 그대로다.</li>
 </ul></section>
-<section class="step" id="s5"><div class="k">Step 5 of 8</div><h2>5 그림 2: 질의 하나를 따라간다</h2>
+<section class="step" id="s5"><div class="k">Step 5 of 9</div><h2>5 그림 2: 질의 하나를 따라간다</h2>
 <p>풀려는 질문: 가장 가까운 빈 칸을 찾으려고 노드를 몇 개나 꺼내나.</p>
 <p class="muted">기본 상태는 탐색을 끝까지 마친 모습이다. "처음으로"를 누른 뒤 "다음 단계"를 눌러 따라간다. 10 m 경기장의 설명용 값(Illustrative values)이다.</p>
 <div class="ctl jsonly"><button type="button" id="bNext">다음 단계</button><button type="button" id="bAll">끝까지</button><button type="button" id="bReset">처음으로</button></div>
@@ -107,7 +107,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>한 노드를 꺼낼 때 자식 넷을 본다. 빈 칸이 없는 자식은 건너뛴다. 이 판단은 노드가 가진 요약 하나(a_min)로 한다.</li>
 <li>처음 꺼낸 빈 잎이 가장 가까운 빈 칸이다. 그 둘레 1.0 m를 예약한다.</li>
 </ul></section>
-<section class="step" id="s6"><div class="k">Step 6 of 8</div><h2>6 그림 3, 4: 측정한 비용과 메모리</h2>
+<section class="step" id="s6"><div class="k">Step 6 of 9</div><h2>6 그림 3, 4: 측정한 비용과 메모리</h2>
 <p>풀려는 질문: 저장된 벤치마크에서 비용과 메모리는 경기장 크기를 따라 늘었나.</p>
 <p><strong>결론: 같은 해상도의 격자는 경기장 넓이를 따라 는다. 쿼드트리는 40 m 이상에서 거의 일정하다.</strong></p>
 <figure>
@@ -132,7 +132,7 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>0.3125 m 해상도를 지키는 구조 중에서 연산과 메모리가 모두 평평한 것은 쿼드트리뿐이다.</li>
 <li>실제 실행(10 m, 150회) 질의당 노드는 중앙값 15에서 16개, 최대 45개다 (rq2_query_cost.md 표 4).</li>
 </ul></section>
-<section class="step" id="s7"><div class="k">Step 7 of 8</div><h2>7 한계</h2>
+<section class="step" id="s7"><div class="k">Step 7 of 9</div><h2>7 한계</h2>
 <ul>
 <li>비용 숫자는 합성 입력이다. 점은 로봇 200대, 20번, 번당 100개로 만든다.</li>
 <li>실제 점 기록이 있는 실행은 10 m뿐이다. 40 m 이상의 결과는 모두 벤치마크다.</li>
@@ -143,12 +143,28 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <li>이득의 길은 <code>q_map</code>이 페로몬(<a class="t" href="#term-pheromone">pheromone</a>) 갈래를 건너뛰는 효과로 보인다. 이 연결은 추정이다 (method.md 3절).</li>
 </ul>
 <p class="muted">출처: results/real/final/rq2_query_cost.md 4절, results/real/final/method.md 3절, STATUS.md 2026-11-17 줄.</p></section>
-<section class="step" id="s8"><div class="k">Step 8 of 8</div><h2>8 이 일과의 관계</h2>
+<section class="step" id="s8"><div class="k">Step 8 of 9</div><h2>8 이 일과의 관계</h2>
 <ul>
 <li>우리 방법 B가 이 쿼드트리 지도다. 세 선택지의 비교와 고른 이유는 <a href="design.html#s4">방법 설명 4절</a>에 있다.</li>
 <li>G1 판정(80 m, 통과)과 점수 결과는 <a href="results.html">발견 결과</a> 페이지에 있다.</li>
 <li>이 페이지가 보인 것은 서버 비용이 경기장을 따라 커지지 않는다는 점이다. 먹이를 더 모은다는 증거는 아니다.</li>
 </ul></section>
+<section class="step" id="s9"><div class="k">Step 9 of 9</div><h2>9 출처: 가져온 것과 우리 설계</h2>
+<p><strong>결론: 방법 B(발표의 Variant B)는 다른 논문의 방법을 그대로 옮긴 것이 아니다. 알려진 부품 위에 과제에 맞게 우리가 설계한 조합이다.</strong></p>
+<p class="muted">주의: "처음 제안한 방법"이라고 주장할 만큼의 문헌 조사(gap check)는 하지 않았다. 그래서 "우리가 설계했다"까지만 말한다.</p>
+<table class="t"><caption>표 5. 부품마다 출처와 우리 쪽</caption>
+<thead><tr><th>부품</th><th>출처</th><th>우리 쪽</th></tr></thead>
+<tbody>
+<tr><td>기본 로봇 행동: 탐색, 페로몬(<a class="t" href="#term-pheromone">pheromone</a>), 먹이 찾은 곳 기억(site fidelity), 5초 전환 규칙</td><td>중심지 먹이 찾기 알고리즘(<a class="t" href="#term-cpfa">CPFA</a>), Hecker와 Moses 2015</td><td>그대로 쓴다. 원래 코드는 고치지 않았다</td></tr>
+<tr><td>둥지에서 방문 기록을 올려 서버(<a class="t" href="#term-server">server</a>) 지도에 모은다</td><td><a class="t" href="#term-gcfa">GCFA</a> (교수 연구실 논문)</td><td>아이디어를 가져왔다. 기록량은 다르다 (20점, 25초마다 → 100점, 2초마다)</td></tr>
+<tr><td>쿼드트리(<a class="t" href="#term-quadtree">quadtree</a>) 자료 구조</td><td>오래된 교과서 자료 구조</td><td>일반 도구로 쓴다</td></tr>
+<tr><td>목표 고르기: 가장 가까운, 방문하지 않았고 예약되지 않은 칸</td><td>없음. GCFA는 방문 수가 가장 적은 3×3 칸 묶음을 고른다</td><td><strong>우리 설계</strong></td></tr>
+<tr><td>방문 횟수 대신 마지막 방문 시각으로 갈 수 있는지 판단</td><td>없음</td><td><strong>우리 설계</strong></td></tr>
+<tr><td>예약(<a class="t" href="#term-reservation">reservation</a>): 답 둘레 1.0 m, 60초</td><td>없음. GCFA와 적응형 반발 페로몬 군집화(<a class="t" href="#term-arpc">ARPC</a>) 모두 없다</td><td><strong>우리 설계</strong></td></tr>
+<tr><td>지도를 페로몬보다 먼저, 50 % 확률로 쓴다</td><td>없음. GCFA는 정보가 없을 때만 지도를 쓴다</td><td><strong>우리 설계</strong> (조정 실험으로 정했다)</td></tr>
+<tr><td>경기장 크기마다 서버 비용을 잰다</td><td>GCFA가 앞으로 할 일로 남겼다</td><td><strong>우리가 쟀다</strong> (Step 6)</td></tr>
+</tbody></table>
+<p class="muted">출처: research/applied_vs_not.md 1절, paper_report/main.tex 2절과 3절.</p></section>
 </div>
 
 <div class="pager"><a href="index.html">← 개요(overview)</a><a href="design.html">방법 설명(design)</a></div>
@@ -169,6 +185,8 @@ tr.sel td{background:var(--secondary);font-weight:500}
 <dt id="term-merge">병합(merge)</dt><dd>네 자식이 모두 방문된 잎이면 부모 잎 하나로 바꾸는 규칙이다.</dd>
 <dt id="term-bestfirst">최선 우선 탐색(best-first search)</dt><dd>목표에 가장 가까운 후보를 먼저 꺼내는 탐색이다.</dd>
 <dt id="term-reservation">예약(reservation)</dt><dd>서버가 어떤 칸을 일정 시간 다른 로봇에게 주지 않는 표시다.</dd>
+<dt id="term-cpfa">중심지 먹이 찾기 알고리즘(central-place foraging algorithm, CPFA)</dt><dd>개미를 흉내 낸 기본 알고리즘이다. 무작위 탐색, 페로몬, 먹이 찾은 곳 기억으로 움직인다.</dd>
+<dt id="term-arpc">적응형 반발 페로몬 군집화(Adaptive Repulsive Pheromone Clustering, ARPC)</dt><dd>방문한 점을 군집으로 묶고, 모든 군집 밖으로 로봇을 보내는 교수 연구실 방법이다.</dd>
 <dt id="term-pheromone">페로몬(pheromone)</dt><dd>먹이를 찾은 곳을 알리는 가상 신호다. 서버가 목록으로 가진다.</dd>
 </dl></section>
 </div>
