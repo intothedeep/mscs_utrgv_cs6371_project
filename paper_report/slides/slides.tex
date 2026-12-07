@@ -263,7 +263,7 @@ Runs & 300 & 300 \\
 \begin{frame}[t]{Primary set: random and powerlaw improve}
 \vspace{-2mm}
 \begin{center}
-\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{s3_boxplot.png}
+\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{figures/s3_boxplot_slide.png}
 
 \small random $+2.64\pc$ \textbf{improves} \quad powerlaw $+12.58\pc$ \textbf{improves} \quad clustered $+6.43\pc$ \textbf{not resolved}
 \end{center}
@@ -293,9 +293,9 @@ Small nest & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & \textb
 %% 11 Cost
 \begin{frame}[t]{Server cost at an 80 m arena: 133 against 582,088 operations}
 \begin{center}
-\includegraphics[width=\textwidth,height=6.1cm,keepaspectratio]{cost_vs_arena.png}
+\includegraphics[width=\textwidth,height=6.1cm,keepaspectratio]{figures/cost_ops_slide.png}
 \end{center}
-\small At 80 m: quadtree 133 operations, equal-resolution grid 582,088.
+\small Synthetic input. Quadtree 133 to 141 operations while the arena area grows 16 times.
 \note{The cost test passed on all three lines at an 80 m arena with 400,000 points. Line 1 asks for at most 4,000 operations per query, and the quadtree took a median of 133. The quadtree used 157,456 bytes against 524,288 bytes for the fine grid. When the arena area grows 16 times, the quadtree median grows from 133 to 141 operations. The input is synthetic, real runs exist at 10 m only, and only 80 m was judged.}
 \end{frame}
 
