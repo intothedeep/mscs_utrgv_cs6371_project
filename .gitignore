@@ -27,3 +27,11 @@ x_deprecated/deprecated_01_pheromone/mock/runs/
 # pre-D-087 builds whose CMake caches name the old p2_assigned_informed_search/ path
 /x_build_baseline_oldpath/
 /x_build_ours_oldpath/
+# LaTeX build intermediates (rules/writing/latex.md §12)
+/paper_report/*.aux
+/paper_report/*.log
+/paper_report/*.out
+/paper_report/*.fls
+/paper_report/*.fdb_latexmk
+/paper_report/*.xdv
+/paper_report/*.toc

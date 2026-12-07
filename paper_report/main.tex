@@ -1,0 +1,924 @@
+% Submission report, CSCI 6371 Final Project 2.
+% Build: latexmk -C && latexmk -xelatex main.tex (XeLaTeX, see .latexmkrc).
+% Source comments: "% src:" gives the saved file and key behind each number.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=0.7in,columnsep=0.25in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{figkit} % float, caption, graphicx, xcolor, tikz, flow styles
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\setcounter{secnumdepth}{3}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\emergencystretch}{2em}
+
+% One name for one set: "control arm" and "map arm" (labelled cpfa and qmap in the plots).
+\newcommand{\ci}[2]{[$#1$ to $#2$]}
+\newcommand{\pc}{\,\%}
+\newcommand{\tabfont}{\footnotesize}
+\newcommand{\code}[1]{\texttt{#1}}
+\crefname{appendix}{Appendix}{Appendices}
+
+% thebibliography without its own unnumbered heading, so References is a numbered section.
+\makeatletter
+\renewenvironment{thebibliography}[1]
+  {\list{\@biblabel{\@arabic\c@enumiv}}%
+     {\settowidth\labelwidth{\@biblabel{#1}}%
+      \leftmargin\labelwidth \advance\leftmargin\labelsep
+      \usecounter{enumiv}\let\p@enumiv\@empty
+      \renewcommand\theenumiv{\@arabic\c@enumiv}\small}%
+   \sloppy\clubpenalty4000 \@clubpenalty\clubpenalty \widowpenalty4000 \sfcode`\.\@m}
+  {\def\@noitemerr{\@latex@error{Empty `thebibliography' environment}\@ehc}\endlist}
+\makeatother
+
+\title{Informed Search with a Region Quadtree Visit Map\\for Central-Place Foraging Robot Swarms}
+\author{CSCI 6371 Final Project 2 submission\\Author name and student ID: to be added}
+\date{2026/12/08}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Robots that forage with the central-place foraging algorithm (CPFA) share pheromone waypoints through a server.
+Clustered food is visited many times and other ground is not visited.
+A server that stores every visited point must scan 400,000 points per returning robot in the task example.
+We store visited ground in a region quadtree with availability summaries and a reservation.
+The server returns the nearest available cell as a search target.
+The test arena is 10 m by 10 m with 24 robots and 256 resources.
+Over 50 paired seeds, the map arm collected $+2.64\pc$ (random food) and $+12.58\pc$ (powerlaw food) more items than the control arm.
+Both 95 \% intervals lie above 0.
+Clustered food gave $+6.43\pc$ with the interval $-3.18$ to $+17.98$, which is not resolved.
+With a nest of 0.25 m radius, only clustered food improved.
+The gain sits on seeds where the control arm collapses under pheromone recruitment.
+At an 80 m arena, one query takes a median of 133 operations, against 582,088 for a grid at the same cell size.
+In the primary set, 97 \% of map trips switch to search before they reach the target.
+\end{abstract}
+
+%% ---------------------------------------------------------------
+\section{Introduction}\label{sec:intro}
+We built a server-side visit map for robot swarms that forage with the CPFA.
+The map is a region quadtree with availability summaries and a reservation.
+It answers a query in a median of 133 operations at an 80 m arena.
+A grid with the same cell size needs 582,088 operations.
+% src: results/real/bench/bench.csv rows B and grid_eq, arena 80, rec 2
+In the 10 m arena of the task, the map arm collected $+2.64\pc$ more items on random food and $+12.58\pc$ more on powerlaw food.
+% src: results/real/S3/improvement.csv rows random, powerlaw
+Each figure is a mean over 50 paired seeds, compared with the original CPFA.
+The 95 \% interval excludes 0 in both cases.
+On clustered food the gain was $+6.43\pc$ and the interval includes 0.
+\Cref{sec:causes} gives the causes we found.
+
+\subsection{The foraging task}
+The CPFA is inspired by the foraging of ant colonies \cite{handout}.
+A swarm forages for resources in an unknown environment.
+It delivers them to a central collection zone.
+A robot leaves the zone and searches at random.
+After a find, it creates a virtual pheromone waypoint.
+The waypoint depends on the density of resources around the find.
+The robot shares the waypoint with the central server on its return.
+At the zone, a robot picks its next target.
+The choices are a shared pheromone waypoint, its last find (site fidelity), or a new random search \cite{handout}.
+% src: S-IS-1
+
+\subsection{The visited-location problem}
+Pheromone waypoints draw robots to clustered resources.
+The locations of clustered resources are visited many times.
+Other locations are never visited.
+The task asks how robots can find resources in those locations quickly \cite{handout}.
+If robots share their visited locations, the count grows with robots and trips.
+The handout gives an example.
+There are 200 robots.
+Each robot records a location every 5 s and remembers at most 100.
+After one trip of all robots, the server holds 20,000 locations.
+With 20 trips on average, it holds 400,000.
+The server must iterate over this number for each robot that returns \cite{handout}.
+% src: S-IS-1
+
+The handout sets two tasks.
+Task 1 is to organize the locations so the server finds an unvisited location or region faster.
+The handout suggests clusters of different sizes.
+It also suggests fewer recorded locations that still separate visited from unvisited ground.
+Task 2 is to compare the new algorithm with the original CPFA in three resource distributions.
+The distributions are random, powerlaw, and clustered.
+\Cref{tab:task} lists the settings.
+The comparison uses box plots of 50 runs per distribution and the percent improvement in collected resources \cite{handout}.
+
+\begin{table}[t]
+\centering\tabfont
+\begin{tabular}{@{}lr@{}}
+\toprule
+Size of the arena (m) & $10 \times 10$ \\
+\midrule
+Radius of the collection zone (m) & 0.25 \\
+\midrule
+Number of resources & 256 \\
+\midrule
+Resource distributions & random, powerlaw, clustered \\
+\midrule
+Number of robots & 24 \\
+\midrule
+Foraging time (minutes) & 12 \\
+\midrule
+Runs in each distribution & 50 \\
+\bottomrule
+\end{tabular}
+\caption{Experimental configuration of the task. Why: every run in this report uses it.}\label{tab:task}
+% src: S-IS-1 Table 1
+\end{table}
+
+\subsection{Contents}
+\Cref{sec:prior} reviews prior work.
+\Cref{sec:limits} states its limits.
+\Cref{sec:method} describes our method.
+\Cref{sec:setup} describes the experiment.
+\Cref{sec:results} gives the results.
+\Cref{sec:causes} explains the cells that did not improve.
+\Cref{sec:fail} lists the attempts that did not help.
+\Cref{sec:concl} states what holds and what does not.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=5mm, every node/.append style={font=\scriptsize}]
+  \node[flowbox, text width=2.2cm] (q) {\textbf{Question}\\ Which ground have robots not searched?};
+  \node[flowalt, text width=2.2cm, right=of q] (p) {\textbf{Prior work}\\ Grid cells grow with arena size};
+  \node[flownew, text width=2.2cm, right=of p] (m) {\textbf{Method}\\ Quadtree map and reservation};
+  \node[flowbox, text width=2.2cm, right=of m] (e) {\textbf{Evaluation}\\ 300 paired runs per set, 3 food layouts};
+  \node[flowbox, text width=2.2cm, right=of e] (r) {\textbf{Results}\\ Items collected and server cost};
+  \node[flowbox, text width=2.2cm, right=of r] (c) {\textbf{Causes}\\ One memo for each cell without gain};
+  \foreach \a/\b in {q/p,p/m,m/e,e/r,r/c} \draw[flowarrow] (\a) -- (\b);
+\end{tikzpicture}
+\flowlegend
+\caption{Core flow of the report. Why: it shows the path from the question to the causes of non-improving cells.}\label{fig:flow}
+\end{figure*}
+
+%% ---------------------------------------------------------------
+\section{Prior work}\label{sec:prior}
+
+\subsection{The CPFA and its lineage}
+Hecker and Moses model the CPFA on seed-harvester ants \cite{cpfa}.
+A genetic algorithm (GA) tunes seven parameters.
+They cover memory, communication, and movement.
+The paper reports a twofold gain on clustered resources.
+The gain is for a set evolved for clustered resources, compared with a set evolved for random resources.
+The parameters therefore depend on the resource distribution \cite{cpfa}.
+% src: S-LL-1
+The multiple-place foraging algorithm (MPFA) places four nests and sends each robot to the nearest one.
+It reports a foraging rate up to 66\pc{} higher with 64 robots.
+It reports a search time up to 34\pc{} lower with 4 robots \cite{mpfa}.
+% src: S-LL-3, S-LP-5 (summary read, numbers not read in place)
+Dynamic depots move the nest to the centroid of recent finds \cite{depots}.
+The assignment fixes one collection zone, so we do not use these ideas.
+
+\subsection{Grid memory of visited ground}
+The handout says that one of the professor's MS students shows a grid-based method.
+The handout names no paper.
+We take the Grid-Based Complete Foraging Algorithm (GCFA) as this method \cite{gcfa}.
+We base this on the authors and on the content, and we treat it as an inference.
+A second write-up of the same method is cited as a 2025 workshop paper.
+We did not find or read it \cite{gcfa2025}.
+% src: S-IS-2, S-IS-3, research/informed_search_survey.md section 1
+
+In GCFA, a robot keeps a queue of 20 positions and logs one every 25 s.
+It uploads them at the nest.
+The server keeps one counter per cell of an $n \times n$ grid.
+Memory is $O(n^2)$.
+A robot in uninformed walk gets the $3 \times 3$ block with the lowest summed count.
+It visits a random point in each of the nine cells, counter-clockwise, with a spiral search in each \cite{gcfa}.
+% src: S-LP-1
+The tests use 16 robots in a 14 m by 14 m arena with 16 to 80 resources.
+The metric is the time to collect all resources.
+On random food with 48 resources, GCFA used 33\pc{} less time than the CPFA.
+On powerlaw food it used 14\pc{} less.
+On clustered food the paper reports no difference \cite{gcfa}.
+At 10 m by 10 m with random food, GCFA took 1541 s against 2165 s for the CPFA.
+
+\subsection{Clusters of visited points and spirals}
+The Adaptive Repulsive Pheromone Clustering method (ARPC) records a point every 2 s, at most 50 per robot.
+The nest groups the points with density-based spatial clustering of applications with noise (DBSCAN).
+Each cluster is a center and a radius.
+The target is the first of up to 1000 random candidates outside all clusters \cite{arpc}.
+% src: S-IS-4
+For the last 10\pc{} of resources, ARPC took 703.7 s on random food against 900.8 s for GCFA.
+On clustered food it took 593.8 s against 680.7 s.
+On powerlaw food it took 1021.1 s against 774.8 s \cite{arpc}.
+The paper places the gain after 60\pc{} or 80\pc{} of resources are collected (page 9).
+Its conclusion says the gains are not limited to the end (page 12).
+We could not reconcile the two statements \cite{arpc}.
+% src: S-LP-2 [CONFLICT]
+
+The Multiple-Distributed Bidirectional Spiral Algorithm (MDBSA) splits the arena into equal square regions.
+The server assigns robots to regions and each region has one spiral path \cite{mdbsa}.
+With delivery to one central server, it collected about 30.4\pc{} fewer resources than a deterministic spiral algorithm in one test.
+That version also had the highest collision time in all three tests.
+The authors write that delivering to the center is a major issue \cite{mdbsa}.
+% src: S-LP-3 Exp. 3, pp. 229-231
+
+%% ---------------------------------------------------------------
+\section{Limits of prior work}\label{sec:limits}
+
+\subsection{Cost of a flat list}
+A server that keeps every visited point scans all of them for each query.
+In the handout example, that is up to 400,000 points per returning robot \cite{handout}.
+Our benchmark uses the same input: 200 robots, 20 trips, and 100 points per trip.
+A flat list took a median of 200,000 operations per query and 4,800,000 bytes, at every arena size.
+% src: results/real/bench/bench.csv rows flat
+
+\subsection{Grid cells grow with the arena}
+The handout states the limit of the grid method.
+The cell of the grid is large when the arena is large, and this affects performance \cite{handout}.
+Grid cell side is the arena side divided by $n$.
+GCFA does not print a value for $n$ \cite{gcfa}.
+We assumed $n = 12$ for the comparison.
+At an 80 m arena, this gives a cell side of 6.65 m.
+The robot's sensing radius is 0.13 m.
+% src: results/real/bench/bench.csv row grid12 region_side_m 6.6525 ; DESIGN.md section 3.6 (n = 12 is an assumption, research/applied_vs_not.md B2)
+A grid at the same cell size as our map (about 0.313 m) needs 255 cells per side, or 65,025 counters, at 80 m.
+Its query cost then follows the arena area.
+At an 80 m arena it took a median of 582,088 operations and 260,100 bytes.
+% src: results/real/bench/bench.csv row grid_eq arena 80 ; method.md section 2 (255 squared)
+
+\subsection{Failures that the authors report}
+GCFA reports that the CPFA did as well or better in clustered environments.
+Cells near resource clusters collect high counts, so they are chosen less often.
+Robots went to empty corners instead of staying at known clusters.
+Choosing cells needs $O(n^2)$ time, and the authors list the trade-off between cell count and cost as future work \cite{gcfa}.
+% src: S-LP-1 PDF p. 7
+On the last 10\pc{} of clustered food, GCFA took 680.7 s and the CPFA 593.5 s \cite{gcfa}.
+ARPC loses on powerlaw food because isolated resources near dense clusters fall inside repulsive zones.
+ARPC prints no runtime or complexity numbers \cite{arpc}.
+% src: S-LP-2 Section 6.2
+
+\subsection{Mismatch with the task}
+Both lab papers measure the time to collect all of 16 to 80 resources.
+The task counts items collected in 12 minutes out of 256, and each pickup respawns one resource.
+The CPFA spends about half of its time on the last 12\pc{} of resources \cite{arpc}.
+In our setting no last 12\pc{} exists, so their reported gains may not carry over.
+This is an inference.
+% src: S-LP-2 p. 9 ; method.md section 2 (respawn)
+Last, the vendor repository ships one 10 m parameter set, for random food.
+Evolved parameters depend on the distribution \cite{cpfa}.
+Both of our arms use this one set, which may fit random food best (inference).
+% src: research/informed_search_survey.md section 4 ; research/applied_vs_not.md A21
+
+%% ---------------------------------------------------------------
+\section{Our method}\label{sec:method}
+
+\subsection{Design}
+The CPFA sends a robot without information to a random wall point.
+The robot does not know which ground other robots searched.
+Our map gives the robot a target in ground that is not yet visited.
+\Cref{fig:method} shows the map and one trip.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[c]{0.40\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.append style={font=\scriptsize}]
+  \fill[black!25] (1.6,2.4) rectangle (3.2,3.2);
+  \fill[black!25] (2.4,2.0) rectangle (3.2,2.4);
+  \fill[black!25] (2.8,1.6) rectangle (3.2,2.0);
+  \fill[black!25] (1.6,0.8) rectangle (3.2,1.6);
+  \fill[black!25] (2.4,0) rectangle (3.2,0.8);
+  \draw[thick] (0,0) rectangle (3.2,3.2);
+  \draw (1.6,0) -- (1.6,3.2);
+  \draw (0,1.6) -- (3.2,1.6);
+  \draw (2.4,1.6) -- (2.4,3.2);
+  \draw (1.6,2.4) -- (3.2,2.4);
+  \draw (2.8,1.6) -- (2.8,2.4);
+  \draw (2.4,2.0) -- (3.2,2.0);
+  \draw (2.4,0) -- (2.4,1.6);
+  \draw (1.6,0.8) -- (3.2,0.8);
+  \node at (0.8,0.8) {5 m leaf};
+  \node at (0.8,2.4) {5 m leaf};
+  \node at (2.0,1.95) {2.5 m};
+  \node at (2.0,0.4) {};
+  \draw[<->] (0,-0.25) -- (3.2,-0.25) node[midway,below] {root cell, 10 m};
+  \fill[black!25] (0.3,-1.15) rectangle (0.7,-0.85);
+  \draw (0.3,-1.15) rectangle (0.7,-0.85);
+  \node[anchor=west] at (0.8,-1.0) {visited, not available};
+  \draw (0.3,-1.65) rectangle (0.7,-1.35);
+  \node[anchor=west] at (0.8,-1.5) {never visited, available};
+\end{tikzpicture}
+
+(a) Quadtree cells (three levels drawn)
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\textwidth}
+\centering
+\begin{tikzpicture}[node distance=3mm, every node/.append style={font=\scriptsize}]
+  \node[flowbox, text width=6.2cm] (a) {1. Upload buffer of visited points (at most 100) at the nest};
+  \node[flownew, text width=6.2cm, below=of a] (b) {2. Query: nearest available cell, skipping subtrees with $a_{\min} > t_{\text{now}}$};
+  \node[flownew, text width=6.2cm, below=of b] (c) {3. Reserve cells within 1.0 m of the answer for 60 s};
+  \node[flowbox, text width=6.2cm, below=of c] (d) {4. Drive toward the target cell center, vendor switch test every 5 s};
+  \node[flowbox, text width=6.2cm, below=of d] (e) {5. Search, then return to the nest and deliver};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e} \draw[flowarrow] (\s) -- (\t);
+\end{tikzpicture}
+
+(b) One trip, server calls shaded blue
+\end{minipage}
+\caption{Region quadtree and one trip. Why: ground never visited or fully visited stays one large node, so memory follows the visited boundary.}\label{fig:method}
+% src: method.md Figures 1 and 2 ; DESIGN.md section 3.1 (schematic, runs use 5 levels from 10 m to 0.3125 m)
+\end{figure*}
+
+\subsection{Server structure}
+The map is a region quadtree \cite{quadtree}.
+The root cell is the 10 m arena.
+A cell splits into four equal quadrants when robots visit part of it.
+The smallest cell is 0.3125 m, which is near the 0.13 m sensing radius.
+Depth is 5 at a 10 m arena and 8 at an 80 m arena.
+% src: method.md section 3.1
+Each node takes 16 bytes.
+It holds the index of its first child, the time of the last visit, the end time of a reservation, and $a_{\min}$.
+Here $a_{\min}$ is the smallest time at which any cell below the node becomes available.
+Four sibling leaves that are all unavailable for good merge into their parent.
+An insert descends from the root to the smallest leaf and costs $O(\text{depth})$.
+The robot logs a point every 2 s while searching.
+
+\subsection{Availability and reservation}
+A cell has the availability time $\max(t_{\text{last}} + T_{\text{stale}}, t_{\text{res}})$.
+Here $t_{\text{last}}$ is the last visit and $t_{\text{res}}$ is the end of a reservation.
+A cell is available when this time is not later than now.
+We set $T_{\text{stale}}$ to infinity, so a visited cell never becomes available inside a run.
+We estimate that a cell refills about once per 2,900 s through respawn, against a run of 720 s (inference).
+% src: method.md section 3.3 ; DESIGN.md section 3.1 step 3
+The query returns the available cell nearest to the robot.
+It skips every subtree whose $a_{\min}$ is later than now.
+Ties go to the lowest row and then the lowest column.
+The server then reserves every smallest cell within 1.0 m of the answer for 60 s.
+If no cell is available, the robot uses the vendor random wall point.
+
+\subsection{Robot side and tuned settings}
+Four settings were tuned.
+\begin{itemize}\itemsep0pt
+\item \code{QMap} is 0.5. A robot without site fidelity takes the map target with this probability, before the pheromone branch.
+\item \code{SwitchWithin} is 1000. The vendor switch test to search runs on the whole outbound leg.
+\item \code{RHalo} is 0.6 m. At a pickup, buffered visit points within this radius are dropped.
+\item \code{TRes} is 60 s, the reservation time.
+\end{itemize}
+% src: method.md sections 3.4 and 4
+The halo clears only the robot's own buffer since its last upload.
+Points that other robots uploaded near the find stay in the map.
+With the informed search switched off, the code is meant to run as the vendor code.
+We test this in \Cref{sec:setup}.
+
+\subsection{What the map target does as built}\label{sec:built}
+The design text planned for a robot to drive to the target.
+The frozen arm does not do this.
+The vendor switch test runs every 5 s with probability 0.723 per test.
+At 16 cm/s a robot covers about 0.8 m between tests (inference).
+In set S3 with clustered food, a map arm run makes 171.48 queries on average.
+Of these, 166.24 end in a switch to search on the way, which is 97\pc{}.
+Only 4.84 end in an arrival.
+% src: results/real/S3/root_cause_numbers.json trip_table.S3|qmap|clustered ; results/reviews/project_end_architect.md section 3.1
+After the first departure, the target is reached on 0.26\pc{}, 0.52\pc{}, and 0.71\pc{} of rows in random, powerlaw, and clustered food.
+Across all six cells of both sets, the range is 0.26\pc{} to 1.10\pc{}.
+% src: results/real/S4/root_cause_random.md Table 1 ; root_cause_powerlaw.md Table 1 ; root_cause_clustered.md Table 1 ; project_end_architect.md section 1.2
+So the target gives a heading and not a destination.
+The reservation then acts at the query, because it changes the answers for the next robots.
+The \code{QMap} draw also makes the robot skip the pheromone branch.
+In the code, the pheromone routine returns early when a map target is taken.
+% src: results/reviews/project_end_architect.md sections 1.2 and 3.1 (CPFA_controller.cpp lines 584 and 850)
+
+%% ---------------------------------------------------------------
+\section{Experimental setup}\label{sec:setup}
+
+\subsection{Arms}
+The experiment has three arms.
+The vendor arm is the professor's code without changes.
+The control arm is our build with the informed search switched off.
+The map arm is our build with the frozen settings.
+The vendor arm ran only in the invariance check.
+In 15 of 15 pairs, the vendor and control runs gave equal results.
+These runs used a clean build and the 0.25 m experiment-file nest.
+% src: results/real/S0v2/invariance.json ; results/reviews/project_end_architect.md section 2
+No vendor arm ran inside the two evaluation sets.
+The control arm of the second set, which uses another nest value, has no vendor pair.
+A diff shows four added random-stream calls, all inside the informed-search branch.
+So the control arm stands for the vendor code on the tested scope, and we do not state more.
+
+\subsection{Evaluation sets}
+\Cref{tab:sets} lists the two evaluation sets.
+Set S3 is the pre-registered primary set.
+Set S4 is a sensitivity set.
+The reason is that the code multiplies the nest radius of the experiment file by 1.82.
+So the handout value of 0.25 m has two readings.
+S3 keeps 0.25 m in the file and gives a code radius of 0.456 m.
+S4 sets 0.137 m in the file and gives a code radius of about 0.25 m.
+We lead with S3 because it was chosen before any result existed.
+Leading with the better-looking set would choose the primary set after seeing results.
+S4 is shown beside it and does not replace an S3 verdict.
+The nest radius also sets the food exclusion zone, so layouts differ between S3 and S4.
+We compare numbers within a set only.
+% src: results/real/final/method.md section 5.1 ; prereg/S3_eval.json set_role ; prereg/S4_eval.json set_role ; DECISIONS.md D-084
+
+\begin{table}[t]
+\centering\tabfont
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & S3 (primary) & S4 (sensitivity) \\
+\midrule
+Nest radius in file (m) & 0.25 & 0.137 \\
+\midrule
+Code radius (m) & 0.456 & about 0.25 \\
+\midrule
+Seeds & 2001 to 2050 & 2001 to 2050 \\
+\midrule
+Runs & 300 & 300 \\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation sets. Each has 3 distributions, 2 arms, and 50 paired seeds. Why: the two sets differ only in nest radius.}\label{tab:sets}
+% src: results/real/final/method.md sections 5 and 5.1
+\end{table}
+
+\subsection{Tuning}
+We tuned on separate seeds.
+Eight configurations of the map arm ran against the control arm on seeds 1001 to 1010 for random food and 1001 to 1030 for powerlaw and clustered food.
+All 630 planned runs were usable.
+The factors were the halo radius (0 or 0.6 m), the map probability (0 or 0.5), and the reservation time (60 or 120 s).
+\code{SwitchWithin} was fixed at 1000 after a screen of four candidates (\Cref{sec:fail}).
+The best score summed over the three distributions chose one configuration.
+It has halo radius 0.6 m, map probability 0.5, and reservation time 60 s.
+Tuning seeds carry no claim.
+The claim comes from seeds 2001 to 2050.
+% src: results/real/S2/S2_verdict.json (pick, gate.n_cells_usable 630 of 630, gate.expansion) ; results/real/S2/S2_memo.md section 3 (seeds) ; results/real/final/method.md section 4
+
+\subsection{Metric and pre-registration}
+The metric is the number of items collected at 720 s.
+Improvement is $100 \times (\bar{x}_{\text{map}} - \bar{x}_{\text{control}}) / \bar{x}_{\text{control}}$ in percent.
+The means run over paired seeds, with the same 50 seeds in both arms.
+The interval is a 95 \% percentile bootstrap over the seed index with 10,000 resamples.
+One rule gives the word for each distribution.
+\emph{Improves} means the low end of the interval is above 0.
+\emph{Worse} means the high end is below 0.
+\emph{Not resolved} means neither.
+Each distribution has its own interval, with no adjustment across distributions.
+Wilcoxon $p$ values are for reference only.
+The rule and the criteria were fixed before any S3 run.
+% src: results/real/final/method.md section 5 ; prereg/S3_eval.json ; results/real/S3/verdict.json multiplicity_line
+
+%% ---------------------------------------------------------------
+\section{Results}\label{sec:results}
+
+\subsection{Foraging in the primary set}
+In S3, random and powerlaw food improved, and clustered food was not resolved.
+No distribution was worse.
+\Cref{tab:forage} gives the numbers and \Cref{fig:s3box} shows the 50 seeds of each arm.
+On random food the map arm collected 212.34 items against 206.88, or $+2.64\pc$.
+The low end of the interval is $+0.19\pc$.
+The Wilcoxon $p$ is 0.10, so this is a narrow result.
+On powerlaw food it collected 188.06 items against 167.04, or $+12.58\pc$.
+The Wilcoxon $p$ is 0.016 and the Holm-adjusted $p$ is 0.048.
+On clustered food it collected 132.12 items against 124.14, or $+6.43\pc$.
+The interval is $-3.18$ to $+17.98$.
+The design could resolve a difference of 19.97 items on clustered food at 50 pairs.
+The observed difference was 7.98 items.
+% src: results/real/S3/improvement.csv ; results/real/S3/verdict.json statistics (wilcoxon_p, holm_p, detectable_diff)
+\Cref{fig:s3diff} shows the paired differences.
+The mean differences are $+5.46$, $+21.02$, and $+7.98$ items, with the intervals shown in the figure.
+
+\begin{table*}[t]
+\centering\tabfont
+\begin{tabular}{@{}llrrrll@{}}
+\toprule
+Set & Distribution & Control mean & Map mean & Improvement (\%) & 95 \% interval (\%) & Word \\
+\midrule
+S3 & random & 206.88 & 212.34 & $+2.64$ & \ci{+0.19}{+6.33} & improves \\
+\midrule
+S3 & powerlaw & 167.04 & 188.06 & $+12.58$ & \ci{+2.92}{+24.36} & improves \\
+\midrule
+S3 & clustered & 124.14 & 132.12 & $+6.43$ & \ci{-3.18}{+17.98} & not resolved \\
+\midrule
+S4 & random & 62.50 & 62.80 & $+0.48$ & \ci{-4.65}{+5.75} & not resolved \\
+\midrule
+S4 & powerlaw & 71.80 & 70.98 & $-1.14$ & \ci{-8.55}{+7.00} & not resolved \\
+\midrule
+S4 & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & improves \\
+\bottomrule
+\end{tabular}
+\caption{Items collected at 720 s, mean of 50 paired seeds, and improvement of the map arm over the control arm. Why: the interval decides the word.}\label{tab:forage}
+% src: results/real/S3/improvement.csv ; results/real/S4/improvement.csv (cross-checked with results/real/final/index.html sections 1 and 4)
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/s3_boxplot.png}
+\caption{Items collected at 720 s in set S3, 50 seeds per arm (cpfa is the control arm, qmap the map arm). Why: the verdict rule reads the interval above each pair.}\label{fig:s3box}
+% src: results/real/S3/fig_boxplot_3dist.png
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/s3_paired_diff.png}
+\caption{Mean paired difference in items, map minus control, in set S3 with 95 \% intervals. Why: the verdict reads the paired difference.}\label{fig:s3diff}
+% src: results/real/S3/fig_paired_diff.png
+\end{figure*}
+
+\subsection{Foraging with the smaller nest}
+In S4, only clustered food improved.
+\Cref{fig:s4box} shows the box plots.
+Random food gave $+0.48\pc$ and powerlaw food gave $-1.14\pc$.
+Both are not resolved.
+Clustered food gave $+11.41\pc$ with the interval $+3.73$ to $+20.05$.
+The Wilcoxon $p$ is 0.0097 and the Holm-adjusted $p$ is 0.029.
+The word changes in all three distributions between S3 and S4.
+Control arm means fall from 206.88 to 62.50 on random food, from 167.04 to 71.80 on powerlaw food, and from 124.14 to 91.00 on clustered food.
+% src: results/real/S4/improvement.csv ; results/real/S4/verdict.json statistics ; results/real/S4/sensitivity_note.md section 0
+The S4 result was not used to change any S3 verdict.
+The S4 paired differences are in \Cref{app:stats}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/s4_boxplot.png}
+\caption{Items collected at 720 s in set S4, 50 seeds per arm. Why: it shows the smaller nest beside \Cref{fig:s3box}.}\label{fig:s4box}
+% src: results/real/S4/fig_boxplot_3dist.png
+\end{figure*}
+
+\subsection{Server cost}
+The cost test (called G1) passed on all three lines.
+It was judged at an 80 m arena with 400,000 points.
+\Cref{tab:cost} gives the values.
+Line 1 asks for at most 4,000 operations per query, which is 1\pc{} of a flat scan of 400,000.
+The quadtree took a median of 133.
+Line 2 asks for a lower cost than the grid at equal resolution.
+That grid took 582,088.
+Line 3 asks for less memory than the fixed fine grid.
+The quadtree used 157,456 bytes against 524,288 bytes.
+The stored ratio of the quadtree median to the flat median is 0.000665.
+% src: results/real/bench/G1_verdict.json lines, G1, reported_not_judged.b_median_over_flat_median_at_judged_arena ; results/real/bench/bench.csv
+The assumed student grid with $n = 12$ is cheaper in memory.
+It used 576 bytes and 1,156 operations, but its cells are 6.65 m wide.
+The quadtree took fewer operations than this grid, 133 against 1,156, and used more memory.
+
+\begin{table}[t]
+\centering\tabfont
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Structure at 80 m & Operations & Bytes \\
+\midrule
+Flat list & 200,000 & 4,800,000 \\
+\midrule
+Student grid, $n = 12$ (assumed) & 1,156 & 576 \\
+\midrule
+Student grid, equal resolution & 582,088 & 260,100 \\
+\midrule
+Fine grid, 0.3125 m cells & 12,321 & 524,288 \\
+\midrule
+Quadtree (ours) & 133 & 157,456 \\
+\bottomrule
+\end{tabular}
+\caption{Median operations per query and memory at an 80 m arena. Why: this is the arena where the cost test was judged.}\label{tab:cost}
+% src: results/real/bench/bench.csv rows flat, grid12, grid_eq, A, B at arena 80, rec 2, synthetic
+\end{table}
+
+\Cref{fig:cost} and \Cref{tab:arena} show the cost when the arena grows.
+The input is synthetic, with the visited area held constant.
+When the arena area grows 16 times, from 80 m to 320 m side, the quadtree median grows from 133 to 141 operations.
+That is $+6\pc$.
+The equal-resolution grid grows 16.2 times.
+The quadtree memory grows from 157,456 to 157,968 bytes.
+The fine grid memory grows 16 times.
+The extra 4 operations for each doubling of the side fit one more tree level.
+% src: results/real/final/rq2_numbers.json bench.table.rec2, bench.arena_contrast_const_visited.rec2 ; results/real/final/rq2_query_cost.md section 0 and Table 2
+The fine grid and the flat list also have a cost that does not grow with the arena.
+Only the quadtree is flat in both cost and memory.
+
+\begin{table}[t]
+\centering\tabfont
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Arena side (m) & 80 & 160 & 320 \\
+\midrule
+Quadtree operations & 133 & 137 & 141 \\
+\midrule
+Equal-res. grid operations & 582,088 & 2,343,880 & 9,406,408 \\
+\midrule
+Quadtree bytes & 157,456 & 157,712 & 157,968 \\
+\midrule
+Equal-res. grid bytes & 260,100 & 1,044,484 & 4,186,116 \\
+\midrule
+Fine grid bytes & 524,288 & 2,097,152 & 8,388,608 \\
+\bottomrule
+\end{tabular}
+\caption{Median operations per query and memory against arena side, synthetic input, visited area constant. Why: only the arena changes between columns.}\label{tab:arena}
+% src: results/real/bench/bench.csv rows B, grid_eq, A, rec 2, synthetic
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/cost_vs_arena.png}
+\caption{Query cost (left) and memory (right) against arena side, synthetic input, logarithmic axes with 0 on the axis. Why: it shows which structures grow with the arena.}\label{fig:cost}
+% src: site/p2_assigned_informed_search/fig_cost_vs_arena.png (same file as results/real/bench/fig_cost_vs_arena.png)
+\end{figure*}
+
+Real runs exist at 10 m only.
+In the 50 S3 map-arm runs of each distribution, the median is 16, 16, and 15 nodes visited per query.
+The maximum is 45.
+The cost does not rise as the map grows.
+The Spearman rank correlation with map size is $-0.14$, $-0.14$, and $-0.06$.
+It tracks the distance to the target, with correlations of 0.83, 0.81, and 0.60.
+The likely reason is that fully visited subtrees merge and drop out of the search (inference).
+% src: results/real/final/rq2_numbers.json s3_in_run ; results/real/final/rq2_query_cost.md Table 4
+Three limits apply.
+The arenas above 10 m use synthetic input, and only 80 m was judged.
+Every benchmark query starts at the nest.
+The cost at 10 m and 20 m is 0 operations in the benchmark because the tree merges to one node, so we leave those rows out.
+
+%% ---------------------------------------------------------------
+\section{Why some cells did not improve}\label{sec:causes}
+Each non-improving cell has a root-cause memo.
+The splits below are post hoc.
+They are chosen after the outcome and the verdicts stay as computed.
+A run is flagged as a collapse when its count falls below 0.6 times the mean of control runs that did not follow pheromone.
+Tags in the memos separate evidence from inference.
+We keep the word inference where the memos do.
+
+\subsection{Clustered food in S3}
+The mean paired difference is $+7.98$ items.
+The interval cannot resolve it from 0, and 50 pairs detect 19.97 items.
+\Cref{tab:clustersplit} splits the difference by collapse group.
+Ten seeds where only the control arm collapsed give $+14.84$ items of the $+7.98$.
+The other groups give $-6.86$ in sum.
+On the 38 seeds with no collapse in either arm, the mean difference is $-6.6$ items.
+A rough 95 \% range is $-15.0$ to $+1.8$ from a standard deviation of 26.5.
+This subset is chosen on the outcome, so it is not the effect of the map alone.
+On the 29 quiet seeds, with no pheromone use in either arm, the arms tie.
+Items differ by $+0.93$ and the out leg is 59.6 s against 59.5 s.
+Eight seeds where only the map arm followed pheromone cost $-49.5$ items per seed.
+They offset part of the gain.
+The paired standard deviation is 45.1, and 66\pc{} of the spread sits on 12 flagged seeds.
+Tuning predicted $+17.03$ items on 30 seeds.
+The difference between S3 and tuning is $-9.05$ items, or $-0.70$ standard errors.
+The top tuning configuration was a maximum, which may inflate its tuning effect (inference).
+% src: results/real/S3/root_cause_clustered.md sections 0, 3, 4, 5 ; results/real/S3/root_cause.md section 0 (38 unflagged seeds, range) ; results/real/final/index.html section 2
+
+\begin{table}[t]
+\centering\tabfont
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Collapse group & Seeds & Contribution \\
+\midrule
+Only control collapsed & 10 & $+14.84$ \\
+\midrule
+Both collapsed & 1 & $-0.12$ \\
+\midrule
+Only map arm collapsed & 1 & $-1.72$ \\
+\midrule
+Neither collapsed & 38 & $-5.02$ \\
+\midrule
+All & 50 & $+7.98$ \\
+\bottomrule
+\end{tabular}
+\caption{Mean paired difference, S3 clustered, in items by collapse group. Contribution is the group sum divided by 50. Why: it shows where the gain sits.}\label{tab:clustersplit}
+% src: results/real/S3/root_cause_clustered.md Figure 1 ; root_cause_numbers.json collapse.S3|clustered.by_collapse_flag
+\end{table}
+
+\subsection{Random food in S4}
+S3 random food was a narrow result.
+Half of its gain came from one control run.
+That run, seed 2014, followed pheromone and scored 67 items.
+It contributed $+2.82$ of the $+5.46$ items.
+S4 has no collapse in either arm and no map arm run that followed pheromone.
+So the collapse route that helps in other cells is absent here.
+On 49 seeds without that run, the difference is $+2.69$ items in S3 and $+0.76$ in S4.
+In percent this is 1.3\pc{} of 206.9 in S3 and 1.2\pc{} of 61.9 in S4.
+The S3 point value lies inside the S4 interval.
+In S4 the small nest changes where time goes.
+On quiet seeds the return leg grows from 36.2 s to 141.0 s in the control arm.
+The out leg grows from 38.1 s to 65.2 s.
+Collision time per trip grows from 4.4 s to 30.3 s.
+The map shortens the out leg by 2.7 s, and the map arm's return leg is 2.7 s longer.
+The two cancel.
+Crowding at the nest causes the longer return leg (inference).
+The map arm keeps $+1.7\pc$ items per trip and makes 0.5\pc{} fewer trips, a net $+0.76$ items without an interval.
+% src: results/real/S4/root_cause_random.md sections 0, 3, 4 ; results/real/S4/sensitivity_note.md Table 2
+
+\subsection{Powerlaw food in S4}
+\Cref{tab:collapse} shows why the S3 gain is absent in S4.
+In S3, 12 seeds where only the control collapsed gave $+25.12$ items of the $+21.02$.
+In S4 no run in either arm falls below the collapse line of 43.74 items.
+A control run that follows pheromone scores 87.3 items in S3 against 201.2 without it.
+In S4 it scores 67.4 against 72.9.
+So a pheromone run costs 5.5 items in S4 and 114.0 items in S3.
+The same food layouts show this.
+Of 27 seeds with equal layouts, 11 control runs collapsed in S3 and none in S4.
+Five of them still followed pheromone in S4.
+So the nest setting removes the collapse and the layout does not.
+Without collapses, the map arm differs by $-2.15$ items in S3 (34 seeds) and $-0.82$ in S4 (50 seeds).
+The tuning seeds gave $-2.83$.
+Control runs collapsed on 3 of 30 tuning seeds and 14 of 50 S3 seeds (Fisher $p$ 0.089).
+So the S3 powerlaw gain depends on the setting, and it is not a general effect of the map (inference).
+% src: results/real/S4/root_cause_powerlaw.md sections 0, 3, 4 ; results/real/S4/sensitivity_note.md sections 1 and 2
+
+\begin{table}[t]
+\centering\tabfont
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}Xrrrr@{}}
+\toprule
+Reading (items) & \multicolumn{2}{c}{Random} & \multicolumn{2}{c}{Powerlaw} \\
+ & S3 & S4 & S3 & S4 \\
+\midrule
+Difference, all 50 seeds & $+5.46$ & $+0.30$ & $+21.02$ & $-0.82$ \\
+\midrule
+From control-only collapses & $+2.82$ & 0 & $+25.12$ & 0 \\
+\midrule
+Seeds without a flag & 49 & 50 & 34 & 50 \\
+\midrule
+Difference on them & $+2.69$ & $+0.30$ & $-2.15$ & $-0.82$ \\
+\bottomrule
+\end{tabularx}
+\caption{Gain source in S3 and S4. Why: the collapse term is the part that disappears in S4.}\label{tab:collapse}
+% src: results/real/S4/sensitivity_note.md Table 2
+\end{table}
+
+\subsection{Sensing food on the outbound leg}
+A screen tested food sensing every 0.5 s on the outbound leg.
+It ran on tuning seeds and made no claim.
+It failed two checks.
+On random food, the map arm with sensing minus the map arm without it was $-5.2$ items, and the line was $+7.77$.
+On powerlaw food, the map arm with sensing minus the control was $-42.2$ items, and the line was $-23.97$.
+Clustered food passed with $+14.6$ items, but only because the control collapsed on 8 seeds where the sensing arm did not.
+Sensing fired, since 36\pc{} of trips ended in an outbound find.
+Items per trip stayed flat at 0.82 to 0.84.
+A map trip was about 24 s longer than a control trip, 89.4 s against 65.6 s.
+So sensing swapped a find at the target for a find on the path, and the cycle did not get shorter.
+% src: results/real/T7/T7_verdict.json state FAIL ; results/real/T7/T7_contrasts.csv rows C1 random, C2 powerlaw, C2 clustered ; results/real/T7/root_cause.md sections 0 and 2.1 Table 1
+
+\subsection{The map target is a heading}
+The project-end architecture review reads the results in one way.
+We state it as written.
+The map target acts as a direction, and most trips search before they arrive.
+The gain comes mostly from the pheromone skip of the \code{QMap} draw.
+This last link is an inference.
+Three findings support it.
+First, on the 29 quiet clustered seeds, the arms tie.
+Second, 97\pc{} of map trips switch to search on the way.
+Third, the gain sits on seeds where the control collapses under pheromone recruitment and the map arm does not.
+The server structure passed its cost test.
+The link from an answer to a search is the weak part.
+With the switch test off, robots reached 0.93 to 0.96 of targets and still lost.
+With it on, they rarely arrive.
+Neither form made the map change where search happens.
+The premise that robots re-search visited ground is untested.
+The control runs do not log visit points, so no repeat-search share exists.
+% src: results/reviews/project_end_architect.md sections 0, 3.1, 3.2 candidate 3
+
+%% ---------------------------------------------------------------
+\section{Attempts that did not help}\label{sec:fail}
+\Cref{tab:fail} lists attempts that did not help, with one reason each.
+Screens ran on tuning seeds and make no claim.
+The \code{SwitchWithin} screen compared four candidates with the control arm.
+One candidate passed and was kept.
+It has \code{SwitchWithin} 1000, and its numbers were $+7.2$ items on random food, $-11.7$ on powerlaw, and $-5.8$ on clustered.
+% src: results/real/SW/SW_verdict.json state PASS, winner ; results/real/SW/SW_contrasts.csv
+
+\begin{table*}[!t]
+\centering\tabfont
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.2cm}@{}}
+\toprule
+Attempt & Result (items, tuning seeds) & Reason \\
+\midrule
+Drive to the target with no early switch & Reached 0.93 to 0.96 of targets. One seed lost 35 items on random and 39 on powerlaw & No sensing on the way. A trip took about 16 s longer \\
+\midrule
+Sense food on the outbound leg & Random $-5.2$ against the map arm without sensing, powerlaw $-42.2$ against the control & Finds on the path replaced finds at the target. Trips did not get shorter \\
+\midrule
+Allow the switch only within 1.0 m & Random $-30.6$, powerlaw $-41.3$ against the control & Fails two checks, on random and powerlaw food \\
+\midrule
+Arrival radius of 0.224 m & Random $-54.9$, powerlaw $-54.1$ against the control & Fails three checks, including the collapse check \\
+\midrule
+Sense food on the outbound leg, second variant & Random $-49.1$, powerlaw $-49.1$ against the control & Fails two checks, on random and powerlaw food \\
+\midrule
+Food halo of 0.6 m and reservation time of 120 s & Main effects: halo $+0.05$ on random, $+2.18$ on powerlaw, $+2.43$ on clustered. All intervals include 0 & No resolved effect on tuning seeds. Both stayed in the frozen set \\
+\midrule
+Spiral search and block tour at the target & Not run in tuning & Only 1.6\pc{} to 4.0\pc{} of map trips arrive, so these tactics start too rarely \\
+\midrule
+Clusters of disks from DBSCAN, as in ARPC & Not built & No completeness bound for the query. ARPC does not measure its batch cost \\
+\bottomrule
+\end{tabularx}
+\caption{Attempts that did not help. Why: each row ends one design path.}\label{tab:fail}
+% src: results/reviews/SMK_diagnosis.md section 1 (one seed, hand arithmetic) ; results/real/T7/T7_contrasts.csv ; results/real/SW/SW_contrasts.csv and SW_verdict.json failed_conditions (sw1: C1, C2. arr: C1, C2, C3. t7b: C1, C2) ; results/real/S2/S2_effects.csv main_RHalo, main_TRes ; DESIGN.md Table 6 and results/real/SW/SW_verdict.json n_map_arrivals_over_map_trips ; research/applied_vs_not.md A15
+\end{table*}
+
+The \code{QMap} factor is the one tuning factor with a resolved effect.
+Its main effect, high minus low, is $+7.01$ items on powerlaw food with the interval $+2.99$ to $+11.68$.
+On clustered food it is $+16.45$ with $+9.77$ to $+23.46$.
+On random food it is 0, since random food leaves no pheromone to skip.
+% src: results/real/S2/S2_effects.csv main_QMap
+All eight tuned configurations scored below the control on powerlaw food in tuning, from $-0.62\pc$ to $-6.68\pc$ of the control mean.
+% src: results/real/S2/S2_config_table.csv pct_vs_cpfa_powerlaw
+In S3 the same distribution gave $+12.58\pc$.
+Tuning and evaluation did not agree, and \Cref{sec:causes} gives the cause we found.
+
+%% ---------------------------------------------------------------
+\section{Conclusion and limitations}\label{sec:concl}
+
+\subsection{What holds}
+The quadtree meets its cost test at an 80 m arena.
+The median query takes 133 operations, and a grid at equal resolution takes 582,088.
+Query cost and memory stay flat when the arena grows 16 times at constant visited area, on synthetic input.
+In S3, random and powerlaw food improved by the pre-registered rule, and no distribution was worse.
+In S4, clustered food improved, and no distribution was worse.
+Each non-improving cell has a cause that we traced to saved data.
+
+\subsection{What does not hold}
+Four statements do not hold.
+First, the gain is not a stable effect of the map.
+It sits on seeds where the control collapses, and the word changes in all three distributions between S3 and S4.
+Second, the map content is not shown to cause the gain.
+The target is a heading, and the \code{QMap} draw skips the pheromone branch.
+The ablation that would split these two effects was not run.
+Third, the control arm is our build and not the vendor binary.
+The equality check covers 15 pairs at one nest value.
+Fourth, the premise that robots re-search ground is not measured.
+
+\subsection{Limitations}
+The numbers have these bounds.
+\begin{itemize}\itemsep0pt
+\item The student grid with $n = 12$ is our assumption.
+\item Tuning picked the top of eight configurations, so tuning effects may be inflated.
+\item Fifty pairs detect 5.87\pc{} (random), 18.48\pc{} (powerlaw), and 16.08\pc{} (clustered) in S3.
+\item Cost above 10 m uses synthetic input from the nest only.
+\item The collapse splits are post hoc and chosen on the outcome.
+\item Real runs use one arena size and one set of CPFA parameters.
+\end{itemize}
+% src: results/real/S3/improvement.csv detectable_pct ; results/real/S3/root_cause.md ; research/applied_vs_not.md A21
+
+\subsection{Open questions}
+Three research questions remain.
+The first asks whether the map changes the 12-minute count per distribution.
+It is partly answered.
+The second asks whether query cost follows visited area or arena size.
+It is partly answered, because real runs exist at 10 m only.
+The third asks whether the effect comes from target choice or from the departure rule.
+It is open.
+% src: RQ.md RQ1, RQ2, RQ3
+Three next steps follow from the architecture review.
+They are an ablation that removes the map memory or the reservation, a bypass arm with the pheromone skip but no map target, and a repeat-search count in the control arm.
+None has run.
+% src: results/reviews/project_end_architect.md section 3.2
+
+%% ---------------------------------------------------------------
+\clearpage
+\onecolumn
+\makeatletter
+\@colht\textheight \@colroom\textheight \vsize\textheight
+\makeatother
+\raggedbottom
+\section{References}
+\begin{thebibliography}{10}
+\bibitem{handout} Final Project 2: Informed Search for Foraging Robot Swarms. Course handout, CSCI 6371, undated.
+\bibitem{cpfa} Hecker and Moses. Beyond pheromones: evolving error-tolerant, flexible, and scalable ant-inspired robot swarms. \emph{Swarm Intelligence} 9:43--70, 2015.
+\bibitem{mpfa} Lu, Moses, and Hecker. A Scalable and Adaptable Multiple-Place Foraging Algorithm for Ant-Inspired Robot Swarms. arXiv 1612.00480, 2016.$^\dagger$
+\bibitem{depots} Lu, Hecker, and Moses. Multiple-place swarm foraging with dynamic depots. \emph{Autonomous Robots} 42(4):909--926, 2018.$^\dagger$
+\bibitem{gcfa} Gonzalez, Gao, Zhang, and Lu. A Visitation Grid for Complete Coverage Foraging in Robot Swarms. arXiv 2605.21947, 2026.
+\bibitem{gcfa2025} Gonzalez and Lu. Grid-based complete resource foraging for robot swarms. ANT-2025, as printed in the reference list of the ARPC paper. Not found and not read.$^\dagger$
+\bibitem{arpc} Pena-Caballero, Tarawneh, and Lu. Adaptive Repulsive Pheromone Clustering for Foraging Robot Swarms. arXiv 2608.16822, 2026. Submitted to DARS.
+\bibitem{mdbsa} Lu and Luna. Adaptive Multiple Distributed Bidirectional Spiral Path Planning for Foraging Robot Swarms. In \emph{2023 20th Conference on Robots and Vision (CRV)}, pp.\ 225--232, 2023. DOI 10.1109/CRV60082.2023.00036.
+\bibitem{quadtree} Quadtree. Wikipedia, \texttt{https://en.wikipedia.org/wiki/Quadtree}. Accessed 2026/11/12.$^\dagger$
+\end{thebibliography}
+{\small $^\dagger$ Read from an abstract, a record, a summary, or a citation only.\par}
+
+%% ---------------------------------------------------------------
+\clearpage
+\appendix
+\makeatletter
+\renewcommand\thesection{\Alph{section}}
+\renewcommand\@seccntformat[1]{Appendix \csname the#1\endcsname.\quad}
+\makeatother
+\section{Statistics for both sets}\label{app:stats}
+\Cref{tab:fullstats} gives the median, the mean paired difference, and the reference tests.
+\Cref{fig:s4diff} shows the S4 paired differences.
+The Holm-adjusted $p$ values are for reference.
+The verdict words use the interval rule only.
+
+\begin{table}[h]
+\centering\tabfont
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+Set & Dist. & Median ctrl. & Median map & Mean diff. & Wilcoxon $p$ & Holm $p$ & Detectable (\%) \\
+\midrule
+S3 & random & 209.0 & 210.0 & $+5.46$ & 0.100 & 0.201 & 5.87 \\
+\midrule
+S3 & powerlaw & 197.0 & 202.0 & $+21.02$ & 0.016 & 0.048 & 18.48 \\
+\midrule
+S3 & clustered & 135.5 & 138.0 & $+7.98$ & 0.206 & 0.206 & 16.08 \\
+\midrule
+S4 & random & 61.5 & 62.0 & $+0.30$ & 0.670 & 1.000 & 7.31 \\
+\midrule
+S4 & powerlaw & 70.0 & 69.5 & $-0.82$ & 0.735 & 1.000 & 10.70 \\
+\midrule
+S4 & clustered & 96.0 & 105.0 & $+10.38$ & 0.0097 & 0.029 & 13.94 \\
+\bottomrule
+\end{tabular}
+\caption{Medians, mean paired difference in items, tests, and detectable size at 50 pairs. Why: it adds the reference tests to \Cref{tab:forage}.}\label{tab:fullstats}
+% src: results/real/S3/verdict.json statistics ; results/real/S4/verdict.json statistics ; improvement.csv detectable_pct
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/s4_paired_diff.png}
+\caption{Mean paired difference in items, map minus control, in set S4 with 95 \% intervals. Why: it is the S4 counterpart of \Cref{fig:s3diff}.}\label{fig:s4diff}
+% src: results/real/S4/fig_paired_diff.png
+\end{figure}
+
+\end{document}
