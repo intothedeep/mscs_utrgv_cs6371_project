@@ -1,3 +1,0 @@
-WARN run=MOCK_20261112-000000_cpfa_powerlaw_s1029 file=stdout.log: score line 295 exceeds last per-minute row 294, gap 1 (final-step delivery, D-043)
-NOTE run=MOCK_20261112-000100_vendor_random_s3001: duplicate of MOCK_20261112-000101_vendor_random_s3001, not used for the cell checks
-SUMMARY runs=428 failed=0 problems=0 warnings=1

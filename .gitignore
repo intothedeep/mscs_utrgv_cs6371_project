@@ -24,3 +24,6 @@ x_deprecated/deprecated_01_pheromone/mock/runs/
 /mock/x_runs_v4/
 /x_runs_archive/
 /mock/x_runs_v5/
+# pre-D-087 builds whose CMake caches name the old p2_assigned_informed_search/ path
+/x_build_baseline_oldpath/
+/x_build_ours_oldpath/
