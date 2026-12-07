@@ -115,6 +115,10 @@ def slide_cost_ops(rows: list[dict], judged: dict, limit: float, path: Path) -> 
     with plt.rc_context(SLIDE_FONT):
         fig, ax = plt.subplots(figsize=SLIDE_SIZE, layout="constrained")
         for name, (label, color, style, marker) in analyze_figures.BENCH_STYLE.items():
+            # merge off has the same operation counts as merge on at every arena, so its line sits
+            # hidden under line 5 and only confuses the legend; merge changes memory, not operations
+            if name == "B_nomerge":
+                continue
             pts = sorted((r["arena_m"], r[column]) for r in rows if r["structure"] == name
                          and r["input"] == judged["input"] and r["rec_period_s"] == judged["rec"])
             ax.plot(*zip(*pts), color=color, linestyle=style, marker=marker, markersize=6, label=label,
