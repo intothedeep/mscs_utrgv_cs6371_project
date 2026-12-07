@@ -1,0 +1,319 @@
+{
+  "schema_version": 1,
+  "mock": false,
+  "title": "S5 cause split: pheromone-branch skip without the map (qmap-nomap) vs frozen qmap vs cpfa, with QMap 0 and 1.0 beside, on a new seed block",
+  "written": "2026-12-08. Written before any S5 run. At writing, results/real/runs.csv has no row with set S5, S5GATE or S5SMK, runs/S5 does not exist, and results/real/S5/ holds only RUN_PLAN.md",
+  "set": "S5",
+  "set_role": "cause experiment for RQ3 (target choice vs departure-rule change) and a powered replication of the S3 contrast on new seeds (RQ1). It never rereads, replaces or pools with an S3 or S4 verdict",
+  "serves": "M5-05 -> M5 -> RQ3 (primary). RQ1 (replication family). G3 (a root-cause memo per word that is not gain or improves)",
+  "task": "TASKS.md M5-05",
+  "decision": "D-092 (sizes, arms, seed block, nest XML 0.25, contrasts and words as review/steps/06_experiment_chain.md D.2). D-091 closed M5-05 as skipped. D-092 reopens it",
+  "source": "RQ.md RQ3. DECISIONS.md D-047, D-049, D-071, D-081, D-085, D-091, D-092. results/reviews/project_end_architect.md 3.2 (candidate 2, MapTarget 0). review/steps/06_experiment_chain.md D.1 and D.2. review/steps/06_next_prereg_draft.json. prereg/S3_eval.json (key shape and R1 rules)",
+  "set_name_rule": "One name everywhere: set S5 in this field, in the planning commands, in tools/schema.py SET_CELLS, in tools/make_runs.py CRITERIA_OF_SET (S5 -> S5_ablation.json), in the run root runs/S5/, and in results/real/S5/. The gate sets are S5GATE and S5SMK. They have no criteria file and no verdict",
+
+  "check_warn_counts_as_pass": true,
+
+  "hypotheses": {
+    "H1_skip": "On powerlaw and clustered, skipping the pheromone branch with no map target (qmap-nomap) collects more than cpfa",
+    "H2_map": "Under the same skip probability, the map heading (qmap) collects more than the vendor random target (qmap-nomap)",
+    "H3_replication": "The S3 words of qmap vs cpfa (random improves, powerlaw improves, clustered not resolved) repeat on seeds never run before. At 390 pairs clustered resolves if the true effect is near the S3 point value 7.98 items",
+    "written_before_run": "Direction and reading of every outcome are fixed in outcome_table below, before any S5 run"
+  },
+
+  "arms": {
+    "list": ["cpfa", "qmap", "qmap-q0", "qmap-q1", "qmap-nomap"],
+    "control": "cpfa: InformedSearch 0, the vendor baseline after S0v2 passes on the S5 build (code v7)",
+    "xml10_rates_all_arms": "as prereg/step2_screen.json arms.xml10_rates_all_arms (8 vendor rates, unchanged since T7)",
+    "frozen_base": "prereg/frozen_qmap.json (D-071): SwitchWithin 1000, RHalo 0.6, QMap 0.5, TRes 60",
+    "code_version": "v7",
+    "cpfa_attributes_exact": {
+      "cpfa": "xml10_rates_all_arms plus InformedSearch \"0\". No other key",
+      "qmap": "xml10_rates_all_arms plus InformedSearch \"1\", SwitchWithin \"1000\", RHalo \"0.6\", QMap \"0.5\", TRes \"60\". No other key",
+      "qmap-q0": "as qmap with QMap \"0\"",
+      "qmap-q1": "as qmap with QMap \"1.0\"",
+      "qmap-nomap": "as qmap plus MapTarget \"0\""
+    },
+    "what_each_arm_isolates": {
+      "qmap-nomap": "the q_map draw still makes SetTargetPheromone() answer false (src/source/CPFA/CPFA_controller.cpp, isMapFirst), but both SetMapTarget() call sites call the vendor SetRandomSearchLocation() instead. Skip without the map",
+      "qmap-q0": "map heading on the random branch, pheromone branch untouched. Map without the skip",
+      "qmap-q1": "the draw is always true (Uniform(0, 1) < 1.0, CPFA_loop_functions.cpp DrawQMap). A robot without site fidelity never follows a pheromone. Dose check of the skip. No code change"
+    },
+    "params_files": {
+      "qmap": "prereg/params_qmap_frozen.json",
+      "qmap-q0": "prereg/params_qmap_q0.json",
+      "qmap-q1": "prereg/params_qmap_q1.json",
+      "qmap-nomap": "prereg/params_qmap_nomap.json"
+    },
+    "planning": [
+      "tools/make_runs.py plans all 5 arms together in each call, so every arm gets the same cells (D-022)",
+      "call 1: --set S5 --arm cpfa,qmap,qmap-q0,qmap-q1,qmap-nomap --dist random --seeds 4001-4210 --arm-params qmap=... qmap-q0=... qmap-q1=... qmap-nomap=...",
+      "call 2: same arms, --dist powerlaw --seeds 4001-4100",
+      "call 3: same arms, --dist clustered --seeds 4001-4390",
+      "param_set xml10, template src/experiments/Random_CPFA_r24_tag256_10by10.xml",
+      "nest radius: make_runs.py build_argos writes NestRadius = NEST_RADIUS_XML (0.25) for every set except S4 (as S3). No flag sets it"
+    ],
+    "attribute_check": "before any reading, params.cpfa_attributes of every S5 manifest is compared with cpfa_attributes_exact of its arm (strings). Any extra, missing or different key gives no_verdict (attribute_mismatch)"
+  },
+
+  "seeds": {
+    "random": {"first": 4001, "last": 4210, "N": 210},
+    "powerlaw": {"first": 4001, "last": 4100, "N": 100},
+    "clustered": {"first": 4001, "last": 4390, "N": 390},
+    "kind": "new block. Never run before. Disjoint from tuning 1001 to 1030 (D-046, D-057), evaluation 2001 to 2050 (S3, S4), invariance 3001 to 3005 (S0), refused 0 and 1. tools/make_runs.py refuses 2001 to 2050 for set S5",
+    "why_new_block": "seeds 2001 to 2050 were read in S3 and S4 and in the root-cause memos. A rerun on them is not independent evidence (review/steps/03_limitations.md D)",
+    "why_these_N": [
+      "pairs = (m * paired_sd / effect)^2, 80 % power, alpha 0.05 two-sided gives multiplier m = 2.8 (prereg/S3_eval.json noise_line.multiplier_basis)",
+      "paired_sd and effect: results/real/S3/root_cause_numbers.json collapse[S3|<d>].width paired_sd_all and diff_mean (qmap - cpfa, 50 pairs)",
+      "H3 only, level 0.95: random (2.8 * 22.39 / 5.46)^2 = 131.8. powerlaw (2.8 * 58.51 / 21.02)^2 = 60.7. clustered (2.8 * 45.08 / 7.98)^2 = 250.2",
+      "C1 and C2 are read at level 0.991667. The multiplier there is about 2.64 + 0.84 = 3.48, so pairs grow by (3.48 / 2.8)^2 = 1.55: random about 204, powerlaw about 94, clustered about 387 (hand arithmetic on the numbers above)",
+      "D-092 sizes: random 210 (at least 204), powerlaw 100 (at least 94), clustered 390 (at least 387)",
+      "the sizes fit the S3 paired sd of qmap - cpfa. The paired sd of C1 and C2 is unknown before S5. Limit: a true effect below the S3 point value needs more pairs (clustered 7.98 items is a noisy 50-pair estimate, halving it needs about four times the pairs)"
+    ],
+    "no_extension": "N is fixed here. No seed is added after any S5 reading. More pairs need a new criteria file and a new block"
+  },
+
+  "n_runs": 3500,
+  "n_runs_arithmetic": [
+    "runs per arm = 210 (random) + 100 (powerlaw) + 390 (clustered) = 700",
+    "arms = 5",
+    "runs = 5 x 700 = 3,500",
+    "SW rate = 1,992 s / 420 runs = 4.74 s per run (results/real/SW/run_log.txt line 499). S3 gave 1,415 s / 300 = 4.72 s (results/real/S3/run_log.txt line 308)",
+    "wall time = 3,500 x 4.74 s = 16,590 s, about 4.6 h, one core, sequential (D-002)",
+    "gates, not counted in n_runs: S0v2 on the S5 build 30 runs, S3 replay gate 18 runs (set S5GATE), qmap-nomap smoke 3 runs (set S5SMK)",
+    "the build was redone on 2026-12-08 (STATUS.md). The rate is re-read from the gate runs before planning. It changes no line here"
+  ],
+
+  "primary_metric": {
+    "column": "collected",
+    "at_sim_time_s": 720,
+    "source_file": "results/real/runs.csv",
+    "pairing": "by seed within a distribution. All 5 arms share the layout per (distribution, seed)"
+  },
+
+  "improvement": {
+    "formula": "100 * (mean_qmap - mean_cpfa) / mean_cpfa",
+    "kind": "ratio_of_means",
+    "unit": "percent",
+    "per": "distribution, over the paired seeds. Used by R1 only"
+  },
+
+  "contrasts": {
+    "primary_family_RQ3": {
+      "C1_skip": {"a": "qmap-nomap", "b": "cpfa", "tests": "H1"},
+      "C2_map": {"a": "qmap", "b": "qmap-nomap", "tests": "H2"},
+      "per": "distribution",
+      "n_intervals": 6,
+      "statistic": "mean over the N_d seeds of (collected_a - collected_b), in items. A paired mean, not a ratio of means"
+    },
+    "replication_family_RQ1": {
+      "R1": {"a": "qmap", "b": "cpfa", "tests": "H3"},
+      "per": "distribution",
+      "statistic": "improvement = 100 * (mean_qmap - mean_cpfa) / mean_cpfa, ratio of means, exactly as prereg/S3_eval.json improvement"
+    },
+    "report_only_pairs": [
+      {"a": "qmap-q1", "b": "qmap", "note": "dose of the skip, with the map"},
+      {"a": "qmap-q0", "b": "cpfa", "note": "map heading, no skip"},
+      {"a": "qmap-q1", "b": "qmap-q0", "note": "skip dose read inside the map arms"},
+      {"a": "qmap-nomap", "b": "qmap-q0", "note": "skip without map vs map without skip"}
+    ],
+    "report_only": [
+      "the 4 pairs above: paired mean difference in items with a 95 % interval (rule of R1, below). No word",
+      "collapse count per arm and the exact one-sided sign test on discordant seeds against cpfa (D-047 b and c form, X_d from the S5 cpfa runs with share_pheromone = 0). Fewer than collapse.min_discordant discordant seeds: counts only",
+      "mean share_random, share_map, share_pheromone, share_fidelity per arm and distribution",
+      "observed paired sd of every contrast, written to the verdict file under a named key",
+      "the 95 % interval of each primary contrast, printed beside the adjusted one (unadjusted_95)",
+      "cross-check, not a state: on random, qmap-q0 and qmap are expected equal per seed (S2 main_QMap random 0.0 [0.0, 0.0], results/real/S2/S2_effects.csv). A difference is listed with its seed"
+    ]
+  },
+
+  "collapse": {
+    "source": "D-047 (b) and (c)",
+    "flag": "collected < X_d",
+    "factor": 0.6,
+    "x_d": "factor * mean collected of the S5 cpfa runs of distribution d with share_pheromone = 0",
+    "sign_test": "exact one-sided binomial on discordant seeds (flag in one arm of the pair and not in the other), as D-047 c. Report-only here",
+    "min_discordant": 5
+  },
+
+  "noise_line": {
+    "sigma_source": {"set": "S5", "arm": "cpfa", "column": "collected", "per": "distribution", "statistic": "standard deviation"},
+    "sigma_rule": "sample standard deviation, ddof = 1, of S5 cpfa collected over the passing runs of the distribution (D-045 form: each set uses its own control sigma)",
+    "multiplier": 2.8,
+    "multiplier_basis": "80 % power, alpha 0.05, two-sided",
+    "sigma_diff_stand_in": "sqrt(2) * sigma",
+    "sigma_diff_note": "sigma_diff of C1 and C2 is unknown before S5. sqrt(2) * sigma is the conservative stand-in (DESIGN.md 6.2 item 8). The observed paired sd is printed beside it. Report-only"
+  },
+
+  "decision_rule": {
+    "primary_family_RQ3": {
+      "interval": "percentile_bootstrap",
+      "paired": true,
+      "resample_unit": "seed_index",
+      "family_alpha": 0.05,
+      "adjustment": "Bonferroni over the n_intervals = 6 primary intervals (2 contrasts x 3 distributions)",
+      "interval_level": 0.9916666666666667,
+      "interval_level_rule": "1 - family_alpha / n_intervals. The verdict code refuses if this value differs from the rule",
+      "n_resamples": 100000,
+      "bootstrap_seed": 20261209,
+      "bootstrap_seed_note": "New value. 20261112 and 20261116 to 20261121 are taken",
+      "rng": "numpy.random.default_rng",
+      "draw_order": "as tools/analyze.py bootstrap_interval: a fresh numpy.random.default_rng(bootstrap_seed) per call, one call per (contrast, distribution), in the order C1 random, C1 powerlaw, C1 clustered, C2 random, C2 powerlaw, C2 clustered. One index matrix of shape (n_resamples, n_pairs) serves both arms of a contrast",
+      "interval_read": "percentile interval of the paired mean difference in items (the difference interval of bootstrap_interval)",
+      "library": "numpy only (D-011)",
+      "words": {
+        "rules": {"gain": "ci_low > 0", "loss": "ci_high < 0", "not resolved": "otherwise"},
+        "none": "ci_low >= -line_d and ci_high <= +line_d. Read only when neither gain nor loss holds. It replaces not resolved",
+        "order": "gain and loss are read first. none is read only if neither holds. Any other interval is not resolved"
+      },
+      "line_d": {
+        "formula": "noise_line.multiplier * sqrt(2) * sigma_cpfa_d / sqrt(N_d)",
+        "written": "2.8 * sqrt(2) * sigma_cpfa_d / sqrt(N_d)",
+        "sigma_cpfa_d": "noise_line.sigma_rule. N_d is the fixed pair count of seeds.<d>.N",
+        "why_stable": "it depends on the cpfa arm and the seeds only, not on any treatment arm. The same line serves C1 and C2",
+        "value": "set after the runs from the S5 cpfa sigma. The formula is fixed now. No value is quoted before the runs"
+      },
+      "unadjusted_95": "the 95 % interval of each primary contrast is printed beside the adjusted one, by the rule of replication_family_RQ1. Report-only"
+    },
+    "replication_family_RQ1": {
+      "rule": "exactly prereg/S3_eval.json decision_rule and verdict: 95 % paired percentile bootstrap of the improvement",
+      "statistic": "improvement",
+      "interval": "percentile_bootstrap",
+      "interval_level": 0.95,
+      "n_resamples": 10000,
+      "resample_unit": "seed_index",
+      "paired": true,
+      "bootstrap_seed": 20261210,
+      "rng": "numpy.random.default_rng",
+      "library": "numpy only (D-011)",
+      "multiplicity": "3 separate words, one per distribution, no adjustment, as S3. Holm-adjusted Wilcoxon p for reference only"
+    },
+    "verdict": {
+      "improves": "ci_low > 0",
+      "worse": "ci_high < 0",
+      "not resolved": "otherwise"
+    }
+  },
+
+  "outcome_table": {
+    "scope": "C1 and C2 words read on powerlaw and clustered, per distribution. Random is read on its own line below",
+    "A": {
+      "C1": "gain",
+      "C2": "none",
+      "meaning": "the gain is the pheromone skip. The method acts as a recruitment throttle",
+      "next": "QMap level tuning or the equal-budget baseline set B1. The Mission line goes to the owner (D-085)"
+    },
+    "B": {
+      "C1": "none or not resolved",
+      "C2": "gain",
+      "meaning": "the map heading gives the gain",
+      "next": "keep the map. Measure the repeat-search share (architect candidate 3)"
+    },
+    "C": {
+      "C1": "gain",
+      "C2": "gain",
+      "meaning": "both parts contribute. Shares are reported in items",
+      "next": "keep both"
+    },
+    "D": {
+      "C1": "gain",
+      "C2": "loss",
+      "meaning": "the map heading is worse than a random target once the skip is given",
+      "next": "switch the map off for the score. Report the map as the data-structure result only"
+    },
+    "E": {
+      "C1": "not resolved",
+      "C2": "not resolved",
+      "meaning": "not separated at this N",
+      "next": "write the observed paired sd and the pairs needed. A new criteria file on a new block. No extension of S5"
+    },
+    "other": "any other pair of words is written as found, with a root-cause memo. No word is reread",
+    "random": "pheromone is rare on random (S1 share_random 0.9999), so C1 is expected near 0 (inference). C2 gain on random: the map heading gives a small gain there. C2 none: the S3 random word is left without a mechanism",
+    "R1_reading": "clustered improves: the S3 not resolved was a pair-count limit. Clustered not resolved again: the true effect is below 7.98 items"
+  },
+
+  "no_verdict_states": {
+    "rule": "checked on kept runs before any mean, interval or sigma, in the order listed. Any state gives set_state = no_verdict, exit 1, no verdict file, a root-cause memo. Scope: the whole set. Kept run = the latest complete run of a cell whose check result passes (WARN counts as pass). A cell with no kept run is a missing cell for completeness_rule, never a state",
+    "sha_mismatch": "prereg_sha of any S5 manifest differs from the sha256 of this file. A null prereg_sha counts as a mismatch. tools/analyze_s5.py also refuses on this before any mean",
+    "build_mismatch": "S5 runs span more than one code_commit, or any git_dirty = 1, or any code_version is not arms.code_version, or lib_sha (controller, loop, map) differs between any two S5 runs",
+    "layout_mismatch": "layout_sha differs between any two arms for any (distribution, seed), or is empty",
+    "nest_mismatch": "any S5 manifest nest_radius_xml is not 0.25",
+    "attribute_mismatch": "see arms.attribute_check",
+    "nomap_not_engaged": "any qmap-nomap run has share_map > 0, or share_random = 0"
+  },
+
+  "completeness_rule": {
+    "pairs_counted": "a pair = a seed of the distribution's range with a kept, complete run in both arms of the contrast",
+    "rule": "a contrast with fewer than N_d pairs in a distribution gets the word incomplete for that distribution",
+    "other_distributions": "a distribution with all N_d pairs keeps its word",
+    "exit": "the verdict writer exits 1 if any contrast is incomplete. set_state is incomplete. Only a verdict file with set_state = complete is cited",
+    "rerun": "a missing or failed cell may be re-run once under this same file, at the same code_commit and build, before any reading. The old folder is renamed with x_ first (rules/core.md soft-delete). A cell that fails again stays missing"
+  },
+
+  "gates_before_planning": [
+    "1. this file, the verdict script (tools/analyze_s5.py), the gate script (tools/s5_gate.py), the MapTarget code, the tool changes and the D-row are in one commit. Planning starts only after that commit",
+    "2. S0v2 on the S5 build (code v7): 15 of 15 pairs equal (prereg/S0_invariance.json). Else stop (Kill R2)",
+    "3. S3 replay gate, set S5GATE: the S5 build gives the saved S3 collected per seed for cpfa and qmap on seeds 2001 to 2003, 3 distributions, 18 runs (results/real/runs.csv set S3). tools/s5_gate.py replay: any difference stops the work as R2. These runs are a gate only. They enter no reading and no S3 word is touched",
+    "4. qmap-nomap smoke, set S5SMK, seed 1001, 3 distributions: tools/s5_gate.py smoke finds share_map = 0 and share_random > 0 in all 3 runs. Smoke only, no claim (D-022)"
+  ],
+
+  "binding_order": [
+    "1. tools/check_runs.py runs/S5 --write-results",
+    "2. tools/collect_runs.py runs builds results/real/runs.csv",
+    "3. results/real/S5/s5_precheck.py: no_verdict_states in listed order. Writes results/real/S5/precheck.json with set_state checked or no_verdict. Exit 1 on any state. Not written at the time of this file: data-analyst writes it from saved outputs before the first reading, as eval_precheck.py of S3",
+    "4. tools/analyze_s5.py: refuses without precheck.json at set_state checked, refuses on sha mismatch, then completeness_rule, then decision_rule. The only verdict writer of S5",
+    "5. report-only quantities are printed beside the words. They never change a word"
+  ],
+
+  "input": {
+    "rows": "results/real/runs.csv, set = S5, arm in arms.list, seeds as seeds",
+    "pass_filter": "only runs whose check_result.json passes. WARN counts as pass (check_warn_counts_as_pass)",
+    "duplicates": "a later complete run of the same (set, arm, distribution, seed) wins (DESIGN.md 6.6 item 4, analyze_io.pick_cells)"
+  },
+
+  "output": {
+    "folder": "results/real/S5/",
+    "files": [
+      "results/real/S5/precheck.json",
+      "results/real/S5/verdict.json: per contrast and distribution n_pairs, statistic, both intervals, line_d, word, observed paired sd, set_state, criteria and code shas",
+      "results/real/S5/improvement.csv (R1, S3 column layout)",
+      "results/real/S5/contrasts.csv: C1, C2 and the report-only pairs, one row per contrast and distribution",
+      "results/real/S5/analyze_log.txt",
+      "results/real/S5/run_log.txt",
+      "results/real/S5/root_cause_<contrast>_<distribution>.md: one per word that is loss, not resolved or incomplete"
+    ],
+    "who": "main session runs the tools, locally, one core, timeout, sequential (repo-root CLAUDE.md Execution). data-analyst writes the precheck and the memos. Saved outputs only"
+  },
+
+  "prior_knowledge": {
+    "rule": "Saved readings seen before this file was written. Seeds 4001 to 4390 have never been run. The hypotheses, arms and N were set with these readings in view, and that is stated here. No line value is set from them: line_d uses the S5 cpfa sigma",
+    "seen": [
+      "results/real/S3/improvement.csv, results/real/S3/verdict.json, results/real/S4/improvement.csv (final words and intervals)",
+      "results/real/S3/root_cause.md, root_cause_clustered.md, root_cause_numbers.json (collapse split, paired sd, quiet-seed tie)",
+      "results/real/S4/root_cause_random.md, root_cause_powerlaw.md, sensitivity_note.md",
+      "results/real/S2/S2_effects.csv, S2_config_table.csv, S2_verdict.json (QMap main effect on tuning seeds)",
+      "results/real/SW/SW_contrasts.csv, results/real/T7/T7_contrasts.csv, results/real/T7/root_cause.md",
+      "results/real/S1/headroom_memo.md (two regimes), results/real/S1/headroom_prereg_rule.json",
+      "results/reviews/project_end_architect.md, project_end_analyst.md",
+      "review/steps/01_baseline.md, 03_limitations.md, 04_options.md, 05_process_audit.md, 06_experiment_chain.md"
+    ]
+  },
+
+  "needs_code": [
+    "src (done, v7): attribute MapTarget (default 1 keeps v6 behaviour). MapTarget 0: both SetMapTarget() call sites call the vendor SetRandomSearchLocation(). The nest decision writes the vendor random decision row. No new RNG line. S0v2 re-runs on it",
+    "tools/schema.py (done): SET_CELLS S5, S5GATE, S5SMK. SETS gains S5GATE and S5SMK",
+    "tools/make_runs.py (done): S5 leaves EVAL_SETS, so check_seeds accepts 4001 and up for S5 and refuses 2001 to 2050 for it. GATE_SETS lets S5GATE use 2001 to 2003. CRITERIA_OF_SET maps S5 to S5_ablation.json",
+    "tools/analyze_s5.py (done): the verdict writer, with --selfcheck (hand cases on in-memory arrays: gain, loss, none, not resolved, sign test, line_d, R1 rules equal to prereg/S3_eval.json) and the level rule 1 - family_alpha / n_intervals. tools/s5_gate.py (done): the replay and smoke gate readers",
+    "results/real/S5/s5_precheck.py: not written. data-analyst writes it from saved outputs (open item)",
+    "prereg/params_qmap_q0.json, params_qmap_q1.json, params_qmap_nomap.json (done)"
+  ],
+
+  "known_mismatch": [
+    "DESIGN.md line 543 and prereg/S0_invariance.json seed_rules give S5 the seeds 2001 to 2050 and at most 300 runs. This file uses a new block and 3,500 runs. D-092 logs the change. prereg/S0_invariance.json is not edited",
+    "TASKS.md candidate 1 (qmap-nomem TStale 1, qmap-nores RRes 0) is not in this set. It asks a different question (memory and reservation inside the map). It stays open as a later set",
+    "QMap 1.0 was rejected for S2 by D-049 (departs from the fired Table 8 action, run cap). Here it is a report-only ablation arm, not a tuning level",
+    "tools/analyze.py writes the control sigma under the output key sigma_s1. It is the S5 cpfa sigma here (D-045). The key name is a misnomer",
+    "analyze_selfcheck cases B and C hold only for tails between 11/1024 and 56/1024. Level 0.9916666666666667 has tail 0.0042, so cases B and C do not apply to the primary family. Do not run --prereg-selfcheck on this file. tools/analyze_s5.py pins the level rule instead"
+  ],
+
+  "change_rule": "Nothing here changes after the first S5 run. A needed change makes a new file and a new run set"
+}

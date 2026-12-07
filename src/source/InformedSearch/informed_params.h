@@ -39,6 +39,8 @@ struct InformedParams {
     double arrive_radius = 0.0; // ArriveRadius (m): arrival test at a map target. 0 = the vendor
                                 // TargetDistanceTolerance (0.05 m in every experiment file), so v5 stays bit-identical (D-064)
     double dist_cap = 0.0;      // DistCap (m): 0 = none. Not built: a non-zero value throws
+    int map_target = 1;         // MapTarget: S5 ablation (D-092). 1 = the map gives the random-branch target (v6 behaviour).
+                                // 0 = the vendor random wall point. The q_map draw still skips the pheromone branch
 
     void Read(argos::TConfigurationNode& node) {
         ReadParam(node, "MapCellSize", cell_size);
@@ -76,6 +78,8 @@ struct InformedParams {
         if (arrive_radius < 0.0) THROW_ARGOSEXCEPTION("ArriveRadius must be >= 0, got " << arrive_radius);
         ReadParam(node, "DistCap", dist_cap);
         if (dist_cap != 0.0) THROW_ARGOSEXCEPTION("DistCap is not built (behaviour not in DESIGN 4.2), use 0");
+        ReadParam(node, "MapTarget", map_target);
+        if (map_target != 0 && map_target != 1) THROW_ARGOSEXCEPTION("MapTarget must be 0 or 1, got " << map_target);
     }
 
 private:

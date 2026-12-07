@@ -308,7 +308,7 @@ void CPFA_controller::Departing()
              }
              else if(distanceToTarget < TargetDistanceTolerance){
                  // First departure and wall reach (DESIGN 4.2). Trailing else keeps the vendor line unchanged.
-                 if(LoopFunctions->InformedSearch) {
+                 if(LoopFunctions->InformedSearch && LoopFunctions->IsParams.map_target != 0) {
                      SetMapTarget();
                  }
                  else
@@ -604,10 +604,11 @@ void CPFA_controller::Returning() {
            //log_output_stream << "Using random search" << endl;
             // Switch on: the map gives the target (it logs map or fallback_random). Trailing else
             // keeps the vendor line below unchanged.
-            if(!LoopFunctions->InformedSearch) {
+            // MapTarget 0 (S5 ablation, D-092): no map query. The vendor decision row and the vendor random point.
+            if(!LoopFunctions->InformedSearch || LoopFunctions->IsParams.map_target == 0) {
                 LoopFunctions->LogDecision(controllerID, "random");
             }
-            if(LoopFunctions->InformedSearch) {
+            if(LoopFunctions->InformedSearch && LoopFunctions->IsParams.map_target != 0) {
                 SetMapTarget();
             }
             else

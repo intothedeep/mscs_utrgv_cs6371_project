@@ -48,7 +48,9 @@ LIB_CONTROLLER = "source/CPFA/libCPFA_controller"
 LIB_LOOP = "source/CPFA/libCPFA_loop_functions"
 NEST_RADIUS_XML = 0.25                    # D-006 primary reading (effective 0.456 m)
 NEST_RADIUS_XML_S4 = 0.137                # D-006 sensitivity reading (effective 0.25 m)
-EVAL_SETS = (*S.LAYOUT_SETS, "S5")        # sets that own the evaluation seed block (DESIGN 6.1)
+EVAL_SETS = S.LAYOUT_SETS                 # sets that own the evaluation seed block (DESIGN 6.1). S5 left it: D-092 gives S5 its own block
+GATE_SETS = ("S5GATE",)                   # replay evaluation seeds on a new build as a gate. SET_CELLS limits them to 2001 to 2003
+NO_CRITERIA_SETS = ("SMK", *GATE_SETS, "S5SMK")   # smoke and gate sets: no criteria file, no verdict
 EVAL_SEEDS = S.SET_CELLS[S.LAYOUT_SETS[0]][1][S.DISTRIBUTIONS[0]]   # same range in every distribution
 REFUSED_SEEDS = (0, 1)                    # clock seed and smoke seed (DESIGN 6.1)
 REPEAT_SET = "S0det"                      # the only set that repeats a cell on purpose
@@ -70,7 +72,8 @@ PREREG_DIR = PROJECT / "prereg"
 # Criteria file that governs each set (S0v2 reuses the S0 file, its `applies_to_sets`).
 CRITERIA_OF_SET = {"S0": "S0_invariance.json", "S0det": "S0_invariance.json",
                    "S0v2": "S0_invariance.json", "S1": "S1_headroom.json", "S2": "S2_tuning.json",
-                   "T7": "T7_screen.json", "SW": "step2_screen.json", "S3": "S3_eval.json", "S4": "S4_eval.json"}
+                   "T7": "T7_screen.json", "SW": "step2_screen.json", "S3": "S3_eval.json", "S4": "S4_eval.json",
+                   "S5": "S5_ablation.json"}
 ARM_NAME = re.compile(rf"^{re.escape(S.ABLATION_ARM_PREFIX)}[a-z0-9-]+$")
 
 
@@ -103,7 +106,7 @@ def check_seeds(set_name: str, seeds: list[int]) -> None:
     if set_name in EVAL_SETS and len(inside) != len(seeds):
         raise ValueError(f"set {set_name} runs only evaluation seeds {EVAL_SEEDS.start} to "
                          f"{EVAL_SEEDS.stop - 1}, got {[s for s in seeds if s not in EVAL_SEEDS]}")
-    if set_name not in EVAL_SETS and inside:
+    if set_name not in EVAL_SETS and set_name not in GATE_SETS and inside:
         raise ValueError(f"seeds {inside} belong to the evaluation block "
                          f"({EVAL_SEEDS.start} to {EVAL_SEEDS.stop - 1}). Set {set_name} may not use them")
 
@@ -206,9 +209,9 @@ def merge_configs(old: list[dict[str, str]], new: list[dict[str, str]]) -> list[
 def criteria_stamp(set_name: str, prereg_dir: Path = PREREG_DIR) -> dict[str, str | None]:
     """{prereg_file, prereg_sha (full sha256), prereg_reason}. The sha is null with a reason when no file governs."""
     name = CRITERIA_OF_SET.get(set_name)
-    if set_name == "SMK":   # M3 gate N2: say why the sha is null instead of "not mapped"
+    if set_name in NO_CRITERIA_SETS:   # M3 gate N2: say why the sha is null instead of "not mapped"
         return {"prereg_file": None, "prereg_sha": None,
-                "prereg_reason": "no criteria file for SMK (smoke, no verdict)"}
+                "prereg_reason": f"no criteria file for {set_name} (smoke or gate, no verdict)"}
     if name is None:
         return {"prereg_file": None, "prereg_sha": None,
                 "prereg_reason": f"no criteria file is mapped to set {set_name}"}

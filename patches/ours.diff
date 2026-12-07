@@ -1,6 +1,6 @@
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CMakeLists.txt src/source/CMakeLists.txt
---- vendor/Collision_Free_CPFA/source/CMakeLists.txt	2026-11-12 18:46:04
-+++ src/source/CMakeLists.txt	2026-11-16 14:01:05
+--- vendor/Collision_Free_CPFA/source/CMakeLists.txt	2026-11-13 09:46:04
++++ src/source/CMakeLists.txt	2026-11-17 05:01:05
 @@ -4,6 +4,7 @@
  endif()
  
@@ -10,8 +10,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
  
  
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CMakeLists.txt src/source/CPFA/CMakeLists.txt
---- vendor/Collision_Free_CPFA/source/CPFA/CMakeLists.txt	2026-11-12 18:46:04
-+++ src/source/CPFA/CMakeLists.txt	2026-11-16 14:01:05
+--- vendor/Collision_Free_CPFA/source/CPFA/CMakeLists.txt	2026-11-13 09:46:04
++++ src/source/CPFA/CMakeLists.txt	2026-11-17 05:01:05
 @@ -10,6 +10,7 @@
  
  add_library(CPFA_controller     SHARED CPFA_controller.h
@@ -31,8 +31,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
  target_link_libraries(CPFA_loop_functions
                        CPFA_controller
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp src/source/CPFA/CPFA_controller.cpp
---- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_controller.cpp	2026-11-17 05:01:48
+--- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.cpp	2026-11-13 09:46:04
++++ src/source/CPFA/CPFA_controller.cpp	2026-12-08 04:36:18
 @@ -134,6 +134,19 @@
  	isHoldingFood = false;
  	isUsingSiteFidelity = false;
@@ -71,7 +71,7 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
               }
               else if(distanceToTarget < TargetDistanceTolerance){
 +                 // First departure and wall reach (DESIGN 4.2). Trailing else keeps the vendor line unchanged.
-+                 if(LoopFunctions->InformedSearch) {
++                 if(LoopFunctions->InformedSearch && LoopFunctions->IsParams.map_target != 0) {
 +                     SetMapTarget();
 +                 }
 +                 else
@@ -169,23 +169,24 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
            //log_output_stream << "Using site pheremone" << endl;
            isInformed = true;
            isUsingSiteFidelity = false;
-@@ -538,6 +602,15 @@
+@@ -538,6 +602,16 @@
         // use random search
        else {
             //log_output_stream << "Using random search" << endl;
 +            // Switch on: the map gives the target (it logs map or fallback_random). Trailing else
 +            // keeps the vendor line below unchanged.
-+            if(!LoopFunctions->InformedSearch) {
++            // MapTarget 0 (S5 ablation, D-092): no map query. The vendor decision row and the vendor random point.
++            if(!LoopFunctions->InformedSearch || LoopFunctions->IsParams.map_target == 0) {
 +                LoopFunctions->LogDecision(controllerID, "random");
 +            }
-+            if(LoopFunctions->InformedSearch) {
++            if(LoopFunctions->InformedSearch && LoopFunctions->IsParams.map_target != 0) {
 +                SetMapTarget();
 +            }
 +            else
              SetRandomSearchLocation();
              isInformed = false;
              isUsingSiteFidelity = false;
-@@ -774,6 +847,7 @@
+@@ -774,6 +848,7 @@
  bool CPFA_controller::SetTargetPheromone() {
  	argos::Real maxStrength = 0.0, randomWeight = 0.0;
  	bool isPheromoneSet = false;
@@ -194,8 +195,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
   if(LoopFunctions->PheromoneList.size()==0) return isPheromoneSet; //the case of no pheromone.
  	/* update the pheromone list and remove inactive pheromones */
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h src/source/CPFA/CPFA_controller.h
---- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_controller.h	2026-11-17 05:01:48
+--- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller.h	2026-11-13 09:46:04
++++ src/source/CPFA/CPFA_controller.h	2026-11-17 20:01:48
 @@ -6,6 +6,9 @@
  #include <source/CPFA/CPFA_loop_functions.h>
  /* Definition of the LEDs actuator */
@@ -262,8 +263,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
  
  		string results_path;
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp src/source/CPFA/CPFA_controller_informed.cpp
---- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp	1969-12-31 18:00:00
-+++ src/source/CPFA/CPFA_controller_informed.cpp	2026-11-17 05:01:48
+--- vendor/Collision_Free_CPFA/source/CPFA/CPFA_controller_informed.cpp	1970-01-01 09:00:00
++++ src/source/CPFA/CPFA_controller_informed.cpp	2026-11-17 20:01:48
 @@ -0,0 +1,320 @@
 +#include "CPFA_controller.h"
 +
@@ -586,15 +587,15 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +	}
 +}
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp src/source/CPFA/CPFA_loop_functions.cpp
---- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_loop_functions.cpp	2026-11-17 05:01:48
+--- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.cpp	2026-11-13 09:46:04
++++ src/source/CPFA/CPFA_loop_functions.cpp	2026-12-08 04:36:19
 @@ -1,5 +1,10 @@
  #include "CPFA_loop_functions.h"
 +#include <cstdio>
 +#include <source/InformedSearch/sha256.h>
  
 +// Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-+static const char* const CODE_VERSION = "v6";
++static const char* const CODE_VERSION = "v7";
 +
  CPFA_loop_functions::CPFA_loop_functions() :
  	RNG(argos::CRandom::CreateRNG("argos")),
@@ -756,8 +757,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +	Logger.Flush();
 +}
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h src/source/CPFA/CPFA_loop_functions.h
---- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h	2026-11-12 18:46:04
-+++ src/source/CPFA/CPFA_loop_functions.h	2026-11-17 05:01:48
+--- vendor/Collision_Free_CPFA/source/CPFA/CPFA_loop_functions.h	2026-11-13 09:46:04
++++ src/source/CPFA/CPFA_loop_functions.h	2026-11-17 20:01:48
 @@ -6,6 +6,11 @@
  #include <argos3/core/simulator/entity/floor_entity.h>
  #include <source/CPFA/CPFA_controller.h>
@@ -807,8 +808,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
  
  		/* private helper functions */
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/CMakeLists.txt src/source/InformedSearch/CMakeLists.txt
---- vendor/Collision_Free_CPFA/source/InformedSearch/CMakeLists.txt	1969-12-31 18:00:00
-+++ src/source/InformedSearch/CMakeLists.txt	2026-11-16 14:10:05
+--- vendor/Collision_Free_CPFA/source/InformedSearch/CMakeLists.txt	1970-01-01 09:00:00
++++ src/source/InformedSearch/CMakeLists.txt	2026-11-17 05:10:05
 @@ -0,0 +1,16 @@
 +###############################################
 +# visit_map: pure code, no ARGoS include.
@@ -827,8 +828,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +add_executable(bench_visit_map bench_visit_map.cpp)
 +set_target_properties(bench_visit_map PROPERTIES LINK_LIBRARIES InformedSearchMap)
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/bench_visit_map.cpp src/source/InformedSearch/bench_visit_map.cpp
---- vendor/Collision_Free_CPFA/source/InformedSearch/bench_visit_map.cpp	1969-12-31 18:00:00
-+++ src/source/InformedSearch/bench_visit_map.cpp	2026-11-16 14:21:46
+--- vendor/Collision_Free_CPFA/source/InformedSearch/bench_visit_map.cpp	1970-01-01 09:00:00
++++ src/source/InformedSearch/bench_visit_map.cpp	2026-11-17 05:21:46
 @@ -0,0 +1,447 @@
 +// bench_visit_map: micro-benchmark of the visit map at the professor's scale (DESIGN 5.2, M3-03).
 +// Stand-alone: links only visit_map. No ARGoS include, no simulator, one core.
@@ -1278,9 +1279,9 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +    return is_equal ? 0 : 1;
 +}
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h src/source/InformedSearch/informed_params.h
---- vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/informed_params.h	2026-11-17 05:01:48
-@@ -0,0 +1,92 @@
+--- vendor/Collision_Free_CPFA/source/InformedSearch/informed_params.h	1970-01-01 09:00:00
++++ src/source/InformedSearch/informed_params.h	2026-12-08 04:36:15
+@@ -0,0 +1,96 @@
 +#ifndef IS_INFORMED_PARAMS_H
 +#define IS_INFORMED_PARAMS_H
 +
@@ -1322,6 +1323,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +    double arrive_radius = 0.0; // ArriveRadius (m): arrival test at a map target. 0 = the vendor
 +                                // TargetDistanceTolerance (0.05 m in every experiment file), so v5 stays bit-identical (D-064)
 +    double dist_cap = 0.0;      // DistCap (m): 0 = none. Not built: a non-zero value throws
++    int map_target = 1;         // MapTarget: S5 ablation (D-092). 1 = the map gives the random-branch target (v6 behaviour).
++                                // 0 = the vendor random wall point. The q_map draw still skips the pheromone branch
 +
 +    void Read(argos::TConfigurationNode& node) {
 +        ReadParam(node, "MapCellSize", cell_size);
@@ -1359,6 +1362,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +        if (arrive_radius < 0.0) THROW_ARGOSEXCEPTION("ArriveRadius must be >= 0, got " << arrive_radius);
 +        ReadParam(node, "DistCap", dist_cap);
 +        if (dist_cap != 0.0) THROW_ARGOSEXCEPTION("DistCap is not built (behaviour not in DESIGN 4.2), use 0");
++        ReadParam(node, "MapTarget", map_target);
++        if (map_target != 0 && map_target != 1) THROW_ARGOSEXCEPTION("MapTarget must be 0 or 1, got " << map_target);
 +    }
 +
 +private:
@@ -1374,8 +1379,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +
 +#endif
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h src/source/InformedSearch/run_logger.h
---- vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/run_logger.h	2026-11-16 22:57:16
+--- vendor/Collision_Free_CPFA/source/InformedSearch/run_logger.h	1970-01-01 09:00:00
++++ src/source/InformedSearch/run_logger.h	2026-11-17 13:57:16
 @@ -0,0 +1,134 @@
 +#ifndef IS_RUN_LOGGER_H
 +#define IS_RUN_LOGGER_H
@@ -1512,8 +1517,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +
 +#endif
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/sha256.h src/source/InformedSearch/sha256.h
---- vendor/Collision_Free_CPFA/source/InformedSearch/sha256.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/sha256.h	2026-11-16 12:10:53
+--- vendor/Collision_Free_CPFA/source/InformedSearch/sha256.h	1970-01-01 09:00:00
++++ src/source/InformedSearch/sha256.h	2026-11-17 03:10:53
 @@ -0,0 +1,80 @@
 +#ifndef IS_SHA256_H
 +#define IS_SHA256_H
@@ -1596,8 +1601,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +
 +#endif
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/spiral_path.h src/source/InformedSearch/spiral_path.h
---- vendor/Collision_Free_CPFA/source/InformedSearch/spiral_path.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/spiral_path.h	2026-11-16 12:14:55
+--- vendor/Collision_Free_CPFA/source/InformedSearch/spiral_path.h	1970-01-01 09:00:00
++++ src/source/InformedSearch/spiral_path.h	2026-11-17 03:14:55
 @@ -0,0 +1,58 @@
 +#ifndef IS_SPIRAL_PATH_H
 +#define IS_SPIRAL_PATH_H
@@ -1658,8 +1663,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +
 +#endif
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.cpp src/source/InformedSearch/visit_map.cpp
---- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.cpp	1969-12-31 18:00:00
-+++ src/source/InformedSearch/visit_map.cpp	2026-11-12 19:47:13
+--- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.cpp	1970-01-01 09:00:00
++++ src/source/InformedSearch/visit_map.cpp	2026-11-13 10:47:13
 @@ -0,0 +1,338 @@
 +#include "visit_map.h"
 +
@@ -2000,8 +2005,8 @@ diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_insta
 +
 +} // namespace InformedSearch
 diff --color -ruN -x build -x ._* -x CMakeCache.txt -x CMakeFiles -x cmake_install.cmake -x ga-mpi vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h src/source/InformedSearch/visit_map.h
---- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h	1969-12-31 18:00:00
-+++ src/source/InformedSearch/visit_map.h	2026-11-16 22:57:16
+--- vendor/Collision_Free_CPFA/source/InformedSearch/visit_map.h	1970-01-01 09:00:00
++++ src/source/InformedSearch/visit_map.h	2026-11-17 13:57:16
 @@ -0,0 +1,202 @@
 +#ifndef VISIT_MAP_H
 +#define VISIT_MAP_H

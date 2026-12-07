@@ -3,7 +3,7 @@
 #include <source/InformedSearch/sha256.h>
 
 // Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
-static const char* const CODE_VERSION = "v6";
+static const char* const CODE_VERSION = "v7";
 
 CPFA_loop_functions::CPFA_loop_functions() :
 	RNG(argos::CRandom::CreateRNG("argos")),

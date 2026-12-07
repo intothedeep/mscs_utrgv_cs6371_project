@@ -38,14 +38,15 @@ DISTRIBUTION_CODES = {"random": 0, "clustered": 1, "powerlaw": 2}  # xml10 FoodD
 BRANCHES = ("fidelity", "pheromone", "map", "fallback_random", "random")
 
 # Sets of PLAN "Fixed paths". Each has its own run root under runs/ (or mock/runs/).
-SETS = ("S0", "S0det", "S0v2", "S1", "S2", "S3", "S4", "S5", "SMK", "T7", "SW")
+# S5GATE and S5SMK are build gates of D-092. They hold no evidence: no criteria file, no verdict.
+SETS = ("S0", "S0det", "S0v2", "S1", "S2", "S3", "S4", "S5", "S5GATE", "S5SMK", "SMK", "T7", "SW")
 def _same_seeds(seeds: range) -> dict[str, range]:
     """One seed range for all 3 distributions."""
     return {d: seeds for d in DISTRIBUTIONS}
 
 
 # Cells DESIGN 6.1 fixes: arms and seeds per distribution, per set. S0det repeats a cell on
-# purpose. S5 has no fixed cell list. It is absent here. T7 follows D-046 (D-057).
+# purpose. T7 follows D-046 (D-057). S5 follows D-092: a new seed block 4001 and up, one range per distribution.
 SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
     "S0": (("vendor", "cpfa"), _same_seeds(range(3001, 3006))),
     "S0v2": (("vendor", "cpfa"), _same_seeds(range(3001, 3006))),
@@ -58,6 +59,13 @@ SET_CELLS: dict[str, tuple[tuple[str, ...], dict[str, range]]] = {
     # Recover step-2 screen (D-064, D-065, prereg/step2_screen.json), D-046 tuning seeds
     "SW": (("cpfa", "qmap-ref", "qmap-sw", "qmap-sw1", "qmap-arr", "qmap-t7b"),
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
+    # S5 ablation (D-092, prereg/S5_ablation.json): 5 arms, 700 pairs per arm, 3,500 runs.
+    "S5": (("cpfa", "qmap", "qmap-q0", "qmap-q1", "qmap-nomap"),
+           {"random": range(4001, 4211), "powerlaw": range(4001, 4101), "clustered": range(4001, 4391)}),
+    # S5 gates (D-092). GATE replays S3 seeds 2001 to 2003 on the S5 build: a build check, never evidence.
+    # SMK checks that qmap-nomap takes no map target (share_map 0, share_random above 0).
+    "S5GATE": (("cpfa", "qmap"), _same_seeds(range(2001, 2004))),
+    "S5SMK": (("qmap-nomap",), _same_seeds(range(1001, 1002))),
     # S2 factorial of D-068: the control and 16 configs (DESIGN Table 6b), D-046 seeds
     "S2": (("cpfa", *(f"{S2_ARM_PREFIX}{i:02d}" for i in range(1, 9))),  # 8 configs, D-070
            {"random": range(1001, 1011), "powerlaw": range(1001, 1031), "clustered": range(1001, 1031)}),
