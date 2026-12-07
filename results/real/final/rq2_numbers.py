@@ -22,7 +22,7 @@ Reading rule for the S3 part, written before the first run of this script (2026-
   - Otherwise: "weak link". Time is a confounder: nodes_total grows with simulated time.
   - Every S3 number is descriptive. No interval, no verdict.
 
-Run from the project folder (submodule_project/p2_assigned_informed_search/):
+Run from the project folder (submodule_project/, project root since D-087):
     unset VIRTUAL_ENV; OMP_NUM_THREADS=1 timeout 300 uv run python results/real/final/rq2_numbers.py
 Writes results/real/final/rq2_numbers.json only.
 """

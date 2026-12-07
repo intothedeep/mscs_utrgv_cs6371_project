@@ -266,7 +266,7 @@ Source: `T7_contrasts.csv` (`R_ref_vs_cpfa`), `T7_verdict.json` `lines`. Allowan
 
 ## 7. Script and open items
 
-1. Main session runs, from `submodule_project/p2_assigned_informed_search/`:
+1. Main session runs, from `submodule_project/` (project root since D-087):
    `unset VIRTUAL_ENV; OMP_NUM_THREADS=1 timeout 300 uv run python results/real/T7/root_cause_numbers.py`
 2. Inputs are saved files only: `runs.csv`, `runs/T7/*/{queries,points}.csv`, manifests, `T7_verdict.json`. No model, no simulator.
 3. Self-check: `selfcheck_outleg_finds_vs_manifest.mismatches` must be empty. The join must reproduce `n_travel_pickups` on every qmap run.

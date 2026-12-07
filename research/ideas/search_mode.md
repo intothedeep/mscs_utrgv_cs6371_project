@@ -120,7 +120,7 @@ Table 4. Papers and pages behind this idea, and what each gives it.
 | Central-place foraging algorithm (CPFA) vs distributed deterministic spiral algorithm (DDSA), ICRA 2019 [S-LL-6] | The spiral algorithm wins in simulation. Outdoors the central-place foraging algorithm is as good or better (abstract) | Any spiral gain is simulation-only |
 | Grid-Based Complete Foraging Algorithm (GCFA), arXiv 2026 [S-LP-1] | Spiral in each target cell. Loses to the central-place foraging algorithm (CPFA) on Clustered (PDF p. 7) | H1-clustered sign |
 | Adaptive Repulsive Pheromone Clustering (ARPC), arXiv 2026 [S-IS-4] | Spirals at the target. Loses on Powerlaw | Spiral alone does not guarantee a gain |
-| Site page `../site/projects/spiral-search.html` §6 and §9 (Korean twin of the page D-018 cites) | The research part beyond a replication is a mixed rule: switch from spiral to random walk on a crowding signal. The page marks it as inference. Its chart has no values yet | Origin of the hybrid idea (D-018). No number taken from it |
+| Site page `x_deprecated/site/projects/spiral-search.html` §6 and §9 (Korean twin of the page D-018 cites) | The research part beyond a replication is a mixed rule: switch from spiral to random walk on a crowding signal. The page marks it as inference. Its chart has no values yet | Origin of the hybrid idea (D-018). No number taken from it |
 
 ## 6. Risks
 

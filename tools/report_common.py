@@ -15,7 +15,7 @@ __all__ = ["PROJECT", "THEME", "EVAL_SET", "MOCK_SUFFIX", "Stage", "Paths", "ski
            "expected_runs", "bar_figure"]
 
 PROJECT = Path(__file__).resolve().parent.parent
-THEME = PROJECT.parents[1] / ".claude" / "skills" / "html-theme" / "theme.css"
+THEME = PROJECT.parent / ".claude" / "skills" / "html-theme" / "theme.css"
 EVAL_SET = "S3"
 MOCK_SUFFIX = "_MOCK"
 

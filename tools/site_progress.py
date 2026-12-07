@@ -320,7 +320,7 @@ def render_page(lab: dict, plan: Plan, status: list[StatusRow], decisions: list[
     nav = "".join(f'<a href="{href}">{text}</a>' for href, text in lab["nav"])
     toc = "".join(f'<li><a href="#s{i}">{lab[f"s{i}"]}</a></li>' for i in (1, 2, 3, 4, 5))
     docs = ["README.md", "DESIGN.md", "PLAN.md", "DECISIONS.md", "STATUS.md", "RQ.md"]
-    links = "".join(f'<li><a href="{lab["up"]}p2_assigned_informed_search/{d}">{d}</a></li>' for d in docs)
+    links = "".join(f'<li><a href="{lab["up"]}{d}">{d}</a></li>' for d in docs)
     terms = ""
     if lab["terms_list"]:
         dts = "".join(f'<dt id="term-{k}">{t}</dt><dd>{d}</dd>' for k, t, d in lab["terms_list"])
@@ -366,10 +366,10 @@ def main(argv: list[str] | None = None) -> int:
     here = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=here, help="project folder (default: this project)")
-    parser.add_argument("--site-dir", type=Path, default=None, help="output folder (default: ../site/<project name>)")
+    parser.add_argument("--site-dir", type=Path, default=None, help="output folder (default: site/p2_assigned_informed_search)")
     args = parser.parse_args(argv)
     project = args.project.resolve()
-    site = (args.site_dir or project.parent / "site" / project.name).resolve()
+    site = (args.site_dir or project / "site" / "p2_assigned_informed_search").resolve()
 
     warnings: list[str] = []
     skipped: list[str] = []

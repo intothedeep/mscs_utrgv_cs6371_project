@@ -307,7 +307,7 @@ How to read it:
 
 ## 6. Script and open items
 
-1. Main session runs, from `submodule_project/p2_assigned_informed_search/`:
+1. Main session runs, from `submodule_project/` (project root since D-087):
    `unset VIRTUAL_ENV; OMP_NUM_THREADS=1 timeout 300 uv run python results/real/S3/root_cause_numbers.py`
 2. Inputs are saved files only: `runs.csv`, `runs/S3|S4/*/{manifest.json,queries.csv}`, the verdict and improvement files. No model, no simulator.
 3. Self-checks that must pass:

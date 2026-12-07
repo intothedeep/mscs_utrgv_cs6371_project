@@ -147,3 +147,4 @@
 2026-11-17 DESIGN.md 9 'As built at v6' notes and CHANGELOG v6 run record (architect); method.md accuracy fixes (sonnet-writer); final page and site wording fixes (developer); D-086 reach readings report-only
 2026-11-17 final page and progress pages regenerated after the fix batch; Chrome render checked (main session)
 2026-11-17 RQ2 memo Table 4 filled from rq2_numbers.json (cost tracks target distance, not map size or arena); root_cause wording softened to 'not better (not resolved)'; final page re-rendered (data-analyst, main session) (results/real/final/rq2_query_cost.md)
+2026-12-08 restructure: P2 moved to the submodule root, non-P2 content to x_deprecated/; build_baseline/ and build_ours/ CMake caches still name the old path, reconfigure before the next build (main session, D-087)

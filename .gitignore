@@ -1,26 +1,26 @@
-# deprecated_01_pheromone: real run output and generated .argos files (PLAN "Fixed paths")
-deprecated_01_pheromone/runs/
-deprecated_01_pheromone/src/experiments/generated/
+# x_deprecated/deprecated_01_pheromone: real run output and generated .argos files (PLAN "Fixed paths")
+x_deprecated/deprecated_01_pheromone/runs/
+x_deprecated/deprecated_01_pheromone/src/experiments/generated/
 # uv environment and bytecode created by `uv sync` and tool runs
-deprecated_01_pheromone/.venv/
+x_deprecated/deprecated_01_pheromone/.venv/
 __pycache__/
-deprecated_01_pheromone/src/build/
-deprecated_01_pheromone/mock/runs/
+x_deprecated/deprecated_01_pheromone/src/build/
+x_deprecated/deprecated_01_pheromone/mock/runs/
 # macOS folder metadata
 .DS_Store
-# p2_assigned_informed_search: vendored baseline (clone, not tracked)
-p2_assigned_informed_search/vendor/
-p2_assigned_informed_search/build_baseline/
-p2_assigned_informed_search/runs/
-# p2_assigned_informed_search: mock runs and our build (PLAN "Fixed paths")
-p2_assigned_informed_search/mock/runs/
-p2_assigned_informed_search/build_ours/
-p2_assigned_informed_search/.venv/
-p2_assigned_informed_search/papers/
-p2_assigned_informed_search/x_build_baseline_stale/
-p2_assigned_informed_search/mock/x_runs_v1/
-p2_assigned_informed_search/mock/x_runs_v2/
-p2_assigned_informed_search/mock/x_runs_v3/
-p2_assigned_informed_search/mock/x_runs_v4/
-p2_assigned_informed_search/x_runs_archive/
-p2_assigned_informed_search/mock/x_runs_v5/
+# Final Project 2: vendored baseline (clone, not tracked)
+/vendor/
+/build_baseline/
+/runs/
+# Final Project 2: mock runs and our build (PLAN "Fixed paths")
+/mock/runs/
+/build_ours/
+/.venv/
+/papers/
+/x_build_baseline_stale/
+/mock/x_runs_v1/
+/mock/x_runs_v2/
+/mock/x_runs_v3/
+/mock/x_runs_v4/
+/x_runs_archive/
+/mock/x_runs_v5/

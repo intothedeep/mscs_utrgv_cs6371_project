@@ -177,7 +177,7 @@ Proposal for `RQ.md` (product-manager writes it, owner decides):
 
 ## 5. Run
 
-From `submodule_project/p2_assigned_informed_search/`:
+From `submodule_project/` (project root since D-087):
 
 ```
 unset VIRTUAL_ENV; OMP_NUM_THREADS=1 timeout 300 uv run python results/real/final/rq2_numbers.py
