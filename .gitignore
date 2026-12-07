@@ -35,3 +35,13 @@ x_deprecated/deprecated_01_pheromone/mock/runs/
 /paper_report/*.fdb_latexmk
 /paper_report/*.xdv
 /paper_report/*.toc
+/paper_report/slides/*.aux
+/paper_report/slides/*.log
+/paper_report/slides/*.out
+/paper_report/slides/*.fls
+/paper_report/slides/*.fdb_latexmk
+/paper_report/slides/*.xdv
+/paper_report/slides/*.nav
+/paper_report/slides/*.snm
+/paper_report/slides/*.toc
+/paper_report/slides/*.vrb

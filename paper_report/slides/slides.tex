@@ -1,0 +1,369 @@
+% Class presentation, CSCI 6371 Final Project 2. Every number comes from ../main.tex.
+% Build: latexmk -C && latexmk -xelatex slides.tex slides_notes.tex (XeLaTeX, see .latexmkrc).
+% slides_notes.tex sets \shownotes and inputs this file.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\usepackage{booktabs,array,tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\graphicspath{{../figures/}}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hbox to\paperwidth{\hfill\footnotesize\insertframenumber\,/\,\inserttotalframenumber\hspace{5mm}}\vskip3mm}
+\setbeamerfont{frame title}{size=\Large,series=\bfseries}
+\setbeamerfont{note page}{size=\small}
+\setbeamertemplate{itemize items}[circle]
+\ifdefined\shownotes
+  \setbeameroption{show only notes}
+\fi
+
+\definecolor{mapc}{HTML}{0072B2}
+\definecolor{ctrlc}{HTML}{6B6B6B}
+\definecolor{boxbg}{HTML}{F2F2F2}
+\setbeamercolor{frame title}{fg=black}
+\setbeamercolor{structure}{fg=mapc}
+
+\newcommand{\pc}{\,\%}
+\newcommand{\ci}[2]{[$#1$ to $#2$]}
+\newcommand{\tabfont}{\small}
+\setlength{\tabcolsep}{5pt}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\renewcommand{\arraystretch}{1.1}
+
+\tikzset{
+  box/.style={draw=black!40, fill=boxbg, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4pt},
+  mapbox/.style={draw=mapc, fill=mapc!12, rounded corners=2pt, align=center, font=\footnotesize, inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]}, thick, black!60},
+}
+
+\title{Informed Search with a Region Quadtree Visit Map for Central-Place Foraging Robot Swarms}
+\subtitle{CSCI 6371 Final Project 2}
+\author{Taek Lim}
+\date{December 2026}
+
+\begin{document}
+
+%% 1 Title
+\begin{frame}[plain]
+  \titlepage
+  \note{This talk covers Final Project 2. The question is which ground robots have not searched yet. We built a server-side visit map and tested it against the original algorithm. The talk follows the report: task, prior work, limits, method, results, causes, failed attempts, conclusion.}
+\end{frame}
+
+%% 2 Task
+\begin{frame}[t]{The task: central-place foraging algorithm (CPFA)}
+\begin{columns}[T]
+\begin{column}{0.53\textwidth}
+\begin{tikzpicture}[x=0.95cm,y=1.05cm,every node/.style={font=\footnotesize}]
+  \draw[thick] (0,0) rectangle (6.6,4.4);
+  \foreach \p in {(5.0,3.5),(5.25,3.65),(5.4,3.35),(5.15,3.25),(5.5,3.6)} \fill[ctrlc] \p circle (0.05);
+  \fill[black!30] (2.4,1.6) circle (0.28);
+  \node at (2.4,1.6) {nest};
+  \draw[ctrlc,thick] (2.6,1.85) -- (3.0,2.6) -- (3.7,2.4) -- (4.2,3.1) -- (5.0,3.0) -- (5.2,3.4);
+  \draw[ctrlc,dashed,thick,-{Stealth[length=1.8mm]}] (5.1,3.15) -- (3.3,1.85) -- (2.65,1.7);
+  \draw[mapc,very thick,-{Stealth[length=2mm]}] (2.7,1.45) -- (4.2,1.2) -- (5.1,2.6) -- (5.2,3.2);
+  \node[fill=white,inner sep=1pt] at (3.4,3.1) {1};
+  \node[fill=white,inner sep=1pt] at (5.75,3.0) {2};
+  \node[fill=white,inner sep=1pt] at (3.6,1.75) {3};
+  \node[mapc,fill=white,inner sep=1pt] at (4.6,1.65) {4};
+\end{tikzpicture}
+
+\small
+\textbf{1} random search \quad \textbf{2} find, make a waypoint\\
+\textbf{3} return, share it \quad \textcolor{mapc}{\textbf{4}} follow it
+\end{column}
+\begin{column}{0.43\textwidth}
+\small\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Arena (m) & $10 \times 10$ \\ \midrule
+Nest radius (m) & 0.25 \\ \midrule
+Resources & 256 \\ \midrule
+Robots & 24 \\ \midrule
+Foraging time (minutes) & 12 \\ \midrule
+Runs per distribution & 50 \\ \midrule
+Distributions & \parbox[t]{2.3cm}{\raggedleft random, powerlaw, clustered} \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\note{The robots start at the nest and search at random. After a find, a robot creates a virtual pheromone waypoint and shares it with the central server on its return. At the nest, a robot picks a shared waypoint, its last find, or a new random search. The table lists the settings of the handout, and every run in this talk uses them.}
+\end{frame}
+
+%% 3 Problem
+\begin{frame}[t]{The problem: visited locations pile up}
+\begin{center}
+\vspace{6mm}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\large}]
+  \node[anchor=east] at (3.2,2.0) {after 1 trip};
+  \fill[ctrlc] (3.4,1.7) rectangle (3.8,2.3);
+  \node[anchor=west] at (3.95,2.0) {20,000 locations};
+  \node[anchor=east] at (3.2,0.4) {after 20 trips};
+  \fill[mapc] (3.4,0.1) rectangle (10.4,0.7);
+  \node[anchor=west] at (10.55,0.4) {400,000};
+\end{tikzpicture}
+
+\vspace{2mm}
+\small 200 robots, at most 100 recorded locations each. Bar lengths are to scale.
+\end{center}
+\vspace{8mm}
+\begin{block}{}
+\large The server must scan all 400,000 locations for each returning robot.
+\end{block}
+\note{Pheromone waypoints draw robots to clustered food, so those places are visited many times and other places are never visited. If robots share their visited locations, the count grows with robots and trips. The handout example has 200 robots and 100 remembered locations each, which gives 20,000 after one trip and 400,000 after 20 trips. The server iterates over this number for each robot that returns.}
+\end{frame}
+
+%% 4 Prior work
+\begin{frame}[t]{Prior work}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+Method & Idea & Reported number \\ \midrule
+CPFA (Hecker and Moses) & Genetic algorithm tunes 7 parameters & Twofold gain on clustered food, with a set evolved for it \\ \midrule
+Grid-Based Complete Foraging Algorithm (GCFA), the student grid & One counter per cell of an $n \times n$ grid & 33\pc{} less time on random food, 14\pc{} on powerlaw, no difference on clustered \\ \midrule
+Adaptive Repulsive Pheromone Clustering (ARPC) & Clusters visited points with density-based spatial clustering of applications with noise (DBSCAN) & Last 10\pc{} of resources, random food: 703.7 s against 900.8 s for GCFA \\ \midrule
+Multiple-Distributed Bidirectional Spiral Algorithm (MDBSA) & Equal square regions, one spiral each & 30.4\pc{} fewer resources than a deterministic spiral, one test \\
+\bottomrule
+\end{tabularx}
+\note{The CPFA parameters depend on the resource distribution. The student grid is the Grid-Based Complete Foraging Algorithm. The handout names no paper, so we treat this match as an inference. Times for the grid method are for 48 resources on random food. The spiral method delivers to one central server, and its authors call this a major issue.}
+\end{frame}
+
+%% 5 Limits
+\begin{frame}[t]{Limits of prior work}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Flat list}\\[4mm]{\Large 200,000}\\operations per query\\[2mm]4,800,000 bytes\\at every arena size};\end{tikzpicture}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Grid cells grow with the arena}\\[3mm]80 m arena, $n = 12$:\\cell side 6.65 m\\sensing radius 0.13 m\\[2mm]Equal cell size:\\{\Large 582,088} operations};\end{tikzpicture}
+\end{column}
+\begin{column}{0.32\textwidth}
+\begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Mismatch with the task}\\[3mm]Papers: time to collect all of 16 to 80 resources\\[2mm]Task: items collected in 12 minutes out of 256};\end{tikzpicture}
+\end{column}
+\end{columns}
+\note{A flat list scans every point, so one query costs a median of 200,000 operations in our benchmark. The grid cell side is the arena side divided by $n$. The grid paper prints no value for $n$, so $n = 12$ is our assumption. The lab papers measure time to collect all resources, so their gains may not carry over to a 12-minute count, which is an inference.}
+\end{frame}
+
+%% 6 Method
+\begin{frame}[t]{Our method: quadtree, availability, reservation}
+\begin{columns}[T]
+\begin{column}{0.40\textwidth}
+\begin{tikzpicture}[x=1.05cm,y=1.05cm,every node/.style={font=\scriptsize}]
+  \fill[black!25] (1.6,2.4) rectangle (3.2,3.2);
+  \fill[black!25] (2.4,2.0) rectangle (3.2,2.4);
+  \fill[black!25] (2.8,1.6) rectangle (3.2,2.0);
+  \fill[black!25] (1.6,0.8) rectangle (3.2,1.6);
+  \fill[black!25] (2.4,0) rectangle (3.2,0.8);
+  \draw[thick] (0,0) rectangle (3.2,3.2);
+  \draw (1.6,0) -- (1.6,3.2);
+  \draw (0,1.6) -- (3.2,1.6);
+  \draw (2.4,1.6) -- (2.4,3.2);
+  \draw (1.6,2.4) -- (3.2,2.4);
+  \draw (2.8,1.6) -- (2.8,2.4);
+  \draw (2.4,2.0) -- (3.2,2.0);
+  \draw (2.4,0) -- (2.4,1.6);
+  \draw (1.6,0.8) -- (3.2,0.8);
+  \node at (0.8,0.8) {5 m leaf};
+  \node at (0.8,2.4) {5 m leaf};
+  \draw[<->] (0,-0.25) -- (3.2,-0.25) node[midway,below] {root cell, 10 m};
+  \fill[black!25] (0.1,-1.0) rectangle (0.4,-0.75);
+  \draw (0.1,-1.0) rectangle (0.4,-0.75);
+  \node[anchor=west] at (0.45,-0.875) {visited, not available};
+  \draw (0.1,-1.4) rectangle (0.4,-1.15);
+  \node[anchor=west] at (0.45,-1.275) {never visited, available};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.58\textwidth}
+\begin{tikzpicture}[node distance=3.5mm]
+  \node[box,font=\small,text width=6.4cm] (a) {1. Upload visited points (at most 100) at the nest};
+  \node[mapbox,font=\small,text width=6.4cm,below=of a] (b) {2. Query: nearest available cell};
+  \node[mapbox,font=\small,text width=6.4cm,below=of b] (c) {3. Reserve cells within 1.0~m of the answer for 60 s};
+  \node[box,font=\small,text width=6.4cm,below=of c] (d) {4. Drive toward the target, switch test every 5 s};
+  \node[box,font=\small,text width=6.4cm,below=of d] (e) {5. Search, return to the nest, deliver};
+  \foreach \s/\t in {a/b,b/c,c/d,d/e} \draw[arr] (\s) -- (\t);
+\end{tikzpicture}
+
+\small Server calls in blue. Node: 16 bytes. Smallest cell: 0.3125 m.
+\end{column}
+\end{columns}
+\note{The root cell is the 10 m arena, and a cell splits into four quadrants when robots visit part of it. Ground never visited or fully visited stays one large node, so memory follows the visited boundary. A cell is available when its last visit plus the stale time, or its reservation end, is not later than now. We set the stale time to infinity, so a visited cell stays unavailable inside a run. The figure shows three levels, and the runs use 5 levels.}
+\end{frame}
+
+%% 7 Tuned settings
+\begin{frame}[t]{Tuned settings, and what the map target does as built}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}
+\normalsize\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Setting & Value \\ \midrule
+Map probability & 0.5 \\ \midrule
+Switch-test range & 1000 \\ \midrule
+Halo radius & 0.6 m \\ \midrule
+Reservation time & 60 s \\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.56\textwidth}
+\normalsize Primary set, clustered food, map arm, per run:\\[4mm]
+\begin{tikzpicture}[x=1.2cm,y=1cm,every node/.style={font=\small}]
+  \fill[mapc] (0,0) rectangle (5.82,0.9);
+  \draw[black!50] (0,0) rectangle (6,0.9);
+  \node[white] at (2.9,0.45) {97\pc{} switch to search};
+  \node[anchor=north east] at (6,-0.1) {4.84 arrive};
+  \node[anchor=north west] at (0,-0.1) {166.24 of 171.48 queries};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\vspace{10mm}
+\begin{block}{}
+\large The map target gives a heading, not a destination.
+\end{block}
+\note{Four settings were tuned on separate seeds. The design text planned for a robot to drive to the target, but the vendor switch test runs every 5 s and a robot covers about 0.8 m between tests. In the primary set with clustered food, a map arm run makes 171.48 queries on average. Of these, 166.24 end in a switch to search on the way, and only 4.84 end in an arrival. The bar shows the 97 percent share to scale.}
+\end{frame}
+
+%% 8 Setup
+\begin{frame}[t]{Setup: two sets, one verdict rule}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\small\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrr@{}}
+\toprule
+ & Primary set & Small-nest set \\ \midrule
+Nest radius in file (m) & 0.25 & 0.137 \\ \midrule
+Code radius (m) & 0.456 & about 0.25 \\ \midrule
+Seeds & 2001 to 2050 & 2001 to 2050 \\ \midrule
+Runs & 300 & 300 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3mm}
+\small CPFA (control): informed search off. CPFA + visit map: tuned settings. 50 paired seeds.
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{tikzpicture}[x=0.55cm,y=0.8cm,every node/.style={font=\footnotesize}]
+  \draw[dashed,black!60] (0,-0.5) -- (0,3.5);
+  \node at (0,3.8) {0};
+  \draw[thick,mapc] (0.5,2.7) -- (3.0,2.7); \fill[mapc] (1.7,2.7) circle (0.08);
+  \node[anchor=west] at (3.3,2.7) {improves};
+  \draw[thick,ctrlc] (-1.2,1.5) -- (1.6,1.5); \fill[ctrlc] (0.2,1.5) circle (0.08);
+  \node[anchor=west] at (3.3,1.5) {not resolved};
+  \draw[thick,black] (-3.0,0.3) -- (-0.5,0.3); \fill (-1.8,0.3) circle (0.08);
+  \node[anchor=west] at (3.3,0.3) {worse};
+  \node[anchor=north] at (0,-0.7) {Illustrative values, 95\pc{} interval};
+\end{tikzpicture}
+
+\footnotesize Improves: low end above 0. Worse: high end below 0. Not resolved: neither. Bootstrap, 10,000 resamples.
+\end{column}
+\end{columns}
+\note{The code multiplies the nest radius of the experiment file by 1.82, so the handout value of 0.25 m has two readings. The primary set was pre-registered, and we lead with it. The small-nest set is a sensitivity set and does not replace a primary-set verdict. Improvement is 100 times the map mean minus the control mean, divided by the control mean. The vendor code ran only in an invariance check, and 15 of 15 pairs matched the control arm.}
+\end{frame}
+
+%% 9 Primary result
+\begin{frame}[t]{Primary set: random and powerlaw improve}
+\vspace{-2mm}
+\begin{center}
+\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{s3_boxplot.png}
+
+\small random $+2.64\pc$ \textbf{improves} \quad powerlaw $+12.58\pc$ \textbf{improves} \quad clustered $+6.43\pc$ \textbf{not resolved}
+\end{center}
+\note{Each figure is a mean over 50 paired seeds against the control arm. On random food the map arm collected 212.34 items against 206.88, and the low end of the interval is plus 0.19 percent. The Wilcoxon p is 0.10, so this is a narrow result. On powerlaw food it collected 188.06 items against 167.04. Clustered food has the interval minus 3.18 to plus 17.98 percent, and no distribution was worse.}
+\end{frame}
+
+%% 10 Both sets table
+\begin{frame}[t]{Both sets: improvement and interval per cell}
+\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{@{}llrrrll@{}}
+\toprule
+Set & Food & Control mean & Map mean & Improvement (\%) & 95\pc{} interval (\%) & Word \\ \midrule
+Primary & random & 206.88 & 212.34 & $+2.64$ & \ci{+0.19}{+6.33} & \textbf{improves} \\ \midrule
+Primary & powerlaw & 167.04 & 188.06 & $+12.58$ & \ci{+2.92}{+24.36} & \textbf{improves} \\ \midrule
+Primary & clustered & 124.14 & 132.12 & $+6.43$ & \ci{-3.18}{+17.98} & not resolved \\ \midrule
+Small nest & random & 62.50 & 62.80 & $+0.48$ & \ci{-4.65}{+5.75} & not resolved \\ \midrule
+Small nest & powerlaw & 71.80 & 70.98 & $-1.14$ & \ci{-8.55}{+7.00} & not resolved \\ \midrule
+Small nest & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & \textbf{improves} \\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\small Items collected at 720 s, mean of 50 paired seeds. The word changes in all three distributions between the sets.
+\note{In the small-nest set, only clustered food improved. Random food gave plus 0.48 percent and powerlaw food gave minus 1.14 percent, and both are not resolved. Control arm means fall from 206.88 to 62.50 on random food. We compare numbers within a set only, because the nest radius also sets the food exclusion zone.}
+\end{frame}
+
+%% 11 Cost
+\begin{frame}[t]{Server cost at an 80 m arena: 133 against 582,088 operations}
+\begin{center}
+\includegraphics[width=\textwidth,height=6.1cm,keepaspectratio]{cost_vs_arena.png}
+\end{center}
+\small At 80 m: quadtree 133 operations, equal-resolution grid 582,088.
+\note{The cost test passed on all three lines at an 80 m arena with 400,000 points. Line 1 asks for at most 4,000 operations per query, and the quadtree took a median of 133. The quadtree used 157,456 bytes against 524,288 bytes for the fine grid. When the arena area grows 16 times, the quadtree median grows from 133 to 141 operations. The input is synthetic, real runs exist at 10 m only, and only 80 m was judged.}
+\end{frame}
+
+%% 12 Causes
+\begin{frame}[t]{Why some cells did not improve}
+\small\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Cell & Cause found \\ \midrule
+Primary set, clustered & $+7.98$ items. 10 seeds where only the control collapsed give $+14.84$. 50 pairs detect 19.97 items \\ \midrule
+Small-nest set, random & No collapse in either arm. The out leg is 2.7 s shorter and the return leg 2.7 s longer, so they cancel \\ \midrule
+Small-nest set, powerlaw & No run below the collapse line of 43.74 items. A pheromone run costs 5.5 items here and 114.0 in the primary set \\
+\bottomrule
+\end{tabularx}
+
+\vspace{3mm}
+\small Common thread: the gain sits on seeds where the control collapses. The map target is a heading.
+\note{Each non-improving cell has a root-cause analysis. The splits are post hoc and chosen after the outcome, and the verdicts stay as computed. On the 29 quiet clustered seeds, with no pheromone use in either arm, the arms tie. The link from an answer to a search is the weak part. The premise that robots re-search visited ground is untested.}
+\end{frame}
+
+%% 13 Failed attempts
+\begin{frame}[t]{Attempts that did not help}
+\footnotesize\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Attempt & Result (items, tuning seeds) \\ \midrule
+Drive to the target, no early switch & Reached 0.93 to 0.96 of targets, still lost \\ \midrule
+Sense food on the outbound leg & Random $-5.2$, powerlaw $-42.2$ \\ \midrule
+Allow the switch only within 1.0 m & Random $-30.6$, powerlaw $-41.3$ \\ \midrule
+Arrival radius of 0.224 m & Random $-54.9$, powerlaw $-54.1$ \\ \midrule
+Sense food on the outbound leg, second variant & Random $-49.1$, powerlaw $-49.1$ \\ \midrule
+Food halo 0.6 m and reservation time 120 s & No resolved effect, all intervals include 0 \\ \midrule
+Spiral search and block tour at the target & Not run. 1.6\pc{} to 4.0\pc{} of map trips arrive \\ \midrule
+Disk clusters from DBSCAN, as in ARPC & Not built \\
+\bottomrule
+\end{tabularx}
+\note{Screens ran on tuning seeds and make no claim. Sensing food on the outbound leg swapped a find at the target for a find on the path, and trips did not get shorter. The map probability is the one tuning factor with a resolved effect. Its main effect is plus 7.01 items on powerlaw food and plus 16.45 on clustered food. The disk clusters were not built because the query has no completeness bound.}
+\end{frame}
+
+%% 14 Conclusion
+\begin{frame}[t]{Conclusion}
+\normalsize
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{What holds}
+\begin{itemize}\itemsep1pt
+\item 133 against 582,088 operations at 80 m
+\item Primary set: random $+2.64\pc$, powerlaw $+12.58\pc$
+\item Small-nest set: clustered $+11.41\pc$
+\end{itemize}
+\end{column}
+\begin{column}{0.34\textwidth}
+\textbf{What does not hold}
+\begin{itemize}\itemsep1pt
+\item The gain is not a stable effect of the map
+\item The map content is not shown to cause it
+\item The control arm is our build, checked on 15 pairs
+\end{itemize}
+\end{column}
+\begin{column}{0.30\textwidth}
+\textbf{Open}
+\begin{itemize}\itemsep1pt
+\item Target choice or departure rule?
+\item Ablation, bypass arm, repeat-search count
+\end{itemize}
+\end{column}
+\end{columns}
+\note{The quadtree meets its cost test at an 80 m arena. The gain sits on seeds where the control collapses, and the word changes in all three distributions between the two sets. The ablation that would split target choice from the departure rule was not run. Three next steps follow from the design review, and none has run.}
+\end{frame}
+
+\end{document}
