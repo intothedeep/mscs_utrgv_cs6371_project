@@ -125,7 +125,7 @@ Adaptive Repulsive Pheromone Clustering (ARPC) & Clusters visited points with de
 Multiple-Distributed Bidirectional Spiral Algorithm (MDBSA) & Equal square regions, one spiral each & 30.4\pc{} fewer resources than a deterministic spiral, one test \\
 \bottomrule
 \end{tabularx}
-\note{The CPFA parameters depend on the resource distribution. The student grid is the Grid-Based Complete Foraging Algorithm. The handout names no paper, so we treat this match as an inference. Times for the grid method are for 48 resources on random food. The spiral method delivers to one central server, and its authors call this a major issue.}
+\note{The CPFA parameters depend on the resource distribution. The student grid is the Grid-Based Complete Foraging Algorithm. The handout names no paper. The professor shared this paper. Times for the grid method are for 48 resources on random food. The spiral method delivers to one central server, and its authors call this a major issue.}
 \end{frame}
 
 %% 5 Limits
@@ -135,7 +135,7 @@ Multiple-Distributed Bidirectional Spiral Algorithm (MDBSA) & Equal square regio
 \begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Flat list}\\[4mm]{\Large 200,000}\\operations per query\\[2mm]4,800,000 bytes\\at every arena size};\end{tikzpicture}
 \end{column}
 \begin{column}{0.32\textwidth}
-\begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Grid cells grow with the arena}\\[3mm]80 m arena, $n = 12$:\\cell side 6.65 m\\sensing radius 0.13 m\\[2mm]Equal cell size:\\{\Large 582,088} operations};\end{tikzpicture}
+\begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Grid cells grow with the arena}\\[3mm]80 m arena, $n = 12$:\\cell side 6.65 m\\sensing radius 0.13 m\\[2mm]Same cell size, 3 by 3 sum:\\{\Large 582,088} operations\\[1mm]Nearest-cell query: 12,321};\end{tikzpicture}
 \end{column}
 \begin{column}{0.32\textwidth}
 \begin{tikzpicture}\node[box,font=\normalsize,text width=3.9cm,minimum height=5.6cm]{\textbf{Mismatch with the task}\\[3mm]Papers: time to collect all of 16 to 80 resources\\[2mm]Task: items collected in 12 minutes out of 256};\end{tikzpicture}
@@ -260,14 +260,14 @@ Runs & 300 & 300 \\
 \end{frame}
 
 %% 9 Primary result
-\begin{frame}[t]{Primary set: random and powerlaw improve}
+\begin{frame}[t]{Primary set: two improve, clustered not resolved}
 \vspace{-2mm}
 \begin{center}
 \includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{figures/s3_boxplot_slide.png}
 
 \small random $+2.64\pc$ \textbf{improves} \quad powerlaw $+12.58\pc$ \textbf{improves} \quad clustered $+6.43\pc$ \textbf{not resolved}
 \end{center}
-\note{Each figure is a mean over 50 paired seeds against the control arm. On random food the map arm collected 212.34 items against 206.88, and the low end of the interval is plus 0.19 percent. The Wilcoxon p is 0.10, so this is a narrow result. On powerlaw food it collected 188.06 items against 167.04. Clustered food has the interval minus 3.18 to plus 17.98 percent, and no distribution was worse.}
+\note{Each figure is a mean over 50 paired seeds against the control arm. On random food the map arm collected 212.34 items against 206.88, and the low end of the interval is plus 0.19 percent. The Wilcoxon p is 0.10, so this is a narrow result. On powerlaw food it collected 188.06 items against 167.04. Clustered food has the interval minus 3.18 to plus 17.98 percent, and no interval lay fully below 0.}
 \end{frame}
 
 %% 10 Both sets table
@@ -291,11 +291,11 @@ Small nest & clustered & 91.00 & 101.38 & $+11.41$ & \ci{+3.73}{+20.05} & \textb
 \end{frame}
 
 %% 11 Cost
-\begin{frame}[t]{Server cost at an 80 m arena: 133 against 582,088 operations}
+\begin{frame}[t]{Server cost at 80 m: 133 operations, flat as the arena grows}
 \begin{center}
-\includegraphics[width=\textwidth,height=6.1cm,keepaspectratio]{figures/cost_ops_slide.png}
+\includegraphics[width=\textwidth,height=5.4cm,keepaspectratio]{figures/cost_ops_slide.png}
 \end{center}
-\small Synthetic input. Quadtree 133 to 141 operations while the arena area grows 16 times.
+\small Synthetic input. Quadtree 133 to 141 operations while the arena area grows 16 times. Same cell size: 12,321 (nearest-cell query) and 582,088 (3 by 3 sum). Assumed student grid, $n = 12$: 1,156.
 \note{The cost test passed on all three lines at an 80 m arena with 400,000 points. Line 1 asks for at most 4,000 operations per query, and the quadtree took a median of 133. The quadtree used 157,456 bytes against 524,288 bytes for the fine grid. When the arena area grows 16 times, the quadtree median grows from 133 to 141 operations. The input is synthetic, real runs exist at 10 m only, and only 80 m was judged.}
 \end{frame}
 
@@ -312,12 +312,63 @@ Small-nest set, powerlaw & No run below the collapse line of 43.74 items. A pher
 \end{tabularx}
 
 \vspace{3mm}
-\small Common thread: the gain sits on seeds where the control collapses. The map target is a heading.
+\small Common thread: the gain sits on seeds where the control collapses. The map target is a heading.\\Likely source of the gain: the map draw skips the pheromone branch (untested).
 \note{Each non-improving cell has a root-cause analysis. The splits are post hoc and chosen after the outcome, and the verdicts stay as computed. On the 29 quiet clustered seeds, with no pheromone use in either arm, the arms tie. The link from an answer to a search is the weak part. The premise that robots re-search visited ground is untested.}
 \end{frame}
 
 %% 13 Failed attempts
 \begin{frame}[t]{Attempts that did not help}
+\footnotesize\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Attempt & Result (items, tuning seeds) \\ \midrule
+Drive to the target, no early switch & Reached 0.93 to 0.96 of targets, still lost \\ \midrule
+Sense food on the outbound leg & Random $-5.2$, powerlaw $-42.2$ \\ \midrule
+Allow the switch only within 1.0 m & Random $-30.6$, powerlaw $-41.3$ \\ \midrule
+Arrival radius of 0.224 m & Random $-54.9$, powerlaw $-54.1$ \\ \midrule
+Food halo 0.6 m and reservation time 120 s & No resolved effect, all intervals include 0 \\
+\bottomrule
+\end{tabularx}
+
+\vspace{2mm}
+\small The full list of 8 attempts is on a backup slide and in the report appendix.
+\note{Screens ran on tuning seeds and make no claim. Sensing food on the outbound leg swapped a find at the target for a find on the path, and trips did not get shorter. The map probability is the one tuning factor with a resolved effect. Its main effect is plus 7.01 items on powerlaw food and plus 16.45 on clustered food. This is the first sign that the gain may come from skipping the pheromone branch. The full list is on the backup slide.}
+\end{frame}
+
+%% 14 Conclusion
+\begin{frame}[t]{Conclusion}
+\normalsize
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\textbf{What holds}
+\begin{itemize}\itemsep1pt
+\item 133 operations at 80 m, against 12,321 (fine grid) and 582,088 (3 by 3 sum)
+\item Primary set: random $+2.64\pc$, powerlaw $+12.58\pc$ (by the pre-registered rule)
+\item Small-nest set: clustered $+11.41\pc$ (by the pre-registered rule)
+\end{itemize}
+\end{column}
+\begin{column}{0.34\textwidth}
+\textbf{What does not hold}
+\begin{itemize}\itemsep1pt
+\item The gain is not a stable effect of the map
+\item The map content is not shown to cause it
+\item The control arm is our build, checked on 15 pairs
+\end{itemize}
+\end{column}
+\begin{column}{0.30\textwidth}
+\textbf{Open}
+\begin{itemize}\itemsep1pt
+\item Map content or pheromone skip?
+\item Next: ablation with a map-free arm (not run)
+\end{itemize}
+\end{column}
+\end{columns}
+\note{The quadtree meets its cost test at an 80 m arena. The gain sits on seeds where the control collapses, and the word changes in all three distributions between the two sets. The gain likely comes from skipping the pheromone branch, which is an inference. The ablation that would split map content from the pheromone skip was not run, for lack of time. Three next steps follow from the design review, and none has run.}
+\end{frame}
+
+\appendix
+%% Backup 1: all attempts
+\begin{frame}[t]{Backup: all attempts that did not help}
 \footnotesize\renewcommand{\arraystretch}{1.1}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -332,38 +383,25 @@ Spiral search and block tour at the target & Not run. 1.6\pc{} to 4.0\pc{} of ma
 Disk clusters from DBSCAN, as in ARPC & Not built \\
 \bottomrule
 \end{tabularx}
-\note{Screens ran on tuning seeds and make no claim. Sensing food on the outbound leg swapped a find at the target for a find on the path, and trips did not get shorter. The map probability is the one tuning factor with a resolved effect. Its main effect is plus 7.01 items on powerlaw food and plus 16.45 on clustered food. The disk clusters were not built because the query has no completeness bound.}
 \end{frame}
 
-%% 14 Conclusion
-\begin{frame}[t]{Conclusion}
-\normalsize
-\begin{columns}[T]
-\begin{column}{0.32\textwidth}
-\textbf{What holds}
-\begin{itemize}\itemsep1pt
-\item 133 against 582,088 operations at 80 m
-\item Primary set: random $+2.64\pc$, powerlaw $+12.58\pc$
-\item Small-nest set: clustered $+11.41\pc$
-\end{itemize}
-\end{column}
-\begin{column}{0.34\textwidth}
-\textbf{What does not hold}
-\begin{itemize}\itemsep1pt
-\item The gain is not a stable effect of the map
-\item The map content is not shown to cause it
-\item The control arm is our build, checked on 15 pairs
-\end{itemize}
-\end{column}
-\begin{column}{0.30\textwidth}
-\textbf{Open}
-\begin{itemize}\itemsep1pt
-\item Target choice or departure rule?
-\item Ablation, bypass arm, repeat-search count
-\end{itemize}
-\end{column}
-\end{columns}
-\note{The quadtree meets its cost test at an 80 m arena. The gain sits on seeds where the control collapses, and the word changes in all three distributions between the two sets. The ablation that would split target choice from the departure rule was not run. Three next steps follow from the design review, and none has run.}
+%% Backup 2: next experiment
+\begin{frame}[t]{Backup: next experiment, a map-free arm (not run)}
+\small\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Arm & Pheromone skip & Target \\ \midrule
+CPFA (control) & None & Random wall point \\ \midrule
+CPFA + visit map & Skip with probability 0.5 & Map target \\ \midrule
+Map-free arm (new) & Skip with probability 0.5 & Random wall point \\
+\bottomrule
+\end{tabularx}
+
+\vspace{4mm}
+\begin{block}{}
+Map arm against map-free arm separates map content from the pheromone skip.
+\end{block}
+\note{This slide answers the question whether the gain is due to the map. The map-free arm keeps the map-probability draw and the pheromone skip but takes no map target. We did not run it, for lack of time. It is a design proposal and has no result.}
 \end{frame}
 
 \end{document}

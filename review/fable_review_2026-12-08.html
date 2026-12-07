@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final Project 2 검토 (2026-12-08)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500&display=swap">
+<style>
+/* html-theme: .claude/skills/html-theme/theme.css, light tokens only (rules/answering.md §3) */
+:root {
+    --radius: 0;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.55 0 0);
+    --rule: oklch(0.9 0 0);
+    --ring: oklch(0.45 0 0);
+    --signal-instruction: #d40000;
+    --signal-plan: #0432ff;
+    --signal-flag-fill: #fff3a0;
+    --signal-flag-line: #e6d24a;
+    --signal-dead-fill: #e4e4e2;
+    --signal-dead-ink: oklch(0.53 0.01 260);
+    --font: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; border-radius: var(--radius); }
+body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font);
+    font-feature-settings: "cv11", "ss01";
+    font-size: 14px;
+    line-height: 1.6;
+    padding-inline: 16px;
+    padding-block: 32px 64px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1 { font-size: 24px; line-height: 1.3; font-weight: 700; margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; font-weight: 500; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.muted { color: var(--muted-foreground); }
+.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.panel { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); padding: 16px; }
+.scroll-x { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th { font-weight: 500; color: var(--muted-foreground); }
+th:first-child, td:first-child { text-align: left; }
+.flag { background: var(--signal-flag-fill); box-shadow: inset 2px 0 0 var(--signal-flag-line); }
+.instruction { color: var(--signal-instruction); }
+.plan { color: var(--signal-plan); }
+.dead { background: var(--signal-dead-fill); color: var(--signal-dead-ink); }
+button { font: inherit; padding: 4px 12px; border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+svg text { fill: var(--muted-foreground); font-family: var(--font); font-size: 11px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* page layout only */
+th, td { white-space: normal; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+td.k { white-space: nowrap; font-weight: 500; }
+.box { border: 1px solid var(--border); border-top: 5px solid var(--foreground); background: var(--card); padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.box.todo { border-top-color: var(--signal-instruction); }
+.verdict { font-size: 16px; font-weight: 700; }
+h3 { font-size: 14px; font-weight: 700; margin: 6px 0 0; }
+ul, ol { margin: 0; padding-left: 22px; }
+li { margin: 2px 0; }
+.src { display: block; font-size: 11px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+span.src.i { display: inline; }
+code { font-family: inherit; font-size: 12px; background: var(--secondary); padding: 0 3px; overflow-wrap: anywhere; }
+a { color: inherit; }
+a.t { text-decoration: underline dotted; text-underline-offset: 3px; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.steps a { display: block; border: 1px solid var(--border); padding: 4px 10px; text-decoration: none; }
+figure { margin: 0; border: 1px solid var(--rule); padding: 12px; }
+figcaption { font-size: 12px; color: var(--muted-foreground); margin-top: 8px; }
+svg { width: 100%; height: auto; display: block; }
+svg .bx { fill: var(--card); stroke: var(--border); }
+svg .bxk { fill: var(--card); stroke: var(--foreground); stroke-width: 2.5; }
+svg .bxf { fill: var(--signal-flag-fill); stroke: var(--signal-flag-line); stroke-width: 1.5; }
+svg .bxd { fill: var(--signal-dead-fill); stroke: none; }
+svg .bxm { fill: none; stroke: var(--signal-instruction); stroke-width: 2; stroke-dasharray: 7 5; }
+svg .ln { stroke: var(--border); stroke-width: 1.5; fill: none; }
+svg .lnr { stroke: var(--signal-instruction); stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; }
+svg .lnp { stroke: var(--signal-plan); stroke-width: 2; fill: none; }
+svg text.h { fill: var(--foreground); font-size: 13px; font-weight: 700; }
+svg text.b { fill: var(--foreground); }
+svg text.r { fill: var(--signal-instruction); font-weight: 700; }
+svg text.p { fill: var(--signal-plan); font-weight: 700; }
+svg .ok { fill: var(--secondary); stroke: var(--border); }
+svg .no { fill: var(--card); stroke: var(--signal-instruction); stroke-width: 1.5; }
+.tag { display: inline-block; padding: 0 6px; border: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
+.tag.bad { border-color: var(--signal-instruction); color: var(--signal-instruction); }
+dl.terms { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+dl.terms div { scroll-margin-top: 12px; }
+dl.terms div:target { background: var(--signal-flag-fill); }
+.box { scroll-margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:12px">
+  <p class="label">CSCI 6371 · Final Project 2 · 검토 2026-12-08 · 읽기 전용 검토, 실행 없음</p>
+  <h1>Final Project 2 검토: 정보 탐색(informed search)으로 채집 개선</h1>
+  <p class="verdict">측정은 믿을 수 있다. 그러나 이득의 원인을 가르는 실험 S5가 없고, 보고서 앞머리가 본문보다 세게 말한다.</p>
+  <p class="muted">왜 봤나. 소유자의 질문 7개에 파일 근거로 답한다. 숫자는 모두 Step 파일에서 옮겼다. 새로 계산한 숫자는 없다.</p>
+  <span class="src">원본: <code>review/steps/01_baseline.md</code> ~ <code>07_report_check.md</code>, <code>review/steps/06_next_prereg_draft.json</code>. 경로는 모두 <code>submodule_project/</code> 기준이다.</span>
+</header>
+
+<section class="panel">
+  <p class="label">질문 7개 요약</p>
+  <table>
+    <thead><tr><th>#</th><th>질문</th><th>한 줄 판정</th><th>자리</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td>선행 연구 (Lu 교수)</td><td>Lu 교수 연구실의 탐색 기억 계열 위에 선다. 받은 논문은 <a class="t" href="#term-gcfa">GCFA</a>다. 서지 12편 중 11편을 확인했다.</td><td class="k"><a href="#step1">Step 1</a></td></tr>
+      <tr><td class="k">2</td><td>한계</td><td>가장 큰 한계는 하나다. 이득의 원인이 갈리지 않았다. 한계 42개 중 보고서는 13개만 그대로 말한다.</td><td class="k"><a href="#step2">Step 2</a></td></tr>
+      <tr><td class="k">3</td><td>선택지와 이유</td><td>쿼드트리 지도는 과제 1번에는 맞았다. 점수에는 약한 선택이었다. 다음 수는 우회 arm과 기준선 재조정이다.</td><td class="k"><a href="#step3">Step 3</a></td></tr>
+      <tr><td class="k">4</td><td>연구를 제대로 했나</td><td>종합 판정은 "보통"이다. 잘함 3, 보통 5, 부족 2다. 절차는 강하고 인과 규명은 약하다.</td><td class="k"><a href="#step4">Step 4</a></td></tr>
+      <tr class="flag"><td class="k">5</td><td>예상 → 실행 → 결과 → 왜 → 다음</td><td>사슬 카드 10장 중 5장이 완전하다. 끊긴 곳은 마지막 고리 S5다. 다음 실험은 2,550회, 약 3.4시간이다.</td><td class="k"><a href="#step5">Step 5</a></td></tr>
+      <tr><td class="k">6</td><td>최종 보고서로 적절한가</td><td>과제 요구 13행 중 충족 10, 일부 3이다. 숫자 66칸은 모두 맞다. 고칠 문장은 18개다.</td><td class="k"><a href="#step6">Step 6</a></td></tr>
+      <tr><td class="k">7</td><td>보고서 분량</td><td>과제는 쪽수를 정하지 않는다. 본문 6 ~ 7쪽과 부록으로 다시 나누기를 권한다.</td><td class="k"><a href="#step7">Step 7</a></td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/02_prior_work.md:8-13</code>, <code>03_limitations.md:12-19</code>, <code>04_options.md:12-21</code>, <code>05_process_audit.md:347-349</code>, <code>06_experiment_chain.md:12-21</code>, <code>07_report_check.md:13-22</code></span>
+</section>
+
+<section class="panel">
+  <p class="label">메인 세션이 파일로 확인한 것</p>
+  <table>
+    <thead><tr><th>확인</th><th>값</th><th>근거</th></tr></thead>
+    <tbody>
+      <tr><td>보고서 쪽수와 실행 수</td><td>11쪽, 2,015회</td><td><code>paper_report/main.log:940</code>, <code>results/real/runs.csv</code></td></tr>
+      <tr><td>2026-11-16의 소유자 중단</td><td>같은 날 다시 시작했다. 2026-11-17 ~ 12-08의 공백은 기록이 없다.</td><td><code>STATUS.md:34</code>, 커밋 <code>be02e22</code></td></tr>
+      <tr><td>제안한 S5 seed 블록</td><td>지금까지 쓴 가장 큰 seed는 3005다. 4001 이상은 겹치지 않는다.</td><td>메인 세션 확인</td></tr>
+      <tr><td>검토 중 실행</td><td>Step 4 에이전트가 <code>python3</code>를 1회 불렀다. hook이 막았다. 아무것도 돌지 않았다.</td><td>메인 세션 기록</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<nav>
+  <p class="label" style="margin-bottom:8px">단계 목록</p>
+  <ol class="steps">
+    <li><a href="#step1">Step 1 선행 연구</a></li>
+    <li><a href="#step2">Step 2 한계</a></li>
+    <li><a href="#step3">Step 3 선택지</a></li>
+    <li><a href="#step4">Step 4 연구 과정</a></li>
+    <li><a href="#step5">Step 5 실험 사슬과 다음 실험</a></li>
+    <li><a href="#step6">Step 6 보고서 적절성</a></li>
+    <li><a href="#step7">Step 7 보고서 분량</a></li>
+    <li><a href="#next">다음에 할 일</a></li>
+    <li><a href="#terms">용어 부록</a></li>
+  </ol>
+</nav>
+
+<section class="box" id="step1">
+  <p class="label">Step 1 of 7 · 선행 연구 (Lu 교수)</p>
+  <h2>이 프로젝트가 딛고 선 연구는 무엇인가</h2>
+  <p class="verdict">결론: 이 프로젝트는 Qi (Luki) Lu 교수 연구실의 "탐색 기억" 계열 위에 선다. 받은 논문은 <a class="t" href="#term-gcfa">GCFA</a>다.</p>
+
+  <figure>
+    <svg viewBox="0 0 1000 600" role="img" aria-label="Lu 연구실 계보 그림">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="oklch(0.55 0 0)"/></marker></defs>
+      <rect class="bx" x="330" y="14" width="340" height="52"/>
+      <text class="h" x="344" y="36">CPFA (Hecker, Moses 2015)</text>
+      <text x="344" y="54">둥지 1개 · 페로몬 · 장소 충실도 · GA 조정</text>
+      <path class="ln" d="M500,66 L500,84 L210,84 L210,118" marker-end="url(#ar)"/>
+      <path class="ln" d="M500,84 L760,84 L760,118" marker-end="url(#ar)"/>
+      <text class="b" x="40" y="108">배달(delivery) 가지</text>
+      <text class="b" x="780" y="108">탐색 기억(search memory) 가지</text>
+
+      <rect class="bx" x="40" y="120" width="340" height="52"/>
+      <text class="h" x="54" y="142">MPFA (IROS 2016, arXiv 2016)</text>
+      <text x="54" y="160">둥지 4개</text>
+      <path class="ln" d="M210,172 L210,208" marker-end="url(#ar)"/>
+      <rect class="bx" x="40" y="210" width="340" height="52"/>
+      <text class="h" x="54" y="232">Dynamic depots (2018)</text>
+      <text x="54" y="250">움직이는 depot 여러 개</text>
+      <path class="ln" d="M210,262 L210,298" marker-end="url(#ar)"/>
+      <rect class="bx" x="40" y="300" width="340" height="52"/>
+      <text class="h" x="54" y="322">박사 논문 (2019) · 수송망 (ICRA 2020)</text>
+      <text x="54" y="340">배달 과제</text>
+      <path class="ln" d="M210,352 L210,388" marker-end="url(#ar)"/>
+      <rect class="bxd" x="40" y="390" width="340" height="52"/>
+      <text class="b" x="54" y="412">이 프로젝트는 이 가지를 쓰지 않는다</text>
+      <text x="54" y="430">과제가 수집 구역 1개를 정한다</text>
+
+      <rect class="bx" x="560" y="120" width="400" height="44"/>
+      <text class="h" x="574" y="140">DDSA (Fricke 외, IROS 2016)</text>
+      <text x="574" y="156">나선 경로. Lu는 저자가 아니다</text>
+      <path class="ln" d="M760,164 L760,196" marker-end="url(#ar)"/>
+      <text x="772" y="185">MDBSA p. 225</text>
+      <rect class="bx" x="560" y="198" width="400" height="44"/>
+      <text class="h" x="574" y="218">ICRA 2019</text>
+      <text x="574" y="234">CPFA 대 DDSA 야외 비교</text>
+      <path class="ln" d="M760,242 L760,274" marker-end="url(#ar)"/>
+      <rect class="bx" x="560" y="276" width="400" height="44"/>
+      <text class="h" x="574" y="296">MDBSA (Lu, Luna, CRV 2023)</text>
+      <text x="574" y="312">영역 4^k개 · 영역마다 나선 · 서버가 배정</text>
+      <path class="ln" d="M760,320 L760,352" marker-end="url(#ar)"/>
+      <text x="772" y="341">ARPC p. 2 ~ 3 [20]</text>
+      <rect class="bxf" x="560" y="354" width="400" height="44"/>
+      <text class="h" x="574" y="374">GCFA (Gonzalez 외, UR 2026) · 받은 논문</text>
+      <text x="574" y="390">방문 횟수 격자 · 3 × 3 최소 묶음</text>
+      <path class="ln" d="M760,398 L760,430" marker-end="url(#ar)"/>
+      <text x="772" y="419">ARPC p. 3 [10]</text>
+      <rect class="bx" x="560" y="432" width="400" height="44"/>
+      <text class="h" x="574" y="452">ARPC (Pena-Caballero 외, arXiv 2026-08)</text>
+      <text x="574" y="468">방문 점 군집 · 군집 밖 목표</text>
+      <path class="ln" d="M760,476 L760,518" marker-end="url(#ar)"/>
+      <text x="772" y="501">과제 p. 2 (격자의 한계, 군집 힌트)</text>
+      <rect class="bxk" x="560" y="520" width="400" height="56"/>
+      <text class="h" x="574" y="544">이 프로젝트 (2026-11 ~ 12)</text>
+      <text x="574" y="562">영역 쿼드트리 방문 지도 + 예약</text>
+    </svg>
+    <figcaption>Figure 1. 중앙 장소 채집 알고리즘에서 갈라진 두 가지와 이 프로젝트의 자리. 왜: 프로젝트는 오른쪽 가지에만 서 있고, 보고서도 왼쪽 가지를 쓰지 않는다고 적는다.
+      <span class="src">범례: 노란 상자는 교수가 준 논문이다. 화살표 옆 글자는 그 연결을 적은 쪽이다.</span>
+      <span class="src">출처: <code>review/steps/02_prior_work.md:189-224</code></span>
+      <span class="src">약어: <a class="t" href="#term-cpfa">CPFA</a> · <a class="t" href="#term-mpfa">MPFA</a> · <a class="t" href="#term-ddsa">DDSA</a> · <a class="t" href="#term-mdbsa">MDBSA</a> · <a class="t" href="#term-gcfa">GCFA</a> · <a class="t" href="#term-arpc">ARPC</a> · <a class="t" href="#term-ga">GA</a> · <a class="t" href="#term-venues">학회 이름</a></span>
+    </figcaption>
+  </figure>
+
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>보고서 2절과 3절이 이 논문들로 "기존 방법의 한계"를 말한다. 인용이 틀리면 기여 주장도 흔들린다.</td></tr>
+      <tr><td class="k">쓴 데이터</td><td>저장소 파일 5개, 소유자가 넣은 PDF 1개, 웹에서 받은 PDF 4개, 서지 기록 3곳. 논문 5편은 쪽 이미지로 직접 읽었다.<span class="src"><code>review/steps/02_prior_work.md:14</code>, <code>:24</code></span></td></tr>
+      <tr><td class="k">한 일</td><td>(1) 교수 확인 (2) 논문마다 서지 확인 (3) 원문 읽기 (4) <a class="t" href="#term-lineage">계보</a> 그리기 (5) 보고서 문장과 대조</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 1.1 교수와 받은 논문</h3>
+  <table>
+    <thead><tr><th>항목</th><th>확인한 값</th><th>출처</th></tr></thead>
+    <tbody>
+      <tr><td>교수</td><td>Qi (Luki) Lu. Assistant Professor, Department of Computer Science, UTRGV. 2022년 9월 부임.</td><td><span class="src"><code>02_prior_work.md:31-32</code></span></td></tr>
+      <tr><td>연구실</td><td>MARS (Multiple Autonomous Robot Systems) Research Lab. 2022년 가을 설립.</td><td><span class="src"><code>02_prior_work.md:33</code></span></td></tr>
+      <tr><td>박사</td><td>University of New Mexico, 2019-07-15. 위원장 Melanie E. Moses.</td><td><span class="src"><code>02_prior_work.md:34</code></span></td></tr>
+      <tr><td>석사생</td><td>Arturo Gonzalez. Master's, Fall 2024 ~ Spring 2026. 받은 논문의 첫 저자다.</td><td><span class="src"><code>02_prior_work.md:38</code>, <code>:64</code></span></td></tr>
+      <tr class="flag"><td>받은 파일</td><td><code>docs/A Visitation Grid for Complete Coverage Foraging in Robot Swarms.pdf</code>. 8쪽, 2,001,529 바이트. 여백 표시는 "arXiv:2605.21947v1"이다. <a class="t" href="#term-sha">해시</a>가 arXiv의 PDF와 같다.</td><td><span class="src"><code>02_prior_work.md:52-55</code></span></td></tr>
+      <tr><td>발표처</td><td>2026 23rd International Conference on Ubiquitous Robots (UR), pp. 321 ~ 328, DOI 10.1109/UR69537.2026.11626681.</td><td><span class="src"><code>02_prior_work.md:59</code></span></td></tr>
+      <tr><td>남은 한계</td><td>이 파일이 교수가 준 바로 그 파일인지는 소유자의 말에 달려 있다. 과제 PDF는 논문 제목을 적지 않는다.</td><td><span class="src"><code>02_prior_work.md:65</code></span></td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Step 파일 사이의 차이: 기준선 파일은 "<code>docs/</code>에 그 논문 파일이 없다"고 적었다. 선행 연구 단계가 그 파일을 찾았다. 이 페이지는 뒤 단계를 따른다. <span class="src i">(<code>01_baseline.md:96</code>, <code>02_prior_work.md:46-55</code>)</span></li>
+    <li>그 파일은 git에 추적되지 않는다. <span class="src i">(<code>05_process_audit.md:83</code>)</span></li>
+  </ul>
+
+  <h3>Table 1.2 논문별 핵심 (직접 읽은 5편)</h3>
+  <table>
+    <thead><tr><th>논문</th><th>방법</th><th>주요 결과</th><th>이 프로젝트와의 관계</th></tr></thead>
+    <tbody>
+      <tr><td><a class="t" href="#term-cpfa">CPFA</a><br>Hecker, Moses 2015</td><td>개미 행동을 본뜬 채집. <a class="t" href="#term-ga">GA</a>가 매개변수를 조정한다.</td><td>군집에 맞춘 전략이 무작위에 맞춘 전략보다 2배 효율적이다 (p. 59).</td><td>과제의 <a class="t" href="#term-baseline">기준선</a>이다. 매개변수 7개를 고정했다.</td></tr>
+      <tr><td><a class="t" href="#term-mpfa">MPFA</a><br>Lu, Moses, Hecker 2016</td><td>둥지 4개를 고르게 둔다.</td><td>채집 속도 최대 66 % 높음 (로봇 64대, p. 4). 탐색 시간 최대 34 % 낮음 (로봇 4대, p. 5).</td><td>쓰지 않는다. 과제가 수집 구역 하나를 정한다.</td></tr>
+      <tr><td><a class="t" href="#term-mdbsa">MDBSA</a><br>Lu, Luna 2023</td><td>영역 4^k개. 영역마다 나선 경로.</td><td>중앙 배달판은 실험 3에서 약 30.4 % 적게 모은다 (p. 231). "delivering to the center is a major issue".</td><td>프로젝트는 바로 그 중앙 배달 경우다.</td></tr>
+      <tr class="flag"><td><a class="t" href="#term-gcfa">GCFA</a><br>Gonzalez 외 2026</td><td>n × n 격자의 방문 횟수. 합이 가장 작은 3 × 3 묶음으로 보낸다. 9칸을 돌며 나선 탐색을 한다.</td><td>자원 48개에서 무작위 33 %, powerlaw 14 % 개선. 군집은 차이 없음 (p. 5). 지표는 전부 모으는 시간이다.</td><td>틀을 다시 썼다. 저자가 적은 한계 2개가 출발점이다. 군집 실패와 비용 미측정이다.</td></tr>
+      <tr><td><a class="t" href="#term-arpc">ARPC</a><br>Pena-Caballero 외 2026</td><td>방문 점을 군집으로 묶는다. 군집 밖의 점을 목표로 준다.</td><td>마지막 10 % 구간에서 무작위 +21.89 %, 군집 +12.78 %, powerlaw −31.79 % (p. 10 Table 2). 비교 상대는 격자 방법이다.</td><td>과제 힌트 "크기가 다른 군집"을 이미 한 방법이다. 프로젝트는 이 방식을 만들지 않았다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/02_prior_work.md:113-185</code>. 쪽 번호는 각 논문의 쪽이다.</span>
+
+  <h3>Table 1.3 받은 논문 대 이 프로젝트</h3>
+  <table>
+    <thead><tr><th>항목</th><th>받은 논문</th><th>이 프로젝트</th><th>판정</th></tr></thead>
+    <tbody>
+      <tr><td>큰 구조</td><td>로봇이 방문 점을 적고 서버에 올린다. 서버가 다음 영역을 준다 (p. 3).</td><td>같다.</td><td>재사용</td></tr>
+      <tr><td>로봇 기록</td><td>25초마다, 최대 20개 (p. 3)</td><td>2초마다, 최대 100개</td><td>다름</td></tr>
+      <tr><td>서버 자료 구조</td><td>고정 n × n 격자. 칸마다 방문 횟수.</td><td><a class="t" href="#term-quadtree">쿼드트리</a>. 10 m 뿌리에서 0.3125 m 잎까지.</td><td>새로움</td></tr>
+      <tr><td>목표 고르기</td><td>횟수 합이 가장 작은 3 × 3 묶음</td><td>로봇에서 가장 가까운 가용 칸</td><td>새로움</td></tr>
+      <tr><td>겹침 막기</td><td>적혀 있지 않다.</td><td>답 주변 1.0 m의 칸을 60초 <a class="t" href="#term-reservation">예약</a>한다.</td><td>새로움</td></tr>
+      <tr class="flag"><td>목표에서 하는 일</td><td>9칸 순회와 칸마다 나선 탐색 (p. 4)</td><td>없다. 목표는 방향 구실만 한다. 지도 출발의 97 %가 도착 전에 탐색으로 바뀐다.</td><td>빠짐</td></tr>
+      <tr><td>서버 비용</td><td>O(n²)이라고만 쓴다. 재지 않았다 (p. 7).</td><td>합성 입력으로 쟀다. 80 m에서 질의 중앙값 133회 연산.</td><td>새로움</td></tr>
+      <tr><td>평가 지표</td><td>16 ~ 80개를 전부 모으는 시간. 로봇 16대, 14 × 14 m.</td><td>12분 동안 모은 수. 256개, 다시 생김. 로봇 24대, 10 × 10 m.</td><td>다름. 숫자를 바로 견줄 수 없다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/02_prior_work.md:232-255</code> (15행 중 8행)</span>
+  <ul>
+    <li>새로운 것은 4개다. 자료 구조, 가장 가까운 가용 칸 질의, 예약, 비용 측정이다.</li>
+    <li>받은 논문이 이득을 낸 부분 (9칸 순회와 나선)은 프로젝트에 없다.</li>
+  </ul>
+
+  <h3>Table 1.4 보고서의 인용에서 고칠 곳 8개</h3>
+  <table>
+    <thead><tr><th>ID</th><th><code>main.tex</code> 줄</th><th>보고서의 말</th><th>확인한 사실</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td class="k">M1</td><td>176-181</td><td>받은 논문을 "추정"한다.</td><td>파일이 <code>docs/</code>에 있다. arXiv 2605.21947v1과 바이트가 같다.</td></tr>
+      <tr><td class="k">M2</td><td>180, 874</td><td>두 번째 글이 "2025 workshop paper"다.</td><td>인용처는 학회 이름 (ANT-2025)을 적는다. 논문 자체는 못 찾았다.</td></tr>
+      <tr><td class="k">M3</td><td>257-258</td><td>"about half of its time on the last 12 %"</td><td>같은 논문이 다른 쪽에서는 "63% and 75%"라고 쓴다. 원 출처가 참고문헌에 없다.</td></tr>
+      <tr><td class="k">M4</td><td>250</td><td>"ARPC loses on powerlaw food"</td><td>진 상대는 격자 방법이다. 마지막 10 % 구간에서다.</td></tr>
+      <tr><td class="k">M5</td><td>873</td><td>arXiv로만 인용한다.</td><td>UR 2026, pp. 321 ~ 328 출판본이 있다.</td></tr>
+      <tr><td class="k">M6</td><td>875</td><td>"Submitted to DARS"</td><td>arXiv comment에 "submitted"라는 말이 없다.</td></tr>
+      <tr><td class="k">M7</td><td>871</td><td>단검표(†)가 붙어 있다.</td><td>7쪽을 다 읽었고 숫자가 맞다.</td></tr>
+      <tr><td class="k">M8</td><td>172</td><td>"Dynamic depots move the nest"</td><td>여러 depot이 움직인다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/02_prior_work.md:272-283</code>. 잘못된 arXiv 번호, 저자, 연도는 없다 (<code>:13</code>).</span>
+
+  <h3>확인 못한 것</h3>
+  <ul>
+    <li>"Grid-based complete resource foraging for robot swarms" (ANT-2025). 웹 검색 3회와 Crossref 질의 3회에서 못 찾았다.</li>
+    <li>Dynamic depots 2018의 본문. 로그인 벽이다.</li>
+    <li>CSCI 6371 담당 교수. 교수의 Teaching 쪽에 그 과목 번호가 없다.</li>
+  </ul>
+  <span class="src">출처: <code>review/steps/02_prior_work.md:318-331</code></span>
+</section>
+
+<section class="box" id="step2">
+  <p class="label">Step 2 of 7 · 한계</p>
+  <h2>선행 연구와 이 프로젝트의 한계는 무엇인가</h2>
+  <p class="verdict">결론: 가장 큰 한계는 하나다. 이득이 지도가 아니라 페로몬 분기 건너뛰기에서 나온 것으로 보인다. 둘을 가르는 실험 S5를 돌리지 않았다.</p>
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>한계를 알아야 보고서의 주장이 증거를 넘는 곳을 찾는다.</td></tr>
+      <tr><td class="k">쓴 데이터</td><td>받은 논문 PDF (p. 3, 6, 7), <code>paper_report/main.tex</code> 40 ~ 924줄, <code>DECISIONS.md</code> 전체, 종료 검토 2개, 원인 메모, <code>results/real/</code> 판정 파일.<span class="src"><code>review/steps/03_limitations.md:43</code></span></td></tr>
+      <tr><td class="k">구분</td><td>저자 진술, 과제 진술, 검토자 추론을 갈라 적었다.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 2.1 설계가 기대한 사슬과 실제로 확인된 고리</h3>
+  <table>
+    <thead><tr><th>고리</th><th>상태</th><th>숫자</th></tr></thead>
+    <tbody>
+      <tr><td>1. 방문 기록</td><td><span class="tag">확인됨</span></td><td>2초마다, 최대 100개</td></tr>
+      <tr><td>2. <a class="t" href="#term-quadtree">쿼드트리</a> 지도</td><td><span class="tag">확인됨</span></td><td><a class="t" href="#term-bench">비용 시험</a> 통과</td></tr>
+      <tr><td>3. 가장 가까운 가용 칸</td><td><span class="tag">확인됨</span></td><td>질의 중앙값 133</td></tr>
+      <tr class="flag"><td>4. 그 칸에서 탐색</td><td><span class="tag bad">끊김</span></td><td>도착 0.26 ~ 1.10 %</td></tr>
+      <tr><td>5. 12분 수집량</td><td><span class="tag">일부만</span></td><td>random, powerlaw만 "improves"</td></tr>
+      <tr><td>옆길: <code>QMap</code> 0.5 추첨 → <a class="t" href="#term-pheromone">페로몬</a> 분기 건너뜀 → 대조군 <a class="t" href="#term-collapse">붕괴</a> seed에서만 차이</td><td><span class="tag">코드 확인</span> <span class="tag bad">사후 분할, 추론</span></td><td>설계는 이 추첨을 곁가지 손잡이로 봤다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/03_limitations.md:22-35</code>, <code>:163</code></span>
+
+  <h3>Table 2.2 상위 8개 한계</h3>
+  <table>
+    <thead><tr><th>순위</th><th>한계</th><th>핵심 근거</th><th>보고서가 말하나</th><th>닫는 법</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td class="k">1</td><td>이득의 원인이 갈리지 않았다. 지도인가, 페로몬 건너뛰기인가. (E1, M2)</td><td><code>RQ.md:10</code>이 open이다. <code>prereg/</code>에 <code>S5_ablation.json</code>이 없다.</td><td>yes</td><td>새 실행 (S5)</td></tr>
+      <tr><td class="k">2</td><td>제목과 서론의 틀이 측정된 기전과 다르다. (K1)</td><td>D-085: "the result does not support the Mission's first sentence as written".</td><td>partly</td><td>보고서 수정</td></tr>
+      <tr><td class="k">3</td><td>이득이 대조군 붕괴 seed와 둥지 설정에 달려 있다. (E5, K6)</td><td>군집: 10개 seed가 +7.98 중 +14.84다. powerlaw: 12개 seed가 +21.02 중 +25.12다. 작은 둥지에서는 세 단어가 모두 바뀐다.</td><td>yes</td><td>새 seed로 재현</td></tr>
+      <tr><td class="k">4</td><td>대조군 매개변수 세트가 과제 설정용이 아니다. (E6)</td><td>"evolved for 5 × 5 m, 64 items, 2 robots" (<code>DESIGN.md:123</code>).</td><td>partly</td><td>보고서에 출처 한 줄. 가리려면 새 실행.</td></tr>
+      <tr><td class="k">5</td><td>주 세트 군집 분포가 "not resolved"다. (E2)</td><td>개선율 6.43 %, 구간 −3.18 ~ 17.98. 검출 가능 차이 19.97개, 관측 7.98개.</td><td>yes</td><td>새 실행</td></tr>
+      <tr><td class="k">6</td><td>지도 목표가 방향이다. 재탐색 전제를 재지 않았다. (M1, E16)</td><td>군집 주 세트: 질의 171.48회 중 166.24회가 가는 길에 탐색으로 바뀐다.</td><td>yes</td><td>새 실행</td></tr>
+      <tr><td class="k">7</td><td>비용 비교가 582,088을 앞세운다. (K2)</td><td>같은 질의, 같은 칸 크기의 고운 격자는 12,321이다. 가정한 학생 격자 n = 12는 1,156회다.</td><td>partly</td><td>보고서 수정</td></tr>
+      <tr><td class="k">8</td><td>모의실험만 했고 위치 잡음이 0이다. (E13, M4)</td><td><code>PositionNoiseStdev="0.00"</code></td><td>no</td><td>한계 목록에 한 줄</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/03_limitations.md:234-246</code>, 근거 칸은 <code>:162-203</code></span>
+
+  <h3>Table 2.3 보고서가 한계를 말하는 정도 (42행)</h3>
+  <table>
+    <thead><tr><th>묶음</th><th class="n">행</th><th class="n">yes</th><th class="n">partly</th><th class="n">no</th></tr></thead>
+    <tbody>
+      <tr><td>방법</td><td class="n">10</td><td class="n">3</td><td class="n">5</td><td class="n">2</td></tr>
+      <tr><td>실험</td><td class="n">16</td><td class="n">8</td><td class="n">4</td><td class="n">4</td></tr>
+      <tr><td>주장</td><td class="n">7</td><td class="n">2</td><td class="n">5</td><td class="n">0</td></tr>
+      <tr><td>재현성</td><td class="n">9</td><td class="n">0</td><td class="n">0</td><td class="n">9</td></tr>
+      <tr><td><b>합</b></td><td class="n"><b>42</b></td><td class="n"><b>13</b></td><td class="n"><b>14</b></td><td class="n"><b>15</b></td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/03_limitations.md:224-230</code></span>
+
+  <h3>Table 2.4 선행 연구의 지표가 과제와 다르다</h3>
+  <table>
+    <thead><tr><th>연구</th><th>지표</th><th>자원 수</th><th>다시 생김</th><th>로봇</th><th>경기장</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td>과제</td><td>12분 동안 모은 수</td><td>256</td><td>있음</td><td>24</td><td>10 × 10 m</td></tr>
+      <tr><td>받은 격자 논문</td><td>전부 모으는 시간</td><td>16 ~ 80</td><td>없음 (추론)</td><td>16</td><td>8 ~ 16 m</td></tr>
+      <tr><td>반발 군집 논문</td><td>전부 모으는 시간, 10 % 구간별 시간</td><td>16 ~ 80</td><td>없음 (추론)</td><td>16</td><td>14 × 14 m</td></tr>
+      <tr><td>나선 영역 논문</td><td>12분 또는 16분 동안 모은 수</td><td>100 ~ 300</td><td>적혀 있지 않다</td><td>8 ~ 32</td><td>8 × 8 m</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/03_limitations.md:119-130</code>. 받은 격자 논문은 <a class="t" href="#term-gcfa">GCFA</a>, 반발 군집 논문은 <a class="t" href="#term-arpc">ARPC</a>, 나선 영역 논문은 <a class="t" href="#term-mdbsa">MDBSA</a>다.</span>
+  <ul>
+    <li>읽는 법: 과제와 같은 지표, 같은 밀도로 기준선을 이긴 선행 결과는 없다.</li>
+    <li>받은 논문의 저자 진술: 군집 분포에서는 기준선이 같거나 낫다 (p. 7). 영역 선택은 O(n²) 시간이다 (p. 7). <span class="src i">(<code>03_limitations.md:93-95</code>)</span></li>
+    <li>받은 논문의 이득은 임무의 끝에 몰려 있다 (p. 6). 과제는 자원이 <a class="t" href="#term-respawn">다시 생김</a>이라 "마지막 구간"이 없다. 이것은 검토자 추론이다. <span class="src i">(<code>03_limitations.md:100</code>)</span></li>
+  </ul>
+</section>
+
+<section class="box" id="step3">
+  <p class="label">Step 3 of 7 · 선택지와 이유</p>
+  <h2>어떤 선택지가 있었고, 프로젝트의 선택은 옳았나</h2>
+  <p class="verdict">결론: 쿼드트리 지도는 과제 1번 "위치를 효율적으로 정리하라"에는 맞았다. 점수에는 약한 선택이었다.</p>
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>이득이 페로몬 분기 건너뛰기에서 나왔다면, 다른 선택지가 더 나았을 수 있다.</td></tr>
+      <tr><td class="k">쓴 데이터</td><td><code>DECISIONS.md</code> 전체 (D-001 ~ D-090), <code>DESIGN.md</code> 일부, <code>research/</code> 3개 파일, <code>prereg/idea_*.json</code> 5개, 저장된 판정 파일 3개, 웹 검색 16회.<span class="src"><code>review/steps/04_options.md:51</code></span></td></tr>
+      <tr><td class="k">주의</td><td>기대 이득 기호는 모두 추론이다. 어떤 출처도 이 과제 조건에서 재지 않았다.<span class="src"><code>04_options.md:139</code>, <code>:256</code></span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 3.1 선택지의 세 갈래</h3>
+  <table>
+    <thead><tr><th>갈래</th><th>질문</th><th>선택지</th><th>프로젝트가 한 것</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td>어디로 갈까 (탐색 목표)</td><td>격자 A, 쿼드트리 B, 원판 C, 프런티어, 구역 나누기, 나선과 훑기</td><td>쿼드트리 B를 골랐다. 노력의 대부분이 여기에 갔다.</td></tr>
+      <tr class="flag"><td class="k">2</td><td>누구를 따라갈까 (모집)</td><td><code>q_map</code> 0.5, <code>q_map</code> 1.0, 페로몬 수 제한, 지도 없는 우회 arm</td><td><code>q_map</code> 0.5만 곁가지로 들어갔다. 군집과 powerlaw의 이득은 여기서 나온 것으로 보인다.</td></tr>
+      <tr><td class="k">3</td><td>기준선의 값 7개</td><td>한 세트 고정, 분포별 진화, 같은 예산 재조정</td><td>한 세트 고정을 골랐다. 그 세트는 5 × 5 m용이다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/04_options.md:23-43</code></span>
+
+  <h3>Table 3.2 프로젝트가 적은 선택지의 결과 (손으로 센 개수)</h3>
+  <table>
+    <thead><tr><th>묶음</th><th class="n">개수</th><th>어떤 것</th></tr></thead>
+    <tbody>
+      <tr><td>고름</td><td class="n">6</td><td>쿼드트리 B, SW, <code>q_map</code> 0.5, 후광 0.6 m, F3-a, F4-a</td></tr>
+      <tr><td>데이터로 걸러짐</td><td class="n">5</td><td>T1 (연기 시험), T7, T7b, <code>qmap-sw1</code>, <code>qmap-arr</code></td></tr>
+      <tr><td>논증으로 빠짐</td><td class="n">12</td><td>원판 C, DistCap, q_rand, 나선, 혼합, T6, 프런티어 묶음, <code>q_map</code> 1.0, 페로몬 수 제한, F3-c, 둥지 여러 개, F4-b + F4-c</td></tr>
+      <tr class="flag"><td>미룸, 실행 없음</td><td class="n">6</td><td>우회 arm, S5, F3-b, F2-b, 큰 경기장, 재탐색 측정</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/04_options.md:120-132</code></span>
+  <ul>
+    <li>데이터로 걸러진 5개는 모두 갈래 1이다.</li>
+    <li>이득 경로에 가장 가까운 선택지 4개가 "논증으로 빠짐"과 "미룸"에 있다.</li>
+    <li>빠진 이유는 모두 기록돼 있다. 공정성 (D-009), 실행 예산 (D-049), 임무 문장이다.</li>
+  </ul>
+
+  <h3>Table 3.3 조정 seed에서 본 <code>q_map</code> 추첨의 효과 (보고 전용)</h3>
+  <table>
+    <thead><tr><th>분포</th><th><code>q_map</code> 0.5 대 0의 주효과 (개)</th><th>읽는 법</th></tr></thead>
+    <tbody>
+      <tr><td>군집</td><td>+16.45 [9.77, 23.46]</td><td>구간이 0을 벗어난다.</td></tr>
+      <tr><td>powerlaw</td><td>+7.01 [2.99, 11.68]</td><td>구간이 0을 벗어난다.</td></tr>
+      <tr><td>random</td><td>0.00</td><td>그런데도 지도 설정 8개가 모두 대조군보다 높다 (+0.9 ~ +3.4 %). random의 이득은 다른 경로다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>results/real/S2/S2_effects.csv:3</code>, <code>:9</code>, <code>:15</code>, <code>results/real/S2/S2_config_table.csv:3-10</code> (<code>04_options.md:17-18</code>이 옮김). 조정 seed의 값은 주장의 근거가 아니다.</span>
+
+  <h3>Table 3.4 선택지 비교 (기대 이득은 모두 추론)</h3>
+  <table>
+    <thead><tr><th>#</th><th>선택지</th><th>random</th><th>powerlaw</th><th>군집</th><th>구현 비용</th><th>증거 세기</th><th>마감에 맞나</th></tr></thead>
+    <tbody>
+      <tr><td class="k">0</td><td>프로젝트의 선택: 쿼드트리 지도 + 예약 + <code>q_map</code> 0.5</td><td>저장된 값 +2.64 %</td><td>저장된 값 +12.58 %</td><td>저장된 값 +6.43 % (not resolved)</td><td>이미 끝남</td><td>강 (주 세트)</td><td>끝남</td></tr>
+      <tr><td class="k">1</td><td>이 경기장에 맞춘 기준선 재조정 (유전 알고리즘 전체 예산)</td><td>0 / +</td><td>+</td><td>+ / ++</td><td>높음 (약 133시간, 손 계산)</td><td>중</td><td>아니다</td></tr>
+      <tr class="flag"><td class="k">1'</td><td>축소판: 페로몬 값 2개만 작은 격자로, 두 arm 같은 예산</td><td>0</td><td>+</td><td>+</td><td>낮음</td><td>중</td><td>맞는다 (수백 회 규모일 때)</td></tr>
+      <tr><td class="k">2</td><td>방문 격자</td><td>0 / +</td><td>0</td><td>0 / −</td><td>낮음</td><td>중 (다른 지표)</td><td>맞지만 새로 얻을 것이 없다</td></tr>
+      <tr><td class="k">3</td><td>반발 군집</td><td>0 / +</td><td>−</td><td>0</td><td>높음</td><td>중 (다른 지표)</td><td>아니다</td></tr>
+      <tr><td class="k">4</td><td>프런티어 + 효용 깎기</td><td>0</td><td>0</td><td>0</td><td>이미 들어 있음</td><td>강</td><td>해당 없음</td></tr>
+      <tr><td class="k">5</td><td>체계적 훑기 (나선, 왕복, 레비)</td><td>+</td><td>?</td><td>0 / −</td><td>중간</td><td>중</td><td>아니다</td></tr>
+      <tr><td class="k">6</td><td>구역 배정, 과업 나누기</td><td>+</td><td>?</td><td>−</td><td>중간</td><td>약</td><td>아니다</td></tr>
+      <tr class="flag"><td class="k">7a</td><td>모집 조절: 지도 없는 우회 arm + <code>q_map</code> 1.0</td><td>0</td><td>? / +</td><td>+ / ++</td><td>가장 낮음 (약 10줄)</td><td>분포마다 다르다</td><td>맞는다</td></tr>
+      <tr><td class="k">7b</td><td>모집 조절: 페로몬 수 제한</td><td>0</td><td>+</td><td>+ / ++</td><td>낮음 (약 60줄 + 스키마 변경)</td><td>중</td><td>빠듯하다</td></tr>
+      <tr><td class="k">8</td><td>강화 학습</td><td>?</td><td>?</td><td>?</td><td>가장 높음</td><td>약</td><td>아니다</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/04_options.md:260-278</code>. 기호: <code>++</code> 큼, <code>+</code> 작음, <code>0</code> 없음, <code>−</code> 손해 위험, <code>?</code> 알 수 없음.</span>
+
+  <h3>Table 3.5 선택 시점마다의 판정</h3>
+  <table>
+    <thead><tr><th>시점</th><th>결정</th><th>판정</th><th>이유</th></tr></thead>
+    <tbody>
+      <tr><td class="k">2026-11-12</td><td>D-010. 쿼드트리 B를 고름</td><td>타당하다</td><td>과제가 자료 구조를 요구한다. 점수 위험은 알고 들어갔다.</td></tr>
+      <tr><td class="k">2026-11-12</td><td>D-008, D-009. 한 세트 고정</td><td>절반만 타당하다</td><td>규칙은 맞다. 민감도 세트 하나가 빠졌다.</td></tr>
+      <tr><td class="k">2026-11-16</td><td>D-049. <code>q_map</code> 1.0과 페로몬 수 제한을 뺌</td><td>방어할 수 있다</td><td>사전 등록 규칙을 지킨 선택이다.</td></tr>
+      <tr class="flag"><td class="k">2026-11-17</td><td>D-081. S5를 보고서 뒤로 미룸</td><td>여기가 약한 고리다</td><td>가장 싼 실험이 가장 큰 질문을 닫는데 돌지 않았다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/04_options.md:288-298</code></span>
+  <ul>
+    <li>한 줄 판정: 선택 자체는 그때의 정보로 타당했다. 약한 곳은 선택이 아니라 후속이다.</li>
+    <li>가장 좋은 다음 수 1순위는 7a다. 이득의 원인을 직접 가른다. <span class="src i">(<code>04_options.md:312-321</code>)</span></li>
+    <li>2순위는 1'이다. "이득이 잘못 맞춘 기준선을 고친 것뿐인가"에 답한다. <span class="src i">(<code>04_options.md:323-330</code>)</span></li>
+    <li>실행 규모의 차이: 이 단계는 7a를 약 600회로 어림했다. 실험 사슬 단계는 검정력으로 쌍 수를 정해 2,550회로 적었다. 이 페이지는 뒤 단계를 따른다. <span class="src i">(<code>04_options.md:276</code>, <code>06_experiment_chain.md:335</code>)</span></li>
+  </ul>
+</section>
+
+<section class="box" id="step4">
+  <p class="label">Step 4 of 7 · 연구를 제대로 했나</p>
+  <h2>결과가 아니라 과정을 본다</h2>
+  <p class="verdict">결론: 종합 판정은 "보통"이다. 절차는 잘 지켰다. 그러나 "이득이 어디서 오나"를 가르는 실험 없이 끝냈다.</p>
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>소유자 규칙은 "성공과 실패는 상관없다. 절차가 엄밀해야 한다"이다.</td></tr>
+      <tr><td class="k">쓴 데이터</td><td>git 커밋 40개, <code>prereg/</code> 23개 파일, <code>DECISIONS.md</code> 90행, <code>tools/analyze.py</code>, <code>runs/S3</code>와 <code>runs/S4</code>의 <a class="t" href="#term-manifest">매니페스트</a> 600개, 검토 파일 4개.<span class="src"><code>review/steps/05_process_audit.md:46</code></span></td></tr>
+      <tr><td class="k">판정 단어</td><td>잘함, 보통, 부족. 세 단어만 쓴다. 합계는 잘함 3, 보통 5, 부족 2다.<span class="src"><code>05_process_audit.md:347</code></span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 4.1 점수표</h3>
+  <table>
+    <thead><tr><th>#</th><th>항목</th><th>판정</th><th>가장 강한 근거</th><th>한 줄 수정</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td>연구 질문</td><td>잘함</td><td>질문 문장이 커밋 <code>abfcda7</code> (11-12) 이후 같다. <a class="t" href="#term-rq">RQ</a> 3이 실행 전에 있었다.</td><td><a class="t" href="#term-rq">RQ</a> 1에 기대 방향과 최소 의미 크기를 적는다.</td></tr>
+      <tr><td class="k">2</td><td>문헌</td><td>보통</td><td>서지 12편 중 11편 확인. Lu 논문 조사는 커밋 기준으로 알고리즘 선택 4일 뒤다.</td><td>비교 대상 원문을 설계 결정 전에 읽는다.</td></tr>
+      <tr><td class="k">3</td><td><a class="t" href="#term-prereg">사전 등록</a></td><td>잘함</td><td>기준 파일이 있는 9개 세트 모두 기준 커밋이 앞선다. 매니페스트 600개의 <code>prereg_sha</code>가 같다.</td><td>기준 파일과 판정 코드를 같은 커밋에 넣는다.</td></tr>
+      <tr><td class="k">4</td><td>설계</td><td>보통</td><td><code>precheck.json</code> 점검 6개가 모두 비었다. 그러나 군집의 검출 가능 차이 19.97개 대 관측 7.98개.</td><td>쌍 수를 <a class="t" href="#term-power">검정력</a>으로 먼저 정한다.</td></tr>
+      <tr><td class="k">5</td><td>통계</td><td>보통</td><td>색인 행렬 하나로 쌍을 지킨다 (<code>tools/analyze.py:102</code>). 보정 없는 판정 6개, 경계 칸 하나.</td><td>쌍 차이 평균과 보정된 규칙을 주 규칙으로 둔다.</td></tr>
+      <tr class="flag"><td class="k">6</td><td><a class="t" href="#term-ablation">제거 실험</a></td><td>부족</td><td><code>prereg/S5_ablation.json</code>이 없다. <a class="t" href="#term-rq">RQ</a> 3이 열려 있다.</td><td>S5를 새 seed로 돌리거나 "skipped" 행을 적는다.</td></tr>
+      <tr><td class="k">7</td><td>실패 처리</td><td>보통</td><td>원인 메모 6개가 있고 증거와 추론을 가른다. <code>SW_memo.md</code>는 틀 그대로다.</td><td><code>SW_memo.md</code> 5.3절을 채운다.</td></tr>
+      <tr><td class="k">8</td><td>재현성</td><td>잘함</td><td>매니페스트 600개가 커밋 <code>4415d22</code>, <code>git_dirty</code> 0이다.</td><td>판정 커밋에 태그를 단다.</td></tr>
+      <tr><td class="k">9</td><td>결정 기록</td><td>보통</td><td>대조한 6행 모두 달린 작업보다 늦지 않다. 정정 행 5개, 빠진 기록 3곳.</td><td>결정 행을 실행보다 앞선 별도 커밋으로 넣는다.</td></tr>
+      <tr class="flag"><td class="k">10</td><td>과정의 무게</td><td>부족</td><td>실험 약 25시간, 공백 약 20일, 기한 11-27이 기록 없이 지났다.</td><td>게이트의 막는 항목을 판정에 영향을 주는 것으로 좁힌다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/05_process_audit.md:334-345</code></span>
+
+  <h3>Table 4.2 기준 커밋과 실행 계획의 순서 (11월, 시각은 −0600)</h3>
+  <table>
+    <thead><tr><th>세트</th><th>기준의 마지막 커밋</th><th>실행 계획 시각</th><th>간격</th><th>순서</th></tr></thead>
+    <tbody>
+      <tr><td>S0, S1</td><td><code>b919da6</code> 11-16 12:15:42</td><td>11-16 17:39:26, 17:41:59</td><td>약 5.4시간</td><td>지킴</td></tr>
+      <tr><td>T7</td><td><code>367ba0d</code> 11-17 03:34:12</td><td>11-17 03:40:37</td><td>6분 25초</td><td>지킴</td></tr>
+      <tr><td>SW</td><td><code>c2ff72c</code> 11-17 05:10:01</td><td>11-17 05:12:45</td><td>2분 44초</td><td>지킴</td></tr>
+      <tr><td>S2</td><td><code>4036f0b</code> 11-17 08:34:10</td><td>11-17 08:34:26</td><td>16초</td><td>지킴</td></tr>
+      <tr><td>S3</td><td><code>4415d22</code> 11-17 09:34:31</td><td>11-17 09:34:45</td><td>14초</td><td>지킴</td></tr>
+      <tr><td>S4</td><td><code>4415d22</code> 11-17 09:34:31</td><td>11-17 09:58:21</td><td>약 24분</td><td>지킴</td></tr>
+      <tr><td>SMK</td><td>없음</td><td>11-16 23:02:16</td><td>해당 없음</td><td>기준 없음 ("1 seed, no claim")</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/05_process_audit.md:96-107</code> (10행 중 7행). 폴더 이름의 시각은 계획 시각이다.</span>
+  <ul>
+    <li>직접 확인: S3 매니페스트 300개와 S4 300개의 <code>prereg_sha</code>가 각 기준 파일의 <a class="t" href="#term-sha">해시</a>와 같다. <span class="src i">(<code>05_process_audit.md:113-115</code>)</span></li>
+    <li>흠은 3개다. 모두 조정 단계에 있다. T7 기준의 점검 문구 변경, 기준이 이름 붙인 다음 단계를 버림, 판정 코드가 첫 S3 실행 시작 뒤에 git에 들어옴. <span class="src i">(<code>05_process_audit.md:121-125</code>)</span></li>
+    <li>연구 질문 3개의 문장은 2026-11-12 이후 한 글자도 바뀌지 않았다. <span class="src i">(<code>05_process_audit.md:19</code>)</span></li>
+  </ul>
+
+  <h3>Table 4.3 과정의 무게</h3>
+  <table>
+    <thead><tr><th>재는 것</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td>실험 기간</td><td>11-16 12:05 ~ 11-17 13:26, 약 25시간</td></tr>
+      <tr class="flag"><td>그 뒤 실험 없는 기간</td><td>약 20일. 이유는 기록에 없다.</td></tr>
+      <tr><td>실제 실행</td><td>2,015회. 그중 주장에 쓰인 것은 S3 300회다.</td></tr>
+      <tr><td>조정 단계 실행</td><td>1,260회 (T7 210 + SW 420 + S2 630)</td></tr>
+      <tr><td>결정 행</td><td>90개</td></tr>
+      <tr><td>게이트 검토</td><td>M1 ~ M4 모두 1회차 ISSUE</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/05_process_audit.md:307-329</code></span>
+  <ul>
+    <li>메인 세션 확인: 2026-11-16의 소유자 중단은 같은 날 다시 시작했다. 그래서 그 중단은 이 공백의 이유가 아니다. <span class="src i">(<code>STATUS.md:34</code>, 커밋 <code>be02e22</code>)</span></li>
+    <li>믿을 수 있는 것: S3와 S4의 판정 단어 6개. 기준이 먼저 고정됐고, 불리한 결과를 그대로 냈다.</li>
+    <li>끝나지 않은 것: 그 이득이 지도에서 오는가. 이 질문은 <a class="t" href="#term-mission">임무</a> 문장 자체다 (D-085).</li>
+  </ul>
+
+  <h3>가장 중요한 과정 수정 3개</h3>
+  <ol>
+    <li>원인 실험을 사전 등록하고 돌린다. 못 돌리면 "skipped" 행과 이유를 지금 적고 M5를 닫는다.</li>
+    <li>쌍 수를 검정력으로 정한다. 군집과 random은 새 seed로 재현한다.</li>
+    <li><code>SW_memo.md</code> 5.3절을 채운다. 다음부터 기준 파일, 판정 코드, 결정 행을 한 커밋에 넣는다.</li>
+  </ol>
+  <span class="src">출처: <code>review/steps/05_process_audit.md:357-361</code></span>
+</section>
+
+<section class="box" id="step5">
+  <p class="label">Step 5 of 7 · 예상 → 실행 → 결과 → 왜 → 다음, 그리고 다음 실험</p>
+  <h2>실험마다 다섯 칸이 이어져 있나. 다음에 무엇을 돌리나</h2>
+  <p class="verdict">결론: 사슬은 "왜"까지는 대부분 이어져 있다. 끊긴 곳은 마지막 고리다. "왜"가 가리킨 원인을 시험하는 실험 S5가 없다.</p>
+
+  <figure>
+    <svg viewBox="0 0 1000 384" role="img" aria-label="실험 사슬 그림">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="oklch(0.55 0 0)"/></marker>
+        <marker id="a2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d40000"/></marker>
+      </defs>
+      <text class="b" x="10" y="22">위 줄: 지도로 가는 길을 고친다</text>
+      <text class="b" x="990" y="22" text-anchor="end">아래 줄: 이득이 QMap 추첨으로 옮겨 간다</text>
+
+      <!-- row 1 -->
+      <rect class="bx" x="10" y="36" width="210" height="118"/>
+      <text class="h" x="22" y="56">S0 · G1 (11-16)</text>
+      <text x="22" y="74">S0: 15쌍 중 15쌍 같음</text>
+      <text x="22" y="90">G1: pass</text>
+      <text x="22" y="106">133 대 582,088</text>
+      <g><rect class="ok" x="22" y="124" width="36" height="20"/><rect class="ok" x="60" y="124" width="36" height="20"/><rect class="ok" x="98" y="124" width="36" height="20"/><rect class="ok" x="136" y="124" width="36" height="20"/><rect class="ok" x="174" y="124" width="36" height="20"/>
+      <text class="b" x="40" y="138" text-anchor="middle">예상</text><text class="b" x="78" y="138" text-anchor="middle">실행</text><text class="b" x="116" y="138" text-anchor="middle">결과</text><text class="b" x="154" y="138" text-anchor="middle">왜</text><text class="b" x="192" y="138" text-anchor="middle">다음</text></g>
+      <path class="ln" d="M220,95 L268,95" marker-end="url(#a2)"/>
+
+      <rect class="bx" x="270" y="36" width="210" height="118"/>
+      <text class="h" x="282" y="56">S1 여유 (11-16)</text>
+      <text x="282" y="74">cpfa만 90회</text>
+      <text x="282" y="90">페로몬 실행: pl 5, cl 15</text>
+      <text x="282" y="106">(각 30회 중). 두 무리 발견</text>
+      <g><rect class="ok" x="282" y="124" width="36" height="20"/><rect class="ok" x="320" y="124" width="36" height="20"/><rect class="ok" x="358" y="124" width="36" height="20"/><rect class="ok" x="396" y="124" width="36" height="20"/><rect class="ok" x="434" y="124" width="36" height="20"/>
+      <text class="b" x="300" y="138" text-anchor="middle">예상</text><text class="b" x="338" y="138" text-anchor="middle">실행</text><text class="b" x="376" y="138" text-anchor="middle">결과</text><text class="b" x="414" y="138" text-anchor="middle">왜</text><text class="b" x="452" y="138" text-anchor="middle">다음</text></g>
+      <path class="ln" d="M480,95 L528,95" marker-end="url(#a2)"/>
+      <text x="505" y="172" text-anchor="middle">D-047 · D-049</text>
+
+      <rect class="bx" x="530" y="36" width="210" height="118"/>
+      <text class="h" x="542" y="56">SMK 연기 시험 (11-16)</text>
+      <text x="542" y="74">1 seed, 판정 없음</text>
+      <text x="542" y="90">지도 arm이 진다</text>
+      <text x="542" y="106">왕복 이동 2배</text>
+      <text x="542" y="138">사슬 카드가 아니다</text>
+      <path class="ln" d="M740,95 L778,95" marker-end="url(#a2)"/>
+      <text x="760" y="172" text-anchor="middle">D-055</text>
+
+      <rect class="bx" x="780" y="36" width="210" height="118"/>
+      <text class="h" x="792" y="56">T7 선별: FAIL (11-17)</text>
+      <text x="792" y="74">C1 −5.2 (선 +7.77)</text>
+      <text x="792" y="90">C2 pl −42.2 (선 −23.97)</text>
+      <text x="792" y="106">ref − cpfa: rnd −54.8</text>
+      <g><rect class="ok" x="792" y="124" width="36" height="20"/><rect class="ok" x="830" y="124" width="36" height="20"/><rect class="ok" x="868" y="124" width="36" height="20"/><rect class="ok" x="906" y="124" width="36" height="20"/><rect class="ok" x="944" y="124" width="36" height="20"/>
+      <text class="b" x="810" y="138" text-anchor="middle">예상</text><text class="b" x="848" y="138" text-anchor="middle">실행</text><text class="b" x="886" y="138" text-anchor="middle">결과</text><text class="b" x="924" y="138" text-anchor="middle">왜</text><text class="b" x="962" y="138" text-anchor="middle">다음</text></g>
+      <path class="ln" d="M885,154 L885,216" marker-end="url(#a2)"/>
+      <text x="875" y="196" text-anchor="end">D-063 · D-064</text>
+
+      <!-- row 2, right to left -->
+      <rect class="bx" x="780" y="218" width="210" height="118"/>
+      <text class="h" x="792" y="238">SW 선별: PASS (11-17)</text>
+      <text x="792" y="256">"해 없음" 선의 통과</text>
+      <text x="792" y="272">rnd +7.2 · pl −11.7</text>
+      <text x="792" y="288">cl −5.8</text>
+      <g><rect class="ok" x="792" y="306" width="36" height="20"/><rect class="ok" x="830" y="306" width="36" height="20"/><rect class="ok" x="868" y="306" width="36" height="20"/><rect class="no" x="906" y="306" width="36" height="20"/><rect class="ok" x="944" y="306" width="36" height="20"/>
+      <text class="b" x="810" y="320" text-anchor="middle">예상</text><text class="b" x="848" y="320" text-anchor="middle">실행</text><text class="b" x="886" y="320" text-anchor="middle">결과</text><text class="r" x="924" y="320" text-anchor="middle">왜 ×</text><text class="b" x="962" y="320" text-anchor="middle">다음</text></g>
+      <path class="ln" d="M780,277 L742,277" marker-end="url(#a2)"/>
+      <text x="760" y="354" text-anchor="middle">D-067 · D-068</text>
+
+      <rect class="bx" x="530" y="218" width="210" height="118"/>
+      <text class="h" x="542" y="238">S2 조정: PICKED c07</text>
+      <text x="542" y="256">QMap 주 효과 (개)</text>
+      <text x="542" y="272">rnd 0.0 · pl +7.01</text>
+      <text x="542" y="288">cl +16.45</text>
+      <g><rect class="ok" x="542" y="306" width="36" height="20"/><rect class="ok" x="580" y="306" width="36" height="20"/><rect class="ok" x="618" y="306" width="36" height="20"/><rect class="no" x="656" y="306" width="36" height="20"/><rect class="ok" x="694" y="306" width="36" height="20"/>
+      <text class="b" x="560" y="320" text-anchor="middle">예상</text><text class="b" x="598" y="320" text-anchor="middle">실행</text><text class="b" x="636" y="320" text-anchor="middle">결과</text><text class="r" x="674" y="320" text-anchor="middle">왜 ×</text><text class="b" x="712" y="320" text-anchor="middle">다음</text></g>
+      <path class="ln" d="M530,277 L482,277" marker-end="url(#a2)"/>
+      <text x="505" y="354" text-anchor="middle">D-071</text>
+
+      <rect class="bx" x="270" y="218" width="210" height="118"/>
+      <text class="h" x="282" y="238">S3 주 평가 · S4 민감도</text>
+      <text x="282" y="256">S3: rnd +2.64 · pl +12.58 %</text>
+      <text x="282" y="272">S3: cl +6.43 % not resolved</text>
+      <text x="282" y="288">S4: cl +11.41 %만 improves</text>
+      <g><rect class="ok" x="282" y="306" width="36" height="20"/><rect class="ok" x="320" y="306" width="36" height="20"/><rect class="ok" x="358" y="306" width="36" height="20"/><rect class="ok" x="396" y="306" width="36" height="20"/><rect class="no" x="434" y="306" width="36" height="20"/>
+      <text class="b" x="300" y="320" text-anchor="middle">예상</text><text class="b" x="338" y="320" text-anchor="middle">실행</text><text class="b" x="376" y="320" text-anchor="middle">결과</text><text class="b" x="414" y="320" text-anchor="middle">왜</text><text class="r" x="452" y="320" text-anchor="middle">다음×</text></g>
+      <path class="lnr" d="M270,277 L222,277" marker-end="url(#a2r)"/>
+      <text class="r" x="245" y="354" text-anchor="middle">D-081 미룸</text>
+
+      <rect class="bxm" x="10" y="218" width="210" height="118"/>
+      <text class="r" x="22" y="238" style="font-size:13px">S5 제거 실험: 없음</text>
+      <text x="22" y="256">지도인가, 건너뛰기인가</text>
+      <text x="22" y="272">실행 0회</text>
+      <text x="22" y="288">기한 11-27이 기록 없이 지남</text>
+      <g><rect class="no" x="22" y="306" width="36" height="20"/><rect class="no" x="60" y="306" width="36" height="20"/><rect class="no" x="98" y="306" width="36" height="20"/><rect class="no" x="136" y="306" width="36" height="20"/><rect class="no" x="174" y="306" width="36" height="20"/>
+      <text class="r" x="40" y="320" text-anchor="middle">예상×</text><text class="r" x="78" y="320" text-anchor="middle">실행×</text><text class="r" x="116" y="320" text-anchor="middle">결과×</text><text class="r" x="154" y="320" text-anchor="middle">왜 ×</text><text class="r" x="192" y="320" text-anchor="middle">다음×</text></g>
+      <text x="10" y="376">칸 5개 = 예상, 실행, 결과, 왜, 다음. 빨간 칸은 빠진 고리다. 화살표 옆 D-번호는 그 걸음의 결정 행이다.</text>
+    </svg>
+    <figcaption>Figure 2. 실험 8묶음의 순서와, 묶음마다 다섯 고리 중 빠진 것. 왜: 신호 (S1의 두 무리)와 끊긴 곳 (S5)의 거리가 한눈에 보인다.
+      <span class="src">범례: S3 · S4 상자의 칸은 S3의 것이다. S4는 완전하다. 숫자의 단위는 S3, S4가 %, 나머지는 개다. 카드 4 (아이디어 선별, 결과와 왜가 빠짐)는 Table 5.1에만 있다.</span>
+      <span class="src">출처: <code>review/steps/06_experiment_chain.md:43-54</code>, <code>:192-231</code></span>
+      <span class="src">약어: rnd는 random, pl은 powerlaw, cl은 군집(clustered) <a class="t" href="#term-dist">분포</a>다. SMK는 <a class="t" href="#term-smoke">연기 시험</a>이다.</span>
+    </figcaption>
+  </figure>
+
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>소유자의 질문이다. "무엇을 예상했나, 무엇을 돌렸나, 무엇을 얻었나, 왜 그런가, 다음에 무엇을 하나."</td></tr>
+      <tr><td class="k">쓴 데이터</td><td>저장된 판정 파일, 원인 메모, <code>prereg/*.json</code>, 실행 로그의 <code>wall_s</code>. <code>runs/</code> 안은 열지 않았다.<span class="src"><code>review/steps/06_experiment_chain.md:5-7</code></span></td></tr>
+      <tr><td class="k">한 일</td><td>실험마다 다섯 칸을 채웠다. 빈 칸은 "고리 빠짐"으로 적었다. "왜" 칸에는 근거 등급을 붙였다.</td></tr>
+      <tr><td class="k">근거 등급</td><td>근거 있음 = 저장된 숫자나 코드 줄이 직접 보인다. 추정 = 메모가 추론이라고 적었거나 <a class="t" href="#term-posthoc">사후</a> 분할에만 기댄다. 근거 없음 = 메모가 비어 있다.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 5.1 사슬 카드 10장</h3>
+  <table>
+    <thead><tr><th>실험</th><th>예상</th><th>실행</th><th>결과</th><th>왜</th><th>다음</th><th>사슬</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1. S0<br><a class="t" href="#term-invariance">불변성</a></td><td>15쌍 중 15쌍이 같다. 실패하면 S3를 돌리지 않는다.</td><td>S0 30회, S0det 2회, S0v2 30회</td><td>S0 15, 15. S0v2 15, 15.</td><td>통과다. 쌍 비교가 성립한다. <b>근거 있음</b></td><td>S1로 갔다. 옳다.</td><td><span class="tag">완전</span></td></tr>
+      <tr><td class="k">2. S1<br><a class="t" href="#term-headroom">여유</a></td><td>측정이다. 효과 주장이 없다. 30회 미만이면 읽지 않는다.</td><td><code>cpfa</code>만. seed 1001 ~ 1030, 90회</td><td>powerlaw가 29회라 <code>not_evaluated</code>. random σ 5.77, 군집 σ 45.36.</td><td>실행이 두 무리로 갈린다. 페로몬을 쓴 실행은 powerlaw 30회 중 5회, 군집 30회 중 15회다. 갈림은 <b>근거 있음</b>. "페로몬이 붕괴를 일으킨다"는 <b>추정</b></td><td>붕괴 보호 규칙을 만들었다 (D-047). <code>q_map</code> 1.0은 넣지 않았다 (D-049). 다음 수는 약했다.</td><td><span class="tag">완전</span></td></tr>
+      <tr><td class="k">3. G1<br><a class="t" href="#term-bench">비용 시험</a></td><td>선 3개. 80 m에서 연산 중앙값이 4,000 이하 등.</td><td>합성 입력 400,000점. <code>bench.csv</code> 126행</td><td><code>pass</code>. 133 대 4,000. 133 대 582,088. 157,456 대 524,288 바이트.</td><td>결정적으로 센 값이다. <b>근거 있음</b>. 범위는 합성 입력뿐이다.</td><td>지도를 제어기에 넣고 연기 시험으로 갔다. 옳다.</td><td><span class="tag">완전</span></td></tr>
+      <tr><td class="k">4. 아이디어 선별<br>T5, T4, T6</td><td>T5 가설: "clustered +, powerlaw +, random -"</td><td>T5는 S2 안의 <code>RHalo</code> 요인으로만 돌았다. T4, T6은 돌지 않았다 (D-068).</td><td><code>RHalo</code> 주 효과의 세 구간이 모두 0을 덮는다. 전용 판정이 없다.</td><td>T4, T6을 뺀 이유는 <b>근거 있음</b>. T5의 효과가 안 보인 이유는 <b>근거 없음</b></td><td><code>RHalo</code> 0.6이 고른 설정 c07에 들어갔다. c03과 0.43점 차이다.</td><td><span class="tag bad">빠짐: 결과, 왜</span></td></tr>
+      <tr><td class="k">5. T7<br>이동 중 감지</td><td>PASS = C1, C2, C3 모두 통과.</td><td>arm 3개, 210회</td><td><code>FAIL</code>. C1 −5.2개 (선 +7.77). C2 powerlaw −42.2개 (선 −23.97).</td><td>지도 출발이 한 번에 약 24초 더 길다 (89.4초 대 65.6초). <b>근거 있음</b></td><td>DistCap을 버렸다 (D-063). 가는 길의 탐색 전환을 SW로 시험했다 (D-064). 옳다.</td><td><span class="tag">완전</span></td></tr>
+      <tr class="flag"><td class="k">6. SW<br>복구 2단계</td><td>"해 없음" 선이다. 이득 선이 아니다.</td><td>arm 6개, 420회</td><td><code>PASS</code>, <code>qmap-sw</code>. random +7.2 [0.8, 13.4], powerlaw −11.7 [−33.0, +8.8], 군집 −5.8 [−30.8, +18.5].</td><td>원인 메모가 틀 그대로다. <b>근거 없음</b></td><td><code>SwitchWithin</code> 1000을 고정하고 S2로 갔다 (D-067). 통과의 뜻을 적지 않았다.</td><td><span class="tag bad">빠짐: 왜</span></td></tr>
+      <tr class="flag"><td class="k">7. S2<br><a class="t" href="#term-tuning">조정</a></td><td>효과 가설이 없다. 자격 규칙과 고르기 규칙만 있다.</td><td>설정 8개 + <code>cpfa</code>, 630회</td><td><code>PICKED</code>, <code>qmap-s2c07</code>. <code>QMap</code> 주 효과는 random 0.0, powerlaw +7.01, 군집 +16.45.</td><td>조정 메모가 틀 그대로다. <b>근거 없음</b> (메모 기준)</td><td>c07을 고정했다. 10분 뒤 S3, S4의 기준을 커밋했다. 원인 실험은 "시간이 되면"으로 두었다. 여기가 갈림길이었다.</td><td><span class="tag bad">빠짐: 왜</span></td></tr>
+      <tr class="flag"><td class="k">8. S3<br>주 평가</td><td>판정 규칙만 있다. 방향이나 크기의 가설은 없다.</td><td><code>cpfa</code> 대 고정 <code>qmap</code>. seed 2001 ~ 2050, 300회</td><td>random +2.64 % [0.19, 6.33] improves. powerlaw +12.58 % [2.92, 24.36] improves. 군집 +6.43 % [−3.18, 17.98] not resolved.</td><td>군집: 10개 seed가 +14.84개를 준다. 나머지 40개는 −6.86개다. <b>근거 있음</b>, 다만 사후 분할이다. "<code>QMap</code> 0.5가 붕괴를 줄인다"는 <b>추정</b></td><td>원인 메모와 보고서를 썼다. S5는 미뤘다 (D-081). 그 뒤 실험이 없다.</td><td><span class="tag bad">빠짐: 다음</span></td></tr>
+      <tr><td class="k">9. S4<br><a class="t" href="#term-sensitivity">민감도</a></td><td>S3와 같은 규칙. S3 판정을 바꾸지 않는다.</td><td>같은 arm과 seed. 둥지 XML 0.137. 300회</td><td>random +0.48 % [−4.65, 5.75] not resolved. powerlaw −1.14 % [−8.55, 7.00] not resolved. 군집 +11.41 % [3.73, 20.05] improves.</td><td>작은 둥지에서는 대조군의 붕괴가 사라진다. <b>근거 있음</b>. 군집의 붕괴 없는 seed가 +5.1개인 이유는 <b>근거 없음</b></td><td>S3를 앞세우고 S4를 옆에 보였다 (D-084). 옳다.</td><td><span class="tag">완전</span></td></tr>
+      <tr class="flag"><td class="k">10. S5<br><a class="t" href="#term-ablation">제거 실험</a></td><td>없다. 질문만 있다 (<code>RQ.md:10</code>).</td><td>0회</td><td>없음</td><td>미룬 결정만 있다 (D-081). 기한이 지났다. "skipped" 기록도 없다.</td><td>없음. M5-05가 열려 있다.</td><td><span class="tag bad">빠짐: 전부</span></td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:56-186</code>. 판정 숫자의 원본: <code>results/real/S3/improvement.csv</code>, <code>results/real/S4/improvement.csv</code>, <code>results/real/SW/SW_contrasts.csv:2-4</code>, <code>results/real/T7/T7_contrasts.csv:2-4</code>, <code>results/real/S2/S2_effects.csv</code>, <code>results/real/bench/G1_verdict.json</code>.</span>
+  <ul>
+    <li>완전한 카드는 5장이다 (S0, S1, G1, T7, S4). 고리가 빠진 카드는 5장이다.</li>
+    <li>효과의 방향 가설은 S1, S2, S3 모두에 없다. 다음 기준 파일은 가설을 적어야 한다. <span class="src i">(<code>06_experiment_chain.md:147</code>)</span></li>
+  </ul>
+
+  <h3>Table 5.2 예상한 것과 실제로 배운 것</h3>
+  <p>예상: "안 간 땅을 찾아서 더 모은다." 배운 것: "페로몬을 덜 따라가서, 대조군이 무너지는 날에 덜 무너진다"에 가깝다. 뒤 문장은 아직 추정이다.</p>
+  <table>
+    <thead><tr><th>#</th><th>발견</th><th>핵심 숫자</th><th>근거 세기</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td>자료 구조는 싸다.</td><td>80 m에서 질의당 133 연산. 선은 4,000.</td><td>강함. 범위는 합성 입력뿐이다.</td></tr>
+      <tr><td class="k">2</td><td>지도를 목적지로 쓰면 점수가 준다.</td><td><code>qmap-ref</code> − <code>cpfa</code>: random −54.8, powerlaw −55.1개.</td><td>강함 (방향). 조정 seed, 보고 전용.</td></tr>
+      <tr><td class="k">3</td><td>전환을 켜면 지도는 방향일 뿐이다.</td><td>도착 0.71 %. 조용한 29개 seed +0.93개, 표준편차 13.8.</td><td>중간. 사후로 고른 부분 집합이다.</td></tr>
+      <tr class="flag"><td class="k">4</td><td>잰 이득은 <code>QMap</code> 추첨과 대조군 붕괴 seed에 있다.</td><td>S2 <code>QMap</code> 효과 +7.01, +16.45개. S3 군집 +14.84개가 10개 seed. S4에서 붕괴가 사라지자 이득도 사라졌다.</td><td>중간. 세 세트가 같은 쪽을 가리킨다. 가르는 실험은 없다.</td></tr>
+      <tr><td class="k">5</td><td>사전 등록된 주 판정. 둥지 크기에 따라 단어가 바뀐다.</td><td>+2.64 %, +12.58 %, +6.43 %</td><td>판정으로는 강함. 일반화로는 약함.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:245-254</code></span>
+
+  <h3>아직 모르는 것 7개</h3>
+  <ol>
+    <li>이득이 지도에서 오나, 페로몬 건너뛰기에서 오나 (<a class="t" href="#term-rq">RQ</a> 3).</li>
+    <li>대조군의 붕괴가 매개변수 세트 탓인가.</li>
+    <li>군집의 참 효과가 0보다 큰가. 50쌍으로는 7.98개를 가릴 수 없었다.</li>
+    <li>"페로몬 몰림 → 붕괴"의 기전.</li>
+    <li>S4 군집의 붕괴 없는 seed가 왜 +5.1개인가.</li>
+    <li>random의 +2.69개 (49개 seed)가 지도 방향의 몫인가.</li>
+    <li>2026-11-17 뒤 약 20일의 공백 이유.</li>
+  </ol>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:258-266</code></span>
+
+  <h2 style="margin-top:14px">다음 실험: S5 원인 가르기 (제안, 아직 아무것도 돌리지 않았다)</h2>
+  <p>왜 이 실험인가. 지금의 지도 arm은 "지도 방향"과 "페로몬 건너뛰기"를 한 arm에 묶고 있다. 둘을 따로 가진 arm을 더하면 원인이 갈린다.</p>
+
+  <figure>
+    <svg viewBox="0 0 1000 336" role="img" aria-label="S5의 arm 5개 그림">
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0432ff"/></marker></defs>
+      <text class="b" x="380" y="24" text-anchor="middle">목표: 무작위 점 (교수 코드)</text>
+      <text class="b" x="780" y="24" text-anchor="middle">목표: 지도 (가장 가까운 가용 칸)</text>
+      <text class="b" x="10" y="78">페로몬 건너뛰기</text><text class="b" x="10" y="94">없음</text>
+      <text class="b" x="10" y="178">건너뛰기 확률</text><text class="b" x="10" y="194">0.5</text>
+      <text class="b" x="10" y="278">건너뛰기 확률</text><text class="b" x="10" y="294">1.0</text>
+
+      <rect class="bx" x="230" y="50" width="300" height="60"/>
+      <text class="h" x="244" y="74">cpfa · 대조군</text>
+      <text x="244" y="94">InformedSearch 0</text>
+      <rect class="bx" x="630" y="50" width="300" height="60"/>
+      <text class="h" x="644" y="74">qmap-q0</text>
+      <text x="644" y="94">c07에서 QMap 0 · 보고 전용</text>
+
+      <rect class="bxf" x="230" y="150" width="300" height="60"/>
+      <text class="h" x="244" y="174">qmap-nomap · 새 arm</text>
+      <text x="244" y="194">c07 + MapTarget 0 · 코드 약 10줄</text>
+      <rect class="bxk" x="630" y="150" width="300" height="60"/>
+      <text class="h" x="644" y="174">qmap · 고정 c07</text>
+      <text x="644" y="194">QMap 0.5 · 지금의 지도 arm</text>
+
+      <rect class="bxd" x="230" y="250" width="300" height="60"/>
+      <text x="244" y="284">이 칸의 arm은 없다</text>
+      <rect class="bx" x="630" y="250" width="300" height="60"/>
+      <text class="h" x="644" y="274">qmap-q1</text>
+      <text x="644" y="294">c07에서 QMap 1.0 · 보고 전용</text>
+
+      <path class="lnp" d="M380,110 L380,148" marker-end="url(#a3)"/>
+      <text class="p" x="368" y="134" text-anchor="end">C1: 건너뛰기의 몫 (H1)</text>
+      <path class="lnp" d="M530,180 L628,180" marker-end="url(#a3)"/>
+      <text class="p" x="580" y="200" text-anchor="middle">C2: 지도 (H2)</text>
+      <path class="lnp" d="M530,96 L628,160" marker-end="url(#a3)"/>
+      <text class="p" x="592" y="122">R1: 재현 (H3)</text>
+    </svg>
+    <figcaption>Figure 3. S5의 arm 5개를 "건너뛰기 확률"과 "목표" 두 축에 놓은 그림. 왜: 파란 화살표 하나가 차이 하나만 바꾸므로 대비마다 원인이 하나로 읽힌다.
+      <span class="src">범례: 노란 상자만 새 코드가 든다. 굵은 테두리는 지금의 지도 arm이다. 파란 화살표는 실행 전에 적는 대비다.</span>
+      <span class="src">출처: <code>review/steps/06_experiment_chain.md:309-323</code>, <code>review/steps/06_next_prereg_draft.json</code> <code>arms</code>, <code>contrasts</code></span>
+      <span class="src">약어: c07은 고정 설정 <code>qmap-s2c07</code>이다 (<code>SwitchWithin</code> 1000, <code>RHalo</code> 0.6, <code>QMap</code> 0.5, <code>TRes</code> 60). C1 = <code>qmap-nomap</code> − <code>cpfa</code>. C2 = <code>qmap</code> − <code>qmap-nomap</code>. R1 = <code>qmap</code> − <code>cpfa</code>.</span>
+    </figcaption>
+  </figure>
+
+  <h3>Table 5.3 가설 3개</h3>
+  <table>
+    <thead><tr><th>가설</th><th>내용</th><th>대비</th></tr></thead>
+    <tbody>
+      <tr><td class="k">H1 건너뛰기</td><td>지도 없이 페로몬 분기만 건너뛰어도 powerlaw와 군집에서 대조군보다 더 모은다.</td><td>C1</td></tr>
+      <tr><td class="k">H2 지도</td><td>같은 건너뛰기 아래에서, 지도 방향은 무작위 목표보다 더 모으게 한다.</td><td>C2</td></tr>
+      <tr><td class="k">H3 재현</td><td>S3의 판정이 새 seed에서 다시 나온다.</td><td>R1</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:303-307</code></span>
+
+  <h3>Table 5.4 분포, seed, 쌍 수</h3>
+  <table>
+    <thead><tr><th>분포</th><th>seed</th><th class="n">쌍 수</th><th>왜 이 수인가 (Step 파일의 손 계산)</th></tr></thead>
+    <tbody>
+      <tr><td>random</td><td>4001 ~ 4150</td><td class="n">150</td><td>(2.8 × 22.39 / 5.46)² = 131.8. 132쌍 이상.</td></tr>
+      <tr><td>powerlaw</td><td>4001 ~ 4100</td><td class="n">100</td><td>(2.8 × 58.51 / 21.02)² = 60.7. 61쌍 이상.</td></tr>
+      <tr><td>군집</td><td>4001 ~ 4260</td><td class="n">260</td><td>(2.8 × 45.08 / 7.98)² = 250.2. 251쌍 이상.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:327-342</code>. <a class="t" href="#term-paired-sd">쌍 차이 표준편차</a>와 효과의 원본: <code>results/real/S3/root_cause_numbers.json</code>.</span>
+  <ul>
+    <li>실행 수: arm당 150 + 100 + 260 = 510. 5 arm × 510 = <b>2,550회</b>.</li>
+    <li>시간: 2,550 × 4.74초 = 12,087초, <b>약 3.4시간</b>. 코어 하나, 순차. <span class="src i">(<code>06_experiment_chain.md:335-336</code>, 실행당 4.74초는 <code>results/real/SW/run_log.txt:499</code>)</span></li>
+    <li>새 seed 블록인 이유: 2001 ~ 2050은 이미 결과를 봤다. 다시 쓰면 S3와 독립인 증거가 아니다.</li>
+    <li>메인 세션 확인: 지금까지 쓴 가장 큰 seed는 3005다. 4001 이상은 겹치지 않는다.</li>
+    <li>한계: 이 쌍 수는 H3에 맞춘 것이다. H1, H2의 쌍 차이 표준편차는 아직 모른다.</li>
+    <li>한계: 주 대비는 수준 0.9917로 읽는다. 그 수준이면 군집은 약 387쌍이 든다 (계획 260). 군집의 C1은 "not resolved"가 나올 가능성이 크다. <span class="src i">(<code>06_experiment_chain.md:340-341</code>)</span></li>
+    <li>넉넉한 안: random 210, powerlaw 100, 군집 390. 3,500회, 약 4.6시간이다. 커밋 전에 둘 중 하나를 고른다.</li>
+  </ul>
+
+  <h3>Table 5.5 실행 전에 적는 선 (판정 단어의 규칙)</h3>
+  <table>
+    <thead><tr><th>대비</th><th>통계량</th><th>구간</th><th>단어</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td class="k">C1, C2<br>(주, <a class="t" href="#term-rq">RQ</a> 3)</td><td>쌍 차이 평균 (개)</td><td>쌍 백분위 <a class="t" href="#term-bootstrap">부트스트랩</a>. 수준 1 − 0.05/6 = 0.9917, 100,000회. <a class="t" href="#term-bonferroni">본페로니</a>을 쓴다.</td><td>"gain" = 하단 > 0. "loss" = 상단이 0 아래. "none" = 구간이 ± 선 안. 그 밖은 "not resolved".</td></tr>
+      <tr><td class="k">R1<br>(재현, <a class="t" href="#term-rq">RQ</a> 1)</td><td>개선율 %, 평균의 비</td><td>S3와 같은 규칙. 95 %, 10,000회.</td><td>improves, worse, not resolved (S3 단어 그대로)</td></tr>
+      <tr><td class="k">그 밖</td><td>쌍 차이 평균</td><td>95 %</td><td>단어 없음. 보고 전용.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:346-356</code>, <code>06_next_prereg_draft.json</code> <code>decision_rule</code></span>
+  <ul>
+    <li>통과선 하나는 없다. 초안은 통과와 실패가 아니라 단어 4개로 읽는다.</li>
+    <li>± 선의 식: 2.8 × √2 × σ / √N. σ는 이 세트 자신의 대조군 표준편차다. 식은 지금 고정하고 값은 실행 뒤에 정해진다.</li>
+    <li>선의 미리보기 (선이 아니다): random 7.0개, powerlaw 21.8개, 군집 8.8개. 초안은 "Never the line"이라고 적는다.</li>
+  </ul>
+
+  <h3>Table 5.6 결과마다의 뜻 (실행 전에 적는다)</h3>
+  <table>
+    <thead><tr><th>경우</th><th>C1</th><th>C2</th><th>뜻</th><th>그다음</th></tr></thead>
+    <tbody>
+      <tr><td class="k">A</td><td>gain</td><td>none</td><td>이득은 건너뛰기다. 방법은 "모집 조절기"다.</td><td><code>QMap</code> 수준 조정, 기준선 민감도 B1. 임무 문장은 소유자에게 간다.</td></tr>
+      <tr><td class="k">B</td><td>none 또는 not resolved</td><td>gain</td><td>지도 방향이 이득을 준다.</td><td>지도를 지킨다. 재탐색 비율을 잰다.</td></tr>
+      <tr><td class="k">C</td><td>gain</td><td>gain</td><td>둘 다 기여한다. 몫을 개수로 적는다.</td><td>둘 다 지킨다.</td></tr>
+      <tr><td class="k">D</td><td>gain</td><td>loss</td><td>지도 방향이 무작위보다 나쁘다.</td><td>점수에는 지도를 끈다. 지도는 자료 구조 결과로만 남긴다.</td></tr>
+      <tr><td class="k">E</td><td>not resolved</td><td>not resolved</td><td>가르지 못했다.</td><td>관측된 쌍 차이 표준편차로 쌍 수를 다시 적는다. 새 기준 파일이 필요하다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:360-370</code>. 이 표는 powerlaw와 군집에서 읽는다.</span>
+  <ul>
+    <li>random은 따로 읽는다. random의 C2가 gain이면 "지도 방향의 작은 이득"이 처음으로 확인된다.</li>
+    <li>R1의 뜻: 군집이 improves면 S3의 not resolved는 쌍 수 부족이었다.</li>
+    <li>실패해도 된다. 다섯 경우 모두 <a class="t" href="#term-rq">RQ</a> 3에 한 줄 답을 준다.</li>
+  </ul>
+
+  <h3>Table 5.7 실행 전 관문 (순서대로)</h3>
+  <table>
+    <thead><tr><th>#</th><th>관문</th><th>통과 조건</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td>기준 파일, 판정 코드, 결정 행을 한 커밋에 넣는다.</td><td>그 커밋 뒤에만 실행을 계획한다.</td></tr>
+      <tr><td class="k">2</td><td>새 빌드에서 S0v2 30회. 약 141초.</td><td>15쌍 중 15쌍이 같다.</td></tr>
+      <tr><td class="k">3</td><td>재현 관문 18회. 새 빌드가 저장된 S3의 값을 다시 낸다.</td><td>다르면 멈춘다. 이 18회는 증거가 아니다.</td></tr>
+      <tr><td class="k">4</td><td>연기 시험. <code>qmap-nomap</code>을 분포마다 seed 1개씩.</td><td><code>share_map</code>이 0이고 <code>share_random</code>이 0보다 크다.</td></tr>
+      <tr><td class="k">5</td><td>2,550회를 한 번에 돌린다.</td><td>도중에 결과를 보고 쌍 수를 바꾸지 않는다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:372-378</code></span>
+
+  <h3>Table 5.8 실행 전에 필요한 것</h3>
+  <table>
+    <thead><tr><th>전제</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td class="k">소유자의 "go"</td><td>소유자가 명령하지 않으면 아무것도 돌지 않는다.</td></tr>
+      <tr><td class="k">코드 약 10줄</td><td>새 속성 <code>MapTarget</code>. 기본값 1은 지금 동작을 그대로 둔다. 새 코드 버전 v7이 된다.</td></tr>
+      <tr><td class="k">seed 블록</td><td><code>tools/schema.py</code>의 <code>SET_CELLS</code>와 <code>tools/make_runs.py</code>의 <code>EVAL_SETS</code> 수정. 결정 행이 필요하다.</td></tr>
+      <tr><td class="k">판정 스크립트</td><td><code>s5_precheck.py</code>, <code>s5_verdict.py</code>. 구간 수준을 고정하는 자체 점검을 넣는다.</td></tr>
+      <tr><td class="k">초안 파일</td><td><code>review/steps/06_next_prereg_draft.json</code>. 상태는 DRAFT다. <code>prereg/</code>에 넣지 않았다. 커밋 전에 닫을 항목 5개가 <code>open_before_commit</code>에 있다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:380-384</code>, <code>06_next_prereg_draft.json</code> <code>needs_code</code>, <code>open_before_commit</code></span>
+  <ul>
+    <li>코드 변경을 원하지 않으면 arm 4개로 줄일 수 있다. 2,040회, 약 2.7시간이다. 그러면 C1, C2는 "not evaluated"가 된다. <a class="t" href="#term-rq">RQ</a> 3은 열린 채로 남는다.</li>
+    <li>못 돌리는 경우: "skipped" 결정 행과 이유를 지금 적고 M5를 닫는다. <span class="src i">(<code>06_experiment_chain.md:457</code>)</span></li>
+  </ul>
+
+  <h3>Table 5.9 그다음 실험 2개</h3>
+  <table>
+    <thead><tr><th>ID</th><th>닫는 질문</th><th>실행 수</th><th>예상 시간</th><th>12-11 전에 되나</th></tr></thead>
+    <tbody>
+      <tr><td class="k">B1 기준선 민감도</td><td>대조군의 붕괴가 5 × 5 m용 매개변수 세트의 부작용인가.</td><td>2,460 (조정 1,260 + 평가 1,200)</td><td>약 3.2시간</td><td>어렵다. S5가 경우 A로 끝날 때 연다.</td></tr>
+      <tr><td class="k">S6 군집 검정력</td><td>군집의 참 효과가 0보다 큰가.</td><td>S5 안에 포함. 따로 하면 520</td><td>따로 하면 약 41분</td><td>된다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:276-281</code>, <code>:399-400</code>, <code>:424</code></span>
+</section>
+
+<section class="box" id="step6">
+  <p class="label">Step 6 of 7 · 최종 연구 보고서로 적절한가</p>
+  <h2>보고서가 과제 요구를 채우나. 판정보다 세게 말하는 곳이 있나</h2>
+  <p class="verdict">결론: 과제 요구는 모두 채우고 숫자도 저장 파일과 맞는다. 그러나 앞머리 (제목, 초록, 서론)가 본문이 인정한 사실보다 세게 말한다.</p>
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>채점자는 보고서를 본다. 실험이 맞아도 보고서가 세게 말하면 신뢰를 잃는다.</td></tr>
+      <tr><td class="k">쓴 데이터</td><td><code>paper_report/main.tex</code> 924줄 전부, <code>main.pdf</code> 11쪽 전부, 슬라이드 14장, 과제 PDF 3쪽, 판정 파일 2개.<span class="src"><code>review/steps/07_report_check.md:6</code></span></td></tr>
+      <tr><td class="k">한 일</td><td>(1) 요구 대조 (2) 구조 점검 (3) 문장 대 판정 대조 (4) 사슬 점검 (5) 그림과 표 점검 (6) 슬라이드 점검</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 6.1 과제 요구 충족 (13행 중 충족 10, 일부 3, 없음 0)</h3>
+  <table>
+    <thead><tr><th>#</th><th>요구</th><th>보고서의 자리</th><th>판정</th><th>남은 문제</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 ~ 5</td><td>위치를 효율적으로 정리하는 알고리즘. 격자의 한계를 넘는다. 힌트 2개.</td><td>4절, 6.3절, 3.2절</td><td>충족</td><td>과제 힌트에 답했다는 문장이 없다. 한 줄이면 된다.</td></tr>
+      <tr class="flag"><td class="k">6</td><td>"탐색 전략을 개선한다. 이것이 최종 목표다."</td><td>4.4절, 4.5절, 6.1절</td><td>일부</td><td>지도 내용이 탐색 위치를 바꾸지 못했다고 보고서가 적는다 (줄 761).</td></tr>
+      <tr><td class="k">7, 8, 10</td><td>3개 분포, Table 1 설정, 분포당 50회</td><td>6.1절, Table 1 ~ 3</td><td>충족</td><td>없음</td></tr>
+      <tr class="flag"><td class="k">9</td><td>수집 구역 반지름 0.25 m</td><td>5.2절, Table 2</td><td>일부</td><td>주 세트의 실제 반지름은 0.456 m다 (줄 407). 0.25 m 세트에서는 판정이 다르다.</td></tr>
+      <tr class="flag"><td class="k">11</td><td>원본과 비교</td><td>5.1절, Table 3</td><td>일부</td><td>대조군은 우리 빌드다. 교수 코드와의 일치는 15쌍, 둥지 값 하나다.</td></tr>
+      <tr><td class="k">12, 13</td><td><a class="t" href="#term-boxplot">상자 그림</a>, % 개선</td><td>Figure 3, Figure 5, Table 3</td><td>충족</td><td>자리가 본문보다 1 ~ 3쪽 뒤다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:53-74</code> (13행을 6행으로 묶었다)</span>
+  <ul>
+    <li>9번이 가장 위험하다. 교수가 뜻한 반지름이 실효 0.25 m라면 과제 설정의 결과는 작은 둥지 세트다. 그 세트의 개선율은 +0.48 %, −1.14 %, +11.41 %다. <span class="src i">(<code>results/real/S4/improvement.csv</code>, <code>07_report_check.md:73</code>)</span></li>
+    <li>교수에게 물은 기록은 없다.</li>
+  </ul>
+
+  <h3>Table 6.2 숫자 대조</h3>
+  <table>
+    <thead><tr><th>대조한 것</th><th>출처</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>Table 3의 30칸</td><td><code>results/real/S3/improvement.csv</code>, <code>results/real/S4/improvement.csv</code></td><td>30칸 모두 같다.</td></tr>
+      <tr><td>Table 9의 36칸</td><td>같은 두 파일</td><td>36칸 모두 같다.</td></tr>
+      <tr><td>판정 단어 6개</td><td>같은 두 파일의 <code>verdict</code> 열</td><td>6개 모두 같다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:105-115</code>. 결론: 문제는 숫자가 아니라 문장이다.</span>
+
+  <h3>Table 6.3 보고서 구조 (잘함 5, 보통 6, 부족 3)</h3>
+  <table>
+    <thead><tr><th>판정</th><th>부분</th></tr></thead>
+    <tbody>
+      <tr><td class="k">잘함</td><td>서론의 문제, 방법, 실험 설정, 결과, 결론</td></tr>
+      <tr><td class="k">보통</td><td><a class="t" href="#term-abstract">초록</a>, 서론의 목차, 관련 연구, 논의, 한계, 향후 연구</td></tr>
+      <tr class="flag"><td class="k">부족</td><td>서론의 기여 (기여 목록이 없다). 참고문헌 (9편, 그중 1편은 Wikipedia다). 재현성 (코드 위치, seed, 커밋이 없다).</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:78-99</code></span>
+
+  <h3>Table 6.4 과장과 불일치 18개 (무게 순)</h3>
+  <table>
+    <thead><tr><th>#</th><th>줄</th><th>문제</th><th>고칠 방향</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td class="k">1</td><td>51-57</td><td>초록이 이득 숫자로 연다. 기전은 한 줄뿐이다.</td><td>더한다: <code>The gain likely comes from skipping the pheromone branch, not from the map content.</code> <code>We did not run the ablation that would test this.</code></td></tr>
+      <tr><td class="k">2</td><td>54</td><td>둥지 반지름 0.25 m가 두 뜻으로 읽힌다.</td><td>바꾼다: <code>The code scales the nest radius, so 0.25 m has two readings.</code> <code>Under the smaller reading, only clustered food improved.</code></td></tr>
+      <tr><td class="k">3</td><td>62-72</td><td>서론 첫 문단이 주 세트의 두 개선만 든다.</td><td>작은 둥지 결과와 "원인을 보이지 못했다"를 더한다.</td></tr>
+      <tr><td class="k">4</td><td>56, 65, 817</td><td>"133 against 582,088"만 든다.</td><td>12,321과 1,156을 함께 적는다.</td></tr>
+      <tr><td class="k">5</td><td>564, 566</td><td>같은 칸 크기의 두 격자가 왜 갈리는지 본문에 없다.</td><td>줄 545 뒤에 두 문장을 더한다.</td></tr>
+      <tr class="flag"><td class="k">6</td><td>585</td><td><b>틀렸다.</b> "Only the quadtree is flat in both cost and memory." n = 12 격자도 둘 다 평평하다.</td><td>바꾼다: <code>Among structures with 0.3125 m cells, only the quadtree is flat in both.</code></td></tr>
+      <tr class="flag"><td class="k">7</td><td>805</td><td><b>너무 넓게 말한다.</b> "random food leaves no pheromone to skip". 조정 seed 10개에서만 맞다.</td><td>바꾼다: <code>On random food it is 0 on all 10 tuning seeds.</code></td></tr>
+      <tr><td class="k">8</td><td>821</td><td>"a cause that we traced"가 세다. 원인은 사후 분할과 추론이다.</td><td>바꾼다: <code>Each non-improving cell has a post hoc analysis.</code> <code>Its last causal link is an inference.</code></td></tr>
+      <tr><td class="k">9</td><td>466, 819, 820</td><td>"No distribution was worse"는 규칙의 단어다. 구간 하단은 −3.18 %와 −8.55 %다.</td><td>바꾼다: <code>No interval lay fully below 0.</code></td></tr>
+      <tr><td class="k">10</td><td>69</td><td>"compared with the original CPFA". 대조군은 우리 빌드다.</td><td>15쌍 일치를 함께 적는다.</td></tr>
+      <tr><td class="k">11</td><td>128</td><td>Table 1 캡션이 "every run"이라고 한다. 작은 둥지 세트는 0.137을 쓴다.</td><td>"the primary set"으로 좁힌다.</td></tr>
+      <tr><td class="k">12</td><td>261</td><td>기준선 매개변수 세트의 출처가 없다.</td><td>5 m 경기장, 자원 64개, 로봇 2대용이라고 적는다.</td></tr>
+      <tr><td class="k">13</td><td>626</td><td>Table 5는 뺀 행을 Figure 6은 0으로 그린다.</td><td>그 차이를 한 문장으로 적는다.</td></tr>
+      <tr><td class="k">14</td><td>793 대 376</td><td>도착 비율이 "1.6 % to 4.0 %"와 "0.26 % to 1.10 %"로 둘이다. 분모와 세트가 다르다.</td><td>줄 793에 "On tuning seeds"를 붙인다.</td></tr>
+      <tr><td class="k">15</td><td>684, 727</td><td>"+0.76" (49 seed)과 "+0.30" (50 seed)이 설명 없이 둘 다 있다.</td><td>뺀 seed가 다르다고 한 줄 적는다.</td></tr>
+      <tr><td class="k">16</td><td>829, 857</td><td>S5를 안 돌린 이유가 없다.</td><td>이유를 적는다. 사실 확인은 소유자다.</td></tr>
+      <tr><td class="k">17</td><td>148</td><td>"300 paired runs per set". 300회는 150쌍이다.</td><td>바꾼다: <code>300 runs (150 pairs) per set</code></td></tr>
+      <tr><td class="k">18</td><td>37, 147</td><td>제목과 Figure 1의 틀이 측정된 이득 경로와 다르다.</td><td>제목은 소유자 결정이다. 최소 수정은 Figure 1의 "Causes" 상자다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:121-143</code>. 고칠 영어 문장의 전체는 그 표에 있다. 문장은 제안이다. 최종 선택은 소유자의 것이다.</span>
+  <ul>
+    <li>틀린 문장은 6번 1개다. 7번은 좁은 근거를 넓게 말한 문장이다. 나머지 16개는 빠진 단서나 한쪽으로 고른 숫자다.</li>
+    <li>뒤쪽 본문은 정직하다. 줄 711, 747-763, 825-832가 불리한 사실을 그대로 적는다.</li>
+  </ul>
+
+  <h3>Table 6.5 보고서에 실험 사슬이 보이나</h3>
+  <table>
+    <thead><tr><th>실험</th><th>예상</th><th>실행</th><th>결과</th><th>왜</th><th>다음</th><th>빠진 것</th></tr></thead>
+    <tbody>
+      <tr><td class="k">S0</td><td>O</td><td>O</td><td>O</td><td>해당 없음</td><td>해당 없음</td><td>없음</td></tr>
+      <tr class="flag"><td class="k">S1</td><td>X</td><td>X</td><td>X</td><td>X</td><td>X</td><td>전부. 대조군 붕괴를 처음 본 실험이다.</td></tr>
+      <tr><td class="k">G1</td><td>O</td><td>O</td><td>O</td><td>O</td><td>△</td><td>가장 잘 쓴 사슬이다.</td></tr>
+      <tr><td class="k">T7</td><td>△</td><td>O</td><td>O</td><td>O</td><td>X</td><td>기준선 +7.77의 출처, 다음 걸음</td></tr>
+      <tr><td class="k">SW</td><td>X</td><td>O</td><td>O</td><td>X</td><td>△</td><td>왜 통과인지 없다.</td></tr>
+      <tr><td class="k">S2</td><td>X</td><td>O</td><td>O</td><td>△</td><td>O</td><td>추론 표시가 없다.</td></tr>
+      <tr><td class="k">S3</td><td>X</td><td>O</td><td>O</td><td>O</td><td>△</td><td>실행 전 예상이 없다.</td></tr>
+      <tr><td class="k">S4</td><td>X</td><td>O</td><td>O</td><td>O</td><td>X</td><td>예상, 다음 걸음</td></tr>
+      <tr><td class="k">S5</td><td>X</td><td>X</td><td>X</td><td>X</td><td>△</td><td>안 돌린 이유가 없다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:183-199</code>. O = 본문에 있다. △ = 일부만 있다. X = 없다.</span>
+  <ul>
+    <li>가장 자주 빠진 고리는 "예상"이다. 9개 중 6개에서 없다.</li>
+    <li>S1을 본문에 넣는 것이 가장 값지다. 평가 전에 붕괴가 보였다는 사실이 7절의 사후 분석을 받쳐 준다.</li>
+  </ul>
+
+  <h3>그림, 표, 슬라이드</h3>
+  <ul>
+    <li>핵심 표 (Table 3)와 상자 그림이 6쪽에 있다. 본문 설명은 4 ~ 5쪽에 있다. Figure 6은 본문보다 4쪽 뒤다. <span class="src i">(<code>07_report_check.md:230-244</code>)</span></li>
+    <li>"11쪽"의 실제: 본문 9쪽 + 참고문헌 1쪽 + 부록 1쪽이다. 뒤 2쪽은 반 이상 비어 있다.</li>
+    <li>슬라이드 14장의 숫자는 모두 보고서와 같다. 그러나 화면 어디에도 "페로몬 건너뛰기"라는 말이 없다. <span class="src i">(<code>07_report_check.md:277-278</code>)</span></li>
+    <li>슬라이드 4의 발표 노트가 받은 논문을 "inference"라고 한다. 교수 앞에서 교수의 논문을 추정이라고 말하게 된다.</li>
+    <li>발표 노트는 약 940단어다. 노트만 읽으면 약 6.3 ~ 7.2분이다. 그림 설명과 숨을 더하면 9 ~ 11분이다. 10 ~ 12분에 맞는다. <span class="src i">(<code>07_report_check.md:283-290</code>)</span></li>
+  </ul>
+</section>
+
+<section class="box" id="step7">
+  <p class="label">Step 7 of 7 · 보고서 분량</p>
+  <h2>몇 쪽으로 내야 하나</h2>
+  <p class="verdict">결론: 과제는 쪽수를 정하지 않는다. 2단 본문을 6 ~ 7쪽으로 맞추고 참고문헌과 부록을 뒤에 두기를 권한다. 전체는 약 12쪽이다.</p>
+  <table>
+    <tbody>
+      <tr><td class="k">왜 봤나</td><td>과제의 채점 문장은 점수 비교다. 점수 표와 상자 그림이 먼저 보여야 한다. 지금은 6쪽에 있다.</td></tr>
+      <tr><td class="k">쓴 데이터</td><td>보고서 PDF 11쪽 (<code>paper_report/main.log:940</code>), 학회 공고 4곳, 다른 대학 수업 예 2개.<span class="src"><code>review/steps/07_report_check.md:316-328</code></span></td></tr>
+      <tr><td class="k">기준</td><td>과제 PDF에 양식, 쪽수, 발표, 마감이 없다. 그래서 기준은 "채점자가 읽기 쉬운가"다.<span class="src"><code>review/steps/01_baseline.md:64-75</code></span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Table 7.1 학회와 수업의 쪽수 기준</h3>
+  <table>
+    <thead><tr><th>곳</th><th>쪽수</th><th>참고문헌</th><th>양식</th><th>상태</th></tr></thead>
+    <tbody>
+      <tr><td>ICRA 2026</td><td>8</td><td>포함</td><td>IEEE 2단</td><td>검증됨 (공고 원문)</td></tr>
+      <tr><td>DARS 2026</td><td>12 (돈을 내면 +2)</td><td>제외</td><td>Springer <code>llncs.cls</code></td><td>검증됨 (공고 원문)</td></tr>
+      <tr><td>ANTS 2026</td><td>7 ~ 11</td><td>제외</td><td>Springer LNCS</td><td>검증됨 (공고 원문)</td></tr>
+      <tr><td>수업 예 1 (George Mason CS 485)</td><td>6</td><td>확인 못함</td><td>IEEE RAS 양식</td><td>검색 요약만</td></tr>
+      <tr><td>수업 예 2 (Berkeley EECS 106)</td><td>4 + n ~ 6 + n</td><td>확인 못함</td><td>논문 형식</td><td>검색 요약만</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:316-328</code>. <a class="t" href="#term-venues">학회 이름</a>과 <a class="t" href="#term-lncs">LNCS</a>는 부록에 풀었다. 수업 예 2개는 이 수업의 규범이 아니다.</span>
+  <ul>
+    <li>교수 연구실의 받은 논문은 UR 2026에 8쪽으로 실렸다. 본문 6 ~ 7쪽은 익숙한 길이다.</li>
+    <li>Springer 1단 쪽과 IEEE 2단 쪽은 쪽수끼리 견주면 안 된다.</li>
+  </ul>
+
+  <h3>Table 7.2 선택지 비교</h3>
+  <table>
+    <thead><tr><th>선택지</th><th>본문</th><th>장점</th><th>단점</th><th>규칙 통과</th></tr></thead>
+    <tbody>
+      <tr><td class="k">(a) 4쪽 워크숍 논문</td><td>4쪽</td><td>가장 빨리 읽힌다.</td><td>본문만으로 핵심 흐름이 서지 않는다. 한계가 부록으로 숨는다.</td><td>통과 못함</td></tr>
+      <tr><td class="k">(b) 6 ~ 8쪽, 부록 없음</td><td>6 ~ 8쪽</td><td>학회 형식과 같다.</td><td>1 ~ 3쪽을 지워야 한다. 실패한 시도와 원인 분석이 사라진다.</td><td>통과 못함</td></tr>
+      <tr><td class="k">(c) 지금 그대로 11쪽</td><td>9쪽</td><td>일이 없다.</td><td>핵심 표가 6쪽에 있다. 그림이 본문보다 최대 4쪽 뒤다.</td><td>통과</td></tr>
+      <tr class="flag"><td class="k">(d) 짧은 본문 + 부록</td><td>6 ~ 7쪽</td><td>지우는 것이 없다. 결과가 3 ~ 4쪽에 온다.</td><td>재배치에 1.5 ~ 2시간이 든다. 다시 빌드해야 한다.</td><td>통과</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:334-354</code></span>
+
+  <h3>Table 7.3 이동 목록 요약 (길이는 눈으로 잰 어림이다)</h3>
+  <table>
+    <thead><tr><th>절</th><th class="n">지금 (쪽)</th><th class="n">목표 (쪽)</th><th>부록으로 옮길 것</th></tr></thead>
+    <tbody>
+      <tr><td>2 선행 연구 + 3 한계</td><td class="n">1.05</td><td class="n">0.55</td><td>부록 B: 논문별 세부 숫자</td></tr>
+      <tr><td>5 설정</td><td class="n">0.65</td><td class="n">0.50</td><td>부록 C: 조정의 요인과 seed</td></tr>
+      <tr><td>6.1 + 6.2 수집량의 표와 그림</td><td class="n">1.28</td><td class="n">0.65</td><td>부록 A: Figure 4 (쌍 차이). Figure 3과 5는 한 그림으로 묶는다.</td></tr>
+      <tr><td>7 원인의 글</td><td class="n">1.10</td><td class="n">0.55</td><td>부록 D: 7.2, 7.3절의 세부 숫자, 7.4절 전부</td></tr>
+      <tr><td>8 시도의 Table 8</td><td class="n">0.33</td><td class="n">0</td><td>부록 D: Table 8</td></tr>
+      <tr><td>9 결론과 한계</td><td class="n">0.65</td><td class="n">0.80</td><td>없음. 한계 6개와 재현성 3줄을 더한다.</td></tr>
+      <tr><td><b>본문 합</b></td><td class="n"><b>약 9.0</b></td><td class="n"><b>약 6.7</b></td><td></td></tr>
+      <tr><td><b>전체</b></td><td class="n"><b>11쪽</b></td><td class="n"><b>약 12쪽</b></td><td>부록 A ~ D, 약 4쪽</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:361-383</code> (17행 중 6행과 합계). 절별 길이는 빌드해 봐야 안다.</span>
+  <ul>
+    <li>분량을 줄여도 Step 6의 문장 수정은 따로 해야 한다. 재배치는 과장을 고치지 않는다.</li>
+    <li>시간이 없으면 (c)를 유지하고 문장만 고친다. 정직성 수정이 분량보다 먼저다.</li>
+  </ul>
+</section>
+
+<section class="box todo" id="next">
+  <p class="label instruction">다음에 할 일</p>
+  <h2>보고서 수정 10개와 다음 실험 S5</h2>
+  <p class="verdict">먼저 보고서의 앞머리를 고친다. 그다음 소유자가 "go"를 주면 S5를 돌린다.</p>
+
+  <h3>Table N.1 제출 전 보고서 수정 10개 (시간은 검토자의 어림이다)</h3>
+  <table>
+    <thead><tr><th>순위</th><th>수정</th><th>자리 (<code>main.tex</code> 줄)</th><th class="n">시간 (분)</th><th>효과</th><th>새 실행</th></tr></thead>
+    <tbody>
+      <tr class="flag"><td class="k">1</td><td>초록과 서론에 기전, 작은 둥지 결과, 반지름의 두 읽기를 올린다.</td><td>51-57, 62-72</td><td class="n">30</td><td>높음</td><td>없음</td></tr>
+      <tr class="flag"><td class="k">2</td><td>틀린 문장 1개와 너무 넓은 문장 1개를 고친다.</td><td>585, 805</td><td class="n">10</td><td>높음</td><td>없음</td></tr>
+      <tr class="flag"><td class="k">3</td><td>인용 수정 8개 (M1 ~ M8).</td><td>172, 176-181, 250, 257, 871-875</td><td class="n">30</td><td>높음. 채점자가 그 논문들의 저자다.</td><td>없음</td></tr>
+      <tr><td class="k">4</td><td>비용 비교에 12,321과 1,156을 함께 적는다.</td><td>56, 65, 545, 817</td><td class="n">15</td><td>중간</td><td>없음</td></tr>
+      <tr class="flag"><td class="k">5</td><td>결론의 "성립한다" 문단을 고친다.</td><td>466, 819-821</td><td class="n">10</td><td>중간</td><td>없음</td></tr>
+      <tr class="flag"><td class="k">6</td><td>한계 6개와 S5를 안 돌린 이유를 더한다. 기준선 세트의 출처를 적는다.</td><td>261, 829, 842</td><td class="n">25</td><td>높음</td><td>없음</td></tr>
+      <tr><td class="k">7</td><td>본문 6 ~ 7쪽 + 부록 A ~ D로 다시 나눈다.</td><td>Step 7의 이동 목록</td><td class="n">90 ~ 120</td><td>높음</td><td>없음. 빌드만</td></tr>
+      <tr><td class="k">8</td><td>실험마다 예상 한 줄을 넣는다. S1을 본문에 넣는다.</td><td>5.3절 앞, 6 ~ 8절</td><td class="n">40</td><td>중간</td><td>없음</td></tr>
+      <tr><td class="k">9</td><td>그림과 표를 다듬는다.</td><td>Figure 3 캡션, Figure 6, Table 7 등</td><td class="n">30</td><td>낮음 ~ 중간</td><td>그림을 다시 그리면 가벼운 그림 실행 1회</td></tr>
+      <tr><td class="k">10</td><td>슬라이드 7개 수정과 예비 슬라이드 1장.</td><td>슬라이드 4, 5, 7, 9, 11 ~ 14</td><td class="n">30</td><td>중간</td><td>없음</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/07_report_check.md:394-411</code></span>
+  <ul>
+    <li>합: 310 ~ 340분, 곧 약 5.2 ~ 5.7시간이다. 7번을 빼면 220분, 곧 약 3.7시간이다.</li>
+    <li>시간이 2시간뿐이면 1, 2, 3, 5, 6번을 한다 (노란 행). 모두 새 실행이 없다.</li>
+    <li>순위 밖: 교수에게 둥지 반지름의 뜻을 물어봐줘. 답에 따라 어느 세트가 과제 설정인지가 바뀐다.</li>
+  </ul>
+
+  <h3>Table N.2 다음 실험 S5</h3>
+  <table>
+    <tbody>
+      <tr><td class="k">무엇</td><td>arm 5개를 새 seed 4001 ~ 4260에서 돌린다. 이득이 지도에서 오는지, 페로몬 건너뛰기에서 오는지 가른다 (<a href="#step5">Step 5</a>의 Figure 3).</td></tr>
+      <tr><td class="k">규모</td><td>2,550회, 약 3.4시간. 코어 하나, 순차. 관문 51회는 따로다.</td></tr>
+      <tr class="flag"><td class="k">판정 규칙</td><td>통과선 하나는 없다. 주 대비 C1, C2는 수준 0.9917 구간으로 읽는다. 하단 > 0이면 "gain"이다. 구간이 ± 선 안이면 "none"이다. 재현 R1은 S3와 같은 95 % 규칙이다.</td></tr>
+      <tr><td class="k">관문</td><td>새 빌드에서 불변성 15쌍 중 15쌍. 재현 관문 18회. <code>qmap-nomap</code> 연기 시험에서 <code>share_map</code> 0.</td></tr>
+      <tr class="flag"><td class="k">전제 1</td><td class="instruction">소유자의 "go". 실행을 명령해줘, 또는 "skipped"로 닫으라고 말해줘.</td></tr>
+      <tr><td class="k">전제 2</td><td>코드 약 10줄 (<code>MapTarget</code> 속성). 코드 없이 가면 arm 4개, 2,040회, 약 2.7시간이다. 그러면 원인은 갈리지 않는다.</td></tr>
+      <tr><td class="k">전제 3</td><td>seed 블록. 도구 2곳 수정과 결정 행이 필요하다. 지금까지의 가장 큰 seed는 3005다.</td></tr>
+      <tr><td class="k">전제 4</td><td>기준 파일, 판정 스크립트, 결정 행을 한 커밋에 넣는다. 초안은 <code>review/steps/06_next_prereg_draft.json</code>이다.</td></tr>
+      <tr><td class="k">못 돌리면</td><td>"skipped" 결정 행과 이유를 지금 적고 M5를 닫는다. 보고서에는 이유 한 줄을 넣는다.</td></tr>
+    </tbody>
+  </table>
+  <span class="src">출처: <code>review/steps/06_experiment_chain.md:278</code>, <code>:335-336</code>, <code>:346-356</code>, <code>:372-384</code>, <code>:457</code>, <code>review/steps/06_next_prereg_draft.json</code></span>
+</section>
+
+<section class="panel" id="terms">
+  <h2>용어 부록 (terms appendix)</h2>
+  <p class="muted" style="margin:6px 0 12px">본문의 점선 밑줄 낱말은 이 목록으로 온다.</p>
+  <dl class="terms">
+    <div id="term-cpfa"><b>중앙 장소 채집 알고리즘(central-place foraging algorithm, CPFA)</b>: 로봇이 중앙 둥지에서 나가 자원을 찾아 돌아오는 개미 모방 알고리즘. 과제의 기준선이다.</div>
+    <div id="term-mpfa"><b>다중 장소 채집 알고리즘(multiple-place foraging algorithm, MPFA)</b>: 둥지를 여러 개 두는 방법.</div>
+    <div id="term-ddsa"><b>분산 결정적 나선 알고리즘(distributed deterministic spiral algorithm, DDSA)</b>: 로봇이 미리 짠 나선 경로를 따라 탐색하는 방법.</div>
+    <div id="term-mdbsa"><b>다중 분산 양방향 나선 알고리즘(Multiple-Distributed Bidirectional Spiral Algorithm, MDBSA)</b>: 경기장을 영역으로 나누고 영역마다 나선 경로를 주는 방법.</div>
+    <div id="term-gcfa"><b>격자 기반 완전 채집 알고리즘(Grid-Based Complete Foraging Algorithm, GCFA)</b>: 칸마다 방문 횟수를 세는 격자로 덜 간 곳에 로봇을 보내는 방법. 교수가 준 석사생 논문이다.</div>
+    <div id="term-arpc"><b>적응 반발 페로몬 군집(Adaptive Repulsive Pheromone Clustering, ARPC)</b>: 방문 점을 군집으로 묶고 그 밖으로 로봇을 보내는 방법.</div>
+    <div id="term-ga"><b>유전 알고리즘(genetic algorithm, GA)</b>: 후보 값 묶음을 여러 세대에 걸쳐 고르고 섞어 좋은 값을 찾는 방법.</div>
+    <div id="term-quadtree"><b>영역 쿼드트리(region quadtree)</b>: 정사각형을 4등분하며 나누는 나무 구조. 이 프로젝트의 방문 지도다.</div>
+    <div id="term-reservation"><b>예약(reservation)</b>: 서버가 한 로봇에게 준 칸을 일정 시간 다른 로봇에게 주지 않는 것.</div>
+    <div id="term-pheromone"><b>페로몬(pheromone)</b>: 자원이 많은 곳을 다른 로봇에게 알리는 가상 표시. 다른 로봇이 그 자리로 간다.</div>
+    <div id="term-fidelity"><b>장소 충실도(site fidelity)</b>: 로봇이 마지막으로 자원을 찾은 곳으로 다시 가는 행동.</div>
+    <div id="term-collapse"><b>붕괴(collapse)</b>: 한 실행의 수집량이 정한 선 아래로 떨어진 경우. 선은 페로몬을 안 쓴 대조군 평균의 0.6배다. 사후에 정한 선이다.</div>
+    <div id="term-halo"><b>후광(halo)</b>: 자원을 집은 곳 둘레의 자기 방문 기록을 버리는 장치. 반지름은 0.6 m다.</div>
+    <div id="term-respawn"><b>다시 생김(respawn)</b>: 자원을 집으면 새 자원이 다른 자리에 놓이는 것.</div>
+    <div id="term-dist"><b>자원 분포(resource distribution)</b>: 자원이 놓이는 모양. 과제는 random, powerlaw, 군집(clustered) 3개를 요구한다.</div>
+    <div id="term-lineage"><b>계보(lineage)</b>: 한 연구가 앞 연구를 이어받은 순서.</div>
+    <div id="term-baseline"><b>기준선(baseline)</b>: 비교의 바탕이 되는 원본 방법. 여기서는 교수 코드의 중앙 장소 채집 알고리즘이다.</div>
+    <div id="term-arm"><b>arm</b>: 비교하는 한쪽 조건. 대조군 <code>cpfa</code>와 지도 arm <code>qmap</code>이 있다.</div>
+    <div id="term-control"><b>대조군(control arm)</b>: 비교의 기준이 되는 arm. 여기서는 지도를 끈 <code>cpfa</code>다.</div>
+    <div id="term-seed"><b>seed</b>: 난수 초기값. 같은 seed의 두 arm을 쌍으로 비교한다.</div>
+    <div id="term-prereg"><b>사전 등록(pre-registration)</b>: 실행 전에 판정 기준을 파일로 적어 커밋하는 것. 여기서는 <code>prereg/*.json</code>이다.</div>
+    <div id="term-ablation"><b>제거 실험(ablation)</b>: 부품 하나를 빼고 효과가 어디서 오는지 보는 실험. 여기서는 돌리지 않은 S5다.</div>
+    <div id="term-tuning"><b>조정(tuning)</b>: 평가와 다른 seed에서 방법의 설정값을 고르는 일.</div>
+    <div id="term-sensitivity"><b>민감도 세트(sensitivity set)</b>: 설정 하나를 바꿔 결론이 흔들리는지 보는 실행 묶음. 여기서는 작은 둥지의 S4다.</div>
+    <div id="term-invariance"><b>불변성(invariance)</b>: 스위치를 끄면 우리 빌드가 교수 코드와 같은 결과를 내는 성질.</div>
+    <div id="term-smoke"><b>연기 시험(smoke run)</b>: 1 seed로 돌아가는지만 보는 짧은 실행. 주장에는 쓰지 않는다.</div>
+    <div id="term-headroom"><b>여유(headroom)</b>: 기준선에서 개선할 수 있는 몫을 재는 측정.</div>
+    <div id="term-bench"><b>비용 시험(benchmark)</b>: 지도 질의 한 번의 연산 수와 메모리를 합성 입력으로 재는 시험. 저장소 이름은 G1이다.</div>
+    <div id="term-bootstrap"><b>부트스트랩 구간(bootstrap interval)</b>: 표본을 다시 뽑아 얻는 신뢰 구간. S3와 S4는 쌍 부트스트랩 95 % 구간으로 판정한다.</div>
+    <div id="term-holm"><b>Holm 보정(Holm correction)</b>: 여러 검정을 함께 볼 때 p 값을 키워 잘못된 발견을 줄이는 방법.</div>
+    <div id="term-bonferroni"><b>본페로니 보정(Bonferroni correction)</b>: 구간을 여러 개 볼 때 유의 수준을 구간 수로 나누는 보정.</div>
+    <div id="term-wilcoxon"><b>Wilcoxon 부호 순위 검정(Wilcoxon signed-rank test)</b>: 쌍 차이의 순위로 하는 검정.</div>
+    <div id="term-power"><b>검정력(statistical power)</b>: 실제 차이가 있을 때 그것을 가려낼 확률.</div>
+    <div id="term-paired-sd"><b>쌍 차이 표준편차(paired standard deviation)</b>: 같은 seed의 두 arm 차이들의 표준편차.</div>
+    <div id="term-posthoc"><b>사후(post hoc)</b>: 결과를 본 뒤에 정한 분석이나 분할. 판정의 근거가 되지 못한다.</div>
+    <div id="term-rq"><b>연구 질문(research question, RQ)</b>: 작업이 답해야 하는 질문. <code>RQ.md</code>에 3개가 있다.</div>
+    <div id="term-mission"><b>임무(mission)</b>: 프로젝트가 왜 있는지를 적은 한 줄. 소유자만 고친다.</div>
+    <div id="term-manifest"><b>매니페스트(manifest)</b>: 실행 하나의 설정, 코드 해시, 결과를 적은 파일.</div>
+    <div id="term-sha"><b>해시(sha256)</b>: 파일 내용에서 계산한 지문. 한 글자만 바뀌어도 값이 달라진다.</div>
+    <div id="term-gate"><b>게이트(gate) 검토</b>: 이정표 끝에서 하는 통과 여부 검토. 판정 단어는 PASS 또는 ISSUE다.</div>
+    <div id="term-abstract"><b>초록(abstract)</b>: 보고서 맨 앞의 요약 문단.</div>
+    <div id="term-boxplot"><b>상자 그림(box plot)</b>: 값의 중앙값, 사분위, 범위를 상자와 수염으로 그린 그림.</div>
+    <div id="term-venues"><b>학회 이름(venues)</b>: ICRA (IEEE International Conference on Robotics and Automation), IROS (IEEE/RSJ International Conference on Intelligent Robots and Systems), CRV (Conference on Robots and Vision),DARS (International Symposium on Distributed Autonomous Robotic Systems), ANTS (International Conference on Swarm Intelligence), UR (International Conference on Ubiquitous Robots), ANT (International Conference on Ambient Systems, Networks and Technologies).</div>
+    <div id="term-lncs"><b>컴퓨터 과학 강의 노트(Lecture Notes in Computer Science, LNCS)</b>: Springer의 학회 논문집 총서. 그 양식은 한 쪽에 글이 적게 들어간다.</div>
+  </dl>
+</section>
+
+</div>
+<script>
+/* 본문 용어 링크의 글자를 부록의 전체 이름으로 바꾼다. 스크립트가 없어도 링크는 간다. */
+document.querySelectorAll('a.t').forEach(function (a) {
+  var d = document.querySelector(a.getAttribute('href'));
+  if (d && d.querySelector('b')) { a.textContent = d.querySelector('b').textContent; }
+});
+</script>
+</body>
+</html>
