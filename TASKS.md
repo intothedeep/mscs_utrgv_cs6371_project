@@ -255,15 +255,29 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
 
 ### Closed M5 rows: archived (2026-11-17)
 
-> M5-01 to M5-04 and M5-06 to M5-09 done, 8 rows. M5-01, M5-02, M5-04 ran before the M4 gate (M4 review N1). M5 stays open on M5-05. <!-- ARCHIVE: history-only -->
+> M5-01 to M5-04 and M5-06 to M5-09 done, 8 rows. M5-01, M5-02, M5-04 ran before the M4 gate (M4 review N1). M5 stays open on M5-10 to M5-12 (M5-05 closed 2026-12-08, below). <!-- ARCHIVE: history-only -->
 > Detail: [_archive/tasks.M4-M5.md](./_archive/tasks.M4-M5.md)
 
 ### Tactic: paired evaluation on fresh seeds, one decision rule (DESIGN §6.2)
 
-- [ ] M5-05 → M5 → RQ3: S5 ablation, only if time remains (main session) (deferred per D-081: after M5-08, only if the file and its D-row are committed by 2026-11-27, else skipped with that reason)
+- [x] M5-05 → M5 → RQ3: S5 ablation, only if time remains (main session) (deferred per D-081: after M5-08, only if the file and its D-row are committed by 2026-11-27, else skipped with that reason)
   - Static (M4-05 remainder, D-077): `prereg/S5_ablation.json` is committed and its D-row exists before any S5 run. No S5 run starts without both.
   - Gate: runs per `S5_ablation.json`, then analyze. Skipped → recorded with the reason.
   - Depends on: M5-04.
+  - Closed 2026-12-08 (D-092, D-094, D-095; commit `7472f7f`). Skip path not taken: D-091 skip and D-093 deferral superseded by D-092 and D-094.
+  - Static: met. Criteria committed at `ab65c08`, sha in `results/real/S5/run_log.txt` line 3 and `verdict.json` `criteria_sha256`. D-rows D-092, D-094 exist. pm did not check the commit order with git (no shell).
+  - Gate: met. 3,500 runs, 0 failed, check 0 problems, precheck `checked`, `set_state` `complete` (`results/real/S5/run_log.txt` lines 10 to 13). Analysis: `verdict.json`, `contrasts.csv`, `improvement.csv`, memo `interpretation.md` with root-cause memos §7.
+  - Follow-ups opened in this edit: M5-10, M5-11, M5-12.
+- [ ] M5-10 → M5: report and slides reflect S5 (owner decides whether to update; M5 exit item 4 "S5 is reported if run")
+  - Now: `paper_report/main.tex` §Future work, lines 54, 558, 724 and `paper_report/slides/slides.tex` lines 362, 366, 389, 404 say the ablation was not run.
+  - AC (if owner says update): a grep of `paper_report/` for "not run, for lack of time" and "We did not run the ablation" finds 0 hits. S5 numbers come from `results/real/S5/` files only.
+  - AC (if owner says keep): the owner's words and a D-row are logged. The report states S5 ran after submission, or the D-row records why not.
+- [ ] M5-11 → M5 → RQ3: memo verification requests (main session, "Allowed locally" saved-output runs)
+  - Source: `results/real/S5/interpretation.md` §10 items 1 to 4.
+  - AC: each item has a saved output file under `results/real/S5/` and a one-line result in the memo §10. A result that contradicts §7 adds a memo correction.
+- [ ] M5-12 → M5 → RQ3: next step after S5 per prereg case A (Fable picks, D-row first)
+  - Options: `results/real/S5/interpretation.md` §8 table, A to D.
+  - AC: one D-row names the pick and rejects the rest with reasons. A pick of A, B or C has its criteria file committed before any run (PLAN "How tasks close"). The Mission line stays with the owner (D-085).
 
 ### Open items from the project-end review (non-blocking)
 
@@ -274,6 +288,7 @@ Reviews: `results/reviews/project_end_reviewer.md` (PASS, E1 to E17), `project_e
 - E2: closed 2026-11-17. N9 consequence line added (M4 cycle 1 open items).
 - E3: re-dated in this edit on C9, C11, C14, C2-N5 to C2-N8 and C2-N9. N4 closed (D-085). The items stay open under their own owners.
 - E4 (open item, main session): M5-05 unchanged (D-081). M5 cannot close before M5-05 runs or is recorded as skipped, by 2026-11-27.
+  - 2026-12-08: M5-05 ran and closed (D-094). This blocker is gone. M5 now waits on M5-10 to M5-12.
 - E5: closed 2026-11-17 by check. `method.md` no longer holds the untraced counter count (Grep `65,536`: 0 hits). Fix logged in `STATUS.md` line 147.
 - E6 (open item, developer): `final/index.html` prints a literal `<code>` tag in one table header (`report_final.py` escape).
 - E7 (open item, main session): no M5 gate log under `results/real/M5/`. The M5-08 render result goes there (C2-N5).
@@ -285,6 +300,7 @@ Reviews: `results/reviews/project_end_reviewer.md` (PASS, E1 to E17), `project_e
 - E13 (open item, product-manager): `PLAN.md` "Open items for the architect" line on DESIGN §0 draft goal IDs is stale.
 - E14 (open item, developer): final page figures and tables carry no numbers. 6 method tables have empty captions.
 - E15 (open item, developer): final page states neither the G2 count nor that S5 was not run.
+  - 2026-12-08: the S5 half is stale. S5 ran (M5-05). The final page and site should now report S5 results, not "not run". Not re-checked against the pages. The G2-count half is unchanged.
 - E16 (open item, data-analyst): final page §2 quotes memo numbers for clustered only. Powerlaw support sits in `S4/sensitivity_note.md` Table 2.
 - E17 (accepted, no owner): 1 WARN in `S4/check_S4.log`, inside the D-043 bound. Recorded only.
 - Candidate 1 (open item, Fable picks): ablation `qmap-nomem` and `qmap-nores` with existing attributes. This is the S5 ablation of RQ3 (M5-05, D-081). No MVP1 return (architect §3.2 Table 5).
