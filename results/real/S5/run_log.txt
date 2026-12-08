@@ -1,0 +1,13 @@
+S5 run log (D-092, D-094, D-095). Main session, local, one core, sequential, OMP_NUM_THREADS=1.
+code commit (all 3,500 manifests git_commit): 1204c84cd2f29539174c95ee0cc655610b196902, git_dirty 0, code_version v7, one lib_sha set
+criteria: prereg/S5_ablation.json sha256 d0c684b8776720e1e4f7d16b3af2e520cf2dd3f9f4c16099f53e81a4bf9ce03a (committed ab65c08)
+note: another session committed afc2f56 (results/variantB_clustered_s2003.mp4 only, no src/ or tools/ change) at 09:33 during step 7. Manifests carry 1204c84; precheck build_mismatch clear.
+1  build_ours: cmake + make -j1, exit 0
+3  S0v2 30 runs: run_argos SUMMARY ran=30 failed=0; check exit 0 (2 WARN); invariance PASS 15 of 15 (results/real/S0v2/invariance.json; v6 file kept as x_invariance_v6.json, runs as x_runs_archive/S0v2_v6)
+4  S5GATE 18 runs: ran=18 failed=0; check exit 0; s5_gate.py replay PASS cells=18 failed=0; wall_s mean 4.76
+5  S5SMK 3 runs: ran=3 failed=0; check exit 0; s5_gate.py smoke PASS cells=3 failed=0
+6  make_runs.py S5: 1050 random + 500 powerlaw + 1950 clustered = 3500 run.argos; NestRadius 0.25 in 3500; MapTarget in 700 (nomap only); prereg_sha null 0
+7  run_argos.py runs/S5 (timeout 28800): SUMMARY ran=3500 failed=0, exit 0
+8  check_runs.py runs/S5: SUMMARY runs=3500 failed=0 problems=0 warnings=32, exit 0; collect_runs.py: 5539 rows, exit 0
+9  s5_precheck.py: SET_STATE checked kept=3500, exit 0 (precheck.json)
+10 analyze_s5.py: SUMMARY set=S5 set_state=complete, exit 0 (verdict.json, contrasts.csv, improvement.csv, analyze_log.txt)

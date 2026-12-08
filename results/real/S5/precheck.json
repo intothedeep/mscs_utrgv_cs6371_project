@@ -1,0 +1,44 @@
+{
+  "set": "S5",
+  "criteria_file": "prereg/S5_ablation.json",
+  "criteria_sha256": "d0c684b8776720e1e4f7d16b3af2e520cf2dd3f9f4c16099f53e81a4bf9ce03a",
+  "code_file": "results/real/S5/s5_precheck.py",
+  "code_sha256": "82c547e05ea6b535894c64991b49246cf8f61b2c5844c411c87e3cda3e43eee2",
+  "input_sha256": {
+    "prereg/step2_screen.json": "237a2d63d734b2e4d5d893ef1498f91b1894e1c58bdc990c2d5197bcfe34a08b"
+  },
+  "runs_csv": "results/real/runs.csv",
+  "runs_csv_sha256": "744f2c42fa53bac8bc1d4c92bf8830b7639334ae019cb1775c3f03339ea0cf15",
+  "check_log": "results/real/S5/check_S5.log",
+  "check_log_sha256": "d5575b0b32de5a1509472ced2f3a072c5f5b17668df3ddf9f0218f2c71d5a4f2",
+  "set_state": "checked",
+  "states_fired": [],
+  "first_state_fired": null,
+  "states": {
+    "sha_mismatch": [],
+    "build_mismatch": [],
+    "layout_mismatch": [],
+    "nest_mismatch": [],
+    "attribute_mismatch": [],
+    "nomap_not_engaged": []
+  },
+  "n_kept_runs": 3500,
+  "superseded_and_failed": [],
+  "check_result_summary": {
+    "warn_counts_as_pass": true,
+    "counts": {
+      "PASS": 3468,
+      "WARN": 32,
+      "FAIL": 0
+    },
+    "checker_sha256": [
+      "3c4bfd5a3251402144006a27c94fa281120330d21ab5b199239b25ea550d77b5"
+    ],
+    "rule_versions": [
+      "D-043 final-step gap band"
+    ]
+  },
+  "nest_radius_eff_seen": [
+    "0.455654"
+  ]
+}

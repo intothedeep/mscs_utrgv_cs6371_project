@@ -154,3 +154,4 @@
 2026-12-08 presentation (D-090): paper_report/slides/slides.pdf and slides_notes.pdf, 14 slides, XeTeX, numbers copied from main.tex, label and word greps empty; slides 9 and 11 figure text small (sonnet-writer, main session checked all slides)
 2026-12-08 slides 9 and 11 redrawn at slide size (make_figures.py --slides, saved runs.csv and bench.csv; primary-set cells and 133 / 582,088 equal the verdict files); beamer rebuilt 14 pages; same deck published as a private claude.ai Slides artifact (main session)
 2026-12-08 S5: opened by owner, D-094 (supersedes D-093); RUN_PLAN steps 1 to 10 start (main session)
+2026-12-08 S5: gates S0v2 15/15, S3 replay 18/18, nomap smoke 3/3 PASS at 1204c84; 3,500 runs planned (prereg_sha matches), batch running; precheck script written, selfcheck passed, D-095 (main session)

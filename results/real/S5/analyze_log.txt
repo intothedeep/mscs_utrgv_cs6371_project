@@ -1,0 +1,10 @@
+C1_skip random: none, pairs 210
+C1_skip powerlaw: gain, pairs 100
+C1_skip clustered: gain, pairs 390
+C2_map random: not resolved, pairs 210
+C2_map powerlaw: none, pairs 100
+C2_map clustered: not resolved, pairs 390
+R1 random: not resolved, improvement -0.19 %
+R1 powerlaw: not resolved, improvement +6.11 %
+R1 clustered: improves, improvement +13.77 %
+SUMMARY set=S5 set_state=complete out=results/real/S5
