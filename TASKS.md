@@ -268,7 +268,8 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
   - Static: met. Criteria committed at `ab65c08`, sha in `results/real/S5/run_log.txt` line 3 and `verdict.json` `criteria_sha256`. D-rows D-092, D-094 exist. pm did not check the commit order with git (no shell).
   - Gate: met. 3,500 runs, 0 failed, check 0 problems, precheck `checked`, `set_state` `complete` (`results/real/S5/run_log.txt` lines 10 to 13). Analysis: `verdict.json`, `contrasts.csv`, `improvement.csv`, memo `interpretation.md` with root-cause memos §7.
   - Follow-ups opened in this edit: M5-10, M5-11, M5-12.
-- [ ] M5-10 → M5: report and slides reflect S5 (owner decides whether to update; M5 exit item 4 "S5 is reported if run")
+- [x] M5-10 → M5: report and slides reflect S5 (owner decides whether to update; M5 exit item 4 "S5 is reported if run")
+  - 2026-12-10: closed by D-096. Owner: S5 is not used; report and slides state the ablation as future work (main.tex 4 spots, slides.tex 5 spots, "not run" wording removed). Exit item 4 is met by the owner decision, not by reporting S5.
   - Now: `paper_report/main.tex` §Future work, lines 54, 558, 724 and `paper_report/slides/slides.tex` lines 362, 366, 389, 404 say the ablation was not run.
   - AC (if owner says update): a grep of `paper_report/` for "not run, for lack of time" and "We did not run the ablation" finds 0 hits. S5 numbers come from `results/real/S5/` files only.
   - AC (if owner says keep): the owner's words and a D-row are logged. The report states S5 ran after submission, or the D-row records why not.

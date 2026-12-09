@@ -359,11 +359,11 @@ Food halo 0.6 m and reservation time 120 s & No resolved effect, all intervals i
 \textbf{Open}
 \begin{itemize}\itemsep1pt
 \item Map content or pheromone skip?
-\item Next: ablation with a map-free arm (not run)
+\item Next: ablation with a map-free arm (future work)
 \end{itemize}
 \end{column}
 \end{columns}
-\note{The quadtree meets its cost test at an 80 m arena. The gain sits on seeds where the control collapses, and the word changes in all three distributions between the two sets. The gain likely comes from skipping the pheromone branch, which is an inference. The ablation that would split map content from the pheromone skip was not run, for lack of time. Three next steps follow from the design review, and none has run.}
+\note{The quadtree meets its cost test at an 80 m arena. The gain sits on seeds where the control collapses, and the word changes in all three distributions between the two sets. The gain likely comes from skipping the pheromone branch, which is an inference. The ablation that would split map content from the pheromone skip is future work. Three next steps follow from the design review, and none has run.}
 \end{frame}
 
 \appendix
@@ -386,7 +386,7 @@ Disk clusters from DBSCAN, as in ARPC & Not built \\
 \end{frame}
 
 %% Backup 2: next experiment
-\begin{frame}[t]{Backup: next experiment, a map-free arm (not run)}
+\begin{frame}[t]{Backup: next experiment, a map-free arm (future work)}
 \small\renewcommand{\arraystretch}{1.5}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -401,7 +401,7 @@ Map-free arm (new) & Skip with probability 0.5 & Random wall point \\
 \begin{block}{}
 Map arm against map-free arm separates map content from the pheromone skip.
 \end{block}
-\note{This slide answers the question whether the gain is due to the map. The map-free arm keeps the map-probability draw and the pheromone skip but takes no map target. We did not run it, for lack of time. It is a design proposal and has no result.}
+\note{This slide answers the question whether the gain is due to the map. The map-free arm keeps the map-probability draw and the pheromone skip but takes no map target. It is future work. It is a design proposal and has no result.}
 \end{frame}
 
 \end{document}

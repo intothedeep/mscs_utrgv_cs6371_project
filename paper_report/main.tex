@@ -51,7 +51,7 @@ Over 50 paired seeds in a 10 m arena, the map arm collected $+2.64\pc$ (random f
 Both 95 \% intervals lie above 0.
 Clustered food gave $+6.43\pc$ with the interval $-3.18$ to $+17.98$, which is not resolved.
 The gain likely comes from skipping the pheromone branch, not from the map content (inference).
-We did not run the ablation that would test this.
+The ablation that would test this is future work.
 The code scales the nest radius, so the task value of 0.25 m has two readings.
 Under the smaller reading, only clustered food improved.
 The gain sits on seeds where the control arm collapses under pheromone recruitment.
@@ -555,7 +555,7 @@ Primary set (300 runs) & No direction or size written. Verdict rule fixed & Impr
 \midrule
 Small-nest set (300 runs) & Same rule, never replaces a primary verdict & Not resolved, not resolved, improves & Cause analyses \\
 \midrule
-Ablation & Not written & Not run, for lack of time & Next experiment (\Cref{sec:future}) \\
+Ablation & Not written & Future work & Next experiment (\Cref{sec:future}) \\
 \bottomrule
 \end{tabularx}
 \caption{All checks in order. Why: it shows what each check asked and what followed from it.}\label{tab:checks}
@@ -695,7 +695,7 @@ Whether the effect comes from target choice or from the departure rule is open.
 The next experiment is the ablation.
 It adds a map-free arm that keeps the map-probability draw and the pheromone skip but takes no map target.
 Comparing this arm with the map arm would split the map content from the pheromone skip.
-We did not run it, for lack of time.
+It is future work.
 Two more steps follow from the design review.
 One removes the map memory or the reservation.
 The other counts repeat searches in the control arm, to test the premise that robots re-search visited ground.
@@ -721,7 +721,7 @@ First, the gain is not a stable effect of the map.
 It sits on seeds where the control collapses, and the word changes in all three distributions between the two sets.
 Second, the map content is not shown to cause the gain.
 The target is a heading, and the map-probability draw skips the pheromone branch.
-The ablation that would split these two effects was not run.
+The ablation that would split these two effects is future work.
 Third, the control arm is our build, checked on 15 pairs at one nest value.
 Fourth, the premise that robots re-search ground is not measured.
 
