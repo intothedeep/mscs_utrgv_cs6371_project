@@ -278,6 +278,7 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
   - Source: `results/real/S5/interpretation.md` §10 items 1 to 4.
   - AC: each item has a saved output file under `results/real/S5/` and a one-line result in the memo §10. A result that contradicts §7 adds a memo correction.
 - [ ] M5-12 → M5 → RQ3: next step after S5 per prereg case A (Fable picks, D-row first)
+  - 2026-12-10: deferred by D-097. Listed as future work (options A to D, `results/real/S5/interpretation.md` §8). Picked after the team report is done.
   - Options: `results/real/S5/interpretation.md` §8 table, A to D.
   - AC: one D-row names the pick and rejects the rest with reasons. A pick of A, B or C has its criteria file committed before any run (PLAN "How tasks close"). The Mission line stays with the owner (D-085).
 
