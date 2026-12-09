@@ -249,7 +249,7 @@ Pairs needed:
 
 - For gain or loss at the observed mean 0.4048:
   - pairs = (3.48 · 11.557 / 0.4048)^2
-  - pairs ≈ 9,870
+  - pairs ≈ 9,873 (scripted, M5-11; hand value 9,870)
 - For none, normal approximation. Half-width ≈ 2.64 · sd / sqrt(N). line_d = 2.8 · sqrt(2) · sigma_cpfa / sqrt(N).
   - Both shrink with sqrt(N). So N cancels.
   - none needs, even at mean 0: sd ≤ 2.8 · sqrt(2) · 7.436 / 2.64
@@ -316,7 +316,7 @@ Pairs needed (level 0.95, m = 2.8):
   - pairs ≈ 35. S5 had 210. So S5 had ample power for the S3 effect.
 - At the observed mean 0.4048:
   - pairs = (2.8 · 11.557 / 0.4048)^2
-  - pairs ≈ 6,390
+  - pairs ≈ 6,391 (scripted, M5-11; hand value 6,390)
 
 Most likely cause, with evidence:
 
@@ -405,3 +405,17 @@ These need a computation not in the saved files. This memo did not run it (`~/.c
 2. Exact paired standard deviation of R1 powerlaw (and R1 clustered) from `verdict.json` `replication_RQ1` `paired_differences`. §7.5 uses an approximation (about 60.0).
 3. Per-seed check of S3 random outliers: which S3 seeds drive the S3 random sigma_cpfa of 21.70 and the paired mean of 5.46. Input: `results/real/runs.csv` set S3. Supports or drops §7.4 item 3.
 4. Per-run check of seeds 4081 and 4103 (random): pheromone share per arm from `results/real/runs.csv` set S5. Supports or drops the §6.4 "may" cause.
+
+## 11. M5-11 check results (2026-12-10)
+
+Source: `results/real/S5/memo_checks.json` (script `memo_checks.py`, saved outputs only).
+
+| Check | Memo | Scripted | Verdict |
+| --- | --- | --- | --- |
+| §6.1 values, §7 supporting numbers | as written | equal at 2 decimals | confirmed |
+| §7 pair counts | 9,870 / 6,390 | 9,873 / 6,391 (full-precision inputs) | corrected, conclusions hold |
+| §7 pair counts | 1,554 / 366 / 35 / 64 / 252 | 1,554 / 366 / 35 / 64 / 252 (rounded) | confirmed |
+| R1 powerlaw paired sd | about 60.0 | 59.92 | confirmed |
+| R1 clustered paired sd | not given | 50.01 | new |
+| S3 random seed 2014 | diff 141, moves the mean by about 2.8 | diff 141; mean 5.46 with it, 2.69 without (shift 2.77); cpfa sd 21.70 with it, 8.04 without | confirmed, shift corrected to 2.77 |
+| §6.4 random seeds 4081, 4103 | pheromone used rarely | `share_pheromone` above 0 only in qmap and qmap-q0 on these 2 seeds | supports the "may" cause; departures not traced |

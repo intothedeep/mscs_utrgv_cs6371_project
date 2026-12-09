@@ -157,3 +157,4 @@
 2026-12-08 S5: gates S0v2 15/15, S3 replay 18/18, nomap smoke 3/3 PASS at 1204c84; 3,500 runs planned (prereg_sha matches), batch running; precheck script written, selfcheck passed, D-095 (main session)
 2026-12-08 S5: 3,500 runs ran=3500 failed=0, check 0 FAIL (32 WARN), precheck checked, verdict complete (7472f7f); C1 skip gain on powerlaw and clustered, C2 map none/not resolved; powerlaw case A, clustered other; R1 clustered improves, random and powerlaw not resolved; memo results/real/S5/interpretation.md; site results and design pages updated, figure tools/site_s5_figure.py (main session)
 2026-12-10 report and slides: S5 stated as future work, not-run wording removed; main.pdf 16 pages, slides 16, notes 15, XeLaTeX exit 0; M5-10 closed, D-096 (main session)
+2026-12-10 S5 memo: M5-11 checks done (memo_checks.json), 2 pair counts and the seed-2014 shift corrected, memo §11; claude.ai slides snapshot saved, deck not used (6203b9f) (main session)

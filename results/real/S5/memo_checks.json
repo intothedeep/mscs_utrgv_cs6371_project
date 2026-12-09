@@ -1,0 +1,739 @@
+{
+  "tolerance": "scripted value rounded to the memo's own precision (integer for pair counts, 2 decimals else) equals the memo value",
+  "check_1": [
+    {
+      "item": "6.1 sigma_cpfa random",
+      "memo": 7.44,
+      "scripted": 7.43585771447213,
+      "rounded": 7.44,
+      "match": true
+    },
+    {
+      "item": "6.1 stand-in sqrt2*sigma random",
+      "memo": 10.52,
+      "scripted": 10.515890827683092,
+      "rounded": 10.52,
+      "match": true
+    },
+    {
+      "item": "6.1 C1 observed sd random",
+      "memo": 0.0,
+      "scripted": 0.0,
+      "rounded": 0.0,
+      "match": true
+    },
+    {
+      "item": "6.1 C2 observed sd random",
+      "memo": 11.56,
+      "scripted": 11.556931108283202,
+      "rounded": 11.56,
+      "match": true
+    },
+    {
+      "item": "6.1 sigma_cpfa powerlaw",
+      "memo": 52.01,
+      "scripted": 52.007904410888564,
+      "rounded": 52.01,
+      "match": true
+    },
+    {
+      "item": "6.1 stand-in sqrt2*sigma powerlaw",
+      "memo": 73.55,
+      "scripted": 73.55028376848212,
+      "rounded": 73.55,
+      "match": true
+    },
+    {
+      "item": "6.1 C1 observed sd powerlaw",
+      "memo": 15.93,
+      "scripted": 15.92918673062093,
+      "rounded": 15.93,
+      "match": true
+    },
+    {
+      "item": "6.1 C2 observed sd powerlaw",
+      "memo": 48.98,
+      "scripted": 48.97958758503383,
+      "rounded": 48.98,
+      "match": true
+    },
+    {
+      "item": "6.1 sigma_cpfa clustered",
+      "memo": 41.64,
+      "scripted": 41.635837332349034,
+      "rounded": 41.64,
+      "match": true
+    },
+    {
+      "item": "6.1 stand-in sqrt2*sigma clustered",
+      "memo": 58.88,
+      "scripted": 58.881965836168035,
+      "rounded": 58.88,
+      "match": true
+    },
+    {
+      "item": "6.1 C1 observed sd clustered",
+      "memo": 20.91,
+      "scripted": 20.906467507129367,
+      "rounded": 20.91,
+      "match": true
+    },
+    {
+      "item": "6.1 C2 observed sd clustered",
+      "memo": 38.08,
+      "scripted": 38.07933887347486,
+      "rounded": 38.08,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap random mean",
+      "memo": 0.2,
+      "scripted": 0.2,
+      "rounded": 0.2,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap random low",
+      "memo": 0.0,
+      "scripted": 0.0,
+      "rounded": 0.0,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap random high",
+      "memo": 0.53,
+      "scripted": 0.5285714285714391,
+      "rounded": 0.53,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap powerlaw mean",
+      "memo": 19.53,
+      "scripted": 19.53,
+      "rounded": 19.53,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap powerlaw low",
+      "memo": 12.36,
+      "scripted": 12.360000000000014,
+      "rounded": 12.36,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap powerlaw high",
+      "memo": 27.49,
+      "scripted": 27.490250000000007,
+      "rounded": 27.49,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap clustered mean",
+      "memo": 19.59,
+      "scripted": 19.587179487179487,
+      "rounded": 19.59,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap clustered low",
+      "memo": 16.69,
+      "scripted": 16.694807692307673,
+      "rounded": 16.69,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap clustered high",
+      "memo": 22.63,
+      "scripted": 22.63339743589743,
+      "rounded": 22.63,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa random mean",
+      "memo": -0.6,
+      "scripted": -0.6047619047619047,
+      "rounded": -0.6,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa random low",
+      "memo": -2.25,
+      "scripted": -2.2476190476190263,
+      "rounded": -2.25,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa random high",
+      "memo": 1.01,
+      "scripted": 1.0050000000000119,
+      "rounded": 1.01,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa powerlaw mean",
+      "memo": 1.91,
+      "scripted": 1.91,
+      "rounded": 1.91,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa powerlaw low",
+      "memo": -11.43,
+      "scripted": -11.430000000000007,
+      "rounded": -11.43,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa powerlaw high",
+      "memo": 15.37,
+      "scripted": 15.370000000000005,
+      "rounded": 15.37,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa clustered mean",
+      "memo": 2.76,
+      "scripted": 2.7564102564102564,
+      "rounded": 2.76,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa clustered low",
+      "memo": -3.08,
+      "scripted": -3.0821794871794856,
+      "rounded": -3.08,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q0 - cpfa clustered high",
+      "memo": 8.53,
+      "scripted": 8.533397435897447,
+      "rounded": 8.53,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 random mean",
+      "memo": 0.4,
+      "scripted": 0.4,
+      "rounded": 0.4,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 random low",
+      "memo": 0.0,
+      "scripted": 0.0,
+      "rounded": 0.0,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 random high",
+      "memo": 1.07,
+      "scripted": 1.0666666666666629,
+      "rounded": 1.07,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 powerlaw mean",
+      "memo": 28.2,
+      "scripted": 28.2,
+      "rounded": 28.2,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 powerlaw low",
+      "memo": 18.06,
+      "scripted": 18.060000000000002,
+      "rounded": 18.06,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 powerlaw high",
+      "memo": 39.26,
+      "scripted": 39.260500000000015,
+      "rounded": 39.26,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 clustered mean",
+      "memo": 32.85,
+      "scripted": 32.84615384615385,
+      "rounded": 32.85,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 clustered low",
+      "memo": 28.39,
+      "scripted": 28.394871794871804,
+      "rounded": 28.39,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-q1 - qmap-q0 clustered high",
+      "memo": 37.54,
+      "scripted": 37.53858974358975,
+      "rounded": 37.54,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 random mean",
+      "memo": 0.6,
+      "scripted": 0.6047619047619047,
+      "rounded": 0.6,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 random low",
+      "memo": -1.01,
+      "scripted": -1.0050000000000132,
+      "rounded": -1.01,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 random high",
+      "memo": 2.25,
+      "scripted": 2.2476190476190263,
+      "rounded": 2.25,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 powerlaw mean",
+      "memo": 6.37,
+      "scripted": 6.37,
+      "rounded": 6.37,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 powerlaw low",
+      "memo": -5.1,
+      "scripted": -5.1002500000000195,
+      "rounded": -5.1,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 powerlaw high",
+      "memo": 18.2,
+      "scripted": 18.19999999999999,
+      "rounded": 18.2,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 clustered mean",
+      "memo": 9.9,
+      "scripted": 9.897435897435898,
+      "rounded": 9.9,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 clustered low",
+      "memo": 5.02,
+      "scripted": 5.020320512820515,
+      "rounded": 5.02,
+      "match": true
+    },
+    {
+      "item": "6.1 qmap-nomap - qmap-q0 clustered high",
+      "memo": 14.84,
+      "scripted": 14.838461538461544,
+      "rounded": 14.84,
+      "match": true
+    },
+    {
+      "item": "6.1 C1_skip random report low",
+      "memo": 0.0,
+      "scripted": 0.0,
+      "rounded": 0.0,
+      "match": true
+    },
+    {
+      "item": "6.1 C1_skip random report high",
+      "memo": 0.0,
+      "scripted": 0.0,
+      "rounded": 0.0,
+      "match": true
+    },
+    {
+      "item": "6.1 C1_skip powerlaw report low",
+      "memo": 5.35,
+      "scripted": 5.350000000000022,
+      "rounded": 5.35,
+      "match": true
+    },
+    {
+      "item": "6.1 C1_skip powerlaw report high",
+      "memo": 11.55,
+      "scripted": 11.549999999999983,
+      "rounded": 11.55,
+      "match": true
+    },
+    {
+      "item": "6.1 C1_skip clustered report low",
+      "memo": 10.64,
+      "scripted": 10.638461538461556,
+      "rounded": 10.64,
+      "match": true
+    },
+    {
+      "item": "6.1 C1_skip clustered report high",
+      "memo": 14.75,
+      "scripted": 14.746153846153831,
+      "rounded": 14.75,
+      "match": true
+    },
+    {
+      "item": "6.1 C2_map random report low",
+      "memo": -1.95,
+      "scripted": -1.9523809523809355,
+      "rounded": -1.95,
+      "match": true
+    },
+    {
+      "item": "6.1 C2_map random report high",
+      "memo": 1.14,
+      "scripted": 1.1429761904761844,
+      "rounded": 1.14,
+      "match": true
+    },
+    {
+      "item": "6.1 C2_map powerlaw report low",
+      "memo": -7.38,
+      "scripted": -7.380500000000018,
+      "rounded": -7.38,
+      "match": true
+    },
+    {
+      "item": "6.1 C2_map powerlaw report high",
+      "memo": 11.93,
+      "scripted": 11.930250000000003,
+      "rounded": 11.93,
+      "match": true
+    },
+    {
+      "item": "6.1 C2_map clustered report low",
+      "memo": -0.3,
+      "scripted": -0.29749999999999177,
+      "rounded": -0.3,
+      "match": true
+    },
+    {
+      "item": "6.1 C2_map clustered report high",
+      "memo": 7.11,
+      "scripted": 7.113012820512823,
+      "rounded": 7.11,
+      "match": true
+    },
+    {
+      "item": "7.1 pairs gain C2 random (m 3.48)",
+      "memo": 9870,
+      "scripted": 9872.88946537971,
+      "rounded": 9873.0,
+      "match": false
+    },
+    {
+      "item": "7.1 none limit sd <= 2.8*sqrt2*sigma/2.64",
+      "memo": 11.15,
+      "scripted": 11.15321754451237,
+      "rounded": 11.15,
+      "match": true
+    },
+    {
+      "item": "7.1 ratio 2.8/2.64",
+      "memo": 1.06,
+      "scripted": 1.0606060606060606,
+      "rounded": 1.06,
+      "match": true
+    },
+    {
+      "item": "7.2 pairs gain C2 clustered (m 3.48)",
+      "memo": 1554,
+      "scripted": 1554.036152487367,
+      "rounded": 1554.0,
+      "match": true
+    },
+    {
+      "item": "7.2 lhs 164.87",
+      "memo": 164.87,
+      "scripted": 164.8695043412705,
+      "rounded": 164.87,
+      "match": true
+    },
+    {
+      "item": "7.2 term 100.53",
+      "memo": 100.53,
+      "scripted": 100.52945462597364,
+      "rounded": 100.53,
+      "match": true
+    },
+    {
+      "item": "7.2 N <= (lhs/mean)^2",
+      "memo": 366,
+      "scripted": 366.34191808880036,
+      "rounded": 366.0,
+      "match": true
+    },
+    {
+      "item": "7.4 pairs at S3 point 5.46 (m 2.8)",
+      "memo": 35,
+      "scripted": 35.12495901159868,
+      "rounded": 35.0,
+      "match": true
+    },
+    {
+      "item": "7.4 pairs at observed 0.4048 (m 2.8)",
+      "memo": 6390,
+      "scripted": 6391.4861118193385,
+      "rounded": 6391.0,
+      "match": false
+    }
+  ],
+  "check_2": {
+    "random": {
+      "n": 210,
+      "mean": -0.40476190476190477,
+      "paired_sd_exact": 11.556931108283202,
+      "sd_from_interval": 11.442853704375267,
+      "min": -40.0,
+      "max": 29.0
+    },
+    "powerlaw": {
+      "n": 100,
+      "mean": 10.58,
+      "paired_sd_exact": 59.915796133095206,
+      "sd_from_interval": 60.02614795918367,
+      "min": -121.0,
+      "max": 148.0,
+      "memo_sd": 60.0,
+      "pairs_at_S3_21.02_exact": 63.69910173424383,
+      "pairs_at_S3_21.02_memo_sd": 63.87826916687564,
+      "pairs_at_10.58_exact": 251.43596354625475,
+      "pairs_at_10.58_memo_sd": 252.14318130652765,
+      "memo_pairs": {
+        "21.02": 64,
+        "10.58": 252
+      }
+    },
+    "clustered": {
+      "n": 390,
+      "mean": 16.015384615384615,
+      "paired_sd_exact": 50.01372325020239,
+      "sd_from_interval": 49.54187932555427,
+      "min": -118.0,
+      "max": 156.0
+    }
+  },
+  "check_3": {
+    "rows_note": "pick_cells: complete == 1, later duplicate run_id wins (same as tools/analyze_io.py)",
+    "notes_count": 0,
+    "n_pairs": 50,
+    "diff_matches_s3_verdict": {
+      "mean": [
+        5.46,
+        5.46
+      ],
+      "cpfa_sd": [
+        21.697023213485544,
+        21.697023213485544
+      ]
+    },
+    "top_seeds_by_abs_diff": [
+      {
+        "seed": 2014,
+        "diff": 141.0,
+        "cpfa": 67.0,
+        "qmap": 208.0
+      },
+      {
+        "seed": 2050,
+        "diff": 29.0,
+        "cpfa": 189.0,
+        "qmap": 218.0
+      },
+      {
+        "seed": 2047,
+        "diff": 27.0,
+        "cpfa": 190.0,
+        "qmap": 217.0
+      },
+      {
+        "seed": 2012,
+        "diff": 26.0,
+        "cpfa": 206.0,
+        "qmap": 232.0
+      },
+      {
+        "seed": 2034,
+        "diff": 17.0,
+        "cpfa": 202.0,
+        "qmap": 219.0
+      },
+      {
+        "seed": 2007,
+        "diff": -16.0,
+        "cpfa": 222.0,
+        "qmap": 206.0
+      }
+    ],
+    "mean_diff_all": 5.46,
+    "mean_diff_without_top": 2.693877551020408,
+    "top_seed": 2014,
+    "top_seed_shift_of_mean": 2.766122448979592,
+    "memo_shift_141_over_50": 2.82,
+    "paired_sd_all": 22.385500044557816,
+    "paired_sd_without_top": 11.000386511453156,
+    "cpfa_sd_all": 21.697023213485544,
+    "cpfa_sd_without_top_diff_seed": 8.038385799307184,
+    "cpfa_sd_memo": 21.7,
+    "cpfa_mean": 206.88,
+    "cpfa_top_deviation_seeds": [
+      {
+        "seed": 2014,
+        "cpfa": 67.0
+      },
+      {
+        "seed": 2050,
+        "cpfa": 189.0
+      },
+      {
+        "seed": 2019,
+        "cpfa": 224.0
+      },
+      {
+        "seed": 2039,
+        "cpfa": 224.0
+      },
+      {
+        "seed": 2047,
+        "cpfa": 190.0
+      }
+    ],
+    "cpfa_sd_without_cpfa_top_deviation": 8.038385799307184,
+    "median_diff": 3.0,
+    "mean_diff_trimmed_top_and_bottom": 3.0833333333333335
+  },
+  "check_4": {
+    "4081": {
+      "cpfa": {
+        "collected": 209.0,
+        "share_pheromone": 0.0,
+        "share_random": 0.999999999999996,
+        "share_map": 0.0,
+        "share_fidelity": 0.0,
+        "n_departures": 233.0
+      },
+      "qmap": {
+        "collected": 204.0,
+        "share_pheromone": 0.06910569105691057,
+        "share_random": 0.0,
+        "share_map": 0.930894308943087,
+        "share_fidelity": 0.0,
+        "n_departures": 222.0
+      },
+      "qmap-q0": {
+        "collected": 184.0,
+        "share_pheromone": 0.11210762331838564,
+        "share_random": 0.0,
+        "share_map": 0.8878923766816165,
+        "share_fidelity": 0.0,
+        "n_departures": 199.0
+      },
+      "qmap-q1": {
+        "collected": 219.0,
+        "share_pheromone": 0.0,
+        "share_random": 0.0,
+        "share_map": 1.0000000000000029,
+        "share_fidelity": 0.0,
+        "n_departures": 237.0
+      },
+      "qmap-nomap": {
+        "collected": 209.0,
+        "share_pheromone": 0.0,
+        "share_random": 0.999999999999996,
+        "share_map": 0.0,
+        "share_fidelity": 0.0,
+        "n_departures": 233.0
+      }
+    },
+    "4103": {
+      "cpfa": {
+        "collected": 221.0,
+        "share_pheromone": 0.0,
+        "share_random": 1.0000000000000013,
+        "share_map": 0.0,
+        "share_fidelity": 0.0,
+        "n_departures": 235.0
+      },
+      "qmap": {
+        "collected": 181.0,
+        "share_pheromone": 0.12217194570135743,
+        "share_random": 0.0,
+        "share_map": 0.8778280542986406,
+        "share_fidelity": 0.0,
+        "n_departures": 197.0
+      },
+      "qmap-q0": {
+        "collected": 159.0,
+        "share_pheromone": 0.1363636363636364,
+        "share_random": 0.0,
+        "share_map": 0.863636363636365,
+        "share_fidelity": 0.0,
+        "n_departures": 174.0
+      },
+      "qmap-q1": {
+        "collected": 208.0,
+        "share_pheromone": 0.0,
+        "share_random": 0.0,
+        "share_map": 0.9999999999999983,
+        "share_fidelity": 0.0,
+        "n_departures": 230.0
+      },
+      "qmap-nomap": {
+        "collected": 221.0,
+        "share_pheromone": 0.0,
+        "share_random": 1.0000000000000013,
+        "share_map": 0.0,
+        "share_fidelity": 0.0,
+        "n_departures": 235.0
+      }
+    },
+    "random_seed_count": 210,
+    "mean_share_pheromone_all_random_seeds": {
+      "cpfa": 0.0,
+      "qmap": 0.0009108458893250858,
+      "qmap-q0": 0.0011831964746762955,
+      "qmap-q1": 0.0,
+      "qmap-nomap": 0.0
+    },
+    "seeds_with_any_pheromone_share_per_arm": {
+      "cpfa": [],
+      "qmap": [
+        4081,
+        4103
+      ],
+      "qmap-q0": [
+        4081,
+        4103
+      ],
+      "qmap-q1": [],
+      "qmap-nomap": []
+    },
+    "seeds_qmap_q0_differs_from_qmap": [
+      4081,
+      4103
+    ],
+    "seeds_qmap_q1_differs_from_qmap": [
+      4081,
+      4103
+    ],
+    "collected_diff_qmap_minus_cpfa": {
+      "4081": -5.0,
+      "4103": -40.0
+    },
+    "collected_diff_qmap_q0_minus_cpfa": {
+      "4081": -25.0,
+      "4103": -62.0
+    },
+    "cross_check_list_in_verdict": [
+      4081,
+      4103
+    ]
+  }
+}

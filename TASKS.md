@@ -273,7 +273,8 @@ Review: `results/reviews/M4_gate.md` "Cycle 2", PASS, C2-N1 to C2-N9. M4 closed 
   - Now: `paper_report/main.tex` §Future work, lines 54, 558, 724 and `paper_report/slides/slides.tex` lines 362, 366, 389, 404 say the ablation was not run.
   - AC (if owner says update): a grep of `paper_report/` for "not run, for lack of time" and "We did not run the ablation" finds 0 hits. S5 numbers come from `results/real/S5/` files only.
   - AC (if owner says keep): the owner's words and a D-row are logged. The report states S5 ran after submission, or the D-row records why not.
-- [ ] M5-11 → M5 → RQ3: memo verification requests (main session, "Allowed locally" saved-output runs)
+- [x] M5-11 → M5 → RQ3: memo verification requests (main session, "Allowed locally" saved-output runs)
+  - 2026-12-10: done. `results/real/S5/memo_checks.py` and `memo_checks.json`; 3 of 4 checks confirm, check 1 corrects 2 pair counts (9,873, 6,391), check 3 corrects the seed-2014 shift to 2.77; memo §11 added.
   - Source: `results/real/S5/interpretation.md` §10 items 1 to 4.
   - AC: each item has a saved output file under `results/real/S5/` and a one-line result in the memo §10. A result that contradicts §7 adds a memo correction.
 - [ ] M5-12 → M5 → RQ3: next step after S5 per prereg case A (Fable picks, D-row first)
