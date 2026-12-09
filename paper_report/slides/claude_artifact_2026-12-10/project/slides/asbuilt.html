@@ -1,0 +1,22 @@
+<section id="asbuilt" class="alt">
+<h2>Tuned settings, and what the map target does as built</h2>
+<div class="row" style="gap:80px">
+<table style="width:560px">
+<tr><th>Setting</th><th style="text-align:right">Value</th></tr>
+<tr><td>Map probability</td><td style="text-align:right">0.5</td></tr>
+<tr><td>Switch-test range</td><td style="text-align:right">1000</td></tr>
+<tr><td>Halo radius</td><td style="text-align:right">0.6 m</td></tr>
+<tr><td>Reservation time</td><td style="text-align:right">60 s</td></tr>
+</table>
+<div class="col grow">
+<p>Primary set, clustered food, map arm, per run:</p>
+<div style="display:flex; flex-direction:row; height:110px; border:2px solid #8A929C">
+<div style="width:97%; background:#0072B2; display:flex; align-items:center; padding-left:28px"><p style="color:#F7F6F2; font-size:32px; font-weight:600">97 % switch to search</p></div>
+<div style="width:3%; background:#FFFFFF"></div>
+</div>
+<div style="display:flex; flex-direction:row; justify-content:space-between"><p class="small">166.24 of 171.48 queries</p><p class="small">4.84 arrive</p></div>
+</div>
+</div>
+<div class="callout"><p>The map target gives a heading, not a destination.</p></div>
+<aside>Four settings were tuned on separate seeds. The design text planned for a robot to drive to the target, but the vendor switch test runs every 5 s and a robot covers about 0.8 m between tests. In the primary set with clustered food, a map arm run makes 171.48 queries on average. Of these, 166.24 end in a switch to search on the way, and only 4.84 end in an arrival. The bar shows the 97 percent share to scale.</aside>
+</section>

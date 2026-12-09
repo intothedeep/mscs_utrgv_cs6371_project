@@ -1,0 +1,9 @@
+<section id="limits" class="alt">
+<h2>Limits of prior work</h2>
+<div class="row" style="gap:40px">
+<div class="card"><h3>Flat list</h3><p class="big">200,000</p><p class="lbl">operations per query</p><p class="lbl">4,800,000 bytes at every arena size</p></div>
+<div class="card"><h3>Grid cells grow with the arena</h3><p class="lbl">80 m arena, n = 12: cell side 6.65 m. Sensing radius 0.13 m.</p><p class="big">582,088</p><p class="lbl">operations at equal cell size</p></div>
+<div class="card"><h3>Mismatch with the task</h3><p class="lbl">Papers: time to collect all of 16 to 80 resources.</p><p class="lbl">Task: items collected in 12 minutes, out of 256.</p></div>
+</div>
+<aside>A flat list scans every point, so one query costs a median of 200,000 operations in our benchmark. The grid cell side is the arena side divided by n. The grid paper prints no value for n, so n = 12 is our assumption. The lab papers measure time to collect all resources, so their gains may not carry over to a 12-minute count, which is an inference.</aside>
+</section>

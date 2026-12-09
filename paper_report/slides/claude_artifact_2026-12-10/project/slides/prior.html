@@ -1,0 +1,11 @@
+<section id="prior">
+<h2>Prior work</h2>
+<table class="tight">
+<tr><th style="width:30%">Method</th><th style="width:34%">Idea</th><th style="width:36%">Reported number</th></tr>
+<tr><td>Central-place foraging algorithm (CPFA), Hecker and Moses</td><td>A genetic algorithm tunes 7 parameters</td><td>Twofold gain on clustered food, with a set evolved for it</td></tr>
+<tr><td>Grid-Based Complete Foraging Algorithm (GCFA), the student grid</td><td>One counter per cell of an n × n grid</td><td>33 % less time on random food, 14 % on powerlaw, no difference on clustered</td></tr>
+<tr><td>Adaptive Repulsive Pheromone Clustering (ARPC)</td><td>Clusters visited points with density-based spatial clustering of applications with noise (DBSCAN)</td><td>Last 10 % of resources, random food: 703.7 s against 900.8 s for GCFA</td></tr>
+<tr><td>Multiple-Distributed Bidirectional Spiral Algorithm (MDBSA)</td><td>Equal square regions, one spiral each</td><td>30.4 % fewer resources than a deterministic spiral, one test</td></tr>
+</table>
+<aside>The CPFA parameters depend on the resource distribution. The student grid is the Grid-Based Complete Foraging Algorithm. The handout names no paper, so we treat this match as an inference. Times for the grid method are for 48 resources on random food. The spiral method delivers to one central server, and its authors call this a major issue.</aside>
+</section>

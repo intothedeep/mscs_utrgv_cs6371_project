@@ -1,0 +1,18 @@
+<section id="problem" class="alt">
+<h2>The problem: visited locations pile up</h2>
+<div class="col" style="gap:36px">
+<div class="row" style="align-items:center; gap:32px">
+<p class="lead" style="width:320px">After 1 trip</p>
+<div style="width:70px; height:72px; background:#6B6B6B"></div>
+<p class="lead">20,000 locations</p>
+</div>
+<div class="row" style="align-items:center; gap:32px">
+<p class="lead" style="width:320px">After 20 trips</p>
+<div style="width:1000px; height:72px; background:#0072B2"></div>
+<p class="lead">400,000</p>
+</div>
+<p class="small">200 robots, at most 100 recorded locations each. Bar lengths are to scale.</p>
+</div>
+<div class="callout"><p>The server must scan all 400,000 locations for each returning robot.</p></div>
+<aside>Pheromone waypoints draw robots to clustered food, so those places are visited many times and other places are never visited. If robots share their visited locations, the count grows with robots and trips. The handout example has 200 robots and 100 remembered locations each, which gives 20,000 after one trip and 400,000 after 20 trips. The server iterates over this number for each robot that returns.</aside>
+</section>

@@ -1,0 +1,41 @@
+:root {
+  --ink: #1B2433;
+  --soft: #4A5568;
+  --paper: #F7F6F2;
+  --paper2: #EDF0F3;
+  --map: #0072B2;
+  --mapbg: #DCEBF5;
+  --ctrl: #6B6B6B;
+  --ctrlbg: #E4E4E2;
+}
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+section { counter-increment: page; background: var(--paper); padding: 128px 128px 160px; display: flex; flex-direction: column; gap: 40px; }
+section.alt { background: var(--paper2); }
+section.statement { background: var(--ink); color: var(--paper); justify-content: center; }
+section::after { content: counter(page) " / 14"; position: absolute; right: 128px; bottom: 64px; font-size: 24px; color: var(--soft); }
+section.statement::after { color: #BFC8D4; }
+h1 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 88px; font-weight: 600; line-height: 1.1; }
+h2 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 60px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+h3 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 600; line-height: 1.15; }
+p { font-size: 32px; line-height: 1.35; color: var(--soft); }
+.lead { font-size: 40px; color: var(--ink); }
+.small { font-size: 26px; }
+.eyebrow { font-size: 28px; font-weight: 600; color: var(--map); letter-spacing: 2px; }
+.row { display: flex; flex-direction: row; gap: 56px; align-items: flex-start; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.grow { flex: 1; }
+.card { background: #FFFFFF; border: 2px solid #D5D9DE; border-radius: 12px; padding: 36px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.card .big { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 600; color: var(--ink); }
+.card .lbl { font-size: 28px; color: var(--soft); }
+.card h3 { color: var(--ink); }
+.step { background: #FFFFFF; border: 2px solid #C9CED4; border-radius: 10px; padding: 18px 28px; }
+.step p { font-size: 28px; color: var(--ink); }
+.step.srv { background: var(--mapbg); border-color: var(--map); }
+.word { font-weight: 600; color: var(--map); }
+.callout { background: var(--ink); border-radius: 12px; padding: 32px 40px; }
+.callout p { color: var(--paper); font-size: 36px; }
+table { font-size: 28px; color: var(--ink); width: 100%; }
+table.tight { font-size: 26px; }
+.cover-title { font-size: 84px; color: var(--paper); }
+.cover-sub { font-size: 36px; color: #BFC8D4; }
+.cover-name { font-size: 36px; color: var(--paper); font-weight: 600; }

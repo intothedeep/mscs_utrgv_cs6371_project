@@ -1,0 +1,28 @@
+<section id="task">
+<h2>The task: central-place foraging algorithm (CPFA)</h2>
+<div class="row">
+<div class="col grow">
+<svg aria-label="CPFA trip: a robot leaves the nest, searches at random, finds food, returns to share a waypoint, and later follows it" width="860" height="500" viewBox="0 0 860 500">
+<rect x="4" y="4" width="852" height="492" rx="8" fill="#FFFFFF" stroke="#1B2433" stroke-width="3"/>
+<circle cx="300" cy="320" r="36" fill="#C9CED4"/>
+<circle cx="640" cy="110" r="7" fill="#6B6B6B"/><circle cx="668" cy="96" r="7" fill="#6B6B6B"/><circle cx="688" cy="124" r="7" fill="#6B6B6B"/><circle cx="660" cy="132" r="7" fill="#6B6B6B"/><circle cx="700" cy="100" r="7" fill="#6B6B6B"/>
+<polyline points="326,290 380,190 460,214 520,130 620,140 650,112" fill="none" stroke="#6B6B6B" stroke-width="5"/>
+<polyline points="644,128 430,270 336,306" fill="none" stroke="#6B6B6B" stroke-width="5" stroke-dasharray="14 10"/>
+<polyline points="336,340 520,370 630,220 650,140" fill="none" stroke="#0072B2" stroke-width="7"/>
+<polygon points="650,128 638,152 662,152" fill="#0072B2"/>
+</svg>
+<p class="small">Gray circle: nest. Dots: food. Gray line: random search to a find. Dashed: return, share the waypoint. <span style="color:#0072B2"><b>Blue: a later robot follows it.</b></span></p>
+</div>
+<table style="width:620px">
+<tr><th>Setting</th><th style="text-align:right">Value</th></tr>
+<tr><td>Arena</td><td style="text-align:right">10 m × 10 m</td></tr>
+<tr><td>Nest radius</td><td style="text-align:right">0.25 m</td></tr>
+<tr><td>Resources</td><td style="text-align:right">256</td></tr>
+<tr><td>Robots</td><td style="text-align:right">24</td></tr>
+<tr><td>Foraging time</td><td style="text-align:right">12 min</td></tr>
+<tr><td>Runs per distribution</td><td style="text-align:right">50</td></tr>
+<tr><td>Distributions</td><td style="text-align:right">random, powerlaw, clustered</td></tr>
+</table>
+</div>
+<aside>The robots start at the nest and search at random. After a find, a robot creates a virtual pheromone waypoint and shares it with the central server on its return. At the nest, a robot picks a shared waypoint, its last find, or a new random search. The table lists the settings of the handout, and every run in this talk uses them.</aside>
+</section>
