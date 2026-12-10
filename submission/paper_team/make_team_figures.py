@@ -123,7 +123,6 @@ def draw_cost_plot(path: Path) -> None:
     values = analyze_bench.judged_values(rows, crit)
     judged_input = crit["primary_metric"]["input"]
     rec = float(crit["reported_not_decisive"]["rec_period_axis"]["values_s"][0])
-    limit = float(crit["lines"]["line_1"]["threshold"])
     arena = values["arena_m"]
     column = S.C.ops_per_query_median
     with plt.rc_context(FONT):
@@ -134,7 +133,6 @@ def draw_cost_plot(path: Path) -> None:
             ax.plot(*zip(*pts), color=color, linestyle=style, marker=marker, markersize=3.5, label=label,
                     clip_on=False)
         ax.axvline(arena, color="black", linestyle="-.", linewidth=0.8)
-        ax.axhline(limit, color="#d55e00", linestyle="--", linewidth=1)
         arenas = sorted({r["arena_m"] for r in rows})
         ax.set_xscale("log", base=2)
         ax.set_yscale("symlog", linthresh=1)   # log above 1, and a median of 0 stays on the axis
@@ -143,9 +141,8 @@ def draw_cost_plot(path: Path) -> None:
         ax.set_xlabel("Arena side (m)")
         ax.set_ylabel("Operations per query (median)")
         handles, labels = ax.get_legend_handles_labels()
-        handles += [Line2D([], [], color="black", linestyle="-.", linewidth=0.8),
-                    Line2D([], [], color="#d55e00", linestyle="--", linewidth=1)]
-        labels += [f"{arena:g} m arena", f"{limit:,.0f} operations limit"]
+        handles += [Line2D([], [], color="black", linestyle="-.", linewidth=0.8)]
+        labels += [f"{arena:g} m arena"]
         fig.legend(handles, labels, loc="outside upper center", ncol=2, frameon=False)
         fig.savefig(path, dpi=300)
         plt.close(fig)
