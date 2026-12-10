@@ -1,0 +1,448 @@
+% Team report, CSCI 6371 Final Project 2. Content comes only from the team deck and its speaker script.
+% Build: latexmk -C && latexmk -xelatex main.tex (XeLaTeX, see .latexmkrc).
+% Content comes only from the team deck (21 slides). The ledger is sources.md.
+% Layout follows ../../paper_report/main.tex: two-column 10 pt, 0.7 in margins, References on a new one-column page.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,margin=0.7in,columnsep=0.25in]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx,array}
+\usepackage{microtype}
+\usepackage{figkit} % float, caption, graphicx, xcolor, tikz, flow styles, \figorbox
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\setcounter{secnumdepth}{3}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\tabfont}{\footnotesize}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
+
+% thebibliography without its own unnumbered heading, so References is a numbered section.
+\makeatletter
+\renewenvironment{thebibliography}[1]
+  {\list{\@biblabel{\@arabic\c@enumiv}}%
+     {\settowidth\labelwidth{\@biblabel{#1}}%
+      \leftmargin\labelwidth \advance\leftmargin\labelsep
+      \usecounter{enumiv}\let\p@enumiv\@empty
+      \renewcommand\theenumiv{\@arabic\c@enumiv}\small}%
+   \sloppy\clubpenalty4000 \@clubpenalty\clubpenalty \widowpenalty4000 \sfcode`\.\@m}
+  {\def\@noitemerr{\@latex@error{Empty `thebibliography' environment}\@ehc}\endlist}
+\makeatother
+
+\title{Enhancing Central-Place Foraging Algorithms\\Using Adaptive Quadtree Spatial Memory}
+\author{\todo{author names}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pheromones pull foraging robots back to known clusters, and a server must find unvisited ground.
+We store visited places in an adaptive quadtree.
+Two search rules use it, and we compare them with the central-place foraging algorithm (CPFA).
+The team variant, which targets the least-visited cell, drops significantly on clustered food.
+Variant B, which targets the nearest unvisited cell, gains $11.41\,\%$ on clustered food.
+Opposite clustered results suggest that map use matters.
+\end{abstract}
+
+%% ---------------------------------------------------------------
+\section{Problem and goal}\label{sec:problem}
+% src: slides 2 and 3
+The project brief asks for a more efficient way to store visited locations \cite{handout}.
+A central server holds these locations and must quickly find an unvisited region.
+Pheromones keep pulling robots back to known clusters of food.
+
+Our goal is an efficient store of visited locations.
+The server then finds an unvisited region quickly.
+We study two ways to use such a store.
+The team variant sends a robot to the least-visited cell.
+Variant B sends a robot to the nearest never-visited cell.
+We compare both variants with CPFA on random, power-law and clustered food.
+\Cref{sec:cpfa} describes CPFA, and \Cref{sec:team-method,sec:team-results} cover the team variant.
+\Cref{sec:variant-b} covers Variant B, and \Cref{sec:comparison} compares the two.
+
+%% ---------------------------------------------------------------
+\section{Original CPFA}\label{sec:cpfa}
+% src: slide 4, references [2] and [5]
+The central-place foraging algorithm (CPFA) lets robots search for food around a nest \cite{cpfa}.
+A robot leaves the nest and searches at random.
+After it finds food, it returns to the nest and shares a pheromone waypoint.
+At the nest, the robot picks its next trip (\Cref{fig:cpfa-trip}).
+It can follow a shared pheromone waypoint.
+It can return to its last find, which is site fidelity.
+Or it can start a new random search.
+Both variants in this report change this choice.
+
+\Cref{fig:cpfa} shows the items that CPFA collects in 12 min in each food layout.
+Each box covers 50 seeds.
+The experiments use the ARGoS simulator \cite{argos} and the lab's Collision\_Free\_CPFA code \cite{cfcpfa}.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm, every node/.append style={font=\scriptsize}]
+  \node[flowalt, text width=2.2cm] (a) {Leave the nest and search at random};
+  \node[flowalt, text width=1.6cm, right=of a] (b) {Find food};
+  \node[flowalt, text width=3.0cm, right=of b] (c) {Return to the nest and share a pheromone waypoint};
+  \node[flownew, text width=2.8cm, right=of c] (d) {At the nest: pick the next trip\\(changed by both variants)};
+  \node[flowalt, text width=3.2cm, right=10mm of d, yshift=9mm] (e) {Follow a shared pheromone waypoint};
+  \node[flowalt, text width=3.2cm, right=10mm of d] (f) {Return to the last find (site fidelity)};
+  \node[flowalt, text width=3.2cm, right=10mm of d, yshift=-9mm] (g) {Start a new random search};
+  \foreach \a/\b in {a/b,b/c,c/d} \draw[flowarrow] (\a) -- (\b);
+  \foreach \t in {e,f,g} \draw[flowarrow] (d.east) -- (\t.west);
+\end{tikzpicture}
+\flowlegend
+\caption{One trip of the original CPFA and the choice a robot makes at the nest. Why: both variants change this choice.}\label{fig:cpfa-trip}
+% src: slides 2, 4, 5, 12 and reference [2]
+\end{figure*}
+
+\begin{figure}[H]
+\centering
+\figorbox{figures/baseline_cpfa_box}{0.95\columnwidth}
+\caption{Baseline CPFA: items collected in 12 min, 50 seeds per food layout. Why: it sets the level that both variants are compared against.}\label{fig:cpfa}
+% src: slide 4 image (copy in figures/)
+\end{figure}
+
+%% ---------------------------------------------------------------
+\section{Team method: least-visited cell}\label{sec:team-method}
+% src: slides 5 to 7, references [4] and [5]
+The team variant adds a shared visitation quadtree to CPFA.
+Its idea is informed search.
+The nest server keeps track of where robots have been.
+It sends robots to unexplored areas instead of letting them search at random.
+\Cref{fig:team-flow} shows one trip.
+
+Robots record fewer points.
+While searching, each robot logs its position once per second.
+It skips any point within 0.15 m of one it already logged.
+When it returns to the nest, it uploads the new points to the server.
+
+The server stores the visits in an adaptive quadtree \cite{quadtree}.
+Each cell holds a visit count and a last-visited time.
+A cell splits into four once it holds 8 points, down to 5 levels.
+Busy areas get fine detail, and empty areas stay as big cells.
+This fixes the weakness of a fixed grid, where cells grow with the arena.
+The server finds the least-visited cell in about $O(\log n)$ time.
+It weights the cells by distance from the nest.
+
+Pheromones and site fidelity work exactly as in CPFA.
+Only a robot with neither pheromone nor site uses the map, 25\,\% of the time.
+It goes to the centre of the least-visited unreserved cell.
+It then searches there with a local random walk.
+The rest of the time, it searches at random as usual.
+The server reserves the chosen cell for 60 s.
+So no other robot gets the same target.
+The CPFA parameters were not re-tuned for this variant.
+
+All runs use the setup in \Cref{tab:setup}.
+The arena is $10 \times 10$ m with 24 robots and 256 items.
+Each run simulates 12 min.
+The nest radius is 0.137 in the file.
+The code scales it to 0.25 m.
+Seeds 1 to 50 are used for each food layout, and both algorithms share them.
+So every run has a direct pair.
+Random food spreads the items uniformly.
+Clustered food forms 4 clusters of $8 \times 8$ items.
+Power-law food mixes a few big clusters with many small ones and single items.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=8mm, every node/.append style={font=\scriptsize}]
+  \node[flownew, text width=3.2cm] (a) {Search and log visited places, skipping points near one already logged};
+  \node[flownew, text width=3.4cm, right=of a] (b) {Return to the nest and upload new points to the server quadtree};
+  \node[flowalt, text width=3.4cm, right=of b] (c) {Does the robot have a pheromone waypoint or a remembered site?};
+  \node[flowalt, text width=3.0cm, right=of c] (d) {Yes: follow it, as in CPFA};
+  \node[flowalt, text width=3.2cm, below=11mm of a] (h) {No, the rest of the time: random search, as in CPFA};
+  \node[flownew, text width=3.4cm, right=of h] (e) {No, some of the time: the server picks the least-visited unreserved cell};
+  \node[flownew, text width=2.8cm, right=of e] (f) {Reserve that cell for a set time};
+  \node[flownew, text width=3.2cm, right=of f] (g) {Go to the cell centre, then random walk there};
+  \foreach \x/\y in {a/b,b/c,c/d,e/f,f/g} \draw[flowarrow] (\x) -- (\y);
+  \draw (c.south) -- ++(0,-4mm) coordinate (j);
+  \draw[flowarrow] (j) -| (e.north);
+  \draw[flowarrow] (j) -| (h.north);
+\end{tikzpicture}
+\flowlegend
+\caption{One trip under the team variant. Why: it shows which steps change against CPFA.}\label{fig:team-flow}
+% src: slides 5 and 6
+\end{figure*}
+
+\begin{table}[H]
+\centering\tabfont
+\begin{tabularx}{\columnwidth}{@{}lX@{}}
+\toprule
+Item & Value \\
+\midrule
+Arena & $10 \times 10$ m, with walls around the edge \\
+\midrule
+Robots & 24, in 4 groups of 6 around the nest \\
+\midrule
+Nest & centred at $(0, 0)$; radius 0.137 in the file, scaled by the code to 0.25 m \\
+\midrule
+Items & 256, each with a 0.05 m radius \\
+\midrule
+Time & 12 min of simulated time (720 s), 32 steps per second \\
+\midrule
+Seeds & team variant: 1 to 50 per layout, the same seeds as CPFA; Variant B: 2001 to 2050 \\
+\midrule
+Random layout & the 256 items spread uniformly \\
+\midrule
+Clustered layout & 4 clusters of $8 \times 8$ items \\
+\midrule
+Power-law layout & a few big clusters, many small ones and single items \\
+\bottomrule
+\end{tabularx}
+\caption{Experiment setup, the same for both variants. Why: it fixes what stays equal in every comparison.}\label{tab:setup}
+% src: slide 7 and slide 13 (Variant B seeds); CPFA parameters not re-tuned (slide 7)
+\end{table}
+
+%% ---------------------------------------------------------------
+\section{Team results}\label{sec:team-results}
+% src: slides 8 to 11, reference [6]
+The team variant does not help on clustered food.
+\Cref{fig:team-box} compares CPFA with the team variant on all three layouts.
+We test each layout with a paired Wilcoxon signed-rank test \cite{wilcoxon}.
+Both algorithms use the same seeds (\Cref{tab:wilcoxon}).
+Random food shows no difference ($p = 0.86$).
+Power-law food shows an improvement that is not statistically significant ($p = 0.071$).
+Clustered food shows a significant drop ($p = 0.0028$).
+On clustered food, the quadtree won 14 seeds, tied 2 and lost 34.
+
+\Cref{fig:team-cost} shows the query cost of the team's quadtree code.
+The team concludes that the quadtree is cheap and practical to run on the server.
+
+We have no definitive answer for the clustered drop.
+The most likely cause is that the quadtree steers robots away from the clusters.
+That is where the food is.
+With clustered food, all 256 items sit in 4 tight clusters.
+The rest of the arena is empty.
+Robots spend the most time in the cluster areas.
+These cells build up the highest visit counts.
+The guided search then picks the least-visited cell, which is almost always empty floor.
+A robot without pheromone or site then walks to a far, empty area.
+With no timeout, it can spend a long time there and find nothing.
+
+\begin{figure*}[t]
+\centering
+\figorbox{figures/team_box}{0.8\textwidth}
+\caption{Items collected by CPFA (Baseline) and the team variant (labelled Phase 1 to 2 in the plot), 50 paired seeds per food layout. Why: it shows the spread over seeds, not only the mean.}\label{fig:team-box}
+% src: slide 8 image (copy in figures/)
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\figorbox{figures/team_query_cost}{0.55\textwidth}
+\caption{Query cost against the number of logged points for the team's quadtree code, a fixed grid and a linear scan (dashed: a pruned quadtree that was not built). Why: it shows how each store scales with the points.}\label{fig:team-cost}
+% src: slide 10 image (copy in figures/)
+\end{figure*}
+
+%% ---------------------------------------------------------------
+\section{Variant B: nearest available cell}\label{sec:variant-b}
+% src: slides 12, 14 to 16
+Variant B gains $11.41\,\%$ on clustered food and shows no difference on the other layouts.
+It sends each robot toward the closest place that no robot has visited.
+\Cref{fig:b-flow} shows one trip.
+The robot returns and sends the places it visited.
+The server picks the closest place no robot has visited.
+It books that area for 60 s.
+The robot heads there and may start searching on the way.
+Then it brings the food back to the nest.
+
+\Cref{tab:design} lists the settings that differ from the team variant.
+The variants differ in three ways.
+They differ in where the robot goes.
+They differ in when the map is used, and in how the robot travels.
+Variant B uses the map for 50\,\% of robots without site fidelity, before pheromones.
+It splits cells only where robots have visited, down to 5 levels (0.3125 m).
+It logs at most 100 points per trip.
+It reserves cells within 1.0 m for 60 s.
+The setup matches the team variant, with 50 paired seeds.
+The nest radius is again 0.137 in the file.
+The code scales it to 0.25 m.
+
+\Cref{fig:b-box} shows the items collected by CPFA and Variant B.
+The null hypothesis states no difference between Variant B and CPFA.
+The alternative states a difference in either direction.
+We use a paired Wilcoxon signed-rank test with a normal approximation.
+We drop seeds with zero difference.
+We reject the null hypothesis when $|z|$ exceeds 1.96 at the 0.05 level.
+\Cref{tab:wilcoxon} gives the result.
+Random food has $z = 0.43$ and $p = 0.67$, so we keep the null hypothesis.
+Power-law food has $z = -0.34$ and $p = 0.73$, so we keep it too.
+Clustered food has $z = 2.59$ and $p = 0.0097$, so we reject it.
+CPFA collects a mean of 91.00 items on clustered food, and Variant B collects 101.38.
+On random and power-law food, the change is too small to tell from chance.
+
+\Cref{fig:cost-arena} shows the server cost at larger arenas.
+The input is synthetic, with 400,000 points, so this is not a robot run.
+At 80 m, the quadtree takes 133 operations per query.
+A fine grid takes 12,321, and a grid of the same cell size takes 582,088.
+At 10 and 20 m, the whole arena is visited.
+So the quadtree answers at once.
+A value of 0 there is not a cost.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=8mm, every node/.append style={font=\scriptsize}]
+  \node[flownew, text width=2.7cm] (a) {Robot returns and sends the places it visited};
+  \node[flownew, text width=2.9cm, right=of a] (b) {Server picks the closest place no robot has visited};
+  \node[flownew, text width=2.3cm, right=of b] (c) {Server books that area};
+  \node[flownew, text width=3.1cm, right=of c] (d) {Robot heads there and may start searching on the way};
+  \node[flowalt, text width=2.7cm, right=of d] (e) {Robot brings the food back to the nest};
+  \foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[flowarrow] (\x) -- (\y);
+\end{tikzpicture}
+\flowlegend
+\caption{One robot trip under Variant B. Why: it shows the server step that sends the robot toward the nearest unvisited cell.}\label{fig:b-flow}
+% src: slide 12 flow
+\end{figure*}
+
+\begin{table}[H]
+\centering\tabfont
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}XX@{}}
+\toprule
+Design item & Team variant & Variant B \\
+\midrule
+Target & least-visited cell & nearest never-visited, unreserved cell \\
+\midrule
+Map use & no pheromone and no site: 25\,\% & no site fidelity: 50\,\%, before pheromones \\
+\midrule
+Cell split & at 8 points, 5 levels & where visited, 5 levels (0.3125 m) \\
+\midrule
+Logging & every 1 s, skip within 0.15 m & at most 100 points per trip \\
+\midrule
+Reservation & chosen cell, 60 s & cells within 1.0 m, 60 s \\
+\midrule
+Travel & go to the cell, random walk there & head toward it, may switch to search \\
+\bottomrule
+\end{tabularx}
+\caption{Design of the team variant and Variant B. Why: it lists the settings that differ between the two.}\label{tab:design}
+% src: slide 12 table
+\end{table}
+
+\begin{figure}[H]
+\centering
+\figorbox{figures/variant_b_box}{\columnwidth}
+\caption{Items collected by CPFA and Variant B, 50 paired seeds, with the change and its 95\,\% interval above each pair. Why: the interval shows which changes are resolved.}\label{fig:b-box}
+% src: figures/variant_b_box.png from make_team_figures.py (set S4 rows of results/real/runs.csv; equals results/real/S4/improvement.csv)
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\figorbox{figures/server_cost_arena}{\columnwidth}
+\caption{Median operations per query against arena side for three stores, on synthetic input. Why: it shows how each store's cost grows with the arena.}\label{fig:cost-arena}
+% src: figures/server_cost_arena.png from make_team_figures.py (results/real/bench/bench.csv, prereg/G1_bench.json)
+\end{figure}
+
+\begin{table*}[!t]
+\centering\tabfont
+\begin{tabularx}{\textwidth}{@{}lXrrrrrrl@{}}
+\toprule
+ & \multicolumn{2}{c}{Team variant} & \multicolumn{6}{c}{Variant B} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-9}
+Food layout & Result & $p$ & CPFA mean & Mean & Change & $z$ & $p$ & Decision \\
+\midrule
+Random & no difference & 0.86 & 62.50 & 62.80 & $+0.48$\,\% & 0.43 & 0.67 & keep $H_0$ \\
+\midrule
+Power-law & improvement, not significant & 0.071 & 71.80 & 70.98 & $-1.14$\,\% & $-0.34$ & 0.73 & keep $H_0$ \\
+\midrule
+Clustered & significant drop (won 14 seeds, tied 2, lost 34) & 0.0028 & 91.00 & 101.38 & $+11.41$\,\% & 2.59 & 0.0097 & reject $H_0$: gain \\
+\bottomrule
+\end{tabularx}
+\caption{Paired Wilcoxon signed-rank test against CPFA, 50 paired seeds per food layout, for the team variant and Variant B. Why: it puts the opposite clustered outcomes side by side.}\label{tab:wilcoxon}
+% src: slides 9, 13, 15. Team numbers: team-provided. Variant B z and p: results/real/S4/verdict.json wilcoxon_z, wilcoxon_p (match, see sources.md)
+\end{table*}
+
+%% ---------------------------------------------------------------
+\section{Comparison: team variant, Variant B and GCFA}\label{sec:comparison}
+% src: slides 13, 17, 18, reference [3]
+The two variants give opposite results on clustered food (\Cref{tab:wilcoxon}).
+The team variant gets worse, and Variant B gets better.
+Both use the same quadtree idea.
+The result suggests that target choice and use matter, not the map alone.
+
+This comparison has limits.
+Both variants use the same task and nest setting.
+The seeds differ, however (1 to 50 and 2001 to 2050).
+The variants also differ in several settings at once (\Cref{tab:design}).
+So we compare only the directions of the results.
+The data do not show which single difference causes the opposite result.
+
+A likely cause lies in how the robots travel to the target.
+The team variant sends a robot all the way to the least-visited cell.
+With clustered food, that cell is empty floor far from the food.
+So the trips find nothing.
+Variant B starts toward the nearest unvisited cell.
+On the way, the CPFA rule lets the robot stop and start searching.
+CPFA checks this rule every 5 s.
+In 96 of 100 map trips, the robot starts searching before it reaches the target.
+This is 133.38 of 138.58 map trips per run on clustered food.
+So the target acts mostly as a direction.
+This explanation is our inference, and we have not tested it.
+
+The grid paper (GCFA) \cite{gcfa} adds a server grid.
+The grid sends robots to the least-visited areas.
+\Cref{tab:gcfa} compares the direction of its results with ours.
+GCFA measures the time to collect all 48 items.
+Its arena is $14 \times 14$ m with 16 robots.
+We count the items collected in 12 min.
+Our arena is $10 \times 10$ m with 24 robots.
+The metric and the setup differ, so the numbers are not comparable.
+GCFA is better on random and power-law food and shows no difference on clustered food.
+On clustered food, one of our variants got worse and one got better.
+
+
+\begin{table}[H]
+\centering\tabfont
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.13\columnwidth}XXX@{}}
+\toprule
+ & GCFA \cite{gcfa} & Team variant & Variant B \\
+\midrule
+Metric & time to collect all 48 items & items collected in 12 min & items collected in 12 min \\
+\midrule
+Setup & $14 \times 14$ m, 16 robots & $10 \times 10$ m, 24 robots & $10 \times 10$ m, 24 robots \\
+\midrule
+Random & better: 33\,\% less time & no difference, $p = 0.86$ & no difference, $+0.48$\,\%, $p = 0.67$ \\
+\midrule
+Power-law & better: 14\,\% less time & no difference, $p = 0.071$ & no difference, $-1.14$\,\%, $p = 0.73$ \\
+\midrule
+Clustered & no difference & worse, $p = 0.0028$ & better, $+11.41$\,\%, $p = 0.0097$ \\
+\bottomrule
+\end{tabularx}
+\caption{Direction of the change against CPFA in the grid paper (GCFA) and in both variants. Why: the metrics and setups differ, so only the direction is comparable.}\label{tab:gcfa}
+% src: slide 18, GCFA numbers from reference [3] (cite key gcfa)
+\end{table}
+
+%% ---------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+% src: slides 19 and 20
+Quadtree spatial memory is cheap and practical to run on the server.
+The team variant roughly matched or slightly beat CPFA on random and power-law food.
+It significantly hurt clustered food.
+Guided search helps when food is spread out.
+The clustered result shows that it needs a balance with pheromones.
+Variant B gained $11.41\,\%$ on clustered food.
+
+We tested only a $10 \times 10$ m arena and did not re-tune the CPFA parameters.
+Whether the map causes Variant B's clustered gain is future work.
+A run with a random target instead of the map can test it.
+
+%% ---------------------------------------------------------------
+\clearpage
+\onecolumn
+\makeatletter
+\@colht\textheight \@colroom\textheight \vsize\textheight
+\makeatother
+\raggedbottom
+\section{References}\label{sec:refs}
+% src: slide 21
+\begin{thebibliography}{10}
+\bibitem{handout} Final Project 2: Informed Search for Foraging Robot Swarms. Course handout, CSCI 6371.
+\bibitem{cpfa} J. P. Hecker and M. E. Moses. Beyond pheromones: evolving error-tolerant, flexible, and scalable ant-inspired robot swarms. \emph{Swarm Intelligence} 9:43--70, 2015.
+\bibitem{gcfa} Gonzalez, Gao, Zhang, and Lu. A Visitation Grid for Complete Coverage Foraging in Robot Swarms. UR 2026, pp.\ 321--328.
+\bibitem{quadtree} R. A. Finkel and J. L. Bentley. Quad trees: a data structure for retrieval on composite keys. \emph{Acta Informatica} 4(1):1--9, 1974.
+\bibitem{argos} C. Pinciroli et al. ARGoS: a modular, parallel, multi-engine simulator for multi-robot systems. \emph{Swarm Intelligence} 6(4):271--295, 2012.
+\bibitem{wilcoxon} F. Wilcoxon. Individual comparisons by ranking methods. \emph{Biometrics Bulletin} 1(6):80--83, 1945.
+\bibitem{cfcpfa} MARSLab-UTRGV. Collision\_Free\_CPFA source code. \texttt{github.com/MARSLab-UTRGV/Collision\_Free\_CPFA}.
+\end{thebibliography}
+
+\end{document}
