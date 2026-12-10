@@ -1,5 +1,7 @@
 # Code package: Variant B (visit map) for CPFA, Final Project 2
 
+Repository: https://github.com/intothedeep/mscs_utrgv_cs6371_project
+
 This package lets you re-make the numbers and figures of slides 12 to 18.
 It holds our C++ code, the Python run and analysis tools, the saved results, and one script.
 
