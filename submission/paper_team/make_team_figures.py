@@ -86,7 +86,7 @@ def check_against_csv(results: list[analyze.Comparison]) -> None:
 def draw_box_plot(results: list[analyze.Comparison], path: Path) -> None:
     colors = {"control": ARM_COLOR["cpfa"], "treatment": ARM_COLOR["qmap"]}
     with plt.rc_context(FONT):
-        fig, ax = plt.subplots(figsize=(COL_WIDTH_IN, 3.1), layout="constrained")
+        fig, ax = plt.subplots(figsize=(COL_WIDTH_IN, 2.7), layout="constrained")
         rng = np.random.default_rng(analyze_figures.JITTER_SEED)
         for i, c in enumerate(results):
             for key, values, dx in (("control", c.control, -0.2), ("treatment", c.treatment, 0.2)):
@@ -126,7 +126,7 @@ def draw_cost_plot(path: Path) -> None:
     arena = values["arena_m"]
     column = S.C.ops_per_query_median
     with plt.rc_context(FONT):
-        fig, ax = plt.subplots(figsize=(COL_WIDTH_IN, 2.9), layout="constrained")
+        fig, ax = plt.subplots(figsize=(COL_WIDTH_IN, 2.3), layout="constrained")
         for name, label, color, style, marker in COST_LINES:
             pts = sorted((r["arena_m"], r[column]) for r in rows if r["structure"] == name
                          and r["input"] == judged_input and r["rec_period_s"] == rec)

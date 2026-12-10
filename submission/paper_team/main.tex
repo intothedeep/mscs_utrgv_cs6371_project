@@ -18,6 +18,10 @@
 \renewcommand{\dbltopfraction}{0.9}
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\dblfloatpagefraction}{0.7}
+\setcounter{dbltopnumber}{4}
+\setcounter{topnumber}{3}
+\renewcommand{\textfraction}{0.1}
+\raggedbottom
 
 \newcommand{\tabfont}{\footnotesize}
 \newcommand{\todo}[1]{\textcolor{red!70!black}{[TODO: #1]}}
@@ -106,7 +110,7 @@ Its idea is informed search.
 The nest server keeps track of where robots have been.
 It sends robots to unexplored areas instead of letting them search at random.
 The team splits the work into two phases.
-Phase 1 records fewer points, stores them in the quadtree and answers queries fast.
+Phase 1 records fewer points and stores them in the quadtree.
 Phase 2 uses the quadtree for search, with reservations and a balance with pheromones.
 The team's plots label the full variant Phase 1 to 2.
 \Cref{fig:team-flow} shows one trip.
@@ -142,8 +146,7 @@ Each cell holds a visit count and a last-visited time.
 A cell splits into four once it holds 8 points, down to 5 levels.
 Busy areas get fine detail, and empty areas stay as big cells.
 This fixes the weakness of a fixed grid, where cells grow with the arena.
-The server finds the least-visited cell in about $O(\log n)$ time.
-It does not scan every point.
+The server finds the least-visited cell.
 It weights the cells by distance from the nest.
 
 Pheromones and site fidelity work exactly as in CPFA.
@@ -155,19 +158,15 @@ The server reserves the chosen cell for 60 s.
 So no other robot gets the same target.
 The CPFA parameters were not re-tuned for this variant.
 
-All runs use the setup in \Cref{tab:setup}.
-The arena is $10 \times 10$ m with 24 robots and 256 items.
-Each run simulates 12 min.
-The experiment file sets the nest radius to 0.137.
-The code scales this value to 0.25 m.
-Seeds 1 to 50 are used for each food layout, and both algorithms share them.
-So every run has a direct pair.
-Random food spreads the items uniformly.
-Clustered food forms 4 clusters of $8 \times 8$ items.
-Power-law food mixes a few big clusters with many small ones and single items.
+\begin{figure*}[t]
+\centering
+\figorbox{figures/team_box}{0.7\textwidth}
+\caption{Items collected by CPFA and the team variant, labelled Phase 1 to 2. Why: it shows the spread over seeds, not only the mean.}\label{fig:team-box}
+% src: slide 8 image (copy in figures/); 50 paired seeds per food layout
+\end{figure*}
 
-\begin{table}[!tb]
-\centering\tabfont
+\begin{table}[H]
+\centering\scriptsize\renewcommand{\arraystretch}{0.95}
 \begin{tabularx}{\columnwidth}{@{}lX@{}}
 \toprule
 Item & Value \\
@@ -178,7 +177,7 @@ Robots & 24, in 4 groups of 6 around the nest \\
 \midrule
 Nest position & centred at $(0, 0)$ \\
 \midrule
-Nest radius & 0.137 in the experiment file, scaled by the code to 0.25 m \\
+Nest radius & 0.137 in the experiment file, scaled to 0.25 m by the code \\
 \midrule
 Items & 256, each with a 0.05 m radius \\
 \midrule
@@ -199,47 +198,60 @@ Power-law layout & a few big clusters, many small ones and single items \\
 % src: slide 7 and slide 13 (Variant B seeds); CPFA parameters not re-tuned (slide 7)
 \end{table}
 
+All runs use the setup in \Cref{tab:setup}.
+The arena is $10 \times 10$ m with 24 robots and 256 items.
+Each run simulates 12 min.
+The experiment file sets the nest radius to 0.137.
+The code scales this value to 0.25 m.
+Seeds 1 to 50 are used for each food layout, and both algorithms share them.
+So every run has a direct pair.
+Random food spreads the items uniformly.
+Clustered food forms 4 clusters of $8 \times 8$ items.
+Power-law food mixes a few big clusters with many small ones and single items.
+
+
+
+
 %% ---------------------------------------------------------------
 \section{Team results}\label{sec:team-results}
 % src: slides 8 to 11, reference [6]
 The team variant shows a significant drop on clustered food.
 \Cref{fig:team-box} compares CPFA with the team variant on all three layouts.
 We test each layout with a paired Wilcoxon signed-rank test \cite{wilcoxon}.
-Both algorithms use the same seeds (\Cref{tab:wilcoxon}).
+Both algorithms use the same seeds (\Cref{tab:team-wilcoxon}).
 Random food shows no difference ($p = 0.86$).
 Power-law food shows an improvement that is not statistically significant ($p = 0.071$).
 Clustered food shows a significant drop ($p = 0.0028$).
 On clustered food, the quadtree won 14 seeds, tied 2 and lost 34.
 
-\begin{figure*}[t]
-\centering
-\figorbox{figures/team_box}{0.7\textwidth}
-\caption{Items collected by CPFA and the team variant, labelled Phase 1 to 2. Why: it shows the spread over seeds, not only the mean.}\label{fig:team-box}
-% src: slide 8 image (copy in figures/); 50 paired seeds per food layout
-\end{figure*}
 
-\begin{table*}[t]
+\begin{table}[H]
 \centering\tabfont
-\begin{tabularx}{\textwidth}{@{}lXrrrrrrl@{}}
+\begin{tabularx}{\columnwidth}{@{}lXr@{}}
 \toprule
- & \multicolumn{2}{c}{Team variant} & \multicolumn{6}{c}{Variant B} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-9}
-Food layout & Result & $p$ & CPFA mean & Mean & Change & $z$ & $p$ & Decision \\
+Food layout & Result & $p$ \\
 \midrule
-Random & no difference & 0.86 & 62.50 & 62.80 & $+0.48$\,\% & 0.43 & 0.67 & keep $H_0$ \\
+Random & no difference & 0.86 \\
 \midrule
-Power-law & improvement, not significant & 0.071 & 71.80 & 70.98 & $-1.14$\,\% & $-0.34$ & 0.73 & keep $H_0$ \\
+Power-law & improvement, not significant & 0.071 \\
 \midrule
-Clustered & significant drop (won 14 seeds, tied 2, lost 34) & 0.0028 & 91.00 & 101.38 & $+11.41$\,\% & 2.59 & 0.0097 & reject $H_0$: gain \\
+Clustered & significant drop (won 14 seeds, tied 2, lost 34) & 0.0028 \\
 \bottomrule
 \end{tabularx}
-\caption{Paired Wilcoxon signed-rank test against CPFA for both variants. Why: it puts the opposite clustered outcomes side by side.}\label{tab:wilcoxon}
-% src: slides 9, 13, 15, 50 paired seeds per layout. Team numbers: team-provided. Variant B z and p: results/real/S4/verdict.json wilcoxon_z, wilcoxon_p (match, see sources.md)
-\end{table*}
+\caption{Paired Wilcoxon signed-rank test of the team variant against CPFA. Why: it shows where the team variant differs from CPFA.}\label{tab:team-wilcoxon}
+% src: slide 9 (team-provided numbers), 50 paired seeds per layout
+\end{table}
 
 \Cref{fig:team-cost} shows the team's own benchmark of its quadtree code.
 The dashed line is a pruned quadtree that the team did not build.
 The team concludes that the quadtree is cheap and practical to run on the server.
+
+\begin{figure*}[t]
+\centering
+\figorbox{figures/team_query_cost}{\textwidth}
+\caption{Query cost against logged points, from the team's own benchmark of its quadtree code. Why: it shows how each store scales with the points.}\label{fig:team-cost}
+% src: slide 10 image (copy in figures/)
+\end{figure*}
 
 We have no definitive answer for the clustered drop.
 The most likely cause is that the quadtree steers robots away from the clusters.
@@ -252,12 +264,6 @@ The guided search then picks the least-visited cell, which is almost always empt
 A robot without pheromone or site then walks to a far, empty area.
 With no timeout, it can spend a long time there and find nothing.
 
-\begin{figure*}[t]
-\centering
-\figorbox{figures/team_query_cost}{\textwidth}
-\caption{Query cost against logged points, from the team's own benchmark of its quadtree code. Why: it shows how each store scales with the points.}\label{fig:team-cost}
-% src: slide 10 image (copy in figures/)
-\end{figure*}
 
 %% ---------------------------------------------------------------
 \section{Variant B: nearest available cell}\label{sec:variant-b}
@@ -298,7 +304,7 @@ The setup matches the team variant, with 50 paired seeds.
 The experiment file again sets the nest radius to 0.137.
 The code scales it to 0.25 m.
 
-\begin{table}[!tb]
+\begin{table}[!htb]
 \centering\tabfont
 \begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.17\columnwidth}XX@{}}
 \toprule
@@ -327,12 +333,29 @@ The alternative states a difference in either direction.
 We use a paired Wilcoxon signed-rank test with a normal approximation.
 We drop seeds with zero difference.
 We reject the null hypothesis when $|z|$ exceeds 1.96 at the 0.05 level.
-\Cref{tab:wilcoxon} gives the result.
+\Cref{tab:b-wilcoxon} gives the result.
 Random food has $z = 0.43$ and $p = 0.67$, so we keep the null hypothesis.
 Power-law food has $z = -0.34$ and $p = 0.73$, so we keep it too.
 Clustered food has $z = 2.59$ and $p = 0.0097$, so we reject it.
 CPFA collects a mean of 91.00 items on clustered food, and Variant B collects 101.38.
 On random and power-law food, the change is too small to tell from chance.
+
+\begin{table}[H]
+\centering\tabfont\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrl@{}}
+\toprule
+Layout & CPFA & Variant B & Change & $z$ & $p$ & Decision \\
+\midrule
+Random & 62.50 & 62.80 & $+0.48$\,\% & 0.43 & 0.67 & keep $H_0$ \\
+\midrule
+Power-law & 71.80 & 70.98 & $-1.14$\,\% & $-0.34$ & 0.73 & keep $H_0$ \\
+\midrule
+Clustered & 91.00 & 101.38 & $+11.41$\,\% & 2.59 & 0.0097 & reject $H_0$ \\
+\bottomrule
+\end{tabular}
+\caption{Paired Wilcoxon signed-rank test of Variant B against CPFA, with mean items collected. Why: it shows where Variant B differs from CPFA.}\label{tab:b-wilcoxon}
+% src: slide 15; z and p equal results/real/S4/verdict.json wilcoxon_z, wilcoxon_p (see sources.md); 50 paired seeds per layout
+\end{table}
 
 \begin{figure}[H]
 \centering
@@ -349,7 +372,7 @@ At 10 and 20 m, the whole arena is visited.
 So the quadtree answers at once.
 A value of 0 there is not a cost.
 
-\begin{figure}[!tb]
+\begin{figure}[H]
 \centering
 \figorbox{figures/server_cost_arena}{\columnwidth}
 \caption{Median operations per query against arena side for three stores, on synthetic input. Why: it shows how each store's cost grows with the arena.}\label{fig:cost-arena}
@@ -380,7 +403,7 @@ Clustered & no difference & worse, $p = 0.0028$ & better, $+11.41$\,\%, $p = 0.0
 % src: slide 18, GCFA numbers from reference [3] (cite key gcfa)
 \end{table*}
 
-The two variants give opposite results on clustered food (\Cref{tab:wilcoxon}).
+The two variants give opposite results on clustered food (\Cref{tab:team-wilcoxon,tab:b-wilcoxon}).
 The team variant gets worse, and Variant B gets better.
 Both use the same quadtree idea.
 The result suggests that target choice and use matter, not the map alone.
