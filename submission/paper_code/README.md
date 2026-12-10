@@ -3,6 +3,11 @@
 This package lets you re-make the numbers and figures of slides 12 to 18.
 It holds our C++ code, the Python run and analysis tools, the saved results, and one script.
 
+## Authorship
+
+- Variant B, its code, experiments and analysis: Taek Lim.
+- Not for publication without the author's consent.
+
 ## What "Variant B" is
 
 - CPFA (central-place foraging algorithm) is the baseline. In the code it is arm `cpfa`.
@@ -22,7 +27,7 @@ It holds our C++ code, the Python run and analysis tools, the saved results, and
 | 16 | Server cost vs arena size | `results/real/bench/bench.csv`, `paper_report/slides/figures/cost_ops_slide.png`, `results/real/bench/fig_cost_vs_arena.png` |
 | 17, 18 | Discussion and conclusion | No new code |
 
-`paper_report/make_figures.py --slides` also draws a slide-size box plot of set S3 (nest 0.25 in the XML). That plot is not S4.
+`paper_report/make_figures.py --slides` also draws a slide-size S4 box plot, `paper_report/slides/figures/s4_boxplot_slide.png`.
 
 ## Folder layout
 
@@ -34,13 +39,12 @@ tools/          make_runs, run_argos, check_runs, collect_runs, analyze (+ helpe
 prereg/         criteria and parameter files written before the runs
 paper_report/   make_figures.py
 results/real/   S4 results, bench results, runs.csv
-runs/           per-run check_result.json and manifest.json (S3 and S4 only)
+runs/           per-run check_result.json and manifest.json (S4 only)
 reproduce.sh    the one script
 ```
 
-- `results/real/runs.csv` holds the S3 and S4 rows only (600 rows). The original file holds all sets.
-- `runs/S3` and `runs/S4` hold two small files per run. The analysis reads them (check verdict, criteria hash). The big run files (logs, points) are not included. Full mode makes them again.
-- S3 rows are there because `make_figures.py` draws S3 and S4 together.
+- `results/real/runs.csv` holds the S4 rows only (300 rows).
+- `runs/S4` holds two small files per run. The analysis reads them (check verdict, criteria hash). The big run files (logs, points) are not included. Full mode makes them again.
 
 ## Requirements
 

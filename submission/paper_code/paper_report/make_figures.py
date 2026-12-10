@@ -1,6 +1,6 @@
 """Report figures with reader names (D-089). The analysis outputs under results/ stay untouched.
 
-Reads only saved files: results/real/runs.csv, prereg/S3_eval.json, prereg/S4_eval.json.
+Reads only saved files: results/real/runs.csv, prereg/S4_eval.json, results/real/bench/bench.csv.
 The comparisons come from tools/analyze.py (same row filter, pairing, seed and resamples as
 run_analysis), so the drawn numbers must equal results/real/<set>/verdict.json.
 Writes only under paper_report/figures/. With --slides it writes only under paper_report/slides/figures/.
@@ -37,8 +37,8 @@ G1_CRITERIA = PROJECT / "prereg" / "G1_bench.json"
 OUT = PROJECT / "paper_report" / "figures"
 SLIDES_OUT = PROJECT / "paper_report" / "slides" / "figures"
 NAMES = {"cpfa": "CPFA (control)", "qmap": "CPFA + visit map"}
-FIGURE_PREFIX = {"S3": "s3", "S4": "s4"}
-SLIDE_SET = "S3"
+FIGURE_PREFIX = {"S4": "s4"}   # this package holds set S4 only (slides 12 to 18)
+SLIDE_SET = "S4"
 # 10 in drawn, about 5.1 in printed (13 cm): 18 pt prints at 9.2 pt. The legend of the cost figure
 # has 8 long entries, so it takes 15 pt (7.7 pt printed, above the 7 pt floor of rules/figures.md).
 SLIDE_SIZE = (10, 4.6)
@@ -145,7 +145,7 @@ def slide_cost_ops(rows: list[dict], judged: dict, limit: float, path: Path) -> 
 def make_slide_figures() -> int:
     SLIDES_OUT.mkdir(parents=True, exist_ok=True)
     results, con, is_mock = comparisons_of(PROJECT / "prereg" / f"{SLIDE_SET}_eval.json")
-    slide_boxplot(results, con, SLIDES_OUT / "s3_boxplot_slide.png", is_mock)
+    slide_boxplot(results, con, SLIDES_OUT / "s4_boxplot_slide.png", is_mock)
     print_comparisons(SLIDE_SET, results)
     crit = json.loads(G1_CRITERIA.read_text())
     rows = analyze_bench.read_bench(BENCH_CSV)
