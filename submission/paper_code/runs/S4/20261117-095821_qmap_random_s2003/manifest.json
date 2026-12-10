@@ -1,0 +1,75 @@
+{
+  "schema_version": 2,
+  "mock": 0,
+  "set": "S4",
+  "arm": "qmap",
+  "distribution": "random",
+  "seed": 2003,
+  "git_commit": "4415d22261bd702b177dbc49fecda74101192ec4",
+  "git_dirty": 0,
+  "lib_sha": {
+    "controller": "d15064734690",
+    "loop": "2c6ed9daa159",
+    "map": "2cd9b65ece1f"
+  },
+  "xml_sha": "fd38618c1182",
+  "prereg_sha": "01861afb94c0c62d179a4b198dd94e23f19fed899e335fb0e10f29d9166f0bc2",
+  "nest_radius_xml": 0.137,
+  "nest_radius_eff": 0.249698,
+  "respawn": 1,
+  "param_set": "xml10",
+  "layout_sha": "c502bf6086ac",
+  "wall_s": 5.04,
+  "code_version": "v6",
+  "code_sha": "92b77b5c229f",
+  "params": {
+    "random_seed": 2003,
+    "max_sim_time_s": 720,
+    "food_distribution": 0,
+    "cpfa_attributes": {
+      "PrintFinalScore": "1",
+      "ProbabilityOfReturningToNest": "0.0147598869881",
+      "ProbabilityOfSwitchingToSearching": "0.723128706375",
+      "RateOfInformedSearchDecay": "0.205799848158",
+      "RateOfLayingPheromone": "14.7027566005",
+      "RateOfPheromoneDecay": "0.0245057227138",
+      "RateOfSiteFidelity": "14.1514206414",
+      "UninformedSearchVariation": "2.81939731297",
+      "InformedSearch": "1",
+      "SwitchWithin": "1000",
+      "RHalo": "0.6",
+      "QMap": "0.5",
+      "TRes": "60"
+    },
+    "tool_sha": {
+      "run_argos": "d96505c049cf",
+      "schema": "e05d4634d195",
+      "make_runs": "a2200331b906"
+    },
+    "tools_dirty": 1,
+    "n_travel_pickups": 0,
+    "n_switch_on_travel": 94,
+    "n_map_arrivals": 6,
+    "map_outleg_ticks_sum": 1066
+  },
+  "env": {
+    "machine": "Darwin arm64",
+    "argos": "ARGOS_VERSION=3.0.0-beta59",
+    "threads": 0
+  },
+  "metrics": {
+    "collected": 67,
+    "sim_time_s": 720.0,
+    "complete": 1,
+    "n_departures": 77,
+    "travel_s": 10368.38,
+    "search_s": 5259.88,
+    "collision_s": 2979.66,
+    "n_crowd_switch": null,
+    "n_halo_dropped": 186,
+    "n_giveup": 13,
+    "n_spiral_start": 0,
+    "n_block_tour": null,
+    "n_block_cells_reached": null
+  }
+}

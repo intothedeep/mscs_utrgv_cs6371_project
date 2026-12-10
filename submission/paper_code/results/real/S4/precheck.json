@@ -1,0 +1,30 @@
+{
+  "set": "S4",
+  "set_state": "checked",
+  "states_fired": [],
+  "states": {
+    "sha_mismatch": [],
+    "build_mismatch": [],
+    "layout_mismatch": [],
+    "nest_mismatch": [],
+    "attribute_mismatch": [],
+    "frozen_mismatch": []
+  },
+  "n_kept_runs": 300,
+  "superseded_and_failed": [],
+  "input_sha256": {
+    "prereg/S4_eval.json": "01861afb94c0c62d179a4b198dd94e23f19fed899e335fb0e10f29d9166f0bc2",
+    "prereg/frozen_qmap.json": "2493d865222b5837ebeb43758157a28bba2121abd8a7fc995e746337c9246323",
+    "prereg/params_qmap_frozen.json": "728fa91d5cb0581f3e09a94baed1ebf0ec2968d15a7bf033bffff4cf5ce2852f",
+    "results/real/S2/S2_verdict.json": "d93ca29391f798ade9dd1cb71d4352bc53497a9d276e63eb6bd48215d9cb4d1f",
+    "prereg/step2_screen.json": "237a2d63d734b2e4d5d893ef1498f91b1894e1c58bdc990c2d5197bcfe34a08b"
+  },
+  "runs_csv": "results/real/runs.csv",
+  "runs_csv_sha256": "a6b53de7bb01f3b960433a5a7fba831ec37db1cb47ca1bd4bcc6539f8c1df14f",
+  "nest_radius_eff_seen": [
+    "0.249698"
+  ],
+  "lib_sha_differs_from_other_set": {
+    "S3": false
+  }
+}

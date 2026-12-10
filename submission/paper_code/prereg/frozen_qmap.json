@@ -1,0 +1,6 @@
+{
+  "source": "S2 pick qmap-s2c07 (D-071, results/real/S2/S2_verdict.json)",
+  "code_version": "v6",
+  "attributes": {"InformedSearch": 1, "SwitchWithin": 1000, "RHalo": 0.6, "QMap": 0.5, "TRes": 60},
+  "defaults_not_written": "SenseOnTravel 0, SearchMode walk, BlockTour 0, ArriveRadius 0 (code defaults, D-069)"
+}

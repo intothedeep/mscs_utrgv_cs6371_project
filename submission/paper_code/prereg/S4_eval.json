@@ -1,0 +1,232 @@
+{
+  "mock": false,
+  "title": "S4 sensitivity: frozen qmap (S2 pick qmap-s2c07) vs cpfa, nest radius XML 0.137 (effective 0.25 m, F1-b), seeds 2001 to 2050",
+  "schema_version": 1,
+  "source": "DESIGN.md 2 F1 (Table 1), 6.1 (S4 row), 6.2, 6.6 items 4 to 6, 6.7. DECISIONS.md D-006, D-011, D-022, D-045, D-047, D-051, D-052, D-060, D-071. prereg/S3_eval.json (same structure). prereg/frozen_qmap.json, prereg/params_qmap_frozen.json, results/real/S2/S2_verdict.json (frozen_config). results/reviews/M1_gate.md N6. tools/analyze.py, tools/make_runs.py, tools/run_argos.py, tools/check_runs.py, tools/schema.py",
+  "task": "TASKS.md M4-05",
+  "serves": "M4 -> S1 -> G2, sensitivity only. Answers whether the S3 reading holds under the literal 0.25 m nest geometry (D-006 risk: the professor means the other reading)",
+  "written": "2026-11-17",
+  "written_note": "Written before any S4 run, together with prereg/S3_eval.json. At writing, results/real/runs.csv has no row with set S3 or S4",
+  "set": "S4",
+  "set_role": "sensitivity (F1-b, nest radius XML 0.137, effective 0.25 m, D-006). Reported beside S3. Never replaces an S3 verdict and never enters the G2 claim on its own",
+  "set_name_rule": "One name everywhere (D-060 lesson): set S4 in this field, in the planning command, in input.rows, in noise_line.sigma_source, in tools/schema.py SET_CELLS (present), in tools/make_runs.py CRITERIA_OF_SET (S4 -> S4_eval.json, to be added before planning), in the run root runs/S4/, and in the output folder results/real/S4/. No other set name appears in an S4 field",
+
+  "check_warn_counts_as_pass": true,
+  "check_warn_note": "D-052: criteria files from S2 onward state the key and set it true, since D-043 is known before they are written",
+
+  "nest_radius": {
+    "xml_value": 0.137,
+    "effective_m": "about 0.25 (0.137 x sqrt(log2(10)) = 0.137 x 1.82, DESIGN.md F1, lf.cpp:104-111)",
+    "mechanism": [
+      "tools/make_runs.py line 50: NEST_RADIUS_XML_S4 = 0.137",
+      "tools/make_runs.py line 237, build_argos: settings NestRadius = NEST_RADIUS_XML_S4 if set_name == \"S4\" else NEST_RADIUS_XML (0.25)",
+      "so the set name alone selects the radius. No command-line flag and no arm-params key sets it. A run planned under any other set name gets 0.25",
+      "tools/run_argos.py line 110 copies NestRadius from run.argos into manifest nest_radius_xml. Lines 42 and 166 read the effective radius from the stdout NestRadius= line into nest_radius_eff",
+      "the vendor code changes nothing (F1-b needs no code change, DESIGN.md Table 1)"
+    ],
+    "what_changes": "the nest test radius and the food exclusion zone both follow the effective radius (DESIGN.md F1). So S4 layouts differ from S3 layouts for the same seed. S4 numbers are compared within S4 only",
+    "cost_note": "drop-off placement takes about 5,000 draws per drop instead of about 50 (DESIGN.md Table 1, inference). Processor time only. Simulated time does not change"
+  },
+
+  "prior_knowledge": {
+    "rule": "Saved readings seen before this file was written. All are on tuning seeds at nest XML 0.25. results/real/runs.csv has no row with nest_radius_xml 0.137 at writing. No line, level or rule below was set from a number in them",
+    "seen": [
+      "results/real/S2/S2_verdict.json: the S2 pick qmap-s2c07 (tuned at XML 0.25 only)",
+      "results/real/S1/headroom_prereg_rule.json: S1 cpfa sigma at XML 0.25 (not a preview for S4)"
+    ],
+    "tuning_note": "qmap was tuned at XML 0.25 only. S4 tests the frozen config as it is. No S4 re-tuning (D-071 freeze)"
+  },
+
+  "arms": {
+    "list": ["cpfa", "qmap"],
+    "control": "cpfa: our build v6, InformedSearch 0",
+    "treatment": "qmap: our build v6, InformedSearch 1 plus exactly the frozen attributes of D-071",
+    "frozen": {
+      "decision": "D-071",
+      "verdict_file": "results/real/S2/S2_verdict.json, key frozen_config (arm qmap-s2c07)",
+      "attribute_file": "prereg/frozen_qmap.json",
+      "arm_params_file": "prereg/params_qmap_frozen.json",
+      "values": {"SwitchWithin": "1000", "RHalo": "0.6", "QMap": "0.5", "TRes": "60"},
+      "string_form": "as prereg/S3_eval.json arms.frozen.string_form",
+      "defaults_not_written": "SenseOnTravel 0, SearchMode walk, BlockTour 0, ArriveRadius 0: build defaults, no attribute written (prereg/frozen_qmap.json, D-069)",
+      "code_version": "v6"
+    },
+    "xml10_rates_all_arms": "as prereg/step2_screen.json arms.xml10_rates_all_arms (8 vendor rates, unchanged since T7)",
+    "cpfa_attributes_exact": {
+      "cpfa": "xml10_rates_all_arms plus InformedSearch \"0\". No other key",
+      "qmap": "xml10_rates_all_arms plus InformedSearch \"1\" plus SwitchWithin \"1000\", RHalo \"0.6\", QMap \"0.5\", TRes \"60\". No other key"
+    },
+    "planning": [
+      "one call plans both arms on the same cells (D-022): tools/make_runs.py --set S4 --arm cpfa,qmap --seeds 2001-2050 --arm-params qmap=prereg/params_qmap_frozen.json",
+      "--dist is left at its default (all 3 distributions)",
+      "param_set xml10, template src/experiments/Random_CPFA_r24_tag256_10by10.xml",
+      "nest radius 0.137 comes from the set name S4 (nest_radius.mechanism)"
+    ]
+  },
+
+  "seeds": {
+    "first": 2001,
+    "last": 2050,
+    "per_distribution": 50,
+    "kind": "evaluation seeds only, the same 50 as S3 (DESIGN.md 6.1). make_runs.py check_seeds refuses any other seed for set S4"
+  },
+
+  "n_runs": 300,
+  "n_runs_arithmetic": [
+    "runs = distributions x seeds x arms",
+    "runs = 3 x 50 x 2 = 300",
+    "SW rate = 1,992 s / 420 runs = 4.74 s per run (results/real/SW/run_log.txt line 499), measured at XML 0.25",
+    "wall time = 300 x 4.74 s = 1,422 s, about 24 min, one core, sequential (D-002). S4 may be slower per run (nest_radius.cost_note). The rate at 0.137 is not measured"
+  ],
+
+  "input": {
+    "rows": "results/real/runs.csv, set = S4, arm in arms.list, distribution in primary_contrast.distributions, seed 2001 to 2050",
+    "pass_filter": "only runs whose check_result.json passes (D-051, D-052, D-053 b). WARN counts as pass (check_warn_counts_as_pass). tools/check_runs.py --write-results runs on runs/S4 before any analysis",
+    "duplicates": "a later complete run of the same (set, arm, distribution, seed) wins (DESIGN.md 6.6 item 4, analyze_io.pick_cells). Keys include the set, so S4 rows never replace S3 rows"
+  },
+
+  "primary_metric": {
+    "column": "collected",
+    "at_sim_time_s": 720,
+    "source_file": "results/real/runs.csv"
+  },
+
+  "primary_contrast": {
+    "treatment_arm": "qmap",
+    "control_arm": "cpfa",
+    "per": "distribution",
+    "distributions": ["random", "powerlaw", "clustered"],
+    "pairing": "seed",
+    "seeds": {"first": 2001, "last": 2050},
+    "n_pairs": 50
+  },
+
+  "improvement": {
+    "formula": "100 * (mean_qmap - mean_cpfa) / mean_cpfa",
+    "kind": "ratio_of_means",
+    "unit": "percent",
+    "per": "distribution, over the paired seeds"
+  },
+
+  "decision_rule": {
+    "only_rule": true,
+    "statistic": "improvement",
+    "interval": "percentile_bootstrap",
+    "interval_level": 0.95,
+    "n_resamples": 10000,
+    "resample_unit": "seed_index",
+    "paired": true,
+    "bootstrap_seed": 20261121,
+    "bootstrap_seed_note": "New value, fixed at writing. Not used by any earlier file. S3 uses 20261120. Own value so the S4 draws are not the S3 draws",
+    "rng": "numpy.random.default_rng",
+    "draw_order": "as tools/analyze.py bootstrap_interval: a fresh numpy.random.default_rng(bootstrap_seed) per distribution. One index matrix of shape (n_resamples, n_pairs) serves both arms. Interval = numpy.percentile at 2.5 and 97.5",
+    "library": "numpy only (D-011)"
+  },
+
+  "verdict": {
+    "improves": "ci_low > 0",
+    "worse": "ci_high < 0",
+    "not resolved": "otherwise"
+  },
+
+  "completeness_rule": {
+    "source": "results/reviews/M1_gate.md N6, option N6-a",
+    "pairs_counted": "a pair = a seed in 2001 to 2050 with a passing, complete run in both arms of that distribution (input.pass_filter)",
+    "rule": "a distribution with fewer than primary_contrast.n_pairs (50) pairs gets the word incomplete, never improves, worse or not resolved",
+    "outputs": "outputs are still written. verdict.json records n_pairs_expected (50), n_pairs and the list of missing or failed cells per distribution, and set_state = incomplete",
+    "exit": "the verdict writer exits 1 if any distribution is incomplete",
+    "other_distributions": "a distribution with all 50 pairs keeps its word",
+    "citable": "only a verdict.json with set_state = complete is cited as the S4 sensitivity reading",
+    "rerun": "as prereg/S3_eval.json completeness_rule.rerun, for set S4",
+    "rerun_path": "as prereg/S3_eval.json completeness_rule.rerun_path"
+  },
+
+  "kept_run": {
+    "rule": "per (arm, distribution, seed) cell, the kept run is the latest run folder that is complete and whose check_result.json passes (DESIGN.md 6.6 item 4, input.pass_filter)",
+    "scope": "every manifest check in no_verdict_states reads kept runs only. A cell with no kept run is a missing cell for completeness_rule, never a no_verdict state. Why: a crashed run may leave layout_sha empty (tools/run_argos.py line 150)",
+    "listed": "superseded and failed folders are listed in precheck.json with their reason"
+  },
+
+  "no_verdict_states": {
+    "rule": "checked on kept runs (kept_run) before any mean, interval, sigma or test, in the order listed. Any state gives set_state = no_verdict: no verdict words and exit 1. The state is written to precheck.json. No verdict.json is written. A root-cause memo follows. Scope: the whole set",
+    "recovery": "the fix reruns the affected runs under this same file only if no mean, interval or sigma of set S4 was computed yet. Otherwise a new criteria file and a new run set",
+    "sha_mismatch": "prereg_sha of any S4 manifest differs from the sha256 of this file. A null prereg_sha counts as a mismatch",
+    "build_mismatch": [
+      "S4 runs span more than one code_commit, or any git_dirty = 1, or any code_version is not v6",
+      "lib_sha (controller, loop, map) differs between any two S4 runs",
+      "scope: within set S4 only. S4 lib_sha different from S3 lib_sha is listed in precheck.json, not a state"
+    ],
+    "layout_mismatch": "layout_sha differs between cpfa and qmap for any (distribution, seed), or is empty (DESIGN.md 6.6 item 5). Within set S4 only. No cross-set layout check: S3 and S4 layouts differ by design",
+    "nest_mismatch": "any S4 manifest nest_radius_xml is not 0.137. nest_radius_eff is printed beside it, expected about 0.25 m. Why a state: a run planned under another set name would silently get 0.25 (nest_radius.mechanism)",
+    "attribute_mismatch": "params.cpfa_attributes of any S4 manifest differs from arms.cpfa_attributes_exact of its arm. Exact string compare",
+    "frozen_mismatch": "as prereg/S3_eval.json no_verdict_states.frozen_mismatch"
+  },
+
+  "binding_order": [
+    "1. tools/check_runs.py --write-results on runs/S4",
+    "2. tools/collect_runs.py builds results/real/runs.csv",
+    "3. results/real/S3/eval_precheck.py --set S4: no_verdict_states in listed order. Writes results/real/S4/precheck.json with the sha256 of this file and of the frozen files. Exit 1 on any state, and step 4 does not run",
+    "4. tools/analyze.py --set S4 --criteria prereg/S4_eval.json results/real/runs.csv: the only verdict writer. Writes to results/real/S4/ (analyze.py writes to <runs.csv folder>/<set>/)",
+    "5. report-only quantities are printed beside the verdicts. They never change a word"
+  ],
+
+  "relation_to_S3": {
+    "rule": "S4 never replaces, overrides or averages into an S3 verdict. The G2 claim reads S3 only",
+    "report": "the report page shows S4 words in a separate column beside S3, per distribution, labelled sensitivity (F1-b)",
+    "disagreement": "an S4 word different from the S3 word of the same distribution is written as a finding in one line beside the table. It does not change either word. It gets a short cause note in the S3 root-cause memo of that distribution, if one exists, else its own memo results/real/S4/sensitivity_note.md",
+    "no_pooling": "no test pools S3 and S4 runs. They differ in layout and geometry"
+  },
+
+  "reported_not_decisive": {
+    "wilcoxon_signed_rank": {
+      "alternative": "two-sided",
+      "method": "normal approximation with tie correction, numpy only (D-011, tools/analyze.py wilcoxon)"
+    },
+    "holm_adjusted_p": {"over": "3 distributions"},
+    "medians": true,
+    "paired_mean_difference": "mean of (qmap - cpfa) in items with its paired bootstrap interval",
+    "box_plot": "fig_boxplot_3dist.png for S4, same form as S3 (DESIGN.md 6.7)",
+    "other_figures": "fig_paired_diff.png, fig_branch_shares.png",
+    "note": "Printed beside the verdict in improvement.csv. Never part of the verdict"
+  },
+
+  "multiplicity": {
+    "verdicts": "3 separate verdicts, one per distribution",
+    "report_line": "The 3 S4 verdicts are separate sensitivity readings: each distribution has its own 95 % interval, with no adjustment across distributions. They never replace the S3 verdicts."
+  },
+
+  "noise_line": {
+    "sigma_source": {"set": "S4", "arm": "cpfa", "column": "collected", "per": "distribution", "statistic": "standard deviation"},
+    "sigma_rule": "sample standard deviation, ddof = 1, of S4 cpfa collected over the passing runs of the distribution (D-045 form, tools/analyze.py sigma_line)",
+    "detectable_paired_difference": "2.8 * sigma_diff / sqrt(n_pairs)",
+    "multiplier": 2.8,
+    "multiplier_basis": "80 % power, alpha 0.05, two-sided",
+    "sigma_diff_stand_in": "sqrt(2) * sigma",
+    "sigma_diff_note": "sigma_diff is unknown before S4. sqrt(2) * sigma is the conservative stand-in",
+    "observed_sigma_diff": "the sample sd (ddof = 1) of the 50 paired differences, read from verdict.json comparisons[].paired_differences, printed beside the stand-in on the report page. Report-only",
+    "previews": "none. results/real/runs.csv has no row at XML 0.137 at writing",
+    "reported": "beside each result, in items and as percent of mean_cpfa"
+  },
+
+  "needs_code": [
+    "as prereg/S3_eval.json needs_code. For S4: tools/make_runs.py CRITERIA_OF_SET S4 -> S4_eval.json, and eval_precheck.py accepts --set S4",
+    "present, nothing to add: tools/schema.py SET_CELLS S4 (cpfa, qmap, 2001 to 2050), tools/make_runs.py NEST_RADIUS_XML_S4 and its use in build_argos"
+  ],
+
+  "output": {
+    "folder": "results/real/S4/",
+    "files": [
+      "results/real/S4/precheck.json",
+      "results/real/S4/verdict.json: per distribution n_pairs_expected, n_pairs, missing cells, statistics, verdict word, set_state, criteria and code shas",
+      "results/real/S4/improvement.csv",
+      "results/real/S4/fig_boxplot_3dist.png, fig_paired_diff.png, fig_branch_shares.png",
+      "results/real/S4/analyze_log.txt",
+      "results/real/S4/sensitivity_note.md: only under relation_to_S3.disagreement when no S3 memo exists"
+    ],
+    "plan": "results/real/S3/verdict_plan.md (one plan covers S3 and S4)",
+    "who": "main session runs the tools. data-analyst writes eval_precheck.py and the notes. Saved outputs only, OMP_NUM_THREADS=1 timeout 300 uv run python"
+  },
+
+  "seed_rules": "Seeds 2001 to 2050 only. No re-tuning on them (D-071 freeze)",
+  "change_rule": "Nothing here changes after the first S4 run. A needed change makes a new file and a new run set"
+}

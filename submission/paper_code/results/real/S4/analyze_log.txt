@@ -1,0 +1,4 @@
+random: not resolved, improvement +0.48 % [-4.65, +5.75], pairs 50
+powerlaw: not resolved, improvement -1.14 % [-8.55, +7.00], pairs 50
+clustered: improves, improvement +11.41 % [+3.73, +20.05], pairs 50
+SUMMARY set=S4 distributions=3 missing=0 set_state=complete out=results/real/S4
