@@ -7,7 +7,7 @@ add_library(InformedSearchMap SHARED visit_map.h
                                      visit_map.cpp)
 
 ###############################################
-# bench_visit_map (M3-03): stand-alone benchmark. Links only the map.
+# bench_visit_map: stand-alone benchmark. Links only the map.
 # The top-level link_libraries(${ARGOS_LDFLAGS}) reaches every target, so the benchmark's
 # link list is set to the map alone, to keep it free of the simulator.
 ###############################################

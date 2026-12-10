@@ -1,9 +1,9 @@
 #ifndef IS_RUN_LOGGER_H
 #define IS_RUN_LOGGER_H
 
-// Run logs of DESIGN 5.1: queries.csv and points.csv in the working directory of the run.
+// Run logs: queries.csv and points.csv in the working directory of the run.
 // Writes files only. It never draws a random number and never writes state a controller
-// reads (DESIGN 4.1). The column lists and the tag below must equal tools/schema.py
+// reads. The column lists and the tag below must equal tools/schema.py
 // (QUERIES_COLUMNS, POINTS_COLUMNS, METRICS_TAG).
 
 #include <fstream>
@@ -18,7 +18,7 @@ namespace InformedSearch {
 // Prefix of the one stdout line printed at run end (schema.METRICS_TAG).
 constexpr const char* kMetricsTag = "IS_METRICS";
 
-// Fields of one map query row (DESIGN 5.1). nodes_visited is the operation count of the query.
+// Fields of one map query row. nodes_visited is the operation count of the query.
 struct MapQueryRow {
     double t_s;
     std::string robot;
@@ -53,7 +53,7 @@ public:
         Append(row.str(), false);
     }
 
-    // One row for a map query (branch map or fallback_random): cost columns filled (M3-06). A row with
+    // One row for a map query (branch map or fallback_random): cost columns filled. A row with
     // an answer stays open until SetReached gives its last column, because `reached` is known only at
     // trip end. A row with no answer is complete, its target and reached columns empty.
     // Returns the row number for SetReached.
@@ -88,7 +88,7 @@ public:
     }
 
     // One row per point. kind is "pickup" (logged at the pickup, every arm that runs our build)
-    // or "visit" (logged at upload time, switch on only; the replay reads these, D-026).
+    // or "visit" (logged at upload time, switch on only; the replay reads these).
     void LogPoint(double t_s, const std::string& robot, double x, double y, const char* kind) {
         points_ << std::fixed << std::setprecision(3) << t_s << ',' << robot << ',' << x << ',' << y << ','
                 << kind << '\n';

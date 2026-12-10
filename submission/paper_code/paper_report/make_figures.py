@@ -1,4 +1,4 @@
-"""Report figures with reader names (D-089). The analysis outputs under results/ stay untouched.
+"""Report figures with reader names. The analysis outputs under results/ stay untouched.
 
 Reads only saved files: results/real/runs.csv, prereg/S4_eval.json, results/real/bench/bench.csv.
 The comparisons come from tools/analyze.py (same row filter, pairing, seed and resamples as
@@ -40,7 +40,7 @@ NAMES = {"cpfa": "CPFA (control)", "qmap": "CPFA + visit map"}
 FIGURE_PREFIX = {"S4": "s4"}   # this package holds set S4 only (slides 12 to 18)
 SLIDE_SET = "S4"
 # 10 in drawn, about 5.1 in printed (13 cm): 18 pt prints at 9.2 pt. The legend of the cost figure
-# has 8 long entries, so it takes 15 pt (7.7 pt printed, above the 7 pt floor of rules/figures.md).
+# has 8 long entries, so it takes 15 pt (7.7 pt printed, above the 7 pt minimum print size).
 SLIDE_SIZE = (10, 4.6)
 SLIDE_FONT = {"font.size": 18, "axes.titlesize": 18, "axes.labelsize": 18,
               "xtick.labelsize": 18, "ytick.labelsize": 18, "legend.fontsize": 18}

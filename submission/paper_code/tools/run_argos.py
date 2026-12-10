@@ -1,16 +1,16 @@
-"""Run the run.argos files of a root one at a time and write each run's files (M2-05, DESIGN 6.4).
+"""Run the run.argos files of a root one at a time and write each run's files.
 
 Usage: OMP_NUM_THREADS=1 uv run python tools/run_argos.py <root>
 <root> is runs, runs/<set> or one run folder. A folder with a manifest.json is skipped, unless the
-manifest marks a failed run (then it runs again). Sequential on purpose (D-002, one core).
+manifest marks a failed run (then it runs again). Sequential on purpose (one core).
 Each argos3 call has its own timeout (TIMEOUT_S). This script is exempt from the 300 s Python cap.
-A failed run does not stop the batch (D-022). It gets a manifest with complete 0, no totals and
+A failed run does not stop the batch. It gets a manifest with complete 0, no totals and
 params.failed = the reason, plus header-only CSVs. check_runs.py then reports it. The exit code is
 nonzero when any run failed. The vendor ForageData file appends, so an old results/ folder is
 renamed to x_results_<n> before a re-run (soft delete, never rm).
 This script is the only writer of manifest.json. It copies prereg_sha from plan.json (make_runs.py) and writes
 params.tool_sha (run_argos, make_runs, schema: 12 hex each) and params.tools_dirty (tools/ uncommitted, 0 or 1). It runs on the standard library only.
-Interfaces of our build (M2-03, D-034): the IS_METRICS line (code_version, n_departures, travel_ticks,
+Interfaces of our build: the IS_METRICS line (code_version, n_departures, travel_ticks,
 search_ticks, layout_sha, n_crowd_switch, n_halo_dropped, n_giveup, n_spiral_start, and n_block_tour, n_block_cells_reached when BlockTour is 1)
 and, in the run folder, queries.csv and points.csv. collision_s is read here from the vendor iAntTagData.txt, the same file for every arm.
 CODE_VERSION in CPFA_loop_functions.cpp. The manifest lib_sha holds controller, loop and map.
@@ -41,24 +41,24 @@ ARGOS_COMMAND = ["argos3", "-n", "-c", S.FILE_ARGOS]
 RESULTS_DIR = "results"
 NEST_RADIUS_LINE = re.compile(r"^NestRadius=([0-9.eE+-]+)\s*$", re.MULTILINE)
 METRIC_TOKEN = re.compile(r"(\w+)=(\S*)")   # a value may be empty (near_pickup_target_share=)
-# Keys of the IS_METRICS line (M2-03, D-026).
+# Keys of the IS_METRICS line.
 # Tag keys that equal a schema name read it from schema.py. The two tick keys exist only in the tag line.
 TAG_TRAVEL, TAG_SEARCH, TAG_DEPARTURES, TAG_LAYOUT, TAG_CROWD = (
     "travel_ticks", "search_ticks", S.MT.n_departures, S.C.layout_sha, S.MT.n_crowd_switch)
-TAG_HALO, HALO_ATTRIBUTE = S.MT.n_halo_dropped, "RHalo"   # D-033
-TAG_GIVEUP, TAG_SPIRAL = S.MT.n_giveup, S.MT.n_spiral_start   # D-035
-TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = S.MT.n_block_tour, S.MT.n_block_cells_reached   # D-037
-TAG_TRAVEL_PICKUPS = "n_travel_pickups"   # T7 (D-055). Metrics line and manifest params only, not in the schema
-# D-064 report-only counters (v6). Same path as n_travel_pickups: metrics line and manifest params only.
+TAG_HALO, HALO_ATTRIBUTE = S.MT.n_halo_dropped, "RHalo"
+TAG_GIVEUP, TAG_SPIRAL = S.MT.n_giveup, S.MT.n_spiral_start
+TAG_BLOCK_TOUR, TAG_BLOCK_CELLS = S.MT.n_block_tour, S.MT.n_block_cells_reached
+TAG_TRAVEL_PICKUPS = "n_travel_pickups"   # T7. Metrics line and manifest params only, not in the schema
+# Report-only counters (v6). Same path as n_travel_pickups: metrics line and manifest params only.
 REPORT_COUNTERS = (TAG_TRAVEL_PICKUPS, "n_switch_on_travel", "n_map_arrivals", "map_outleg_ticks_sum")
 BLOCK_ATTRIBUTE = "BlockTour"
-HYBRID = "hybrid"                            # SearchMode value that counts crowd switches (D-025)
+HYBRID = "hybrid"                            # SearchMode value that counts crowd switches
 SEARCH_MODE_ATTRIBUTE = "SearchMode"
 ANSI_CODE = re.compile(r"\x1b\[[0-9;]*m")
 CODE_VERSION = re.compile(r'CODE_VERSION\s*=\s*"([^"]+)"')
 LOOP_SOURCE = PROJECT / "src" / "source" / "CPFA" / "CPFA_loop_functions.cpp"
 VENDOR_LOOP_SOURCE = PROJECT / "vendor" / "Collision_Free_CPFA" / "source" / "CPFA" / "CPFA_loop_functions.cpp"
-RESPAWN = 1                                  # D-007
+RESPAWN = 1                                
 LIB_SUFFIXES = (".dylib", ".so")
 MAP_LIB_DIR, MAP_LIB_NAME = "InformedSearch", "libInformedSearchMap"   # src/source/InformedSearch/CMakeLists.txt
 
@@ -193,19 +193,19 @@ def read_outcome(identity: dict[str, Any], argos: dict[str, Any], stdout: str,
     met[S.MT.n_giveup], met[S.MT.n_spiral_start] = int(tag[TAG_GIVEUP]), int(tag[TAG_SPIRAL])
     met[S.MT.travel_s] = round(int(tag[TAG_TRAVEL]) / argos["ticks_per_second"], 2)
     met[S.MT.search_s] = round(int(tag[TAG_SEARCH]) / argos["ticks_per_second"], 2)
-    # The build prints 0 for every mode. Only hybrid has a crowd switch to count (D-026).
+    # The build prints 0 for every mode. Only hybrid has a crowd switch to count.
     if argos["cpfa_attributes"].get(SEARCH_MODE_ATTRIBUTE) == HYBRID:
         if not tag.get(TAG_CROWD):
             out["failed"] = f"hybrid run: the {S.METRICS_TAG} line has no {TAG_CROWD}"
             return out
         met[S.MT.n_crowd_switch] = int(tag[TAG_CROWD])
-    # The build prints 0 for both when the tour is off. They are set only for BlockTour 1 (D-037, D-039).
+    # The build prints 0 for both when the tour is off. They are set only for BlockTour 1.
     if float(argos["cpfa_attributes"].get(BLOCK_ATTRIBUTE, 0)) == 1:
         if not (tag.get(TAG_BLOCK_TOUR) and tag.get(TAG_BLOCK_CELLS)):
             out["failed"] = f"block tour run: the {S.METRICS_TAG} line lacks {TAG_BLOCK_TOUR} or {TAG_BLOCK_CELLS}"
             return out
         met[S.MT.n_block_tour], met[S.MT.n_block_cells_reached] = int(tag[TAG_BLOCK_TOUR]), int(tag[TAG_BLOCK_CELLS])
-    # Halo off drops nothing, so 0 is the reading (D-033). Halo on needs the count from the build.
+    # Halo off drops nothing, so 0 is the reading. Halo on needs the count from the build.
     is_halo_on = float(argos["cpfa_attributes"].get(HALO_ATTRIBUTE, 0)) > 0
     if tag.get(TAG_HALO):
         met[S.MT.n_halo_dropped] = int(tag[TAG_HALO])
@@ -231,7 +231,7 @@ def find_library(base: str) -> Path | None:
 
 
 def map_library(argos: dict[str, Any]) -> str:
-    """Base path of libInformedSearchMap in the build that holds the controller library (D-034)."""
+    """Base path of libInformedSearchMap in the build that holds the controller library."""
     return str(Path(argos["controller_lib"]).parent.parent / MAP_LIB_DIR / MAP_LIB_NAME)
 
 
@@ -245,7 +245,7 @@ def write_csv(path: Path, header: tuple[str, ...], rows: list[list[Any]]) -> Non
 def git_stamp() -> tuple[str, int, int]:
     """Commit, src/ dirty flag, tools/ dirty flag. Runs and results do not change a run.
 
-    The tools flag pins the recorder: it says whether params.tool_sha matches a commit (N3)."""
+    The tools flag pins the recorder: it says whether params.tool_sha matches a commit."""
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT, capture_output=True,
                             text=True, check=True).stdout.strip()
     dirty = subprocess.run(["git", "status", "--porcelain", "--", "src"], cwd=PROJECT,
@@ -266,7 +266,7 @@ def code_stamp(arm: str) -> tuple[str, str]:
 
 
 def argos_version() -> str:
-    """First line of `argos3 --version`, without the terminal colour codes it prints (N4)."""
+    """First line of `argos3 --version`, without the terminal colour codes it prints."""
     done = subprocess.run([ARGOS_COMMAND[0], "--version"], capture_output=True, text=True)
     return ANSI_CODE.sub("", (done.stdout or done.stderr).strip().splitlines()[0])
 
@@ -334,7 +334,7 @@ def run_folder(run_dir: Path, command: list[str], env_stamp: dict[str, Any]) -> 
     write_csv(run_dir / S.FILE_FORAGE, S.FORAGE_COLUMNS, forage_rows)
     for name, header in ((S.FILE_QUERIES, S.QUERIES_COLUMNS), (S.FILE_POINTS, S.POINTS_COLUMNS)):
         if identity[S.C.arm] == S.ARMS[0] or outcome["failed"] or not (run_dir / name).is_file():
-            write_csv(run_dir / name, header, [])   # vendor (D-014) and failed runs: header only
+            write_csv(run_dir / name, header, [])   # vendor and failed runs: header only
     (run_dir / S.FILE_MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
     return outcome["failed"]
 

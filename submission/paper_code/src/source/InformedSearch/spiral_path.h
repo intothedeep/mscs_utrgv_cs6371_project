@@ -1,7 +1,7 @@
 #ifndef IS_SPIRAL_PATH_H
 #define IS_SPIRAL_PATH_H
 
-// Square spiral for search_mode = spiral or hybrid (DESIGN 3.6 T4 form, D-025). PURE: no ARGoS include.
+// Square spiral for search_mode = spiral or hybrid. PURE: no ARGoS include.
 // From the centre, legs go east, north, west, south, east, ... with lengths g, g, 2g, 2g, 3g, 3g, ...
 // A point on the path is named by its path length s from the centre.
 

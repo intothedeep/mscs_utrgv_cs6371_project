@@ -5,7 +5,7 @@
 #include <cmath>
 
 /*****
- * Informed search additions to the controller (DESIGN 3.1, 3.6 and 4.2). Kept in their own file so
+ * Informed search additions to the controller. Kept in their own file so
  * the vendor controller file differs only by the guarded hook lines.
  * Every function here is called only when LoopFunctions->InformedSearch is true.
  * None of them draws from the "argos" random stream, except StartUninformedSearch, which makes the
@@ -14,7 +14,7 @@
 
 // Record: log the position every RecPeriod seconds while searching, skip a point in the same
 // minimum cell as the last logged one. A pickup is always handled. FIFO, capacity 100.
-// Food halo T5 (D-024): with RHalo > 0 a pickup drops the buffered visit points near it and is
+// Food halo T5: with RHalo > 0 a pickup drops the buffered visit points near it and is
 // not buffered, so the map never learns the ground around a find as searched out.
 void CPFA_controller::RecordVisit(bool isPickup) {
 	const InformedSearch::VisitMapConfig& c = LoopFunctions->MapConfig;
@@ -63,7 +63,7 @@ void CPFA_controller::UploadVisits() {
 	LoopFunctions->Map->InsertBatch(batch, now);
 	LoopFunctions->PointsInserted += batch.size(); // points received, also those the map drops outside its range
 	// points.csv keeps every uploaded visit in upload order, for the benchmark replay. A pickup point
-	// is already in points.csv (logged at the pickup), so it is not written again (D-026, D-030).
+	// is already in points.csv (logged at the pickup), so it is not written again.
 	for(size_t i = 0; i < visitBuffer.size(); i++) {
 		if(!visitBuffer[i].isPickup) {
 			LoopFunctions->Logger.LogPoint(now, controllerID, visitBuffer[i].point.x, visitBuffer[i].point.y, "visit");
@@ -119,12 +119,12 @@ void CPFA_controller::SetMapTarget() {
 	}
 }
 
-// Travel: no switch-to-search test while heading for a map target, unless SwitchWithin > 0 (D-064).
+// Travel: no switch-to-search test while heading for a map target, unless SwitchWithin > 0.
 // Then the vendor test of Departing() runs within that distance of the target, on the randomNumber that
 // Departing() already drew this tick. So the test adds no RNG draw. At the target, search.
 void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget, argos::Real randomNumber) {
 	const InformedSearch::InformedParams& p = LoopFunctions->IsParams;
-	if(p.sense_on_travel != 0 && SenseFoodOnTravel()) return; // T7 and T7b (D-055, D-065)
+	if(p.sense_on_travel != 0 && SenseFoodOnTravel()) return; // T7 and T7b
 	if(p.switch_within > 0.0 && distanceToTarget <= p.switch_within &&
 	   SimulationTick() % (5 * SimulationTicksPerSecond()) == 0 &&
 	   randomNumber < LoopFunctions->ProbabilityOfSwitchingToSearching) {
@@ -149,7 +149,7 @@ void CPFA_controller::TravelToMapTarget(argos::Real distanceToTarget, argos::Rea
 	}
 }
 
-// T7 sense_on_travel (D-055): the vendor food check of Searching(), run on the half-second tick of a
+// T7 sense_on_travel: the vendor food check of Searching(), run on the half-second tick of a
 // map trip. A find takes the vendor pickup path (SetHoldingFood -> SURVEYING -> RETURNING, site fidelity
 // and pheromone as for a search find). The map target is dropped and its queries.csv row ends with
 // reached = 0 (the robot did not arrive). No RNG draw here: SetHoldingFood draws only on a find, as in Searching().
@@ -169,14 +169,14 @@ bool CPFA_controller::SenseFoodOnTravel() {
 		hasOpenMapQuery = false;
 	}
 	LoopFunctions->NumTravelPickups++;
-	// T7b (D-065): after the find the robot must leave the FORWARD toward the old map target (the D-055
-	// defect, root_cause.md). Stop() frees it for the next target, as in the vendor switch block.
+	// T7b: after the find the robot must leave the FORWARD toward the old map target.
+	// Stop() frees it for the next target, as in the vendor switch block.
 	if(LoopFunctions->IsParams.sense_on_travel == 2) Stop();
 	return true;
 }
 
-// Same state change as the vendor switch-to-search block in Departing(). walkOnly (a switch on the out-leg,
-// D-064) skips the tour and spiral: there is no arrival cell. isInformed stays false,
+// Same state change as the vendor switch-to-search block in Departing(). walkOnly (a switch on the out-leg)
+// skips the tour and spiral: there is no arrival cell. isInformed stays false,
 // so the uninformed walk runs after the spiral (ctrl.cpp:362). search_mode picks the first step.
 void CPFA_controller::StartUninformedSearch(bool walkOnly) {
 	Stop();
@@ -196,7 +196,7 @@ void CPFA_controller::StartUninformedSearch(bool walkOnly) {
 	}
 
 	// Vendor walk start: one random turn.
-	if(LoopFunctions->InformedSearch) { // always true here. Keeps every RNG line inside the guard (M2-02).
+	if(LoopFunctions->InformedSearch) { // always true here. Keeps every RNG line inside the guard.
 	argos::Real USV = LoopFunctions->UninformedSearchVariation.GetValue();
 	argos::Real rand = RNG->Gaussian(USV);
 	argos::CRadians rotation(rand);
@@ -209,7 +209,7 @@ void CPFA_controller::StartUninformedSearch(bool walkOnly) {
 	}
 }
 
-// Spiral and hybrid (D-025): a square spiral outward from the map target.
+// Spiral and hybrid: a square spiral outward from the map target.
 void CPFA_controller::StartSpiral() {
 	const argos::CVector2 centre = GetTarget();
 	spiral.centre.x = centre.GetX();
@@ -248,7 +248,7 @@ bool CPFA_controller::SetSpiralTarget() {
 	}
 }
 
-// Block tour T6 (D-037): the 2 x 2 block of cells, answer cell first, on the side away from the nest.
+// Block tour T6: the 2 x 2 block of cells, answer cell first, on the side away from the nest.
 // The path is the first 3 legs of the square spiral with gap = s_min, mirrored by the nest side.
 void CPFA_controller::StartBlockTour() {
 	const argos::CVector2 centre = GetTarget();

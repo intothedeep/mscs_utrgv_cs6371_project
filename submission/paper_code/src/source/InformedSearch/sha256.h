@@ -2,7 +2,7 @@
 #define IS_SHA256_H
 
 // SHA-256 of a byte string, as lower-case hex. Header-only, no library, so the build
-// needs no extra link flag. Used for layout_sha (DESIGN 6.4): a stamp, not security.
+// needs no extra link flag. Used for layout_sha: a stamp, not security.
 
 #include <cstddef>
 #include <cstdint>

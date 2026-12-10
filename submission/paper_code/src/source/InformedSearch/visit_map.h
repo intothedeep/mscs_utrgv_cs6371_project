@@ -1,7 +1,7 @@
 #ifndef VISIT_MAP_H
 #define VISIT_MAP_H
 
-// Visit map for informed search (DESIGN 3.1 to 3.3). PURE: no ARGoS include, so the
+// Visit map for informed search. PURE: no ARGoS include, so the
 // simulation and the stand-alone benchmark run the same code.
 // One interface (VisitMap). GridVisitMap is option A, QuadtreeVisitMap is option B.
 //
@@ -74,14 +74,14 @@ inline bool IsCellExcluded(const VisitMapConfig& c, std::size_t row, std::size_t
     return dx * dx + dy * dy <= c.nest_radius * c.nest_radius;
 }
 
-// Squared Euclidean distance from p to the box (DESIGN 3.1 query rule).
+// Squared Euclidean distance from p to the box.
 inline double BoxDistanceSquared(const Point& p, const Box& b) {
     const double dx = p.x < b.x0 ? b.x0 - p.x : (p.x > b.x1 ? p.x - b.x1 : 0.0);
     const double dy = p.y < b.y0 ? b.y0 - p.y : (p.y > b.y1 ? p.y - b.y1 : 0.0);
     return dx * dx + dy * dy;
 }
 
-// avail_at = max(t_last + t_stale, t_res_until) (DESIGN 3.1 step 3). Available when <= now.
+// avail_at = max(t_last + t_stale, t_res_until). Available when <= now.
 // A never-visited cell has t_last = -inf: skip the sum, -inf + inf is NaN.
 inline float AvailAt(const VisitMapConfig& c, float t_last, float t_res_until) {
     const double stale_until = t_last == kNever ? -std::numeric_limits<double>::infinity()
@@ -107,7 +107,7 @@ public:
     virtual void Clear() = 0;
 
     virtual std::size_t NodeCount() const = 0;        // allocated cells or live nodes
-    // Leaves for queries.csv leaves_total (DESIGN 5.1). A grid has no inner node, so the default holds.
+    // Leaves for queries.csv leaves_total. A grid has no inner node, so the default holds.
     virtual std::size_t LeafCount() const { return NodeCount(); }
     virtual std::size_t MemoryBytes() const = 0;      // bytes of map storage
     virtual std::size_t TouchedCellCount() const = 0; // minimum cells with a recorded visit
@@ -146,12 +146,12 @@ private:
     std::uint64_t operations_;
 };
 
-// Option B: region quadtree over a power-of-two block of minimum cells (DESIGN 3.3).
+// Option B: region quadtree over a power-of-two block of minimum cells.
 // Never-visited and fully visited space stays as large leaves. Each node keeps a_min,
 // the smallest avail_at in its subtree, so a query skips whole subtrees.
 class QuadtreeVisitMap : public VisitMap {
 public:
-    // is_merge_on = false is benchmark structure 6 (DESIGN 5.2).
+    // is_merge_on = false is benchmark structure 6.
     QuadtreeVisitMap(const VisitMapConfig& config, bool is_merge_on = true);
 
     void Reserve() override;

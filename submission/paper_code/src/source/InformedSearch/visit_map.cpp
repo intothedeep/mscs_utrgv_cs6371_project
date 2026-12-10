@@ -6,7 +6,7 @@ namespace InformedSearch {
 
 namespace {
 
-// DESIGN 3.3 merge rule for a finite t_stale: four t_last values closer than this merge.
+// Merge rule for a finite t_stale: four t_last values closer than this merge.
 const float kMergeWindow = 10.0f;
 
 // Best candidate so far under the tie rule (contract rule 4). Both options use it.

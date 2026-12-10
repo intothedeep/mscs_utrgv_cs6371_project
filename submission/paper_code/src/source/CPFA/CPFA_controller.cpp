@@ -282,7 +282,7 @@ void CPFA_controller::Departing()
     	/* When not informed, continue to travel until randomly switching to the searching state. */
 	    if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
 		       // A robot with a map target drives to it first, with no switch test. The trailing else
-		       // keeps the vendor line below unchanged (DESIGN 4.2 Travel).
+		       // keeps the vendor line below unchanged.
 		       if(LoopFunctions->InformedSearch && isMapTarget) {
 		           TravelToMapTarget(distanceToTarget, randomNumber);
 		       }
@@ -307,7 +307,7 @@ void CPFA_controller::Departing()
                  SetTarget(turn_vector + GetPosition());
              }
              else if(distanceToTarget < TargetDistanceTolerance){
-                 // First departure and wall reach (DESIGN 4.2). Trailing else keeps the vendor line unchanged.
+                 // First departure and wall reach. Trailing else keeps the vendor line unchanged.
                  if(LoopFunctions->InformedSearch && LoopFunctions->IsParams.map_target != 0) {
                      SetMapTarget();
                  }
@@ -345,16 +345,16 @@ void CPFA_controller::Searching() {
 	if((SimulationTick() % (SimulationTicksPerSecond() / 2)) == 0) {
 		SetHoldingFood();
 		if(IsHoldingFood()) {
-			// Read only, both switch states: every pickup position goes to points.csv (D-026).
+			// Read only, both switch states: every pickup position goes to points.csv.
 			LoopFunctions->LogPickup(controllerID, GetPosition().GetX(), GetPosition().GetY());
 		}
 		if(LoopFunctions->InformedSearch) {
-			RecordVisit(IsHoldingFood()); // a pickup this tick is handled as well (DESIGN 3.1 step 1)
-			if(IsHoldingFood()) isSpiral = false; // vendor RETURNING takes over (D-025)
-			if(IsHoldingFood()) isTour = false;   // same for the block tour (D-037)
+			RecordVisit(IsHoldingFood()); // a pickup this tick is handled as well
+			if(IsHoldingFood()) isSpiral = false; // vendor RETURNING takes over
+			if(IsHoldingFood()) isTour = false;   // same for the block tour
 		}
 	}
-	// Hybrid: count crowd events while on the spiral (D-025).
+	// Hybrid: count crowd events while on the spiral.
 	if(LoopFunctions->InformedSearch && isSpiral && LoopFunctions->IsParams.search_mode == InformedSearch::kHybrid) {
 		CountCrowdEvent();
 	}
@@ -367,7 +367,7 @@ void CPFA_controller::Searching() {
      // new search location calculation is different based on whether
      // we are currently using informed or uninformed search.
      if(distance.SquareLength() < TargetDistanceTolerance) {
-         // Block tour: count the cells passed by the step target just reached (D-037).
+         // Block tour: count the cells passed by the step target just reached.
          if(LoopFunctions->InformedSearch && isTour) CountTourCells();
          // randomly give up searching
          if(SimulationTick()% (5*SimulationTicksPerSecond())==0 && random < LoopFunctions->ProbabilityOfReturningToNest) {
@@ -377,7 +377,7 @@ void CPFA_controller::Searching() {
              SetIsHeadingToNest(true);
              SetTarget(LoopFunctions->NestPosition);
              isGivingUpSearch = true;
-             LoopFunctions->NumGiveUp++; // read-only count (D-035)
+             LoopFunctions->NumGiveUp++; // read-only count
 	     LoopFunctions->FidelityList.erase(controllerID);
              isUsingSiteFidelity = false; 
              updateFidelity = false; 
@@ -564,7 +564,7 @@ void CPFA_controller::Returning() {
           TrailToShare.clear();  
 	    }
 
-	    // Informed search: count this nest decision, then send the visit buffer to the server (DESIGN 4.2 Upload).
+	    // Informed search: count this nest decision, then send the visit buffer to the server.
 	    LoopFunctions->NumDepartures++;
 	    if(LoopFunctions->InformedSearch) {
 	        isSpiral = false;
@@ -604,7 +604,7 @@ void CPFA_controller::Returning() {
            //log_output_stream << "Using random search" << endl;
             // Switch on: the map gives the target (it logs map or fallback_random). Trailing else
             // keeps the vendor line below unchanged.
-            // MapTarget 0 (S5 ablation, D-092): no map query. The vendor decision row and the vendor random point.
+            // MapTarget 0 (S5 ablation): no map query. The vendor decision row and the vendor random point.
             if(!LoopFunctions->InformedSearch || LoopFunctions->IsParams.map_target == 0) {
                 LoopFunctions->LogDecision(controllerID, "random");
             }

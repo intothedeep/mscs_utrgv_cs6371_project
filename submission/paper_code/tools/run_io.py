@@ -1,4 +1,4 @@
-"""Read side of a runs root, shared by check_runs.py and collect_runs.py, and the output-kind rule (D-038)."""
+"""Read side of a runs root, shared by check_runs.py and collect_runs.py, and the output-kind rule."""
 from __future__ import annotations
 
 import csv
@@ -26,7 +26,7 @@ def find_run_dirs(root: Path) -> list[Path]:
     runs: list[Path] = []
     for child in sorted(p for p in root.iterdir() if p.is_dir()):
         subdirs = [p for p in child.iterdir() if p.is_dir()]
-        # configs.csv sits beside the runs of a set folder (D-033). It does not make it a run.
+        # configs.csv sits beside the runs of a set folder. It does not make it a run.
         is_set_folder = subdirs and not any(_is_visible_file(p) and p.name != S.FILE_CONFIGS
                                             for p in child.iterdir())
         runs.extend(sorted(subdirs) if is_set_folder else [child])
@@ -45,7 +45,7 @@ def read_manifest(run_dir: Path) -> Any:
 
 
 def out_kind_refusal(out: Path, is_mock: bool) -> str | None:
-    """The one isolation rule (D-038): mock output goes under results/mock, real under results/real.
+    """The one isolation rule: mock output goes under results/mock, real under results/real.
 
     Tested on the resolved path, so results/mock/../real is caught. A caller runs it before any
     mkdir or write. None means the folder is allowed."""

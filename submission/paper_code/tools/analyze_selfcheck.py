@@ -1,4 +1,4 @@
-"""Hand-worked checks of analyze.py --selfcheck (M1-06, results/reviews/M1_recover_analyst.md 1).
+"""Hand-worked checks of analyze.py --selfcheck.
 
 Every expected value below was worked out on paper. None is taken from the functions under test.
 The functions arrive as an argument (`rules`), so a changed analyze.py is what gets checked, and this
@@ -127,7 +127,7 @@ def selfcheck(crit: dict, rules: Any) -> list[str]:
 
 
 def prereg_selfcheck(crit: dict, rules: Any) -> list[str]:
-    """selfcheck plus the control input `identical arms` of rules/research.md 7 item 3 (M4-13).
+    """selfcheck plus the control input `identical arms`.
 
     Clear gain and clear loss are cases `A improves` and `A worse` of selfcheck. Identical arms had no case.
     Every resample then gives improvement 0 and difference 0, so both intervals are [0, 0] and the word is

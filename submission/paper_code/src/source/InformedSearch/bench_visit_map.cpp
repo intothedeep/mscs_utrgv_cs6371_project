@@ -1,4 +1,4 @@
-// bench_visit_map: micro-benchmark of the visit map at the professor's scale (DESIGN 5.2, M3-03).
+// bench_visit_map: micro-benchmark of the visit map at the professor's scale.
 // Stand-alone: links only visit_map. No ARGoS include, no simulator, one core.
 //
 // Usage: bench_visit_map --out results/real/bench/bench.csv [--replay <run>/points.csv]...
@@ -40,26 +40,26 @@ namespace {
 
 // ---- constants (each with its source) -----------------------------------------------------
 
-const double kCellSize = 0.3125;             // s_min, DESIGN Table 6
-const double kNestRadius = 0.456;            // effective radius for xml NestRadius 0.25 (D-006, lf.cpp:112)
+const double kCellSize = 0.3125;             // s_min
+const double kNestRadius = 0.456;            // effective radius for xml NestRadius 0.25 (lf.cpp:112)
 const double kRobotMargin = 0.085;           // forage range = arena / 2 - 0.085 (base.cpp:33)
-const double kReserveRadius = 1.0;           // r_res start value, DESIGN Table 6
-const double kReserveSeconds = 60.0;         // t_res start value, DESIGN Table 6
+const double kReserveRadius = 1.0;           // r_res start value
+const double kReserveSeconds = 60.0;         // t_res start value
 const double kStaleSeconds = std::numeric_limits<double>::infinity(); // T_stale start value
-const std::size_t kStudentBlocks = 12;       // structure 2 (DESIGN 5.2)
-const double kArenas[] = {10, 20, 40, 80, 160, 320}; // DESIGN 5.2
+const std::size_t kStudentBlocks = 12;       // structure 2
+const double kArenas[] = {10, 20, 40, 80, 160, 320};
 const double kReplayArena = 10.0;            // replay inputs come from 10 m runs (prereg/G1_bench.json)
 
-// Synthetic input (DESIGN 5.2): 200 robots x 20 trips. One trip is 200 s of path. At RecPeriod 2 s that
-// is 100 points per trip and 400,000 points. Longer periods sample the same path less often (D-036).
+// Synthetic input: 200 robots x 20 trips. One trip is 200 s of path. At RecPeriod 2 s that
+// is 100 points per trip and 400,000 points. Longer periods sample the same path less often.
 const int kRobots = 200;
 const int kTrips = 20;
 const double kTripPathS = 200.0;             // seconds of path per trip: 100 points x 2 s
 const double kRobotSpeedMps = 0.16;          // step per point = speed x rec_period
 const double kTurnSd = 0.5;                  // rad per 2 s step, correlated random walk. Scales with sqrt(period)
 const double kBaseRecPeriodS = 2.0;          // the period kTurnSd is stated for
-const double kSyntheticRecPeriodsS[] = {2.0, 8.0, 25.0}; // D-028, D-036
-const double kTripPeriodS = 70.0;            // about 70 s per trip (DESIGN 1, smoke numbers)
+const double kSyntheticRecPeriodsS[] = {2.0, 8.0, 25.0};
+const double kTripPeriodS = 70.0;            // about 70 s per trip (smoke numbers)
 const double kReturnJitterS = 10.0;
 const std::uint64_t kGeneratorSeed = 20261116;
 const std::uint64_t kCandidateSeed = 7;      // flat list candidate stream
@@ -71,7 +71,7 @@ const char* const kHeader =
 // ---- structures 1 to 3: benchmark-only baselines -----------------------------------------
 
 // Structure 1. A real flat-list server may test several candidates per query. One candidate
-// is the lower bound, and it is the cost DESIGN Table 4 and G1 line 1 name (one full scan).
+// is the lower bound, and it is the cost G1 line 1 names (one full scan).
 class FlatListMap : public VisitMap {
 public:
     explicit FlatListMap(const VisitMapConfig& config)
@@ -125,7 +125,7 @@ public:
     std::uint64_t Operations() const override { return operations_; }
 
 private:
-    struct StoredPoint { float x, y, t; }; // 12 bytes: DESIGN Table 4 "400,000 points, 4.8 MB"
+    struct StoredPoint { float x, y, t; }; // 12 bytes: 400,000 points, 4.8 MB
     VisitMapConfig config_;
     std::size_t cols_, rows_;
     std::vector<StoredPoint> stored_;
@@ -402,7 +402,7 @@ bool RunCase(const std::string& input, double arena_m, double rec_period_s,
 int main(int argc, char** argv) {
     std::string out_path;
     std::vector<std::string> replay_paths;
-    double replay_rec_period_s = 2.0; // the RecPeriod of the replayed runs (DESIGN Table 6 start value)
+    double replay_rec_period_s = 2.0; // the RecPeriod of the replayed runs (start value)
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--out" && i + 1 < argc) out_path = argv[++i];

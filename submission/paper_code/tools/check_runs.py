@@ -1,4 +1,4 @@
-"""Validate a runs root against schema.py (DESIGN 6.6 items 1 to 6).
+"""Validate a runs root against schema.py.
 
 Usage: check_runs.py <root> [--log FILE] [--write-results]
 --write-results puts check_result.json in each run folder (check_result.py). Without it no run folder changes.
@@ -26,11 +26,11 @@ Issue = tuple[str, str]                # (column or key, message)
 Problem = tuple[str, str, str, str]    # (run, file, column, message)
 HEX12 = re.compile(r"^[0-9a-f]{12}$")
 SIM_TIME_TOL_S = 1e-6
-BLOCK_CELLS_PER_TOUR = 4   # the 2 x 2 block of T6 (DESIGN 3.6 Figure 4c)
-# D-043: the vendor PreStep samples minute 12 before the last step, so the score line may
+BLOCK_CELLS_PER_TOUR = 4   # the 2 x 2 block of T6
+# The vendor PreStep samples minute 12 before the last step, so the score line may
 # exceed the last per-minute row by up to this many items. Inside [0, bound] it is a WARN.
 FINAL_STEP_GAP_MAX = 3
-# Mock S2 holds 2 hand-picked arms (make_mock_runs.S2_ARM_PARAMS), not the D-068 cell list of schema.SET_CELLS.
+# Mock S2 holds 2 hand-picked arms (make_mock_runs.S2_ARM_PARAMS), not the cell list of schema.SET_CELLS.
 MOCK_UNLISTED_SETS = ("S2",)
 
 
@@ -124,7 +124,7 @@ def manifest_issues(m: Any, folder: str, parent_set: str | None) -> list[Issue]:
         out.append((f"{S.K.params}.{S.PA.food_distribution}", "does not match the distribution"))
     if not is_number(m[S.K.git_dirty]) or m[S.K.git_dirty] not in (0, 1):
         out.append((S.K.git_dirty, "must be the integer 0 or 1"))
-    for n in (S.MT.n_giveup, S.MT.n_spiral_start):  # D-035: a count for our build, null for vendor
+    for n in (S.MT.n_giveup, S.MT.n_spiral_start):  # a count for our build, null for vendor
         value = m[S.K.metrics][n]
         if arm == S.ARMS[0]:
             if value is not None:
@@ -132,7 +132,7 @@ def manifest_issues(m: Any, folder: str, parent_set: str | None) -> list[Issue]:
         elif not is_int(value) or value < 0:
             out.append((f"{S.K.metrics}.{n}", "must be an integer >= 0 for our build"))
     tour, cells = m[S.K.metrics][S.MT.n_block_tour], m[S.K.metrics][S.MT.n_block_cells_reached]
-    if (tour is None) != (cells is None):   # D-039: both null or both set
+    if (tour is None) != (cells is None):   # both null or both set
         out.append((f"{S.K.metrics}.{S.MT.n_block_tour}", f"{S.MT.n_block_tour} and "
                     f"{S.MT.n_block_cells_reached} must be both null or both set"))
     elif tour is not None:
@@ -153,9 +153,9 @@ def manifest_issues(m: Any, folder: str, parent_set: str | None) -> list[Issue]:
 
 
 def score_issues(stdout: str, m: dict, forage_last: int | None) -> tuple[list[Issue], list[str]]:
-    """DESIGN 6.6 item 2: metrics.collected = score line = last per-minute row.
+    """metrics.collected = score line = last per-minute row.
 
-    Returns (issues, warnings). A gap of 0 to FINAL_STEP_GAP_MAX is a warning (D-043).
+    Returns (issues, warnings). A gap of 0 to FINAL_STEP_GAP_MAX is a warning.
     """
     met = m[S.K.metrics]
     score = S.parse_score(stdout)
@@ -226,7 +226,7 @@ def rows_issues(file: str, header: list[str], rows: list[list[str]], expected: t
 
 
 def cell_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
-    """DESIGN 6.6 item 4: one line per (set, arm, distribution) that misses seeds."""
+    """one line per (set, arm, distribution) that misses seeds."""
     present = {(m[S.K.set], m[S.K.arm], m[S.K.distribution], m[S.K.seed]) for _, m in kept.values()}
     sets = {m[S.K.set] for _, m in kept.values()
             if not (m[S.K.mock] and m[S.K.set] in MOCK_UNLISTED_SETS)}
@@ -244,7 +244,7 @@ def cell_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
 
 
 def keep_latest(runs: dict[str, tuple[str, dict]]) -> tuple[dict[str, tuple[str, dict]], list[str]]:
-    """DESIGN 6.6 item 4: a duplicate cell keeps the latest complete run (runid stamp order)."""
+    """a duplicate cell keeps the latest complete run (runid stamp order)."""
     groups: dict[tuple, list[str]] = defaultdict(list)
     for folder, (_, m) in runs.items():
         groups[(m[S.K.set], m[S.K.arm], m[S.K.distribution], m[S.K.seed])].append(folder)
@@ -259,7 +259,7 @@ def keep_latest(runs: dict[str, tuple[str, dict]]) -> tuple[dict[str, tuple[str,
 
 
 def pairing_problems(kept: dict[str, tuple[str, dict]]) -> list[Problem]:
-    """DESIGN 6.6 items 5 and 6, for S3 and S4 only."""
+    """Layout checks, for S3 and S4 only."""
     out: list[Problem] = []
     for name in S.LAYOUT_SETS:
         runs = {f: m for f, (_, m) in kept.items() if m[S.K.set] == name}
@@ -324,7 +324,7 @@ def check_run(run_dir: Path) -> tuple[list[Problem], dict | None, list[str]]:
 
 
 def mixed_root_problem(root: Path, manifests: dict[str, dict]) -> Problem | None:
-    """DESIGN 6.6 item 3: one root holds only mock = 1 or only mock = 0."""
+    """one root holds only mock = 1 or only mock = 0."""
     kinds: dict[int, list[str]] = defaultdict(list)
     for folder, m in manifests.items():
         if isinstance(m, dict) and m.get(S.K.mock) in (0, 1):

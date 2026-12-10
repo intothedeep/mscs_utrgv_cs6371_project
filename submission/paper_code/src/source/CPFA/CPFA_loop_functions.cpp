@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <source/InformedSearch/sha256.h>
 
-// Raise by hand together with a CHANGELOG.md row (rules/measurement.md 2.2). Printed in the IS_METRICS line.
+// Raise by hand when the logic changes. Printed in the IS_METRICS line.
 static const char* const CODE_VERSION = "v7";
 
 CPFA_loop_functions::CPFA_loop_functions() :
@@ -63,7 +63,7 @@ void CPFA_loop_functions::Init(argos::TConfigurationNode &node) {
 	argos::GetNodeAttribute(CPFA_node, "RateOfPheromoneDecay",              RateOfPheromoneDecay);
 	argos::GetNodeAttribute(CPFA_node, "PrintFinalScore",                   PrintFinalScore);
 
-	// Informed search switch and parameters. Defaults keep one experiment file valid on both builds (DESIGN 4.1).
+	// Informed search switch and parameters. Defaults keep one experiment file valid on both builds.
 	int informedSearchAttr = 0;
 	argos::GetNodeAttributeOrDefault(CPFA_node, "InformedSearch", informedSearchAttr, 0);
 	InformedSearch = informedSearchAttr != 0;
@@ -667,7 +667,7 @@ REGISTER_LOOP_FUNCTIONS(CPFA_loop_functions, "CPFA_loop_functions")
  * Nothing here draws from the "argos" random stream.
  *****/
 void CPFA_loop_functions::SetUpInformedSearch() {
-	// Read only: stamp of the initial layout, the same in both arms for one seed (DESIGN 4.3).
+	// Read only: stamp of the initial layout, the same in both arms for one seed.
 	std::string layoutText;
 	char point[64];
 	for(size_t i = 0; i < FoodList.size(); i++) {
@@ -704,7 +704,7 @@ void CPFA_loop_functions::SetUpInformedSearch() {
 	}
 }
 
-// True when this nest decision takes the map before the pheromone branch (DESIGN 3.1 step 6).
+// True when this nest decision takes the map before the pheromone branch.
 bool CPFA_loop_functions::DrawQMap() {
 	bool isMapFirst = false;
 	if(InformedSearch && IsParams.q_map > 0.0) { // no draw at q_map = 0
@@ -728,15 +728,15 @@ void CPFA_loop_functions::ResolveMapQuery(size_t row, bool isReached) {
 	Logger.SetReached(row, isReached);
 }
 
-// Every pickup position, in every arm that runs our build (D-026, D-030). Reads state only.
+// Every pickup position, in every arm that runs our build. Reads state only.
 void CPFA_loop_functions::LogPickup(const std::string& robot, double x, double y) {
 	Logger.LogPoint(getSimTimeInSeconds(), robot, x, y, "pickup");
 }
 
-// One line at run end (DESIGN 5.1, TASKS M2-03). Key=value pairs, one space apart, parsed by run_argos.py:
+// One line at run end. Key=value pairs, one space apart, parsed by run_argos.py:
 //   IS_METRICS code_version=<v> n_departures=<n> travel_ticks=<n> search_ticks=<n> layout_sha=<12 hex> n_crowd_switch=<n> n_halo_dropped=<n> n_giveup=<n> n_spiral_start=<n> n_block_tour=<n> n_block_cells_reached=<n> n_travel_pickups=<n> n_switch_on_travel=<n> n_map_arrivals=<n> map_outleg_ticks_sum=<n>
 // Ticks are swarm totals of travelingTime and searchingTime. The other readings of schema v2 are computed
-// in Python from the saved files (D-030), so this line carries no more.
+// in Python from the saved files, so this line carries no more.
 void CPFA_loop_functions::PrintMetricsTag() {
 	size_t travelTicks = 0, searchTicks = 0;
 	argos::CSpace::TMapPerType& footbots = GetSpace().GetEntitiesByType("foot-bot");

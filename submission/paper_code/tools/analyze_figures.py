@@ -1,6 +1,6 @@
-"""Figures of analyze.py (DESIGN 6.7). Drawing only: every number arrives from analyze.py.
+"""Figures of analyze.py. Drawing only: every number arrives from analyze.py.
 
-Layout rules (rules/figures.md): legend outside above the axes, constrained layout,
+Layout rules: legend outside above the axes, constrained layout,
 numbers in the empty headroom above the data, one legend per figure.
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ def _finish(fig: Any, handles: list, title: str, path: Path) -> None:
 
 def boxplot_3dist(results: list[Comparison], con: dict, path: Path, is_mock: bool,
                   names: dict[str, str] | None = None) -> None:
-    """`names` maps an arm key to display text (D-089). None keeps the arm keys. Colors use the key."""
+    """`names` maps an arm key to display text. None keeps the arm keys. Colors use the key."""
     ctl, trt = con["control_arm"], con["treatment_arm"]
     fig, ax = plt.subplots(figsize=(9, 5.2), layout="constrained")
     rng = np.random.default_rng(JITTER_SEED)

@@ -1,4 +1,4 @@
-"""Build runs.csv from run folders (DESIGN 6.5, D-013).
+"""Build runs.csv from run folders.
 
 Usage: collect_runs.py <root> --out <csv>
 One row per run, exactly schema.RUNS_COLUMNS. A column with no data in the run is empty.
@@ -20,9 +20,9 @@ import schema as S
 
 __all__ = ["build_row"]
 
-NEAR_PICKUP_M = 1.0     # prereg/S1_headroom.json pickup_clustering_share (D-030)
-TARGET_NEAR_M = 0.6     # DESIGN 5.1: a map target this close to an earlier pickup (D-026)
-MID_MINUTE, LATE_MINUTE = 4, 8   # D-026, D-027
+NEAR_PICKUP_M = 1.0     # prereg/S1_headroom.json pickup_clustering_share
+TARGET_NEAR_M = 0.6     # A map target this close to an earlier pickup
+MID_MINUTE, LATE_MINUTE = 4, 8
 
 
 def _cell(value: str, typ: type) -> Any:
@@ -76,7 +76,7 @@ def pickup_near_shares(pickups: list[dict[str, Any]]) -> tuple[float | None, flo
 
 
 def near_pickup_target_share(queries: list[dict[str, Any]], pickups: list[dict[str, Any]]) -> float | None:
-    """Share of map targets within TARGET_NEAR_M of an earlier pickup (DESIGN 5.1). None: no map target."""
+    """Share of map targets within TARGET_NEAR_M of an earlier pickup. None: no map target."""
     targets = [r for r in queries if r[S.Q.branch] == S.QUERY_ANSWER_BRANCHES[0]
                and r[S.Q.target_x] is not None and r[S.Q.target_y] is not None]
     if not targets:

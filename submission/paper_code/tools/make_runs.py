@@ -1,4 +1,4 @@
-"""Plan real runs: write runs/<set>/<runid>/run.argos for a list of arms (M2-04, DESIGN 6.1, 6.4).
+"""Plan real runs: write runs/<set>/<runid>/run.argos for a list of arms.
 
 Usage:
   make_runs.py --set S1 --arm cpfa --seeds 1001-1030
@@ -6,19 +6,18 @@ Usage:
   make_runs.py --set <set> --arm cpfa,qmap-ideaa,qmap-ideab --seeds 1011-1020 \
       --arm-params qmap-ideaa=prereg/params_ideaa.json --arm-params qmap-ideab=prereg/params_ideab.json
 A grid file (--grid, set S2 only) is {"factors": {attribute: [level, ...]}}, attribute = an XML name
-of informed_params.h. Every combination of levels becomes one arm `qmap-s2c<NN>` with those attributes
-(D-029). NN counts from 01, first factor slowest (DESIGN Table 6b row order, which the tie rule uses).
+of informed_params.h. Every combination of levels becomes one arm `qmap-s2c<NN>` with those attributes. NN counts from 01, first factor slowest (the row order the tie rule uses).
 A one-level factor sets a value in every config. The control arm `cpfa` is added once, shared.
-Each call also writes runs/<set>/configs.csv (D-033): one row per planned arm (search_mode, r_halo,
-q_map, t_res, block_tour; a --grid call adds sense_on_travel, D-068). Analysis joins it on `arm`. A later call replaces the rows of its arms.
+Each call also writes runs/<set>/configs.csv: one row per planned arm (search_mode, r_halo,
+q_map, t_res, block_tour; a --grid call adds sense_on_travel). Analysis joins it on `arm`. A later call replaces the rows of its arms.
 One call plans a whole batch: every listed arm gets the same (distribution, seed) cells, so one
-shared control arm (`cpfa`) pairs with every idea arm by seed (D-022).
+shared control arm (`cpfa`) pairs with every idea arm by seed.
 An arm-params file is a JSON object {attribute: value}. Each pair goes verbatim onto the <CPFA>
 node of that arm's run.argos. The switch is set by the arm name, never by the file.
 Each run folder also gets plan.json: the sha256 of the criteria file that governs the set (S0, S0det,
 S0v2: prereg/S0_invariance.json, S1: S1_headroom.json, S2: S2_tuning.json, else null with a reason) and the
 sha of this file. run_argos.py copies both into the manifest.
-Why this tool does not write manifest.json: run_argos.py is its only writer (M2-05).
+Why this tool does not write manifest.json: run_argos.py is its only writer.
 """
 from __future__ import annotations
 
@@ -40,30 +39,30 @@ __all__ = ["PROJECT", "PARAM_SET", "PLAN_FILE", "TOOL_SHA_KEY", "TOOLS_DIRTY_KEY
 
 PROJECT = Path(__file__).resolve().parent.parent
 TEMPLATE = PROJECT / "src" / "experiments" / "Random_CPFA_r24_tag256_10by10.xml"
-PARAM_SET = "xml10"                       # the one CPFA parameter set (D-008)
-SWITCH = "InformedSearch"                 # <CPFA> attribute of DESIGN 4.1
+PARAM_SET = "xml10"                       # the one CPFA parameter set
+SWITCH = "InformedSearch"                 # <CPFA> attribute
 BUILD_DIR = {S.ARMS[0]: "build_baseline"}  # vendor arm. Every other arm runs our build.
 OUR_BUILD_DIR = "build_ours"
 LIB_CONTROLLER = "source/CPFA/libCPFA_controller"
 LIB_LOOP = "source/CPFA/libCPFA_loop_functions"
-NEST_RADIUS_XML = 0.25                    # D-006 primary reading (effective 0.456 m)
-NEST_RADIUS_XML_S4 = 0.137                # D-006 sensitivity reading (effective 0.25 m)
-EVAL_SETS = S.LAYOUT_SETS                 # sets that own the evaluation seed block (DESIGN 6.1). S5 left it: D-092 gives S5 its own block
+NEST_RADIUS_XML = 0.25                    # primary reading (effective 0.456 m)
+NEST_RADIUS_XML_S4 = 0.137                # sensitivity reading (effective 0.25 m)
+EVAL_SETS = S.LAYOUT_SETS                 # sets that own the evaluation seed block. S5 left it: S5 has its own block
 GATE_SETS = ("S5GATE",)                   # replay evaluation seeds on a new build as a gate. SET_CELLS limits them to 2001 to 2003
 NO_CRITERIA_SETS = ("SMK", *GATE_SETS, "S5SMK")   # smoke and gate sets: no criteria file, no verdict
 EVAL_SEEDS = S.SET_CELLS[S.LAYOUT_SETS[0]][1][S.DISTRIBUTIONS[0]]   # same range in every distribution
-REFUSED_SEEDS = (0, 1)                    # clock seed and smoke seed (DESIGN 6.1)
+REFUSED_SEEDS = (0, 1)                    # clock seed and smoke seed
 REPEAT_SET = "S0det"                      # the only set that repeats a cell on purpose
 PARAMS_HEADER = PROJECT / "src" / "source" / "InformedSearch" / "informed_params.h"
-# configs.csv column of each <CPFA> attribute, and its start value (DESIGN Table 6, as informed_params.h).
+# configs.csv column of each <CPFA> attribute, and its start value (as informed_params.h).
 CONFIG_ATTRIBUTES = {"SearchMode": "search_mode", "RHalo": "r_halo", "QMap": "q_map",
                      "TRes": "t_res", "BlockTour": "block_tour"}
 CONFIG_START = {"search_mode": "walk", "r_halo": "0", "q_map": "0", "t_res": "60", "block_tour": "0"}
-# S2 grid only (D-068): the factor SenseOnTravel gets its own configs.csv column. CONFIG_COLUMNS stays as it is
+# S2 grid only: the factor SenseOnTravel gets its own configs.csv column. CONFIG_COLUMNS stays as it is
 # (no schema change). Nothing reads configs.csv by column name beyond this tool (run_io.py only skips the file).
 GRID_EXTRA_COLUMNS = {"SenseOnTravel": "sense_on_travel"}
-GRID_SET = "S2"                         # a factorial grid is the S2 batch (D-029)
-# M2 recover (D-044, N1 and N3). plan.json sits in each planned run folder: run_argos.py is the only
+GRID_SET = "S2"                         # a factorial grid is the S2 batch
+# M2 recover. plan.json sits in each planned run folder: run_argos.py is the only
 # manifest writer, so this tool hands it the criteria sha and its own sha through this file.
 # The two manifest keys below live in `params`, which the schema leaves open (check_runs.py).
 PLAN_FILE = "plan.json"
@@ -112,7 +111,7 @@ def check_seeds(set_name: str, seeds: list[int]) -> None:
 
 
 def check_set_seeds(set_name: str, dists: list[str], seeds: list[int]) -> None:
-    """A set with fixed cells (schema.SET_CELLS, D-057) takes only the seeds it lists for each distribution."""
+    """A set with fixed cells (schema.SET_CELLS) takes only the seeds it lists for each distribution."""
     if set_name not in S.SET_CELLS:
         return
     for dist in dists:
@@ -164,7 +163,7 @@ def load_arm_params(path: Path) -> dict[str, str]:
 
 
 def expand_grid(path: Path) -> dict[str, dict[str, str]]:
-    """arm -> attributes for every level combination of the grid file (D-029)."""
+    """arm -> attributes for every level combination of the grid file."""
     raw = json.loads(path.read_text())
     factors = raw.get("factors") if isinstance(raw, dict) else None
     if not isinstance(factors, dict) or not factors or not all(
@@ -184,10 +183,10 @@ def expand_grid(path: Path) -> dict[str, dict[str, str]]:
 
 
 def config_row(arm: str, extra: dict[str, str], with_extra: bool = False) -> dict[str, str]:
-    """One configs.csv row (D-033). Vendor and cpfa have no method parameters: empty cells.
+    """One configs.csv row. Vendor and cpfa have no method parameters: empty cells.
 
     An informed arm shows the value its run.argos gets: the attribute, else the start value of
-    DESIGN Table 6 (the same default informed_params.h reads)."""
+    the same default informed_params.h reads."""
     row = {c: "" for c in S.CONFIG_COLUMNS}
     row[S.CONFIG_COLUMNS[0]] = arm
     if is_informed(arm):
@@ -209,7 +208,7 @@ def merge_configs(old: list[dict[str, str]], new: list[dict[str, str]]) -> list[
 def criteria_stamp(set_name: str, prereg_dir: Path = PREREG_DIR) -> dict[str, str | None]:
     """{prereg_file, prereg_sha (full sha256), prereg_reason}. The sha is null with a reason when no file governs."""
     name = CRITERIA_OF_SET.get(set_name)
-    if set_name in NO_CRITERIA_SETS:   # M3 gate N2: say why the sha is null instead of "not mapped"
+    if set_name in NO_CRITERIA_SETS:   # say why the sha is null instead of "not mapped"
         return {"prereg_file": None, "prereg_sha": None,
                 "prereg_reason": f"no criteria file for {set_name} (smoke or gate, no verdict)"}
     if name is None:
@@ -253,7 +252,7 @@ def write_configs(folder: Path, arms: list[str], arm_params: dict[str, dict[str,
                   with_extra: bool = False) -> None:
     """folder/configs.csv: one row per planned arm. Rows of an earlier call stay.
 
-    with_extra adds the GRID_EXTRA_COLUMNS after CONFIG_COLUMNS (S2 grid, D-068)."""
+    with_extra adds the GRID_EXTRA_COLUMNS after CONFIG_COLUMNS (S2 grid)."""
     path = folder / S.FILE_CONFIGS
     old = []
     if path.is_file():

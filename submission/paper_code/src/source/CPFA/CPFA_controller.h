@@ -102,12 +102,12 @@ class CPFA_controller : public BaseController {
 
 		void UpdateTargetRayList();
 
-		/* informed search (DESIGN 4.2). Every member below is touched only when LoopFunctions->InformedSearch. */
+		/* informed search. Every member below is touched only when LoopFunctions->InformedSearch. */
 		static const size_t VisitBufferCapacity = 100; // [TASK] example
 		bool isMapTarget = false;   // DEPARTING toward a map target: skip the switch-to-search test
 		bool hasOpenMapQuery = false; // a map answer was logged and its trip has not ended (queries.csv reached)
 		size_t openMapQueryRow = 0;   // row of that answer in the run logger
-		size_t mapQueryTick = 0;      // tick of that answer, for map_outleg_ticks_sum (D-064)
+		size_t mapQueryTick = 0;      // tick of that answer, for map_outleg_ticks_sum
 		bool isMapFirst = false;    // this nest decision took the map before the pheromone branch
 		bool hasLastCell = false;
 		size_t lastCellRow = 0;
@@ -119,7 +119,7 @@ class CPFA_controller : public BaseController {
 		};
 		std::deque<BufferedPoint> visitBuffer;
 
-		/* search_mode spiral and hybrid (DESIGN 3.6, D-025) */
+		/* search_mode spiral and hybrid */
 		bool isSpiral = false;
 		InformedSearch::SpiralPath spiral;
 		double spiralS = 0.0;           // path length of the last step target
@@ -127,7 +127,7 @@ class CPFA_controller : public BaseController {
 		bool hasCrowdEvent = false;
 		size_t lastCrowdEventTick = 0;
 
-		/* block_tour (DESIGN 3.6 T6 form, D-037). Own flag and own path state, apart from the spiral. */
+		/* block_tour. Own flag and own path state, apart from the spiral. */
 		bool isTour = false;
 		InformedSearch::SpiralPath tour; // centre = answer cell centre, gap = s_min
 		double tourS = 0.0;             // path length of the last step target

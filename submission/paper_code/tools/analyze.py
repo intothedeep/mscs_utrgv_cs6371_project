@@ -1,4 +1,4 @@
-"""Paired analysis of one evaluation set (DESIGN 6.2 items 3 to 8, 6.7; D-011, D-015, D-016).
+"""Paired analysis of one evaluation set.
 
 Usage: analyze.py --set S3 --criteria prereg/S3_eval_MOCK.json results/mock/runs.csv
        analyze.py --bench results/real/bench/bench.csv [--criteria prereg/G1_bench.json]
@@ -8,11 +8,11 @@ Writes to <runs.csv folder>/<set>/: improvement.csv, verdict.json, analyze_log.t
 Mock input gives the suffix _MOCK on every file name and "MOCK DATA" in every title.
 The decisions live in this file. Row and pair selection live in the modules of analyze_io.HASHED_MODULES.
 Resample count, bootstrap seed, level and verdict rules come from the criteria file only.
-Statistics are numpy only (D-011). Wilcoxon p, Holm p and medians never enter the verdict.
---bench writes fig_cost_vs_arena.png and G1_verdict.json next to bench.csv (D-012). --headroom writes
-S1/headroom.json next to runs.csv (D-027). Their readings sit in analyze_bench.py and analyze_headroom.py.
+Statistics are numpy only. Wilcoxon p, Holm p and medians never enter the verdict.
+--bench writes fig_cost_vs_arena.png and G1_verdict.json next to bench.csv. --headroom writes
+S1/headroom.json next to runs.csv. Their readings sit in analyze_bench.py and analyze_headroom.py.
 The decisions (judge_g1, table8_actions) stay here. Every verdict file records the sha of this file and
-of each module of analyze_io.HASHED_MODULES (D-040). The hand checks of --selfcheck sit in analyze_selfcheck.py.
+of each module of analyze_io.HASHED_MODULES. The hand checks of --selfcheck sit in analyze_selfcheck.py.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ from analyze_io import (CRIT_MOCK, CRIT_SET, MOCK_SUFFIX, PROJECT, load_rows, pi
 
 __all__ = ["decide", "bootstrap_interval", "wilcoxon", "holm", "judge_g1", "table8_actions"]
 
-INCOMPLETE = "incomplete"      # verdict word and set_state of a set with a distribution below n_pairs (N6-a, D-072)
+INCOMPLETE = "incomplete"      # verdict word and set_state of a set with a distribution below n_pairs
 COMPLETE = "complete"
 DEFAULT_CRITERIA = PROJECT / "prereg" / "S3_eval_MOCK.json"   # used by --selfcheck only
 RULE_PATTERN = re.compile(r"^(ci_low|ci_high) (>|<) (-?\d+(?:\.\d+)?)$")
@@ -161,14 +161,14 @@ def missing_cells(cells: dict, crit: dict) -> list[str]:
 
 
 def paired_seeds(cells: dict, crit: dict, distribution: str) -> list[int]:
-    """Seeds of the criteria range with a kept run in both arms (the pairs of N6-a)."""
+    """Seeds of the criteria range with a kept run in both arms (the pairs)."""
     con = crit["primary_contrast"]
     return [s for s in contrast_seeds(crit)
             if (con["control_arm"], distribution, s) in cells and (con["treatment_arm"], distribution, s) in cells]
 
 
 def completeness(cells: dict, crit: dict) -> dict[str, dict[str, Any]]:
-    """N6-a (D-072): per distribution the pairs expected, the pairs found and the missing cells."""
+    """Per distribution the pairs expected, the pairs found and the missing cells."""
     con = crit["primary_contrast"]
     missing = missing_by_distribution(cells, crit)
     return {d: {"n_pairs_expected": con["n_pairs"], "n_pairs": len(paired_seeds(cells, crit, d)),
@@ -177,11 +177,11 @@ def completeness(cells: dict, crit: dict) -> dict[str, dict[str, Any]]:
 
 def sigma_line(cells: dict, crit: dict, distribution: str, n_pairs: int,
                mean_control: float) -> dict[str, float | None]:
-    """sigma of the control arm of THIS set, and the detectable paired difference (6.2 item 8).
+    """sigma of the control arm of THIS set, and the detectable paired difference.
 
-    D-045: the S3 line reads the S3 control arm's own sigma, never S1 rows. The criteria file's
+    The S3 line reads the S3 control arm's own sigma, never S1 rows. The criteria file's
     sigma_source names the column only. Kept cells are used, so a superseded duplicate is not counted.
-    The output key keeps the name sigma_s1 (a misnomer since D-045)."""
+    The output key keeps the name sigma_s1 (a misnomer)."""
     noise = crit["noise_line"]
     column = noise["sigma_source"]["column"]
     values = [float(r[column]) for (a, d, _), r in cells.items()
@@ -196,7 +196,7 @@ def sigma_line(cells: dict, crit: dict, distribution: str, n_pairs: int,
 
 
 def sigma_source_note(crit: dict) -> list[str]:
-    """A NOTE when the criteria file names another set or arm than the one analysed (D-045)."""
+    """A NOTE when the criteria file names another set or arm than the one analysed."""
     src, control = crit["noise_line"]["sigma_source"], crit["primary_contrast"]["control_arm"]
     if src[CRIT_SET] == crit[CRIT_SET] and src[S.C.arm] == control:
         return []
@@ -230,7 +230,7 @@ def compare(cells: dict, crit: dict, distribution: str
 
 
 def branch_shares(cells: dict, crit: dict) -> dict[tuple[str, str], dict[str, float]]:
-    """Mean share per branch for (arm, distribution). Empty cells are skipped (D-016)."""
+    """Mean share per branch for (arm, distribution). Empty cells are skipped."""
     con = crit["primary_contrast"]
     out: dict[tuple[str, str], dict[str, float]] = {}
     for arm in (con["control_arm"], con["treatment_arm"]):
@@ -245,7 +245,7 @@ def branch_shares(cells: dict, crit: dict) -> dict[tuple[str, str], dict[str, fl
 # ---- G1 and S1 decisions (prereg/G1_bench.json, prereg/S1_headroom.json) ---------
 
 def judge_g1(v: dict[str, Any], crit: dict) -> dict[str, Any]:
-    """The 3 line verdicts and G1 from the values of analyze_bench.judged_values (D-012)."""
+    """The 3 line verdicts and G1 from the values of analyze_bench.judged_values."""
     b, limit = v["b_ops_median"], analyze_bench.cells_touched_limit(crit)
     line1 = {"value": b, "threshold": crit["lines"]["line_1"]["threshold"]}
     line1["verdict"] = "pass" if b <= line1["threshold"] else "fail"
@@ -342,7 +342,7 @@ def run_analysis(args: argparse.Namespace) -> int:
     if refusal:
         print(f"refused: {refusal}")
         return 1
-    # N13, D-051, D-052: only runs whose check result passes are kept, before latest-wins.
+    # Only runs whose check result passes are kept, before latest-wins.
     runs_root = run_io.PROJECT / (f"{S.KIND_MOCK}/runs" if is_mock else "runs")
     try:
         rows, check_notes, _ = check_result.usable_rows(
@@ -351,7 +351,7 @@ def run_analysis(args: argparse.Namespace) -> int:
         print(f"refused: {err}")
         return 1
     cells, lines = pick_cells(rows, crit, args.set)
-    # M4-13: a mock manifest carries MOCK_MARK, not a sha, so only a real set is held to the criteria sha.
+    # A mock manifest carries MOCK_MARK, not a sha, so only a real set is held to the criteria sha.
     stray = [] if is_mock else prereg_sha_mismatch(cells, runs_root, args.set, sha256_of(args.criteria))
     if stray:
         print(f"refused: run {stray[0]} carries a prereg_sha other than the sha256 of {rel(args.criteria)}"

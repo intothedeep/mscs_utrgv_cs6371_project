@@ -137,7 +137,7 @@ class CPFA_loop_functions : public argos::CLoopFunctions
                 vector<size_t>		ForageList;
 		argos::CVector2 NestPosition;
 
-		/* informed search (DESIGN 4). Only the logs and the layout stamp run when InformedSearch is false. */
+		/* informed search. Only the logs and the layout stamp run when InformedSearch is false. */
 		bool InformedSearch = false;
 		InformedSearch::InformedParams IsParams;
 		InformedSearch::VisitMapConfig MapConfig;
@@ -146,16 +146,16 @@ class CPFA_loop_functions : public argos::CLoopFunctions
 		argos::CRandom::CRNG* QMapRNG = NULL; // own stream, so the vendor draws keep their order
 		size_t NumDepartures = 0;             // nest decisions, all branches
 		size_t NumCrowdSwitch = 0;            // hybrid only: trips that left the spiral for the walk
-		size_t NumHaloDropped = 0;            // T5: buffered visit points dropped at pickups (D-033)
-		size_t NumGiveUp = 0;                 // search give-ups, swarm total, both switch states (D-035)
-		size_t NumSpiralStart = 0;            // spiral starts (D-035)
-		size_t NumBlockTour = 0;              // block tours started (D-037)
+		size_t NumHaloDropped = 0;            // T5: buffered visit points dropped at pickups
+		size_t NumGiveUp = 0;                 // search give-ups, swarm total, both switch states
+		size_t NumSpiralStart = 0;            // spiral starts
+		size_t NumBlockTour = 0;              // block tours started
 		size_t PointsInserted = 0;            // points uploaded to the map so far (queries.csv points_inserted_total)
-		size_t NumTravelPickups = 0;          // pickups made on a map trip, T7 (D-055)
-		size_t NumSwitchOnTravel = 0;         // map trips ended by the vendor switch test (D-064)
-		size_t NumMapArrivals = 0;            // map trips that reached the target (D-064)
-		size_t MapOutlegTicksSum = 0;         // ticks from map answer to arrival, arrived trips only (D-064)
-		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included (D-037)
+		size_t NumTravelPickups = 0;          // pickups made on a map trip, T7
+		size_t NumSwitchOnTravel = 0;         // map trips ended by the vendor switch test
+		size_t NumMapArrivals = 0;            // map trips that reached the target
+		size_t MapOutlegTicksSum = 0;         // ticks from map answer to arrival, arrived trips only
+		size_t NumBlockCellsReached = 0;      // block cells reached over all tours, answer cell included
 		std::string LayoutSha;                // sha256[:12] of the initial FoodList
 
 		void SetUpInformedSearch();
