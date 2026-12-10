@@ -2,8 +2,8 @@
 
 - Author role: data-analyst. Date: 2026-11-17. Post hoc. No verdict is changed (D-073).
 - Required by `results/real/S3/verdict_plan.md` §6: an S4 word differs from S3, and no S3 memo exists.
-- Detail: [`root_cause_random.md`](root_cause_random.md), [`root_cause_powerlaw.md`](root_cause_powerlaw.md). Index: [`results/real/S3/root_cause.md`](../S3/root_cause.md).
-- Numbers: `results/real/S3/root_cause_numbers.json`. Tags: **[E]** evidence from a saved file, **[I]** inference.
+- Detail: [`root_cause_random.md`](root_cause_random.md), [`root_cause_powerlaw.md`](root_cause_powerlaw.md). Index: `results/real/S3/root_cause.md` (not in this package).
+- Numbers: `results/real/S3/root_cause_numbers.json` (not in this package). Tags: **[E]** evidence from a saved file, **[I]** inference.
 
 ## 0. Result
 

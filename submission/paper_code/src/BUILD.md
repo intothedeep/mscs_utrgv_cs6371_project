@@ -1,6 +1,6 @@
 # Build `src/` into `build_ours/`
 
-Same configure command as the vendor build in `README.md`, with our source folder. Run by hand from the project root `submodule_project/` (D-087).
+Run from the package root. Then see `README.md`, Build.
 
 ```bash
 mkdir -p build_ours && cd build_ours

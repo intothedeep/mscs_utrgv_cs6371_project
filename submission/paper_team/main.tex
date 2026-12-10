@@ -141,12 +141,15 @@ While searching, each robot logs its position once per second.
 It skips any point within 0.15 m of one it already logged.
 When it returns to the nest, it uploads the new points to the server.
 
-The server stores the visits in an adaptive quadtree \cite{quadtree}.
+The server keeps a spatial memory, a shared record of where robots have been.
+It stores the visits in a quadtree \cite{quadtree}.
+A quadtree splits a square cell into four smaller cells, again and again.
 Each cell holds a visit count and a last-visited time.
-A cell splits into four once it holds 8 points, down to 5 levels.
+The quadtree is adaptive because a cell splits only once it holds 8 points.
+It splits down to 5 levels.
 Busy areas get fine detail, and empty areas stay as big cells.
 This fixes the weakness of a fixed grid, where cells grow with the arena.
-The server finds the least-visited cell.
+The server finds the least-visited cell without scanning every logged point.
 It weights the cells by distance from the nest.
 
 Pheromones and site fidelity work exactly as in CPFA.
@@ -194,7 +197,7 @@ Clustered layout & 4 clusters of $8 \times 8$ items \\
 Power-law layout & a few big clusters, many small ones and single items \\
 \bottomrule
 \end{tabularx}
-\caption{Experiment setup, the same for both variants. Why: it fixes what stays equal in every comparison.}\label{tab:setup}
+\caption{Experiment setup for both variants, which differ only in their seeds. Why: it fixes what stays equal in every comparison.}\label{tab:setup}
 % src: slide 7 and slide 13 (Variant B seeds); CPFA parameters not re-tuned (slide 7)
 \end{table}
 
@@ -248,7 +251,7 @@ The team concludes that the quadtree is cheap and practical to run on the server
 
 \begin{figure*}[t]
 \centering
-\figorbox{figures/team_query_cost}{\textwidth}
+\figorbox{figures/team_query_cost}{0.75\textwidth}
 \caption{Query cost against logged points, from the team's own benchmark of its quadtree code. Why: it shows how each store scales with the points.}\label{fig:team-cost}
 % src: slide 10 image (copy in figures/)
 \end{figure*}
@@ -296,7 +299,7 @@ Then it brings the food back to the nest.
 The variants differ in three ways.
 They differ in where the robot goes.
 They differ in when the map is used, and in how the robot travels.
-Variant B uses the map for 50\,\% of robots without site fidelity, before pheromones.
+Without site fidelity, Variant B uses the map 50\,\% of the time, before pheromones.
 It splits cells only where robots have visited, down to 5 levels (0.3125 m).
 It logs at most 100 points per trip.
 It reserves cells within 1.0 m for 60 s.
@@ -328,7 +331,7 @@ Travel & go to the cell, random walk there & head toward it, may switch to searc
 \end{table}
 
 \Cref{fig:b-box} shows the items collected by CPFA and Variant B.
-The null hypothesis states no difference between Variant B and CPFA.
+The null hypothesis ($H_0$) states no difference between Variant B and CPFA.
 The alternative states a difference in either direction.
 We use a paired Wilcoxon signed-rank test with a normal approximation.
 We drop seeds with zero difference.
@@ -379,14 +382,12 @@ A value of 0 there is not a cost.
 % src: figures/server_cost_arena.png from make_team_figures.py (results/real/bench/bench.csv, prereg/G1_bench.json)
 \end{figure}
 
-%% ---------------------------------------------------------------
-\section{Comparison: team variant, Variant B and GCFA}\label{sec:comparison}
-% src: slides 13, 17, 18, reference [3]
+% Wide comparison table for the Comparison section, placed early so it floats to the top of that page.
 \begin{table*}[t]
 \centering\tabfont
 \begin{tabularx}{\textwidth}{@{}lXXX@{}}
 \toprule
- & GCFA \cite{gcfa} & Team variant & Variant B \\
+ & Grid paper (GCFA) \cite{gcfa} & Team variant & Variant B \\
 \midrule
 Metric & time to collect all 48 items & items collected in 12 min & items collected in 12 min \\
 \midrule
@@ -402,6 +403,10 @@ Clustered & no difference & worse, $p = 0.0028$ & better, $+11.41$\,\%, $p = 0.0
 \caption{Direction of the change against CPFA in GCFA and in both variants. Why: the metrics and setups differ, so only the direction is comparable.}\label{tab:gcfa}
 % src: slide 18, GCFA numbers from reference [3] (cite key gcfa)
 \end{table*}
+
+%% ---------------------------------------------------------------
+\section{Comparison: team variant, Variant B and the grid paper}\label{sec:comparison}
+% src: slides 13, 17, 18, reference [3]. The wide table tab:gcfa sits before fig:cost-arena so it floats to the top of this page.
 
 The two variants give opposite results on clustered food (\Cref{tab:team-wilcoxon,tab:b-wilcoxon}).
 The team variant gets worse, and Variant B gets better.

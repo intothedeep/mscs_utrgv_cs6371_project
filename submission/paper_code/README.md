@@ -45,8 +45,9 @@ reproduce.sh    the one script
 ## Requirements
 
 - ARGoS 3 (tested with 3.0.0-beta59), built with Qt and OpenGL. `src/` links `argos3plugin_simulator_qtopengl`.
+- `argos3 --version` must work before `cmake`. Full mode calls `argos3` from `PATH`.
 - CMake and a C++ compiler. See `src/BUILD.md`.
-- Python 3.12.12 with `uv`. The packages (numpy, matplotlib) come from `uv.lock`.
+- Python 3.12 with `uv` (tested with 3.12.12). The packages (numpy, matplotlib) come from `uv.lock`.
 - git. Full mode needs it (see below).
 
 ## Build
@@ -76,8 +77,11 @@ Three paths. Each prints `OK` when the new numbers match the saved ones.
 
 - Re-runs `tools/analyze.py` for S4 and for the benchmark.
 - Re-draws the figures with `paper_report/make_figures.py` and `--slides`.
-- Checks that `improvement.csv` and `G1_verdict.json` are byte-equal to the saved ones.
-- `verdict.json` differs from the original only in `runs_csv_sha256`, because `runs.csv` is reduced.
+- Checks that `improvement.csv` is byte-equal to the saved file.
+- Checks that `verdict.json` and `G1_verdict.json` hold the same values as the saved files. Hash keys are skipped.
+- Four hash keys differ: `code_sha256`, `analyze_figures_sha256`, `schema_sha256`, `runs_csv_sha256`.
+- Why: the tools were edited after the S4 run (later sets were added), and `runs.csv` here is reduced. The values do not change.
+- If a step fails, the script puts the saved files back before it stops.
 
 ### (b) Full S4: 300 runs, about 24 min
 
@@ -91,6 +95,9 @@ Three paths. Each prints `OK` when the new numbers match the saved ones.
 - Ends with a byte comparison of `rerun/results/real/S4/improvement.csv` with the saved file.
 - S4 figures are in `rerun/results/real/S4/`.
 - ARGoS is deterministic for a given seed and build. Another ARGoS version or compiler may change the numbers.
+- To run again, rename `rerun/` first. The script stops if `rerun/runs/S4` exists.
+- The code in `src/` is v7. The S4 runs were made with v6. v7 only adds the switch `MapTarget` for a later ablation. Its default 1 takes the v6 path.
+- So rerun manifests say `v7`, and the saved ones say `v6`. `VERIFIED.md` shows that the results are equal.
 
 ### (c) Benchmark (server cost)
 
@@ -100,9 +107,11 @@ Three paths. Each prints `OK` when the new numbers match the saved ones.
 
 - Runs `bench_visit_map` on synthetic input (about 2 min), then `analyze.py --bench`.
 - Compares every column except wall-clock time with the saved `bench.csv`.
-- The saved file also has 3 replay rows made from earlier runs. Those runs are not in this package, so the rerun has synthetic rows only.
+- The saved file also has 18 replay rows (3 runs x 6 rows) made from earlier runs. Those runs are not in this package, so the rerun has synthetic rows only.
 
 ## Single commands (what the script runs)
+
+The script runs these inside `rerun/`. Do not run them in this folder: `collect_runs.py` would overwrite the saved `runs.csv`.
 
 ```bash
 OMP_NUM_THREADS=1 timeout 300 uv run python tools/make_runs.py --set S4 --arm cpfa,qmap --seeds 2001-2050 --arm-params qmap=prereg/params_qmap_frozen.json
